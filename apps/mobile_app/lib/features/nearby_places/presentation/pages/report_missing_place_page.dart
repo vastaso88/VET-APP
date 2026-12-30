@@ -4,6 +4,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/center_pin_map_picker.dart';
@@ -14,6 +15,7 @@ import '../radar_category.dart';
 import '../radar_contributions.dart';
 import '../widgets/radar_chip.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -41,7 +43,7 @@ class ReportMissingPlacePage extends StatefulWidget {
   State<ReportMissingPlacePage> createState() => _ReportMissingPlacePageState();
 }
 
-class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
+class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> with OpenFormState {
   static const _maxNameLength = 60;
 
   final _nameController = TextEditingController();
@@ -64,7 +66,7 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
 
   Future<void> _send() async {
     final type = _type;
-    if (type == null) {
+    if (type == null || _sending) {
       return;
     }
     setState(() => _sending = true);
@@ -99,7 +101,7 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: context.l10n.placesReportTitle),
-      body: SafeArea(
+      body: PageBody(
         child: FutureBuilder<RadarReportOptions>(
           future: _optionsFuture,
           builder: (context, snapshot) {

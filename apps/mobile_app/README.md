@@ -31,7 +31,7 @@ If the terminal does not have administrator rights, prefer:
 3. Open the printed URL manually in your browser
 
 For `flutter analyze` on this machine, use the no-admin runbook:
-- [docs/runbooks/flutter_analyze_no_admin.md](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/docs/runbooks/flutter_analyze_no_admin.md)
+- [docs/runbooks/flutter_analyze_no_admin.md](../../docs/runbooks/flutter_analyze_no_admin.md)
 
 ## Current scope
 
@@ -53,7 +53,7 @@ This app is intentionally lightweight for the first iteration. We can wire API, 
 For the founder demo, this folder can be deployed as its own Vercel project:
 
 1. Set the Vercel project root to `apps/mobile_app`.
-2. Use the included [vercel.json](C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/vercel.json).
+2. Use the included [vercel.json](vercel.json).
 3. Vercel will run `npm run build`, which triggers `scripts/vercel_build_flutter_web.sh`.
 4. The preview output is `build/web`.
 
@@ -67,8 +67,8 @@ For demo and founder review:
 - the preview is meant to show seeded UX, not production auth behavior
 
 See the current implementation/state here:
-- [docs/frontend/09-mobile-preview-state.md](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/docs/frontend/09-mobile-preview-state.md)
-- [docs/frontend/10-ux-review-2026-03-26.md](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/docs/frontend/10-ux-review-2026-03-26.md)
+- [docs/frontend/09-mobile-preview-state.md](../../docs/frontend/09-mobile-preview-state.md)
+- [docs/frontend/10-ux-review-2026-03-26.md](../../docs/frontend/10-ux-review-2026-03-26.md)
 
 ## Android
 

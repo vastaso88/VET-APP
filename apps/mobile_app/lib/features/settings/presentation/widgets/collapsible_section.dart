@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 
@@ -75,13 +76,16 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
           child: InkWell(
             onTap: () => widget.onToggle(widget.sectionId),
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.xs),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      widget.title.toUpperCase(),
-                      style: AppTextStyles.caption.copyWith(letterSpacing: 0.8),
+                      widget.title,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.text,
+                        fontWeight: widget.expanded ? FontWeight.w700 : FontWeight.w600,
+                      ),
                     ),
                   ),
                   AnimatedRotation(
@@ -89,8 +93,8 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
                     duration: _animation,
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.mutedText,
-                      size: 20,
+                      color: AppColors.text,
+                      size: 24,
                     ),
                   ),
                 ],
@@ -101,8 +105,19 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
         AnimatedCrossFade(
           duration: _animation,
           crossFadeState: widget.expanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-          firstChild:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
+          // The open section on a quiet ground: its rows are told from the
+          // sections above and below.
+          firstChild: Container(
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(AppRadii.large),
+            ),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
+          ),
           secondChild: const SizedBox(width: double.infinity),
         ),
       ],

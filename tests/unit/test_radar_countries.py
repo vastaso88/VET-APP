@@ -70,7 +70,6 @@ def test_registry_has_the_seven_countries_with_unique_codes_and_regions() -> Non
     assert len(region_codes) == len(set(region_codes))
     for country in RADAR_COUNTRIES:
         assert country.regions, country.code
-        assert country.nominatim_code == country.code.lower()
         assert country.language in DEFAULT_PLACE_NAMES
         # Region codes are ISO 3166-2 of their own country.
         assert all(code.startswith(f"{country.code}-") for code in country.region_codes)

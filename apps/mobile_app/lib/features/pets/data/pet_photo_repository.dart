@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/auth/current_user.dart';
 import '../../../shared/config/app_runtime_config_loader.dart';
+import '../../../shared/files/media_id.dart';
 import '../../billing/data/plan_access_refusal.dart';
 import '../domain/pet_video_rules.dart';
 import 'pet_photo_disk_cache.dart';
@@ -323,7 +324,7 @@ class PetPhotoRepository {
     final ownerId = CurrentUser.get()?.id;
     if (client == null || ownerId == null) return null;
 
-    final photoId = _newMediaId();
+    final photoId = newMediaId();
     final path = petPhotoStoragePath(ownerId: ownerId, petId: petId, photoId: photoId);
     final createdAt = DateTime.now().toUtc();
     await _store(
@@ -373,7 +374,7 @@ class PetPhotoRepository {
     final ownerId = CurrentUser.get()?.id;
     if (client == null || ownerId == null) return null;
 
-    final photoId = _newMediaId();
+    final photoId = newMediaId();
     final path = petPhotoStoragePath(
       ownerId: ownerId,
       petId: petId,
@@ -424,9 +425,6 @@ class PetPhotoRepository {
       // Best effort: see [loadThumbnail].
     }
   }
-
-  static String _newMediaId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32).toRadixString(16)}';
 
   /// Object first, row second - and if the row is refused (for instance the
   /// video columns have not been added to the live table yet) the object is
@@ -764,10 +762,10 @@ class PetPhotoRepository {
   }
 }
 
-/// Compresses [raw] and stores it as [petId]'s profile photo. Returns the
-/// storage path, or null when there's no backend or the upload fails — the
-/// pet still saves, and the photo stays in memory for this session.
-Future<String?> saveProfilePhoto({required String petId, required Uint8List raw}) async {
+/// Compresses [raw] and stores it as [petId]'s profile photo: its storage path,
+/// null without a backend (the photo stays in memory for this session) or when
+/// it `failed` - the pet still saves, and the owner must be told about the photo.
+Future<({String? path, bool failed})> saveProfilePhoto({required String petId, required Uint8List raw}) async {
   try {
     final takenAt = photoTakenAtFromExif(raw);
     final jpeg = await compute(compressPetPhoto, raw);
@@ -777,8 +775,8 @@ Future<String?> saveProfilePhoto({required String petId, required Uint8List raw}
       isProfile: true,
       takenAt: takenAt,
     );
-    return entry?.storagePath;
+    return (path: entry?.storagePath, failed: false);
   } catch (_) {
-    return null;
+    return (path: null, failed: true);
   }
 }

@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
+from typing import Protocol
 
 from pydantic import BaseModel
 
@@ -17,7 +18,6 @@ from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
 from packages.core.application.services.chat_orchestrator import (
-    ChatOrchestrator,
     ChatOrchestratorInput,
     ChatOrchestratorResult,
 )
@@ -72,6 +72,7 @@ from packages.core.domain.safety.harmful_requests import (
 )
 from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.errors.base import ConversationLimitError, ValidationError
+from packages.shared.user_clock import current_utc_offset_minutes
 
 logger = logging.getLogger(__name__)
 
@@ -153,10 +154,6 @@ def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
         elif not is_limit_refusal(message.content):
             kept.append(message)
     return kept
-
-
-def _aware(moment: datetime) -> datetime:
-    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
 
 def owner_names_for_anonymization(display_name: str | None, *, pet_name: str) -> list[str]:
@@ -276,11 +273,17 @@ def _last_activity(conversation: Conversation) -> datetime:
     return datetime.min.replace(tzinfo=UTC)
 
 
+class ChatAnswerer(Protocol):
+    """Whoever answers one turn: `ChatOrchestrator`, or `NewChatAnswerer` (NEW_CHAT_ENABLED)."""
+
+    def answer(self, data: ChatOrchestratorInput) -> ChatOrchestratorResult: ...
+
+
 class SendChatMessageService:
     def __init__(
         self,
         repository: ConversationRepository,
-        orchestrator: ChatOrchestrator,
+        orchestrator: ChatAnswerer,
         pet_profile_repository: PetProfileRepository,
         *,
         attachment_repository: ChatAttachmentRepository | None = None,
@@ -684,7 +687,9 @@ class SendChatMessageService:
             medical_record_consent = effective_decision(pet_profile.medical_record_consent)
             awaiting_medical_record_consent = False
 
-        today = datetime.now(UTC).date()
+        # The owner's own day: just after midnight in Italy the server's is still yesterday, and
+        # «oggi» or a therapy's last day would be wrong.
+        today = (datetime.now(UTC) + timedelta(minutes=current_utc_offset_minutes())).date()
         plan_limits = self._limits_for(data)
         body_condition, body_condition_as_of = self._body_condition_context(
             data.owner_id, pet_profile, today
@@ -749,7 +754,6 @@ class SendChatMessageService:
                 sonnet_monthly_limit=(plan_limits.monthly_sonnet_answers if plan_limits else None),
                 upgrade_plan=plan_limits.upgrade_to if plan_limits else None,
                 escalate_health=conversation.escalate_next_health,
-                awaiting_anamnesis=conversation.awaiting_anamnesis,
                 owner_names=owner_names_for_anonymization(
                     data.owner_display_name, pet_name=pet_profile.name
                 ),

@@ -43,6 +43,10 @@ security patch.
   exact bill is in the Anthropic Console (https://platform.claude.com/cost). Pure helpers in
   `lib/llm-usage-format.ts`.
 
+- Travel documentation map (Overview and `/data/travel`, `GET /admin/travel/documentation`):
+  the countries of «Stai partendo?» with official pages checked or still to open, national
+  laws gathered, travel cards. Repository files only, no user data. OpenStreetMap tiles.
+
 ## Authorization
 
 The backend reads:

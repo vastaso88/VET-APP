@@ -38,14 +38,14 @@ class BillingDemoStore extends ChangeNotifier {
     SubscriptionPlan(
       tier: PlanTier.plus,
       displayName: 'Plus',
-      monthlyPrice: 4.59,
-      yearlyPrice: 45.99,
+      monthlyPrice: 3.49,
+      yearlyPrice: 34.95,
     ),
     SubscriptionPlan(
       tier: PlanTier.pro,
       displayName: 'Pro',
-      monthlyPrice: 8.59,
-      yearlyPrice: 85.99,
+      monthlyPrice: 6.99,
+      yearlyPrice: 69.95,
       // "Più scelto" would claim a real popularity ranking we don't have
       // data for yet (no paying users exist). "Consigliato" makes the same
       // visual point without asserting an unverified fact — see legal
@@ -55,8 +55,8 @@ class BillingDemoStore extends ChangeNotifier {
     SubscriptionPlan(
       tier: PlanTier.ultra,
       displayName: 'Ultra',
-      monthlyPrice: 15.59,
-      yearlyPrice: 155.99,
+      monthlyPrice: 11.99,
+      yearlyPrice: 119.95,
     ),
   ];
 

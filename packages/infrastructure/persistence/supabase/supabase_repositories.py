@@ -17,7 +17,6 @@ from packages.core.application.ports.conversation_repository import Conversation
 from packages.core.application.ports.dog_walk_repository import DogWalkRepository
 from packages.core.application.ports.listing_report_repository import ListingReportRepository
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
-from packages.core.application.ports.local_activity_repository import LocalActivityRepository
 from packages.core.application.ports.marketplace_listing_repository import (
     MarketplaceListingRepository,
 )
@@ -46,7 +45,6 @@ from packages.core.domain.feedback.models import ChatResponseReport, ChatRespons
 from packages.core.domain.geo.bounding_box import GeoBox
 from packages.core.domain.geo.models import Coordinates, UserLocation
 from packages.core.domain.llm_usage.models import LlmUsageEvent, ModelDailyUsage
-from packages.core.domain.local_activity.models import LocalActivity
 from packages.core.domain.marketplace.models import (
     ListingCategory,
     ListingReport,
@@ -75,7 +73,11 @@ from packages.core.domain.radar_reports.models import (
 )
 from packages.core.domain.reminders.models import Reminder
 from packages.core.domain.subscription.models import Subscription
-from packages.infrastructure.persistence.supabase.missing_table import is_missing_function
+from packages.infrastructure.persistence.supabase.missing_table import (
+    is_missing_column,
+    is_missing_function,
+)
+from packages.shared.errors.base import ProviderError
 
 if TYPE_CHECKING:
     from supabase import Client
@@ -272,7 +274,17 @@ class SupabaseReminderRepository(ReminderRepository):
             # key takes the default, an explicit null is refused (a reminder created through
             # the API, which has no kind, would not save).
             payload.pop("kind", None)
-        self._client.table(self._table).upsert(payload).execute()
+        if payload.get("all_day") is None:
+            payload.pop("all_day", None)
+        try:
+            self._client.table(self._table).upsert(payload).execute()
+        except Exception as error:
+            # scripts/setup/reminder_all_day.sql not run yet: saved without the column. A
+            # reminder without a time is still told apart: it is at midnight in due_at.
+            if "all_day" not in payload or not is_missing_column(error):
+                raise
+            payload.pop("all_day")
+            self._client.table(self._table).upsert(payload).execute()
         return reminder
 
     def list_by_owner(self, owner_id: str) -> list[Reminder]:
@@ -1208,34 +1220,22 @@ class SupabaseChatAttachmentRepository(ChatAttachmentRepository):
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]
 
+    def storage_keys_in_use(self, storage_keys: list[str]) -> set[str]:
+        if not storage_keys:
+            return set()
+        response = (
+            self._client.table(self._table)
+            .select("storage_key", count="exact")  # type: ignore[arg-type]
+            .in_("storage_key", storage_keys)
+            .execute()
+        )
+        rows = cast(list[dict[str, Any]], response.data or [])
+        if response.count is None or response.count != len(rows):
+            raise ProviderError("the rows of the stored files came back incomplete")
+        return {str(row["storage_key"]) for row in rows}
+
     def delete(self, attachment_id: str) -> None:
         self._client.table(self._table).delete().eq("id", attachment_id).execute()
-
-
-def _activity_to_row(activity: LocalActivity) -> dict[str, Any]:
-    payload = _serialize_payload(activity.model_dump(mode="json", exclude={"location"}))
-    payload["latitude"] = activity.location.latitude
-    payload["longitude"] = activity.location.longitude
-    return payload
-
-
-def _row_to_activity(row: dict[str, Any]) -> LocalActivity:
-    location = Coordinates(latitude=row["latitude"], longitude=row["longitude"])
-    return LocalActivity.model_validate({**row, "location": location})
-
-
-class SupabaseLocalActivityRepository(LocalActivityRepository):
-    def __init__(self, client: Client) -> None:
-        self._client = client
-        self._table = "local_activities"
-
-    def save(self, activity: LocalActivity) -> LocalActivity:
-        self._client.table(self._table).upsert(_activity_to_row(activity)).execute()
-        return activity
-
-    def list_active(self) -> list[LocalActivity]:
-        response = self._client.table(self._table).select("*").eq("status", "active").execute()
-        return [_row_to_activity(cast(dict[str, Any], item)) for item in response.data or []]
 
 
 # The counter columns of chat_user_daily_usage a sum may read (never a name from outside).

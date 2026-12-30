@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminShell } from "../components/admin-shell";
-import { getAdminOverview } from "../lib/admin-api";
+import { TravelDocumentationPanel } from "../components/travel-documentation-panel";
+import { getAdminOverview, getTravelDocumentation } from "../lib/admin-api";
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("it-IT").format(value);
@@ -25,7 +26,7 @@ const speciesLabels: Record<string, string> = {
 };
 
 export default async function OverviewPage() {
-  const overview = await getAdminOverview();
+  const [overview, countries] = await Promise.all([getAdminOverview(), getTravelDocumentation()]);
   const metrics = [
     ["Account", formatNumber(overview.metrics.users), "Supabase Auth", "/users"],
     ["Pet", formatNumber(overview.metrics.pets), "Profili nel database", "/pets"],
@@ -95,6 +96,8 @@ export default async function OverviewPage() {
           </p>
         </section>
       )}
+
+      <TravelDocumentationPanel countries={countries} />
 
       <div className="two-column wide-left">
         <section className="panel">

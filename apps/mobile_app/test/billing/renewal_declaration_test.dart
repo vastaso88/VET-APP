@@ -280,7 +280,7 @@ void main() {
         'Fino a 2 animali',
         'Fino a 3 chat per animale',
         '60 domande a settimana · 150 al mese',
-        'Un dispositivo alla volta (telefono, tablet o computer)',
+        '1 dispositivo alla volta',
       ]);
     });
 

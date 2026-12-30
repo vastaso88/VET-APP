@@ -1,6 +1,9 @@
 """Comandi a mano del Cercafonti (stesse regole del giro notturno: tutto passa da `Fetcher`).
 
-  python -m scripts.sources.cli probe [--save] [--atto] <url> ...  legge e riassume (--atto: legge)
+  python -m scripts.sources.cli probe --scopo S [--save] [--atto] [--testo DIR] <url> ...
+      legge e riassume (--testo DIR: testo intero in DIR, fuori dal repository;
+      da cancellare a parere scritto)
+      (--scopo: robots | termini | fonte_verde | eventi | prodotti | fatti_b; --atto: legge)
   python -m scripts.sources.cli robots <host> [<host> ...] legge solo i robots.txt
   python -m scripts.sources.cli add <file.json>           aggiunge fonti (lista di schede)
   python -m scripts.sources.cli coverage                  fonti in uso per casella
@@ -28,10 +31,12 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from scripts.requests.turno import main_checkout
 from scripts.sources import (
     events_bridge,
     independence,
@@ -40,18 +45,52 @@ from scripts.sources import (
     product_notes,
     second_read,
 )
-from scripts.sources.fetcher import Blocked, CapReached, Fetcher
+from scripts.sources.fetcher import PURPOSES, Blocked, CapReached, Fetcher
 from scripts.sources.store import SourceError, Store, slug
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / ".local" / "cercafonti"
+DATA_ENV = "QUOKKA_CERCAFONTI_DIR"
 
 
-def probe(urls: list[str], save: bool, act: bool = False) -> None:
+def data_dir(root: Path = ROOT) -> Path:
+    """La cartella dati del Cercafonti: sempre quella del checkout principale, anche da una copia
+    di lavoro (`git worktree`), come il turno condiviso; `QUOKKA_CERCAFONTI_DIR` la sostituisce.
+
+    Così registro delle richieste, cache dei robots e host fermati restano uno solo.
+    """
+    if override := os.environ.get(DATA_ENV):
+        return Path(override)
+    return main_checkout(root) / ".local" / "cercafonti"
+
+
+DATA = data_dir()
+
+
+def text_dir_outside_repo(raw: str) -> Path:
+    """La cartella per il testo intero: mai dentro il repository (le copie non vanno pubblicate).
+
+    Vale per la copia principale e per ogni copia di lavoro: tutte hanno un `.git` alla radice.
+    """
+    folder = Path(raw).resolve()
+    if any((parent / ".git").exists() for parent in (folder, *folder.parents)):
+        raise SystemExit(f"probe: --testo deve stare fuori dal repository ({folder})")
+    return folder
+
+
+def probe(
+    urls: list[str],
+    save: bool,
+    act: bool = False,
+    *,
+    purpose: str,
+    text_dir: Path | None = None,
+) -> None:
     fetcher = Fetcher(DATA)
     for url in urls:
         try:
-            page = fetcher.get(url)
+            # A hand-run turn names its hosts: a redirect to another host stops before any
+            # request to it (Normativa, 24 Dec: a terms page moved to an unnamed host).
+            page = fetcher.get(url, same_host=True, purpose=purpose)
         except (Blocked, CapReached) as err:
             print(
                 json.dumps({"url": url, "esito": "fermato", "motivo": str(err)}, ensure_ascii=False)
@@ -72,6 +111,11 @@ def probe(urls: list[str], save: bool, act: bool = False) -> None:
             "regola": verdict.motivo,
             "anteprima": page.text[:240].replace("\n", " "),
         }
+        if text_dir is not None and page.text:
+            text_dir.mkdir(parents=True, exist_ok=True)
+            target = text_dir / f"{slug(page.url[8:], 120)}.txt"
+            target.write_text(page.text, "utf-8")
+            out["testo"] = str(target)
         print(json.dumps(out, ensure_ascii=False))
         if save and page.status == 200 and verdict.classe in licenses.USABLE and page.text:
             folder = DATA / "pagine"
@@ -173,7 +217,13 @@ def main(argv: list[str]) -> None:
     cmd, rest = argv[1], argv[2:]
     if cmd == "probe":
         save = "--save" in rest
-        probe([r for r in rest if not r.startswith("--")], save, act="--atto" in rest)
+        scope = _opt(rest, "--scopo")
+        if not scope:
+            raise SystemExit("probe: serve --scopo (" + " | ".join(PURPOSES) + ")")
+        raw_dir = _opt(rest, "--testo")
+        text_dir = text_dir_outside_repo(raw_dir) if raw_dir else None
+        urls = [r for r in rest if not r.startswith("--") and r not in (scope, raw_dir)]
+        probe(urls, save, act="--atto" in rest, purpose=scope, text_dir=text_dir)
     elif cmd == "robots":
         robots(rest)
     elif cmd == "add":
@@ -196,7 +246,7 @@ def main(argv: list[str]) -> None:
     ):  # nota-prodotto <schede.json>: note per la chat, prodotti non farmaci
         fetcher = Fetcher(DATA, max_requests=_max_requests())
         hosts = product_notes.load_hosts(DATA / "host_prodotti.json")
-        out_dir = ROOT / ".local" / "consegne" / "note_prodotti"
+        out_dir = DATA.parent / "consegne" / "note_prodotti"
         for spec in json.loads(Path(rest[0]).read_text("utf-8")):
             try:
                 outcome, _ = product_notes.make_note(fetcher, spec, hosts, out_dir)
@@ -227,7 +277,10 @@ def main(argv: list[str]) -> None:
             print(text[: int(_opt(rest, "--max") or 6000)])
     elif cmd == "eventi-valida":  # eventi-valida <file curato.json>: campi ammessi e collegamento
         events = json.loads(Path(rest[0]).read_text("utf-8"))["events"]
-        report = events_bridge.validate_events(events, events_bridge.load_hosts(DATA))
+        hosts = events_bridge.load_hosts(DATA)
+        report = events_bridge.validate_events(events, hosts, today=date.today())
+        for host in events_bridge.unregistered_bridge_hosts(hosts):
+            print(f"ATTENZIONE {host}: host del ponte assente da EVENTS_BRIDGE_HOSTS (rules.py)")
         for slug, problems in report.items():
             print(slug, "OK" if not problems else "; ".join(problems))
     elif cmd == "eventi-ritirati":  # host da cui togliere gli eventi entro 24 ore

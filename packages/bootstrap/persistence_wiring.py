@@ -9,8 +9,7 @@ from packages.core.application.ports.chat_response_report_repository import (
 from packages.core.application.ports.clinical_event_repository import ClinicalEventRepository
 from packages.core.application.ports.conversation_repository import ConversationRepository
 from packages.core.application.ports.dog_walk_repository import DogWalkRepository
-from packages.core.application.ports.local_activity_repository import LocalActivityRepository
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.message_key_repository import MessageKeyRepository
 from packages.core.application.ports.owner_contact_lookup import OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
@@ -29,7 +28,6 @@ from packages.infrastructure.persistence.in_memory_repositories import (
     InMemoryClinicalEventRepository,
     InMemoryConversationRepository,
     InMemoryDogWalkRepository,
-    InMemoryLocalActivityRepository,
     InMemoryMessageKeyRepository,
     InMemoryOwnerContactLookup,
     InMemoryPetConditionRepository,
@@ -284,7 +282,7 @@ class PersistenceWiring(ContainerState):
                 raise
         return InMemoryMessageKeyRepository()
 
-    def _build_media_storage(self) -> MediaStorage:
+    def _build_media_storage(self) -> ListableMediaStorage:
         if self.settings.persistence_backend == "supabase":
             try:
                 from packages.infrastructure.persistence.supabase.client import (
@@ -302,20 +300,3 @@ class PersistenceWiring(ContainerState):
                     return LocalFileStorage(self.settings)
                 raise
         return LocalFileStorage(self.settings)
-
-    def _build_local_activity_repository(self) -> LocalActivityRepository:
-        if self.settings.persistence_backend == "supabase":
-            try:
-                from packages.infrastructure.persistence.supabase.client import (
-                    build_supabase_client,
-                )
-                from packages.infrastructure.persistence.supabase.supabase_repositories import (
-                    SupabaseLocalActivityRepository,
-                )
-
-                return SupabaseLocalActivityRepository(build_supabase_client(self.settings))
-            except ModuleNotFoundError:
-                if self.settings.environment != "production":
-                    return InMemoryLocalActivityRepository()
-                raise
-        return InMemoryLocalActivityRepository()

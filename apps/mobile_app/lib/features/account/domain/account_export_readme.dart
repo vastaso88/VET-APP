@@ -122,6 +122,30 @@ final _isoDate = RegExp(r'^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|
 
 const _imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp'};
 
+/// A reminder as its owner reads it. `due_at` and `recurrence_end_date` are
+/// wall-clock times stored as if in UTC: shown as written, never moved to the
+/// phone's zone. «Due» is said once: the day alone when the reminder has no time
+/// (all day), the day and the time otherwise.
+Map<String, dynamic> _readableReminder(Map<String, dynamic> row) {
+  final readable = {...row}..remove('all_day');
+  String? wallClock(Object? value) =>
+      value is String ? value.replaceFirst(RegExp(r'(Z|[+-]\d{2}(:?\d{2})?)$'), '') : null;
+
+  final dueAt = wallClock(row['due_at']);
+  if (dueAt != null && dueAt.length > 10) {
+    final day = dueAt.substring(0, 10);
+    // Midnight says it for a reminder saved before `all_day`; an older app may
+    // have given a time to one that still says all day.
+    final midnight = dueAt.startsWith('00:00', 11);
+    readable
+      ..remove('due_at')
+      ..['due_date'] = midnight && row['all_day'] != false ? day : dueAt;
+  }
+  final end = wallClock(row['recurrence_end_date']);
+  if (end != null && end.length > 10) readable['recurrence_end_date'] = end.substring(0, 10);
+  return readable;
+}
+
 String _humanize(String column) {
   final text = column.replaceAll('_', ' ').trim();
   if (text.isEmpty) return column;
@@ -229,7 +253,7 @@ String renderExportReadme({
   final events = take('clinical_events');
   final conditions = take('pet_conditions');
   final weights = take('pet_weight_measurements');
-  final reminders = take('reminders');
+  final reminders = take('reminders').map(_readableReminder).toList();
   final walks = take('dog_walks');
   final photos = take('pet_photos');
   final petIds = {for (final pet in pets) '${pet['id']}'};

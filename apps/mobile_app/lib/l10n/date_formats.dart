@@ -98,9 +98,26 @@ String appDecimalSeparator() => NumberFormat.decimalPattern(appIntlLocale).symbo
 /// "Mercoledì 9 dicembre", "Wednesday 9 December", "Mittwoch, 9. Dezember":
 /// weekday, day and month in the order and form of the app language (intl's
 /// own skeleton, not a pattern written by hand), first letter capitalised.
-String formatAppWeekdayDayMonth(DateTime date) {
+/// "19 dicembre", "December 19", "19. Dezember".
+String formatAppDayMonth(DateTime date) {
   appDateFormat('d'); // Loads the locale's data when nothing did yet.
-  final text = DateFormat.MMMMEEEEd(appIntlLocale).format(date);
+  return DateFormat.MMMMd(appIntlLocale).format(date);
+}
+
+/// "dom 28 feb", "Sun, Feb 28", "So., 28. Feb."; with the year when [withYear].
+String formatAppShortDay(DateTime date, {bool withYear = false}) {
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  return (withYear ? DateFormat.yMMMEd(appIntlLocale) : DateFormat.MMMEd(appIntlLocale))
+      .format(date);
+}
+
+/// With the year too when [withYear].
+String formatAppWeekdayDayMonth(DateTime date, {bool withYear = false}) {
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  final format = withYear
+      ? DateFormat.yMMMMEEEEd(appIntlLocale)
+      : DateFormat.MMMMEEEEd(appIntlLocale);
+  final text = format.format(date);
   if (text.isEmpty) return text;
   return text[0].toUpperCase() + text.substring(1);
 }

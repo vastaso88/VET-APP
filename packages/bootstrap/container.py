@@ -22,7 +22,7 @@ from packages.core.application.ports.event_submission_repository import (
     EventSubmissionRepository,
 )
 from packages.core.application.ports.llm_client import LLMClient
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.owner_limits import OwnerLimitsLookup
 from packages.core.application.ports.radar_places_source import RadarPlacesSource
 from packages.core.application.ports.store_billing import (
@@ -70,6 +70,7 @@ from packages.core.application.services.medical_record_context_retriever import 
     MedicalRecordContextRetriever,
 )
 from packages.core.application.services.message_claims import MessageClaims
+from packages.core.application.services.new_chat_answerer import NewChatAnswerer
 from packages.core.application.services.plan_access_sync import PlanAccessSync
 from packages.core.application.services.register_device import RegisterDeviceService
 from packages.core.application.services.reminder_context_retriever import (
@@ -85,13 +86,17 @@ from packages.core.application.services.resolve_chat_response_report import (
 from packages.core.application.services.retention_dry_run import RetentionDryRunService
 from packages.core.application.services.safety_gate import SafetyGate
 from packages.core.application.services.select_plan import SelectPlanService
-from packages.core.application.services.send_chat_message import SendChatMessageService
+from packages.core.application.services.send_chat_message import (
+    ChatAnswerer,
+    SendChatMessageService,
+)
 from packages.core.application.services.set_account_consent import SetAccountConsentService
 from packages.core.application.services.set_medical_record_consent import (
     SetMedicalRecordConsentService,
 )
 from packages.core.application.services.situation_model_builder import SituationModelBuilder
 from packages.core.application.services.store_billing import StoreBillingService
+from packages.core.application.services.sweep_media_storage import SweepMediaStorageService
 from packages.core.application.services.update_pet_profile import UpdatePetProfileService
 from packages.core.application.services.upload_chat_attachment import UploadChatAttachmentService
 from packages.core.application.services.urgency_classifier import UrgencyClassifier
@@ -104,6 +109,7 @@ from packages.core.domain.subscription.limits import (
 from packages.core.domain.subscription.store import ProductCatalog, Store
 from packages.infrastructure.documents.pypdf_reader import PypdfReader
 from packages.infrastructure.geocoding.nominatim_geocoder import NominatimGeocoder
+from packages.infrastructure.llm.providers.quokka_chat_engine import QuokkaChatEngine
 from packages.infrastructure.persistence.in_memory_store_billing import (
     InMemoryStoreEntitlementRepository,
 )
@@ -201,11 +207,10 @@ class ApplicationContainer(
         self.marketplace_messaging_repository = self._build_marketplace_messaging_repository()
         self.listing_review_repository = self._build_listing_review_repository()
         self.listing_photo_vault = self._build_listing_photo_vault()
-        self.local_activity_repository = self._build_local_activity_repository()
         self.chat_response_report_repository = self._build_chat_response_report_repository()
         self.chat_attachment_repository = self._build_chat_attachment_repository()
         self.chat_message_key_repository = self._build_chat_message_key_repository()
-        self.media_storage: MediaStorage = self._build_media_storage()
+        self.media_storage: ListableMediaStorage = self._build_media_storage()
         self.image_analyzer = self._build_image_analyzer()
         self.chat_orchestrator = ChatOrchestrator(
             self.llm_client,
@@ -214,16 +219,7 @@ class ApplicationContainer(
             safety_gate=SafetyGate(),
             situation_model_builder=SituationModelBuilder(self.llm_client),
             interview_planner=InterviewPlanner(self.llm_client),
-            medical_record_context_retriever=MedicalRecordContextRetriever(
-                self.clinical_event_repository,
-                attachment_repository=self.chat_attachment_repository,
-                condition_repository=self.pet_condition_repository,
-                # A record file saved without consent is read when the chat consults the
-                # record with consent (2/12/2026).
-                pending_reader=lambda attachment, names: (
-                    self.upload_chat_attachment_service().read_deferred(attachment, names)
-                ),
-            ),
+            medical_record_context_retriever=self._medical_record_context_retriever(),
             consent_interpreter=ConsentInterpreter(self.llm_client),
             enable_interview_loop=settings.enable_interview_loop,
             answer_v2=settings.chat_answer_v2,
@@ -264,6 +260,7 @@ class ApplicationContainer(
             history_recent_messages=settings.llm_history_recent_messages,
             history_message_chars=settings.llm_history_message_chars,
         )
+        self.chat_answerer = self._build_chat_answerer()
 
     def create_pet_profile_service(self) -> CreatePetProfileService:
         return CreatePetProfileService(
@@ -457,10 +454,42 @@ class ApplicationContainer(
             pets=self.pet_profile_repository,
         )
 
+    def _medical_record_context_retriever(self) -> MedicalRecordContextRetriever:
+        return MedicalRecordContextRetriever(
+            self.clinical_event_repository,
+            attachment_repository=self.chat_attachment_repository,
+            condition_repository=self.pet_condition_repository,
+            # A record file saved without consent is read when the chat consults the
+            # record with consent (2/12/2026).
+            pending_reader=lambda attachment, names: (
+                self.upload_chat_attachment_service().read_deferred(attachment, names)
+            ),
+        )
+
+    def _build_chat_answerer(self) -> ChatAnswerer:
+        """The chat of today, or the new one (NEW_CHAT_ENABLED, docs/features/new_chat.md)."""
+        if not self.settings.new_chat_enabled:
+            return self.chat_orchestrator
+        engine = QuokkaChatEngine(
+            api_key=self.settings.anthropic_api_key,
+            inference_geo=self.settings.anthropic_inference_geo,
+        )
+        engine.warm_up()
+        return NewChatAnswerer(
+            engine,
+            pets=self.pet_profile_repository,
+            records=self._medical_record_context_retriever(),
+            reminders=self.reminder_repository,
+            weighings=self.weight_measurement_repository,
+            locations=self.user_location_repository,
+            budget=self.llm_budget,
+            usage=self.llm_usage_repository,
+        )
+
     def send_chat_message_service(self) -> SendChatMessageService:
         return SendChatMessageService(
             self.conversation_repository,
-            self.chat_orchestrator,
+            self.chat_answerer,
             self.pet_profile_repository,
             attachment_repository=self.chat_attachment_repository,
             reminder_context_retriever=ReminderContextRetriever(self.reminder_repository),
@@ -490,6 +519,14 @@ class ApplicationContainer(
                 retention_months=self.settings.chat_conversation_retention_months,
                 orphan_days=self.settings.chat_orphan_attachment_retention_days,
             ),
+        )
+
+    def sweep_media_storage_service(self) -> SweepMediaStorageService:
+        return SweepMediaStorageService(
+            self.media_storage,
+            self.chat_attachment_repository,
+            enabled=self.settings.media_storage_sweep_enabled,
+            references=(self.clinical_event_repository, self.pet_condition_repository),
         )
 
     def list_conversations_service(self) -> ListConversationsService:

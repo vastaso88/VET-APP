@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
 
-/// The round commands of a page's header (back, gallery, edit): outline only.
+/// The round commands of a page's header (back, gallery, edit): a quiet disc on the sky.
 /// The full petrol is left to the one action the page is there for.
 class OutlineIconButton extends StatelessWidget {
   const OutlineIconButton({
@@ -29,7 +29,7 @@ class OutlineIconButton extends StatelessWidget {
   static ButtonStyle get look => IconButton.styleFrom(
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceElevated,
-        side: BorderSide(color: AppColors.borderStrong),
+        side: BorderSide.none,
         // 40 px visible, 48 px to touch.
         tapTargetSize: MaterialTapTargetSize.padded,
       );

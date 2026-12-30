@@ -128,6 +128,3 @@ Future<void> checkAgeAfterSignIn(BuildContext context) async {
     await askForBirthDate(context, reason: context.l10n.ageReasonSignIn);
   }
 }
-
-/// Used by tests and by the sign-out handler: leaves nothing of the account.
-Future<void> forgetAge() => AgeStore.instance.reset();

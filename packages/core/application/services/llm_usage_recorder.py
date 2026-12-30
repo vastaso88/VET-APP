@@ -114,27 +114,32 @@ class InstrumentedLLMClient(LLMClient):
             )
 
     def _record(self, event: LlmUsageEvent) -> None:
-        # Counts and names only: never the prompt or the reply.
-        logger.info(
-            "llm_usage %s",
-            json.dumps(
-                {
-                    "model": event.model,
-                    "class": event.model_class,
-                    "purpose": event.purpose,
-                    "prompt_tokens": event.prompt_tokens,
-                    "completion_tokens": event.completion_tokens,
-                    "cached_prompt_tokens": event.cached_prompt_tokens,
-                    "cache_write_tokens": event.cache_write_tokens,
-                    "total_tokens": event.total_tokens,
-                    "duration_ms": event.duration_ms,
-                    "outcome": event.outcome,
-                }
-            ),
-        )
-        if self._repository is None:
-            return
-        try:
-            self._repository.record(event)
-        except Exception:  # noqa: BLE001 - see module docstring
-            logger.exception("llm_usage: could not store the usage row")
+        store_usage_event(self._repository, event)
+
+
+def store_usage_event(repository: LlmUsageRepository | None, event: LlmUsageEvent) -> None:
+    """The log line and the ledger row of one model call, for whoever makes calls outside
+    `LLMClient` as well (the new chat). Counts and names only: never the prompt or the reply."""
+    logger.info(
+        "llm_usage %s",
+        json.dumps(
+            {
+                "model": event.model,
+                "class": event.model_class,
+                "purpose": event.purpose,
+                "prompt_tokens": event.prompt_tokens,
+                "completion_tokens": event.completion_tokens,
+                "cached_prompt_tokens": event.cached_prompt_tokens,
+                "cache_write_tokens": event.cache_write_tokens,
+                "total_tokens": event.total_tokens,
+                "duration_ms": event.duration_ms,
+                "outcome": event.outcome,
+            }
+        ),
+    )
+    if repository is None:
+        return
+    try:
+        repository.record(event)
+    except Exception:  # noqa: BLE001 - see module docstring
+        logger.exception("llm_usage: could not store the usage row")

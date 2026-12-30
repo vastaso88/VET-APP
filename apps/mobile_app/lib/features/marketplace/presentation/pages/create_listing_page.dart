@@ -8,6 +8,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/device_location_service.dart';
@@ -25,8 +26,11 @@ import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/listing_content_dialog.dart';
 import '../widgets/listing_photo.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/reveal_error.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 
 /// Where the listing's (approximated) position comes from.
 enum _LocationChoice { keep, current, home }
@@ -68,8 +72,10 @@ class CreateListingPage extends StatefulWidget {
   State<CreateListingPage> createState() => _CreateListingPageState();
 }
 
-class _CreateListingPageState extends State<CreateListingPage> {
+class _CreateListingPageState extends State<CreateListingPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
+  final _locationKey = GlobalKey();
+  final _submitErrorKey = GlobalKey();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
@@ -103,6 +109,18 @@ class _CreateListingPageState extends State<CreateListingPage> {
 
   bool get _isEditing => widget.existing != null;
 
+  late final Object _atStart;
+
+  /// What the owner writes or picks (the zone fills in by itself).
+  Object get _written => (
+        _titleController.text.trim(),
+        _descriptionController.text.trim(),
+        _priceController.text.trim(),
+        (_category, _condition, _isGift),
+        _species.map((species) => species.name).join(','),
+        _photos.map(identityHashCode).join(','),
+      );
+
   @override
   void initState() {
     super.initState();
@@ -120,6 +138,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
       _species.addAll(existing.species);
       _photos.addAll(existing.photoUrls.map(_DraftPhoto.existing));
     }
+    _atStart = _written;
     _initLocation();
   }
 
@@ -283,11 +302,25 @@ class _CreateListingPageState extends State<CreateListingPage> {
   String? _contactDetailsError(String? value) =>
       containsContactDetails(value) ? context.l10n.marketplaceNoContactsMessage : null;
 
+  /// Set at the first tap, before any wait: two quick taps published two ads.
+  bool _publishing = false;
+
   Future<void> _submit() async {
+    if (_publishing) return;
+    _publishing = true;
+    try {
+      await _publish();
+    } finally {
+      _publishing = false;
+    }
+  }
+
+  Future<void> _publish() async {
     setState(() => _submitError = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) return;
     if (!_privateSeller) {
       setState(() => _submitError = context.l10n.marketplacePrivateSellerRequired);
+      revealAfterFrame(() => _submitErrorKey.currentContext);
       return;
     }
 
@@ -296,7 +329,9 @@ class _CreateListingPageState extends State<CreateListingPage> {
         await _selectLocation(_locationChoice!);
       }
       if (_approxLocation == null) {
+        if (!mounted) return;
         setState(() => _locationError ??= context.l10n.marketplaceZoneWait);
+        revealAfterFrame(() => _locationKey.currentContext);
         return;
       }
     }
@@ -422,12 +457,12 @@ class _CreateListingPageState extends State<CreateListingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
         title: _isEditing ? context.l10n.marketplaceEditListing : context.l10n.marketplaceNewListing,
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -546,7 +581,6 @@ class _CreateListingPageState extends State<CreateListingPage> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(context.l10n.marketplacePriceGift),
-                  subtitle: Text(context.l10n.marketplaceGiftSubtitle),
                   value: _isGift,
                   onChanged: (value) => setState(() => _isGift = value),
                 ),
@@ -567,6 +601,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 _LocationSection(
+                  key: _locationKey,
                   choice: _locationChoice,
                   isEditing: _isEditing,
                   hasHome: _homeLocation != null,
@@ -579,7 +614,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
                 ),
                 if (_submitError != null) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  Text(_submitError!,
+                  Text(_submitError!, key: _submitErrorKey,
                       style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
                 ],
                 const SizedBox(height: AppSpacing.xl),
@@ -618,6 +653,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
         ),
       ),
     );
+    return UnsavedGuard(isDirty: () => _written != _atStart, child: page);
   }
 }
 
@@ -720,6 +756,7 @@ class _PhotosSection extends StatelessWidget {
 
 class _LocationSection extends StatelessWidget {
   const _LocationSection({
+    super.key,
     required this.choice,
     required this.isEditing,
     required this.hasHome,

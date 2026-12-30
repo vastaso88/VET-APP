@@ -7,17 +7,19 @@ Informal «tú», as in the app; the emergency notice is the app's `emergencyNot
 
 LANG = "es"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"
+_MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 
 # «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
 # contatti approved (the legal pages wait for Normativa).
 REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
-LEGAL_RELEASED: dict[str, str] = {}
+LEGAL_RELEASED: dict[str, str] = {"privacy": "5b9924bf25e9"}
 
 UI = {
     "skip": "Ir al contenido",
     "nav_label": "Páginas del sitio",
     "toc_label": "Índice de la página",
     "lang_label": "Idioma",
+    "italian_text_link": "Leer el texto italiano",
     "draft_banner": (
         "<strong>BORRADOR.</strong> Este texto aún no es definitivo y no lo ha revisado un "
         "abogado. Los datos entre corchetes, resaltados, aún están por completar."
@@ -63,29 +65,75 @@ PAGES = [
         "wide": True,
         "title": "Quokka",
         "description": "Quokka te ayuda a entender a tu animal: por qué hace lo que hace, cómo manejarlo cada día, tus obligaciones y cuándo necesita al veterinario.",
-        "body": """<section class="hero on-brand" aria-labelledby="titolo">
+        "body": """<section class="hero" aria-labelledby="titolo">
 <div class="wrap-wide">
-<img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
-<div>
-<h1 id="titolo">Quokka</h1>
-<p class="lead">Quokka te ayuda a entender a tu animal: por qué hace lo que hace, cómo manejarlo cada día, cuáles son tus obligaciones y cuándo necesita al veterinario. Respuestas en palabras sencillas, pensadas para la especie de tu animal.</p>
+<div class="hero-text">
+<h1 id="titolo">Entender a tu animal, cada día</h1>
+<p class="lead">Quokka te ayuda a entender por qué hace lo que hace, cómo manejarlo cada día, cuáles son tus obligaciones y cuándo necesita al veterinario. En palabras sencillas, para la especie de tu animal.</p>
 <!--PLAY-->
 </div>
+<div class="hero-art">
+<img class="island" src="/assets/isola.svg" alt="" width="640" height="420">
+<img class="phone" src="/assets/app/es/home.webp" alt="La página de inicio de Quokka: las tareas de hoy de tres animales, con la próxima destacada." width="780" height="1688">
 </div>
+</div>
+<div class="sea"><!--WAVE lagoon 2--></div>
+<!--WAVE coral-->
 </section>
 
-<section class="band" aria-labelledby="cosa-trovi">
+<section class="strip coral" aria-labelledby="chat">
 <div class="wrap-wide">
-<h2 id="cosa-trovi">Qué encuentras en la aplicación</h2>
-<ul class="grid three">
-<li class="tile"><h3>Un chat para tus preguntas</h3><p>Respuestas en palabras sencillas, pensadas para la especie de tu animal. El chat usa una inteligencia artificial: no es veterinario y puede equivocarse.</p></li>
-<li class="tile"><h3>Las fichas de tus animales</h3><p>Informes, vacunas y peso en un solo lugar, con la evolución del peso en el tiempo.</p></li>
-<li class="tile"><h3>Recordatorios</h3><p>Medicamentos, vacunas, revisiones y cumpleaños: la aplicación te los recuerda con una notificación.</p></li>
-<li class="tile"><h3>Paseos con el perro</h3><p>Registra las salidas, con el recorrido y la duración.</p></li>
-<li class="tile"><h3>Servicios, noticias y eventos</h3><p>Los servicios para animales de tu zona en un mapa, las noticias del mundo animal y los eventos.</p></li>
-<li class="tile"><h3>Mercadillo de segunda mano</h3><p>Objetos usados para animales, entre particulares. Nunca animales en venta.</p></li>
+<div>
+<h2 id="chat">¿Tienes una duda? Pregunta</h2>
+<p>Un chat para tus preguntas, con respuestas en palabras sencillas pensadas para la especie de tu animal.</p>
+<p class="small">El chat usa una inteligencia artificial: no es veterinario y puede equivocarse.</p>
+</div>
+<ul class="bubbles" aria-label="Ejemplos de preguntas">
+<li>¿Por qué mi gato araña el sofá?</li>
+<li>¿Puede venir mi perro al restaurante?</li>
+<li>¿Cuánto espacio necesita un hámster?</li>
 </ul>
 </div>
+<!--WAVE lagoon 2-->
+</section>
+
+<section class="strip lagoon flip" aria-labelledby="animali">
+<div class="wrap-wide">
+<div>
+<h2 id="animali">Todos tus animales, en un solo lugar</h2>
+<p>Informes, vacunas, fotos y peso de cada uno, con la evolución del peso en el tiempo.</p>
+</div>
+<img class="phone" src="/assets/app/es/animali.webp" alt="La lista de los animales: Luna, una gata, Dante, un perro, y Kiwi, un loro." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE sunny-->
+</section>
+
+<section class="strip sunny" aria-labelledby="promemoria">
+<div class="wrap-wide">
+<div>
+<h2 id="promemoria">Te recuerda lo que hay que hacer</h2>
+<p>Medicamentos, vacunas, revisiones y cumpleaños: la aplicación te los recuerda con una notificación. El calendario los muestra todos juntos, animal por animal.</p>
+</div>
+<img class="phone" src="/assets/app/es/calendario.webp" alt="El calendario del mes, con las marcas de las tareas de cada animal." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE leaf 2-->
+</section>
+
+<section class="strip leaf flip" aria-labelledby="fuori">
+<div class="wrap-wide">
+<div>
+<h2 id="fuori">También fuera de casa</h2>
+<ul class="ticks">
+<li><strong>Cerca de mí</strong>: los servicios para animales de tu zona en un mapa.</li>
+<li><strong>Paseos</strong>: las salidas con el perro, con recorrido y duración.</li>
+<li><strong>Noticias y eventos</strong> del mundo animal.</li>
+<li><strong>¿Te vas de viaje?</strong> Una lista de cosas que comprobar antes del viaje.</li>
+<li><strong>Mercadillo</strong>: objetos usados para animales, entre particulares. Nunca animales en venta.</li>
+</ul>
+</div>
+<img class="phone" src="/assets/app/es/attivita.webp" alt="La página Actividades: Calendario, Cerca de mí, Eventos, Noticias, Galería, Mercadillo de segunda mano y ¿Te vas de viaje?" width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE paper-->
 </section>
 
 <section class="band" aria-labelledby="per-chi">
@@ -123,8 +171,12 @@ PAGES = [
     {
         "slug": "privacy",
         "legal": True,
+        "md": "docs/compliance/sito/es/02_informativa_es.md",
+        "subs": {"[EMAIL_SICUREZZA]": _MAIL},
+        "toc": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. En caso de diferencias, prevalece el texto italiano, salvo que la ley de tu país te dé una protección mayor. Si encuentras una diferencia, escríbenos.",
+        "translation_link": True,
         "card": "Qué datos tratamos, por qué y cuáles son tus derechos.",
         "nav": "Privacidad",
         "footer": "docs",
@@ -135,7 +187,8 @@ PAGES = [
         "slug": "termini",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción de cortesía del texto italiano. En caso de diferencias prevalece el texto italiano, salvo que la ley de tu país te ofrezca una protección mayor. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
+        "translation_note": "Traducción del texto italiano del [DATA]. En caso de diferencias, prevalece el texto italiano, salvo que la ley de tu país te dé una protección mayor. Si encuentras una diferencia, escríbenos.",
+        "translation_link": True,
         "card": "Las reglas para usar Quokka.",
         "footer": "docs",
         "title": "Condiciones de uso",
@@ -145,7 +198,7 @@ PAGES = [
         "slug": "cancellazione-account",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras una diferencia, escríbenos.",
         "card": "Cómo eliminar la cuenta y tus datos, con o sin la aplicación.",
         "footer": "docs",
         "title": "Eliminación de la cuenta",
@@ -155,7 +208,7 @@ PAGES = [
         "slug": "avviso-ia",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras una diferencia, escríbenos.",
         "card": "El chat usa una inteligencia artificial: no es veterinario.",
         "footer": "docs",
         "footer_label": "Avisos: inteligencia artificial y veterinario",
@@ -203,7 +256,7 @@ PAGES = [
 </ul>
 
 <h2 id="verifica">Cómo lo hemos verificado</h2>
-<p>La última verificación es del 21 de diciembre de 2026, en todas las páginas, con una pantalla ancha y con la de un teléfono (hasta 320 píxeles de ancho): un control automático (contraste, idioma, títulos, textos alternativos, nombres de los enlaces, tamaño de los controles, adaptación a la pantalla, contorno del elemento activo, tablas) y una prueba solo con el teclado desde el principio hasta el final de la página más larga, la política de privacidad. No ha encontrado problemas.</p>
+<p>La última verificación es del 29 de diciembre de 2026, en todas las páginas, con una pantalla ancha y con la de un teléfono (hasta 320 píxeles de ancho): un control automático (contraste, idioma, títulos, textos alternativos, nombres de los enlaces, tamaño de los controles, adaptación a la pantalla, contorno del elemento activo, tablas) y una prueba solo con el teclado desde el principio hasta el final de la página más larga, la política de privacidad. No ha encontrado problemas.</p>
 <p>Límites conocidos: en una pantalla estrecha, las tablas anchas se desplazan hacia los lados. Aún no hemos probado el sitio con un lector de pantalla.</p>
 <p><strong>Qué es esta declaración.</strong> La publicamos por transparencia. No tenemos una certificación ni la verificación de un experto externo: las pruebas descritas arriba son nuestras. Si la respuesta a tu comunicación no te satisface, escríbenos de nuevo explicando qué no funciona: buscaremos otra solución.</p>
 
@@ -219,7 +272,6 @@ PAGES = [
         "title": "Contacto y datos de la sociedad",
         "description": "Cómo contactar con Quokka y los datos de la sociedad que la gestiona.",
         "body": f"""<h1>Contacto y datos de la sociedad</h1>
-<p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
 <h2 id="scrivici">Escríbenos</h2>
 <p>Para preguntas sobre la aplicación, tu cuenta o tus datos escribe a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. No nos envíes contraseñas ni documentos sobre tu salud o la de otras personas.</p>
 <p><strong>Denuncias y punto de contacto.</strong> Para denunciar un contenido ilícito del mercadillo de segunda mano, o para hablar de una decisión sobre tu cuenta o tus anuncios, escribe a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. La misma dirección es el punto de contacto para las autoridades y los usuarios en el sentido de los artículos 11 y 12 del Reglamento (UE) 2022/2065 (Reglamento de Servicios Digitales). Puedes escribir en italiano o en inglés.</p>

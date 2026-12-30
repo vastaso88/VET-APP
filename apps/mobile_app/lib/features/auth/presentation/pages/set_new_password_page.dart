@@ -6,7 +6,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../billing/data/subscription_gate.dart';
+import '../../../../app/splash/splash_page.dart';
 import '../../data/auth_repository_factory.dart';
 import '../../domain/auth_error_messages.dart';
 import '../widgets/auth_widgets.dart';
@@ -63,16 +63,12 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
 
     if (!mounted) return;
     result.fold(
-      onSuccess: (_) async {
+      onSuccess: (_) {
         AppRouter.passwordRecoveryPending = false;
         if (_authRepository.currentContext.isSignedIn) {
-          final destination =
-              await const SubscriptionGate().resolveDestination(afterSignIn: true);
-          if (!mounted) return;
-          Navigator.of(context).pushNamedAndRemoveUntil(destination, (route) => false);
+          SplashPage.openAfterSignIn(context);
           return;
         }
-        if (!mounted) return;
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => const LoginPage()),
         );
@@ -93,7 +89,6 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
       title: context.l10n.authSetPasswordTitle,
-      subtitle: context.l10n.authSetPasswordSubtitle,
       child: Form(
         key: _formKey,
         child: Column(
@@ -118,7 +113,6 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
             AuthInputField(
               controller: _confirmController,
               label: context.l10n.authConfirmPasswordLabel,
-              hintText: context.l10n.authConfirmPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (value) {

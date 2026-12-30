@@ -15,6 +15,7 @@ const sections = [
   { href: "/pricing", label: "Pricing" },
   { href: "/users/support-erasure", label: "Cancellazione su richiesta" },
   { href: "/data/scientific", label: "Scientific data" },
+  { href: "/data/travel", label: "Viaggi: documenti" },
   { href: "/jobs", label: "Ingestion jobs" },
 ];
 

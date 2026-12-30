@@ -191,12 +191,12 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
 # Indicative Italian list prices (docs/marketing/03_prezzi_per_paese.md), used
 # only for an ESTIMATE: actual proceeds come from the store reports.
 _LIST_PRICE_EUR = {
-    ("plus", "monthly"): 4.59,
-    ("plus", "yearly"): 45.99,
-    ("pro", "monthly"): 8.59,
-    ("pro", "yearly"): 85.99,
-    ("ultra", "monthly"): 15.59,
-    ("ultra", "yearly"): 155.99,
+    ("plus", "monthly"): 3.49,
+    ("plus", "yearly"): 34.95,
+    ("pro", "monthly"): 6.99,
+    ("pro", "yearly"): 69.95,
+    ("ultra", "monthly"): 11.99,
+    ("ultra", "yearly"): 119.95,
 }
 
 

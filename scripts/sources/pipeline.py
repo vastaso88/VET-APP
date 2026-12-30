@@ -78,7 +78,7 @@ def register_host(
     terzi: str = "",
 ) -> dict[str, Any]:
     """Legge la pagina delle note legali e registra la prova (frase copiata e verificata)."""
-    page = fetcher.get(terms_url)
+    page = fetcher.get(terms_url, purpose="termini")
     if page.status != 200:
         raise SourceError(f"pagina delle note legali: risposta {page.status}")
     primary = copre[0]
@@ -175,7 +175,7 @@ def add_source(
     if entry["classe"] not in licenses.USABLE:
         return f"NON_USABILE {scheda['id']}: host {host} è {entry['classe']} ({entry['licenza']})"
     try:
-        page = fetcher.get(url)
+        page = fetcher.get(url, purpose="fonte_verde")
     except Blocked as err:
         scheda.update(
             classe="N",

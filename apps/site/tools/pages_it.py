@@ -87,29 +87,75 @@ PAGES = [
         "wide": True,
         "title": "Quokka",
         "description": "Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, i tuoi doveri e quando serve il veterinario.",
-        "body": """<section class="hero on-brand" aria-labelledby="titolo">
+        "body": """<section class="hero" aria-labelledby="titolo">
 <div class="wrap-wide">
-<img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
-<div>
-<h1 id="titolo">Quokka</h1>
-<p class="lead">Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, quali sono i tuoi doveri e quando serve il veterinario. Risposte in parole semplici, pensate per la specie del tuo animale.</p>
+<div class="hero-text">
+<h1 id="titolo">Capire il tuo animale, ogni giorno</h1>
+<p class="lead">Quokka ti aiuta a capire perché fa quello che fa, come gestirlo ogni giorno, quali sono i tuoi doveri e quando serve il veterinario. In parole semplici, per la specie del tuo animale.</p>
 <!--PLAY-->
 </div>
+<div class="hero-art">
+<img class="island" src="/assets/isola.svg" alt="" width="640" height="420">
+<img class="phone" src="/assets/app/it/home.webp" alt="La Home di Quokka: gli impegni di oggi di tre animali, con il prossimo in evidenza." width="780" height="1688">
 </div>
+</div>
+<div class="sea"><!--WAVE lagoon 2--></div>
+<!--WAVE coral-->
 </section>
 
-<section class="band" aria-labelledby="cosa-trovi">
+<section class="strip coral" aria-labelledby="chat">
 <div class="wrap-wide">
-<h2 id="cosa-trovi">Cosa trovi nell'app</h2>
-<ul class="grid three">
-<li class="tile"><h3>Una chat per le tue domande</h3><p>Risposte in parole semplici, pensate per la specie del tuo animale. La chat usa un'intelligenza artificiale: non è un veterinario e può sbagliare.</p></li>
-<li class="tile"><h3>Le schede dei tuoi animali</h3><p>Referti, vaccini e peso in un posto solo, con l'andamento del peso nel tempo.</p></li>
-<li class="tile"><h3>Promemoria</h3><p>Farmaci, vaccini, controlli e compleanni: l'app te li ricorda con una notifica.</p></li>
-<li class="tile"><h3>Passeggiate con il cane</h3><p>Registra le uscite, con il percorso e la durata.</p></li>
-<li class="tile"><h3>Servizi, notizie ed eventi</h3><p>I servizi per animali della tua zona su una mappa, le notizie dal mondo degli animali e gli eventi.</p></li>
-<li class="tile"><h3>Mercatino</h3><p>Oggetti usati per animali, tra privati. Mai animali in vendita.</p></li>
+<div>
+<h2 id="chat">Hai un dubbio? Chiedi</h2>
+<p>Una chat per le tue domande, con risposte in parole semplici pensate per la specie del tuo animale.</p>
+<p class="small">La chat usa un'intelligenza artificiale: non è un veterinario e può sbagliare.</p>
+</div>
+<ul class="bubbles" aria-label="Esempi di domande">
+<li>Perché il gatto graffia il divano?</li>
+<li>Il mio cane può venire al ristorante?</li>
+<li>Quanto spazio serve a un criceto?</li>
 </ul>
 </div>
+<!--WAVE lagoon 2-->
+</section>
+
+<section class="strip lagoon flip" aria-labelledby="animali">
+<div class="wrap-wide">
+<div>
+<h2 id="animali">Tutti i tuoi animali, in un posto solo</h2>
+<p>Referti, vaccini, foto e peso di ognuno, con l'andamento del peso nel tempo.</p>
+</div>
+<img class="phone" src="/assets/app/it/animali.webp" alt="L'elenco degli animali: Luna, una gatta, Dante, un cane, e Kiwi, un pappagallo." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE sunny-->
+</section>
+
+<section class="strip sunny" aria-labelledby="promemoria">
+<div class="wrap-wide">
+<div>
+<h2 id="promemoria">Ti ricorda le cose da fare</h2>
+<p>Farmaci, vaccini, controlli e compleanni: l'app te li ricorda con una notifica. Il calendario li mostra tutti insieme, animale per animale.</p>
+</div>
+<img class="phone" src="/assets/app/it/calendario.webp" alt="Il calendario del mese, con i segni degli impegni di ogni animale." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE leaf 2-->
+</section>
+
+<section class="strip leaf flip" aria-labelledby="fuori">
+<div class="wrap-wide">
+<div>
+<h2 id="fuori">Anche fuori casa</h2>
+<ul class="ticks">
+<li><strong>Vicino a me</strong>: i servizi per animali della tua zona su una mappa.</li>
+<li><strong>Passeggiate</strong>: le uscite con il cane, con percorso e durata.</li>
+<li><strong>Notizie ed eventi</strong> dal mondo degli animali.</li>
+<li><strong>Stai partendo?</strong> Una lista di cose da controllare prima del viaggio.</li>
+<li><strong>Mercatino</strong>: oggetti usati per animali, tra privati. Mai animali in vendita.</li>
+</ul>
+</div>
+<img class="phone" src="/assets/app/it/attivita.webp" alt="La pagina Attività: Calendario, Vicino a me, Eventi, Notizie, Galleria, Mercatino dell'usato e Stai partendo?" width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE paper-->
 </section>
 
 <section class="band" aria-labelledby="per-chi">
@@ -162,7 +208,7 @@ PAGES = [
         "title": "Informativa sulla privacy",
         "description": "Quali dati personali tratta Quokka, perché, con chi li condivide e quali sono i tuoi diritti.",
         "md": "docs/compliance/it/02_informativa_privacy_it.md",
-        "subs": _URLS,
+        "subs": {**_URLS, "[EMAIL_SICUREZZA]": _MAIL},
         "toc": True,
     },
     {
@@ -198,7 +244,7 @@ PAGES = [
 <p>Prima di eliminare puoi scaricare una copia dei tuoi dati da <strong>Impostazioni → Account → Scarica i miei dati</strong>.</p>
 
 <h2 id="ripensamento">Se cambi idea</h2>
-<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app, sotto «Accedi», e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>. Se annulli l'eliminazione, i consensi facoltativi (come quello alle comunicazioni commerciali e quello alla lettura della cartella clinica da parte della chat) tornano a «non dato»: li ridai da Impostazioni, se vuoi.</p>
+<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>. Se annulli l'eliminazione, i consensi facoltativi (come quello alle comunicazioni commerciali e quello alla lettura della cartella clinica da parte della chat) tornano a «non dato»: li ridai da Impostazioni, se vuoi.</p>
 
 <h2 id="tempi">Quando cancelliamo i dati</h2>
 <ul>
@@ -241,6 +287,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <li>I messaggi che ci scrivi e le nostre risposte scritte a mano (assistenza, richieste sui tuoi dati): 12 mesi dopo l'ultimo messaggio; quelli che chiedono la cancellazione dell'account, 30 giorni dopo la conferma.</li>
 <li>Le segnalazioni e i voti che hai dato sui luoghi della mappa si cancellano con l'account. Le correzioni che il team ha già fatto ai luoghi in base a essi possono restare, senza alcun riferimento a te.</li>
 <li>I testi che la chat ha già inviato al fornitore di intelligenza artificiale per scriverti le risposte: di norma il fornitore li cancella entro 30 giorni dall'invio; più a lungo solo in casi eccezionali, descritti nell'informativa.</li>
+<li>I file dei referti e delle chat di un animale che hai eliminato <strong>prima</strong> di eliminare l'account: una copia può restare nel nostro archivio. Scrivici e la cancelliamo.</li>
 <li>Eventuali copie di sicurezza si cancellano entro 30 giorni dalla cancellazione definitiva.</li>
 </ul>
 <p>Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, sezione «Per quanto tempo conserviamo i dati».</p>""",
@@ -268,7 +315,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </ul>
 
 <h2 id="puo-sbagliare">Può sbagliare</h2>
-<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta su un tema di salute non ti convince, tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci.</p>
+<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta su un tema di salute non ti convince, tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione, entro i limiti del tuo piano. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci.</p>
 
 <h2 id="emergenze">Se il tuo animale sta male</h2>
 <div class="callout">
@@ -322,7 +369,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </ul>
 
 <h2 id="verifica">Come lo abbiamo verificato</h2>
-<p>L'ultima verifica è del 21 dicembre 2026, su tutte le pagine, con lo schermo largo e con quello di un telefono (fino a 320 pixel di larghezza): un controllo automatico (contrasto, lingua, titoli, testi alternativi, nomi dei collegamenti, dimensione dei comandi, adattamento allo schermo, contorno del punto attivo, tabelle) e una prova con la sola tastiera dall'inizio alla fine della pagina più lunga, l'informativa sulla privacy. Non ha trovato problemi.</p>
+<p>L'ultima verifica è del 29 dicembre 2026, su tutte le pagine, con lo schermo largo e con quello di un telefono (fino a 320 pixel di larghezza): un controllo automatico (contrasto, lingua, titoli, testi alternativi, nomi dei collegamenti, dimensione dei comandi, adattamento allo schermo, contorno del punto attivo, tabelle) e una prova con la sola tastiera dall'inizio alla fine della pagina più lunga, l'informativa sulla privacy. Non ha trovato problemi.</p>
 <p>Limiti noti: le tabelle larghe, su uno schermo stretto, scorrono di lato. Non abbiamo ancora provato il sito con un lettore di schermo.</p>
 <p><strong>Che cos'è questa dichiarazione.</strong> La pubblichiamo per trasparenza. Non abbiamo una certificazione né la verifica di un esperto esterno: le prove descritte sopra sono nostre. Se la risposta a una tua segnalazione non ti soddisfa, scrivici di nuovo spiegando che cosa non va: cerchiamo un'altra soluzione.</p>
 
@@ -340,7 +387,6 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
         "title": "Contatti e dati della società",
         "description": "Come contattare Quokka e i dati della società che la gestisce.",
         "body": f"""<h1>Contatti e dati della società</h1>
-<p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
 <h2 id="scrivici">Scrivici</h2>
 <p>Per domande sull'app, sul tuo account o sui tuoi dati scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Non mandarci password né documenti sulla salute tua o di altre persone.</p>
 <p><strong>Segnalazioni e punto di contatto.</strong> Per segnalare un contenuto illecito del Mercatino, o per parlare di una decisione sul tuo account o sui tuoi annunci, scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Lo stesso indirizzo è il punto di contatto per le autorità e per gli utenti ai sensi degli articoli 11 e 12 del regolamento (UE) 2022/2065 (Digital Services Act). Puoi scrivere in italiano o in inglese.</p>

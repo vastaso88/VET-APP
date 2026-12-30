@@ -1,3 +1,4 @@
+import '../features/pet_news/data/did_you_know_stores.dart';
 import '../features/pet_news/data/pet_news_disk_cache.dart';
 import '../shared/widgets/short_notice.dart';
 import 'dart:async';
@@ -29,18 +30,24 @@ import '../features/notifications/application/notification_scheduler.dart';
 import '../features/notifications/domain/notification_time_zone.dart';
 import '../features/pets/data/pet_demo_store.dart';
 import '../features/pets/data/pet_photo_repository.dart';
+import '../features/phone_surfaces/data/phone_surfaces_sync.dart';
 import '../features/notifications/presentation/exact_alarm_permission.dart';
+import '../features/reminders/data/reminder_answers_store.dart';
 import '../features/reminders/data/reminder_postponement_store.dart';
 import '../features/reminders/data/reminders_repository.dart';
 import '../features/account_consents/application/chat_notice.dart';
 import '../features/account_consents/data/signup_consents.dart';
 import '../features/age/data/age_store.dart';
+import '../features/settings/data/festive_backgrounds_store.dart';
 import '../features/settings/data/layout_settings_store.dart';
+import '../features/settings/data/theme_choice_store.dart';
 import '../features/settings/data/unit_settings_store.dart';
 import '../features/marketplace/data/marketplace_unread_store.dart';
+import '../features/travel_guide/data/travel_trips_store.dart';
 import '../shared/cache/owner_json_cache.dart';
 import '../shared/crash/crash_reporting.dart';
 import '../shared/config/app_runtime_config_loader.dart';
+import '../features/notifications/application/arrived_notices.dart';
 import 'launch/route_restoration.dart';
 import 'launch/restorable_pages.dart';
 
@@ -58,6 +65,10 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   // Saved (or suggested) language; also loads the date symbols for it.
   await LanguageStore.instance.ensureLoaded();
   unawaited(LayoutSettingsStore.instance.ensureLoaded());
+  // Before the first frame: the opening page is already on the scene of the day.
+  await FestiveBackgroundsStore.instance.ensureLoaded();
+  // And on the chosen theme.
+  await ThemeChoiceStore.instance.ensureLoaded();
 
   // The app has no landscape layouts anywhere; rotating breaks several
   // pages (Home's week-strip, the walk map). The Android manifest also
@@ -126,6 +137,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           unawaited(RouteRestoration.instance.forget());
           unawaited(ShortNoticeStore.instance.clear());
           unawaited(const PetNewsDiskCache().clear());
+          unawaited(clearDidYouKnowStores());
           unawaited(CrashReporting.instance.onSignedOut());
           // Everything else the previous account left on this device
           // (security audit 2026-10-26): home address and last position,
@@ -142,9 +154,18 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // What was postponed ("Rimanda"); its notifications go with all the others
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
+          unawaited(ReminderAnswersStore.instance.clear());
+          ArrivedNotices.instance.clear();
+          // Where one goes and with whom.
+          unawaited(TravelTripsStore.instance.clear());
+          unawaited(FestiveBackgroundsStore.instance.clear());
+          unawaited(ThemeChoiceStore.instance.clear());
           unawaited(forgetExactAlarmAsk());
           unawaited(const ActiveWalkRecoveryStore().clear());
           unawaited(syncPetsToHomeWidget(const []));
+          // After the switch of the holiday backgrounds above, whose table goes
+          // back to how a new phone starts; the «Oggi» widget is emptied.
+          unawaited(PhoneSurfacesSync.instance.clear());
           ProfilePhotoRepository.clearLocalCache();
           MarketplaceUnreadStore.instance.reset();
           unawaited(AgeStore.instance.reset());
@@ -156,6 +177,9 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
         }
         if (state.event == AuthChangeEvent.signedIn) {
           unawaited(LanguageStore.instance.syncAfterAuthentication());
+          // The sign-out emptied the list of the cards taken back: read it again.
+          unawaited(const DidYouKnowWithdrawals().refreshIfDue());
+          PhoneSurfacesSync.instance.signedIn();
         }
       }, onError: (Object error) {
         // A link from an e-mail that could not be used (already used, expired, opened on another
@@ -205,11 +229,20 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   // them when the language changes.
   LanguageStore.instance
       .addListener(NotificationScheduler.instance.requestResync);
+  // They carry the landscape of their day too.
+  FestiveBackgroundsStore.instance
+      .addListener(NotificationScheduler.instance.requestResync);
 
   initWalkHomeWidgetLaunchHandling();
+  // Scenes and coming reminders for the home-screen widgets (no-op off Android).
+  PhoneSurfacesSync.instance.start();
   // Reminder, medicine and birthday notifications on the phone (no-op on web).
   unawaited(initNotificationTimeZone()
-      .then((_) => NotificationScheduler.instance.start()));
+      .then((_) {
+    NotificationScheduler.instance.start();
+    // The red marks that lead to what has arrived.
+    ArrivedNotices.instance.start(NotificationScheduler.instance);
+  }));
 }
 
 /// On a cold start the recovery link can arrive before the first frame, when

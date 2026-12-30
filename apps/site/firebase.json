@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "quokkapet",
+    "site": "vetapp-test2",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*"],
     "cleanUrls": true,

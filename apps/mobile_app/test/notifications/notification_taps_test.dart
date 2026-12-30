@@ -110,4 +110,15 @@ void main() {
 
     expect(taps.pendingReminderId.value, isNull);
   });
+
+  test('«Tra 1 ora» puts off only a reminder; «Fatto» asks like a tap', () {
+    taps.add('reminder:abc', action: NotificationTaps.postponeAction);
+    expect(taps.takePostpone(), 'abc');
+    expect(taps.takePostpone(), isNull, reason: 'handled once');
+    expect(taps.take(), isNull);
+
+    taps.add('reminder:abc', action: NotificationTaps.doneAction);
+    expect(taps.take(), 'abc');
+    expect(taps.takePostpone(), isNull);
+  });
 }

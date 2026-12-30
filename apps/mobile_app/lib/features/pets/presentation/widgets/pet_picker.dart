@@ -19,11 +19,16 @@ String petShortLine(PetProfile pet) {
 }
 
 /// Asks "which animal?", each with its face; null when the owner goes back.
-Future<PetProfile?> showPetPicker(BuildContext context, List<PetProfile> pets) {
+/// [title] says for what, where the button just touched does not.
+Future<PetProfile?> showPetPicker(
+  BuildContext context,
+  List<PetProfile> pets, {
+  String? title,
+}) {
   return showDialog<PetProfile>(
     context: context,
     builder: (dialogContext) => SimpleDialog(
-      title: Text(dialogContext.l10n.remindersChoosePet),
+      title: Text(title ?? dialogContext.l10n.remindersChoosePet),
       children: [
         for (final pet in pets)
           SimpleDialogOption(
@@ -39,15 +44,11 @@ Future<PetProfile?> showPetPicker(BuildContext context, List<PetProfile> pets) {
                     children: [
                       Text(
                         pet.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.title.copyWith(fontSize: 15),
                       ),
                       // Two animals may have the same name.
                       Text(
                         petShortLine(pet),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySmall,
                       ),
                     ],

@@ -104,15 +104,6 @@ def groups_from_name(name: str) -> list[str]:
     return groups
 
 
-def matches_group(competences: list[ExoticCompetence], group: str | None) -> bool:
-    """Whether a practice belongs under [group] (None: any exotic group)."""
-    if not competences:
-        return False
-    if group is None:
-        return True
-    return any(item.group in {group, EXOTIC_GENERAL} for item in competences)
-
-
 ClaimEvidenceKind = Literal["website", "sign", "other"]
 ClaimStatus = Literal["pending", "confirmed", "rejected"]
 

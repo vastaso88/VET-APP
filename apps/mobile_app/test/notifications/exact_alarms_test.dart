@@ -414,6 +414,17 @@ void main() {
       expect(reminderHasChosenTime(of(EventKind.recurring)), isTrue);
       expect(reminderHasChosenTime(of(EventKind.course, doses: ['08:00'])), isTrue);
       expect(reminderHasChosenTime(of(EventKind.course)), isFalse);
+      expect(
+        reminderHasChosenTime(ReminderEntry(
+          id: 'r',
+          petName: 'Moka',
+          title: 'Vaccino',
+          kind: EventKind.spot,
+          dueAt: DateTime(2026, 10, 25),
+          allDay: true,
+        )),
+        isFalse,
+      );
     });
   });
 

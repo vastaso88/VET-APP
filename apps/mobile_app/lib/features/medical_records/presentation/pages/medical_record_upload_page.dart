@@ -1,5 +1,6 @@
 import '../../../pets/presentation/widgets/medical_record_consent_card.dart';
 import 'dart:async';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/widgets/short_notice.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ import '../../data/medical_record_file_cache.dart';
 import '../../data/medical_records_repository.dart';
 import '../../domain/record_category.dart';
 import '../record_category_labels.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -61,7 +63,7 @@ class MedicalRecordUploadPage extends StatefulWidget {
       _MedicalRecordUploadPageState();
 }
 
-class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
+class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with OpenFormState {
   final _repository = MedicalRecordsRepository();
   final _attachmentDataSource = HttpChatAttachmentRemoteDataSource();
   final _formKey = GlobalKey<FormState>();
@@ -449,7 +451,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
       appBar: PageHeader(
         title: _editing ? l10n.medEditDetailsTitle : _category.newEntryTitle(l10n),
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Column(
           children: [
             Expanded(
@@ -589,7 +591,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                           minLines: 3,
                           maxLines: 6,
                           textCapitalization: TextCapitalization.sentences,
-                          decoration: _decoration(hint: l10n.medFieldNotesHint),
+                          decoration: _decoration(),
                         ),
                       ),
                     ],

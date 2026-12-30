@@ -222,10 +222,3 @@ bool speciesHasCoat(String? species, {String? breed}) {
   final kind = petKindOf(species, breed);
   return kind.isMammal;
 }
-
-/// In Italy a dog must be microchipped: the pets list flags dogs without one.
-/// Pets in Ricordi are not nagged.
-bool isMicrochipMissingForDog(PetProfile pet) =>
-    pet.species == 'Cane' &&
-    !pet.isMemorial &&
-    (pet.microchipNumber ?? '').trim().isEmpty;

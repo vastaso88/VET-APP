@@ -13,11 +13,11 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   shared_preferences: ^2.5.4
-  supabase_flutter: ^2.10.3
+  supabase_flutter: ^2.18.6
   http: ^1.2.0
   # Google Play Billing (Android) and StoreKit 2 (iOS) for subscriptions;
   # the backend verifies every purchase (docs/billing/01_architettura_abbonamenti.md).
-  in_app_purchase: ^3.2.3
+  in_app_purchase: ^3.3.2
   # Resolved by in_app_purchase; imported for the Android plan-change param.
   in_app_purchase_android: any
   url_launcher: ^6.3.3
@@ -32,7 +32,6 @@ dependencies:
   # Dictation in the chat: the recognition is the phone's (or the browser's)
   # own, the app only gets text (BSD-3-Clause).
   speech_to_text: ^7.5.0
-  crypto: ^3.0.7
   permission_handler: ^11.3.1
   home_widget: ^0.10.0
   image: 4.5.4
@@ -52,6 +51,9 @@ dependencies:
   archive: ^4.0.9
   sentry_flutter: 9.30.1
   printing: ^5.14.3
+  # Reads the drawings of the island (SVG path data in code) into Flutter paths.
+  # Already in the app through printing; BSD-3-Clause.
+  path_parsing: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -63,6 +65,10 @@ flutter:
   assets:
     # Growth reference bands for puppies and kittens (scripts/growth/).
     - assets/growth/
+    # The «Lo sapevi?» cards, each with its source (docs/features/news_and_events_sources.md).
+    - assets/did_you_know/
+    # The official pages and lists behind «Stai partendo?» (docs/product/18 §13).
+    - assets/travel/
     # The Quokka logo (approved 2026-11-04): full logo and head only.
     - assets/brand/
     # SIL OFL 1.1 texts of the bundled fonts, shown on the licences page

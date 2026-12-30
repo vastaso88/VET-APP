@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -39,6 +41,11 @@ def build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setattr(module, "DRAFT", True)  # main() flips it; restored after the test
     monkeypatch.setattr(module, "OUT_DIR", None)
     monkeypatch.setattr(module, "_VALUES", {})
+    # The sources of these tests are not in a git repository: the guard has its own tests.
+    monkeypatch.setattr(
+        module, "real_uncommitted_sources", module.uncommitted_sources, raising=False
+    )
+    monkeypatch.setattr(module, "uncommitted_sources", list)
     return module
 
 
@@ -879,3 +886,264 @@ def test_each_translation_has_the_italian_pages_and_shared_words(
     assert "{title}" in other.UI["pointer"] and 'href="{url}" hreflang="it"' in other.UI["pointer"]
     # nothing goes public before review (reviewers) and release (Normativa)
     assert isinstance(other.REVIEWED, frozenset) and isinstance(other.LEGAL_RELEASED, dict)
+
+
+_PREVAILS = {"en": "prevails", "es": "prevalece", "de": "gilt der italienische", "fr": "prévaut"}
+_LONG_NOTE_SLUGS = {"privacy", "termini"}
+_SHORT_NOTE_SLUGS = {"cancellazione-account", "avviso-ia"}
+
+
+@pytest.mark.parametrize("lang", ["en", "es", "de", "fr"])
+def test_legal_translation_notes_are_the_two_versions_the_owner_and_normativa_agreed(
+    build: ModuleType, lang: str
+) -> None:
+    lang_mod = build._load_lang(lang)
+    pages = {p["slug"]: p for p in lang_mod.PAGES if p.get("legal")}
+    assert _LONG_NOTE_SLUGS | _SHORT_NOTE_SLUGS <= set(pages)
+    for slug in _LONG_NOTE_SLUGS:
+        note = pages[slug]["translation_note"]
+        assert _PREVAILS[lang] in note and "[DATA]" in note, (lang, slug)
+        assert pages[slug].get("translation_link") is True, (lang, slug)
+    for slug in _SHORT_NOTE_SLUGS:
+        note = pages[slug]["translation_note"]  # the owner decided «prevale» for these two only
+        assert _PREVAILS[lang] not in note and "[DATA]" in note, (lang, slug)
+        assert not pages[slug].get("translation_link"), (lang, slug)
+    for page in pages.values():
+        assert "[da verificare" not in page.get("translation_note", ""), (lang, page["slug"])
+    assert lang_mod.UI["italian_text_link"]
+
+
+def test_the_long_note_links_to_the_italian_text_and_the_short_one_does_not(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fingerprint = hashlib.sha256(b"<h1>P</h1>").hexdigest()[:12]
+    en = _en(reviewed={""}, released={"privacy": fingerprint})
+    en.UI = {**_EN_UI, "italian_text_link": "Read the Italian text"}
+    privacy = next(p for p in en.PAGES if p["slug"] == "privacy")
+    privacy["translation_link"] = True
+
+    page = _two_languages(build, tmp_path, monkeypatch, en) / "en" / "privacy" / "index.html"
+    html = page.read_text(encoding="utf-8")
+    assert (
+        'Translation of the Italian text. <a href="/it/privacy/" hreflang="it" lang="it">' in html
+    )
+    assert "Read the Italian text</a></p>" in html
+
+    del privacy["translation_link"]
+    page = (
+        _two_languages(build, tmp_path / "again", monkeypatch, en) / "en" / "privacy" / "index.html"
+    )
+    assert "Read the Italian text" not in page.read_text(encoding="utf-8")
+
+
+# --- A public page is built from committed text only -----------------------------------------
+
+_GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+
+
+def _committed_repo(build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A real temporary repository holding one committed legal text; the build reads it."""
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setattr(build, "uncommitted_sources", build.real_uncommitted_sources)
+    subprocess.run([*_GIT, "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run([*_GIT, "add", "privacy.md"], cwd=tmp_path, check=True)
+    subprocess.run([*_GIT, "commit", "-q", "-m", "text"], cwd=tmp_path, check=True)
+    return tmp_path / "privacy.md"
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_release_from_committed_text_goes_out(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_repo(build, tmp_path, monkeypatch)
+
+    assert build.main(["--release"]) == 0
+    assert (tmp_path / "site" / "it" / "privacy" / "index.html").is_file()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_release_stops_naming_the_source_with_changes_not_committed(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    text = _committed_repo(build, tmp_path, monkeypatch)
+    text.write_text(text.read_text(encoding="utf-8") + "\nUna riga ancora in lavorazione.\n")
+
+    assert build.main(["--release"]) == 1
+
+    err = capsys.readouterr().err
+    assert "committed text only" in err
+    assert "privacy.md: changes not committed" in err
+    assert not (tmp_path / "site").exists()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_draft_only_warns_about_the_source_with_changes_not_committed(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    text = _committed_repo(build, tmp_path, monkeypatch)
+    text.write_text(text.read_text(encoding="utf-8") + "\nUna riga in lavorazione.\n")
+
+    assert build.main([]) == 0
+
+    assert "privacy.md: changes not committed" in capsys.readouterr().err
+    assert (tmp_path / "site" / "it" / "privacy" / "index.html").is_file()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_source_never_committed_counts_as_not_committed(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_repo(build, tmp_path, monkeypatch)
+    subprocess.run([*_GIT, "rm", "-q", "--cached", "privacy.md"], cwd=tmp_path, check=True)
+
+    assert build.main(["--release"]) == 1
+
+
+def test_a_release_stops_when_git_is_missing_but_a_draft_does_not(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setattr(build, "uncommitted_sources", build.real_uncommitted_sources)
+
+    def no_git(*_args: Any, **_kwargs: Any) -> None:
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(build.subprocess, "run", no_git)
+
+    assert build.main(["--release"]) == 1
+    assert build.main([]) == 0
+
+
+def test_a_corrected_copy_outside_the_repository_is_not_checked(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setitem(build._MD_FROM, "privacy.md", tmp_path / "copy.md")
+
+    assert build._source_files() == []
+
+
+# --- Facts a translated page writes in its own language ----------------------------------------
+
+
+def test_a_translated_page_takes_date_and_dpo_only_in_its_own_language(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        build,
+        "_VALUES",
+        {
+            "DATA": "23 dicembre 2026",
+            "DPO_O_NON_DESIGNATO": "non designato",
+            "DATA_EN": "23 December 2026",
+            "DPO_O_NON_DESIGNATO_EN": "not designated",
+            "TITOLARE": "Esempio S.r.l.",
+        },
+    )
+    text = "[DATA] / [DPO_O_NON_DESIGNATO] / [TITOLARE]"
+
+    assert build._fill(text, escape=False) == "23 dicembre 2026 / non designato / Esempio S.r.l."
+    assert build._fill(text, escape=False, lang="en") == (
+        "23 December 2026 / not designated / Esempio S.r.l."
+    )
+    # no value in that language: the marker stays open, the Italian word is never used
+    assert (
+        build._fill(text, escape=False, lang="fr")
+        == "[DATA] / [DPO_O_NON_DESIGNATO] / Esempio S.r.l."
+    )
+
+
+def test_a_translation_without_its_own_date_blocks_the_release_and_names_the_variable(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    italian = _partial_lang([])
+    english = _en(reviewed={"", "privacy", "cookie"})
+    english.UI = {**_EN_UI, "footer_owner": "Owner: [TITOLARE]. Updated [DATA]."}
+    modules = {"it": italian, "en": english}
+    monkeypatch.setattr(build, "LANGS", ["it", "en"])
+    monkeypatch.setattr(build, "_load_lang", lambda code: modules[code])
+    (tmp_path / "site" / "assets").mkdir(parents=True)
+    italian.UI = {**_PLAY_UI, "footer_owner": "Titolare: [TITOLARE]. Aggiornato [DATA]."}
+    env = {"QUOKKA_SITE_TITOLARE": "Esempio S.r.l.", "QUOKKA_SITE_DATA": "23 dicembre 2026"}
+
+    assert build.main(["--release", "--out", str(tmp_path / "dist")], env) == 1
+    err = capsys.readouterr().err
+    assert "pages_en.py UI[footer_owner]" in err and "[DATA]" in err
+    assert "QUOKKA_SITE_DATA_EN" in err
+
+    assert (
+        build.main(
+            ["--release", "--out", str(tmp_path / "dist")],
+            {**env, "QUOKKA_SITE_DATA_EN": "23 December 2026"},
+        )
+        == 0
+    )
+    footer = (tmp_path / "dist" / "en" / "index.html").read_text(encoding="utf-8")
+    assert "Updated 23 December 2026." in footer
+
+
+def test_the_env_example_documents_the_per_language_names(build: ModuleType) -> None:
+    example = (_BUILD_PATH.parents[1] / ".env.example").read_text(encoding="utf-8")
+    for lang in build.LANGS[1:]:
+        for name in sorted(build._PER_LANGUAGE):
+            assert f"QUOKKA_SITE_{name}_{lang.upper()}=" in example
+
+
+# --- Anchors without accents, and the security address in the privacy notice ---------------------
+
+
+def test_heading_anchors_have_no_accents() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "mdlite_under_test", _BUILD_PATH.parent / "mdlite.py"
+    )
+    assert spec and spec.loader
+    mdlite = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mdlite)
+
+    assert mdlite.slug("4. Wer die Daten erhält") == "4-wer-die-daten-erhalt"
+    assert mdlite.slug("3. Perché trattiamo i dati") == "3-perche-trattiamo-i-dati"
+    assert mdlite.slug("5. Transferts hors de l'UE/EEE") == "5-transferts-hors-de-l-ue-eee"
+    assert mdlite.slug("Größe und Maß") == "grosse-und-mass"
+    assert mdlite.slug("¿Qué datos? — ñandú") == "que-datos-nandu"
+    assert mdlite.slug("???") == "sezione"
+
+
+def test_the_privacy_notice_shows_the_contact_address_as_the_security_address_in_every_language(
+    build: ModuleType,
+) -> None:
+    spec = importlib.util.spec_from_file_location("site_build_real", _BUILD_PATH)
+    assert spec and spec.loader
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    for lang in real.LANGS:
+        lang_mod = real._load_lang(lang)
+        page = next(p for p in lang_mod.PAGES if p["slug"] == "privacy")
+        text, _ = real._legal_source(page, lang)
+        assert "[EMAIL_SICUREZZA]" not in text, lang
+        assert f"(mailto:{lang_mod.CONTACT_EMAIL})" in text, lang
+
+
+def test_a_substitution_does_not_change_the_fingerprint_of_the_italian_text() -> None:
+    spec = importlib.util.spec_from_file_location("site_build_real2", _BUILD_PATH)
+    assert spec and spec.loader
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    page = next(p for p in real._load_lang("it").PAGES if p["slug"] == "privacy")
+    assert real._legal_raw(page)[0] != real._legal_raw(page, subs=False)[0]
+    plain = real._legal_raw(page, subs=False)[0]
+    assert real.italian_fingerprint("privacy") == hashlib.sha256(plain.encode()).hexdigest()[:12]

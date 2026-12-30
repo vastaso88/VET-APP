@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
+import '../../shared/widgets/page_header.dart';
+import '../../shared/widgets/unsaved_guard.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
 import '../../features/age/presentation/age_flow.dart';
 import '../../features/billing/data/billing_demo_store.dart';
@@ -18,7 +20,6 @@ import '../../features/dog_walks/domain/walk_session.dart';
 import '../../features/dog_walks/presentation/walk_labels.dart';
 import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
-import '../../features/home/presentation/widgets/home_header_band.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
@@ -34,6 +35,7 @@ import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
 import '../launch/route_restoration.dart';
+import '../../features/notifications/presentation/notice_mark.dart';
 import 'shell_bottom_bar.dart';
 
 class HomeShellPage extends StatefulWidget {
@@ -46,6 +48,9 @@ class HomeShellPage extends StatefulWidget {
 }
 
 class _HomeShellPageState extends State<HomeShellPage> {
+  /// From here up the sections are in a rail at the side, not in the bar below.
+  static const _railWidth = 900.0;
+
   late int _currentIndex = widget.initialIndex;
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
@@ -53,16 +58,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     (_) => GlobalKey<NavigatorState>(),
   );
 
-  /// How many pages are open in the Home tab: on its first page alone the
-  /// status bar takes the petrol of Home's header (see [_StatusBarStrip]).
-  final _homePages = _PageDepthObserver();
-
   late final List<_ShellTabNavigator> _pages = [
     _ShellTabNavigator(
       tab: 0,
       navigatorKey: _navigatorKeys[0],
       rootPage: const HomeDashboardPage(),
-      observers: [_homePages],
     ),
     _ShellTabNavigator(
         tab: 1, navigatorKey: _navigatorKeys[1], rootPage: const PetsListPage()),
@@ -77,6 +77,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     super.initState();
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
@@ -103,6 +104,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         // plugin on its own time: waited for, so it is asked first.
         unawaited(NotificationTaps.instance.launchRead.then((_) {
           if (!mounted) return;
+          _postponeTappedReminder();
           _askAboutTappedReminder();
           _openTappedMemory();
           _openTappedCourse();
@@ -131,6 +133,13 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (id != null) unawaited(ReminderCompletionPrompter.instance.promptFor(id));
   }
 
+  /// The owner tapped «Tra 1 ora» in a reminder's notification.
+  void _postponeTappedReminder() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takePostpone();
+    if (id != null) unawaited(ReminderCompletionPrompter.instance.postponeOneHour(id));
+  }
+
   /// The owner tapped a memory notification (Ricordi): that pet's memorial
   /// page, opened on what the memory was about.
   void _openTappedMemory() {
@@ -148,7 +157,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   }
 
   /// The owner tapped a medicine dose's notification: the course's page, where
-  /// the doses and «Fatto» for the whole course are (no question per dose).
+  /// its days and «Fatto» are (no question per dose).
   void _openTappedCourse() {
     if (!_ready || !mounted) return;
     final id = NotificationTaps.instance.takeCourse();
@@ -167,10 +176,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
   void dispose() {
     HomeShellNavigation._requests.removeListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.removeListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
-    _homePages.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -339,14 +348,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
         body: Column(
           children: [
             // The room of the phone's status bar, painted by the shell: the
-            // pages below get the same space as with a SafeArea, and Home's
-            // first page can carry its petrol header up to the top edge.
-            ValueListenableBuilder<int>(
-              valueListenable: _homePages.depth,
-              builder: (context, depth, _) => _StatusBarStrip(
-                petrol: _currentIndex == 0 && depth <= 1,
-              ),
-            ),
+            // pages below get the same space as with a SafeArea, and carry
+            // their sky up to the top edge.
+            const _StatusBarStrip(),
             Expanded(
               // The shell's own Scaffold already shrinks this body above the keyboard, but
               // this MediaQuery is read from the context ABOVE that Scaffold: the keyboard's
@@ -355,7 +359,12 @@ class _HomeShellPageState extends State<HomeShellPage> {
               // reproduced by Collaudo, 14 Dec).
               child: MediaQuery(
                 data: MediaQuery.of(context)
-                    .removePadding(removeTop: true)
+                    // The room of the phone's own bar (gestures or buttons) is already in
+                    // ours below: left here, the pages lost it twice, an empty band above
+                    // the bar. On a wide window there is no bar below, and it stays.
+                    .removePadding(
+                        removeTop: true,
+                        removeBottom: MediaQuery.sizeOf(context).width < _railWidth)
                     .removeViewInsets(removeBottom: true),
                 child: SafeArea(
                   child: Column(
@@ -371,7 +380,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         ),
         bottomNavigationBar: LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
+            if (constraints.maxWidth >= _railWidth) {
               return const SizedBox.shrink();
             }
 
@@ -390,7 +399,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Widget _buildTabsArea(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 900;
+        final isCompact = constraints.maxWidth < _railWidth;
         final isExtendedRail = constraints.maxWidth >= 1240;
 
         if (isCompact) {
@@ -439,10 +448,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
                       padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
                       child: _ShellBrand(extended: isExtendedRail),
                     ),
-                    trailing: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-                      child: _RailFooter(extended: isExtendedRail),
-                    ),
                     destinations: _destinations,
                   ),
                   Expanded(
@@ -464,10 +469,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   Future<void> _handleSystemBack() async {
     final activeNavigator = _navigatorKeys[_currentIndex].currentState;
-    if (activeNavigator != null && activeNavigator.canPop()) {
-      activeNavigator.pop();
-      return;
-    }
+    // maybePop and not pop: a page with something written asks first, and one may have a step
+    // of its own to go back to (the new animal, moving to Ricordi).
+    if (activeNavigator != null && await activeNavigator.maybePop()) return;
+    if (!mounted) return;
 
     if (_currentIndex != 0) {
       _handleDestinationSelected(0);
@@ -500,16 +505,28 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _handleDestinationSelected(request.tab);
   }
 
-  void _handleDestinationSelected(int value) {
+  Future<void> _handleDestinationSelected(int value) async {
     // Always reset the tapped tab's own navigation stack to its root page,
     // whether it's already selected (re-tap resets it) or we're switching
     // into it from elsewhere (so stale nested navigation, e.g. a pet detail
     // page left open, never lingers behind the bottom nav / rail button).
-    _navigatorKeys[value].currentState?.popUntil((route) => route.isFirst);
+    // Not over something written and not saved: coming back finds it as it
+    // was, and a re-tap asks first (col-est-navigazione, 24 Dec).
+    final navigator = _navigatorKeys[value].currentState;
+    if (!UnsavedGuard.dirtyIn(navigator)) {
+      navigator?.popUntil((route) => route.isFirst);
+    } else if (value == _currentIndex) {
+      if (!await UnsavedGuard.confirmIn(navigator) || !mounted) return;
+      navigator?.popUntil((route) => route.isFirst);
+    }
     setState(() {
       _currentIndex = value;
     });
   }
+
+  /// With how many things wait, as on the app's own icon.
+  static Widget _petsIcon(IconData icon) =>
+      NoticeMarked(count: (notices) => notices.ofPets, child: Icon(icon));
 
   List<NavigationRailDestination> get _destinations => [
         NavigationRailDestination(
@@ -518,8 +535,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: Text(context.l10n.shellTabHome),
         ),
         NavigationRailDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: Text(context.l10n.shellTabPets),
         ),
         NavigationRailDestination(
@@ -541,8 +558,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: context.l10n.shellTabHome,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: context.l10n.shellTabPets,
         ),
         NavigationDestination(
@@ -558,76 +575,26 @@ class _HomeShellPageState extends State<HomeShellPage> {
       ];
 }
 
-/// The strip behind the phone's status bar: the page's own ground, or the
-/// petrol of Home's header on Home's first page on a phone (on a wide screen
-/// Home sits in a framed card, away from the top edge). Its icons are set to
-/// stand out from it.
+/// The strip behind the phone's status bar: the sky of the headers on a phone, the
+/// page's own ground on a wide screen (Home sits in a framed card there, away from
+/// the top edge). Its icons are set to stand out from it.
 class _StatusBarStrip extends StatelessWidget {
-  const _StatusBarStrip({required this.petrol});
-
-  final bool petrol;
+  const _StatusBarStrip();
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.paddingOf(context).top;
     if (height <= 0) return const SizedBox.shrink();
-    final onPetrol = petrol && MediaQuery.sizeOf(context).width < 900;
-    final lightIcons = onPetrol || AppColors.isDark;
+    final onSky = MediaQuery.sizeOf(context).width < 900;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: lightIcons
-          ? const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.dark,
-              statusBarIconBrightness: Brightness.light,
-            )
-          : const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.light,
-              statusBarIconBrightness: Brightness.dark,
-            ),
+      value: onSky ? PageHeader.overlay : PageHeader.overlayOn(AppColors.background),
       child: ColoredBox(
         key: const ValueKey('shell-status-bar'),
-        color: onPetrol ? HomeHeaderBand.ground : AppColors.background,
+        color: onSky ? AppColors.sky : AppColors.background,
         child: SizedBox(height: height, width: double.infinity),
       ),
     );
   }
-}
-
-/// Counts the pages (not dialogs or sheets) open in one tab's navigator. The
-/// count changes after the frame in which the navigator moved, never while it
-/// is being built.
-class _PageDepthObserver extends NavigatorObserver {
-  final ValueNotifier<int> depth = ValueNotifier<int>(0);
-  int _pages = 0;
-  bool _scheduled = false;
-  bool _disposed = false;
-
-  void _change(Route<dynamic> route, int by) {
-    if (route is! PageRoute) return;
-    _pages += by;
-    if (_scheduled) return;
-    _scheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scheduled = false;
-      if (!_disposed) depth.value = _pages;
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  void dispose() {
-    _disposed = true;
-    depth.dispose();
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, 1);
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
 }
 
 class _ShellTabNavigator extends StatelessWidget {
@@ -635,13 +602,11 @@ class _ShellTabNavigator extends StatelessWidget {
     required this.tab,
     required this.navigatorKey,
     required this.rootPage,
-    this.observers = const [],
   });
 
   final int tab;
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget rootPage;
-  final List<NavigatorObserver> observers;
 
   @override
   Widget build(BuildContext context) {
@@ -651,7 +616,6 @@ class _ShellTabNavigator extends StatelessWidget {
       index: tab,
       child: Navigator(
         key: navigatorKey,
-        observers: observers,
         onGenerateRoute: (_) {
           return MaterialPageRoute<void>(
             builder: (_) => rootPage,
@@ -701,29 +665,6 @@ class _ShellBrand extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _RailFooter extends StatelessWidget {
-  const _RailFooter({required this.extended});
-
-  final bool extended;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!extended) {
-      return const SizedBox.shrink();
-    }
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        context.l10n.shellRailFooter,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.secondaryMid,
-            ),
-      ),
     );
   }
 }
@@ -839,27 +780,6 @@ class HomeShellNavigation {
   /// Switches to [tab] and shows its root page. A new request object each
   /// time, so asking for the same tab twice still notifies.
   static void goToTab(int tab) => _requests.value = _TabRequest(tab);
-
-  static bool _pendingLocationScroll = false;
-  static final ValueNotifier<int> _locationScrollRequests = ValueNotifier<int>(0);
-
-  /// Opens the Impostazioni tab already scrolled to the Località section.
-  static void showSettingsLocation() {
-    _pendingLocationScroll = true;
-    _locationScrollRequests.value++;
-    goToTab(settingsTab);
-  }
-
-  /// True once per [showSettingsLocation] request, for a Settings page built
-  /// after the request was made.
-  static bool consumeLocationScroll() {
-    final pending = _pendingLocationScroll;
-    _pendingLocationScroll = false;
-    return pending;
-  }
-
-  /// Fires on each [showSettingsLocation], for a Settings page already built.
-  static ValueListenable<int> get locationScrollRequests => _locationScrollRequests;
 }
 
 class _TabRequest {

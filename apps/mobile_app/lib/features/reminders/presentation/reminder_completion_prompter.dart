@@ -1,15 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../../../app/router/app_router.dart';
+import '../../../l10n/l10n.dart';
+import '../../../shared/navigation/open_forms.dart';
 import '../../pets/data/pet_demo_store.dart';
 import '../../pets/domain/pet_models.dart';
 import '../application/reminder_completion_service.dart';
 import '../data/reminders_repository.dart';
 import '../domain/memorial_reminders.dart';
 import '../domain/reminder_completion.dart';
+import '../domain/reminder_postponement.dart';
 import 'widgets/reminder_completion_sheet.dart';
+import 'widgets/reminder_postpone_sheet.dart';
 
 /// Asks "Fatto? Registralo nello storico" on its own: for clinical reminders
 /// that have just fallen due (when the app opens or comes back) and for the
@@ -17,7 +21,8 @@ import 'widgets/reminder_completion_sheet.dart';
 /// reminder at most once per run, and once more from the moment the owner
 /// postponed it to ("Rimanda"). A tapped notification is never dropped: it is
 /// asked as soon as the question on screen is answered, and the automatic
-/// questions still waiting are left for another time.
+/// questions still waiting are left for another time. A form being filled in is
+/// not covered by an automatic question: that one waits until the form closes.
 class ReminderCompletionPrompter {
   ReminderCompletionPrompter({
     RemindersRepository? repository,
@@ -31,7 +36,9 @@ class ReminderCompletionPrompter {
         _service = service ?? ReminderCompletionService(),
         _now = now ?? DateTime.now,
         _context = contextProvider ?? (() => AppRouter.navigatorKey.currentContext),
-        _ask = ask;
+        _ask = ask {
+    OpenForms.instance.addListener(_formsClosed);
+  }
 
   static final ReminderCompletionPrompter instance = ReminderCompletionPrompter();
 
@@ -67,6 +74,16 @@ class ReminderCompletionPrompter {
   }
 
   bool _busy = false;
+
+  /// An automatic question found a form open: asked when the form closes.
+  bool _waitingForForm = false;
+
+  void _formsClosed() {
+    if (!_waitingForForm) return;
+    _waitingForForm = false;
+    unawaited(checkDue());
+  }
+
   final Set<String> _askedThisRun = {};
 
   /// The reminder of the last notification tapped and not asked about yet. Only
@@ -78,8 +95,32 @@ class ReminderCompletionPrompter {
   static String _questionKey(ReminderEntry reminder, DateTime? postponedUntil) =>
       '${completedRecordId(reminder)}@${postponedUntil?.toIso8601String() ?? ''}';
 
+  Future<void> _postponing = Future<void>.value();
+
+  /// «Tra 1 ora» in the notification of [reminderId]: put off at once, with no
+  /// question, as the same choice in "Rimanda" does. The questions of this run
+  /// wait for it, or the reminder just put off would be asked about.
+  Future<void> postponeOneHour(String reminderId) => _postponing = _postponeOneHour(reminderId);
+
+  Future<void> _postponeOneHour(String reminderId) async {
+    try {
+      final reminders = await _remindersToAsk();
+      final matches = reminders.where((r) => r.id == reminderId && !r.isDone);
+      if (matches.isEmpty) return;
+      final now = _now();
+      final until = postponeMoment(PostponeChoice.oneHour, now);
+      await _service.postpone(matches.first, until);
+      AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(appL10n.remindersPostponedTo(postponeMomentLabel(until, now)))),
+      );
+    } catch (_) {
+      // The reminder is still in the list, and is asked about as usual.
+    }
+  }
+
   /// Asks about the clinical reminders that fell due and were not answered.
   Future<void> checkDue() async {
+    await _postponing;
     if (_busy) return;
     _busy = true;
     try {
@@ -96,6 +137,10 @@ class ReminderCompletionPrompter {
         if (_askedThisRun.contains(key)) continue;
         if (!shouldAutoPrompt(reminder, now, snoozedUntil: postponedUntil)) continue;
         if (!_canAsk) break;
+        if (OpenForms.instance.any) {
+          _waitingForForm = true;
+          break;
+        }
         _askedThisRun.add(key);
         asked++;
         await _askAbout(reminder);

@@ -19,12 +19,9 @@ import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
 import '../../../../../l10n/date_formats.dart';
 import 'clock_time_picker.dart';
+import 'kind_sign.dart';
 import 'reminder_page_parts.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
-
-/// Width, before the text size, of a date and a time side by side.
-const _dateAndTimeRow = 272.0;
 
 /// Shared create/edit form: a required kind selector (spot/recurring/
 /// course) drives which fields show below it, since each kind needs
@@ -46,8 +43,8 @@ class ReminderForm extends StatefulWidget {
   final String? petId;
   final ReminderEntry? initial;
 
-  /// The day a new reminder starts on (the day chosen in the calendar); null =
-  /// tomorrow.
+  /// The day a new reminder starts on (the day chosen in the calendar); null, or
+  /// a day already gone = tomorrow.
   final DateTime? initialDay;
   final FutureOr<void> Function(ReminderEntry) onSave;
   final VoidCallback onCancel;
@@ -100,12 +97,17 @@ class _ReminderFormState extends State<ReminderForm> {
     text: formatDateForInput(_initialDate()),
   );
   // The time of day lives apart from the typed date: changing the date keeps it.
-  late TimeOfDay _time = TimeOfDay.fromDateTime(_initialDate());
+  // Null = all day, what a new reminder is until the owner adds a time.
+  late TimeOfDay? _time = widget.initial == null || widget.initial!.isAllDay
+      ? null
+      : TimeOfDay.fromDateTime(widget.initial!.dueAt);
   late final List<String> _doseTimes = [...?widget.initial?.doseTimes];
   late IntervalUnit _intervalUnit =
       widget.initial?.intervalUnit ?? IntervalUnit.days;
   late int _intervalValue = widget.initial?.intervalValue ?? 30;
-  bool _customInterval = false;
+  /// Of a saved reminder, when none of the ready ones is its own.
+  late bool _customInterval = widget.initial?.kind == EventKind.recurring &&
+      !_IntervalPresetChips.has(_intervalUnit, _intervalValue);
   late final _customIntervalController = TextEditingController(
       text: (widget.initial?.intervalValue ?? 30).toString());
   late int _courseDuration = widget.initial?.courseDurationDays ?? 5;
@@ -132,29 +134,28 @@ class _ReminderFormState extends State<ReminderForm> {
     super.dispose();
   }
 
-  /// Tomorrow at 09:00 for a new reminder. A reminder saved before the time
-  /// could be picked sits at midnight: it is shown (and notified) at 09:00.
+  /// The day of the reminder; for a new one the day chosen in the calendar, or
+  /// tomorrow.
   DateTime _initialDate() {
     final initial = widget.initial?.dueAt;
-    if (initial == null) {
-      final today = DateTime.now();
-      final chosen = widget.initialDay;
-      if (chosen == null) return DateTime(today.year, today.month, today.day + 1, 9);
-      final day = DateTime(chosen.year, chosen.month, chosen.day);
-      if (day.isBefore(DateTime(today.year, today.month, today.day))) {
-        return DateTime(today.year, today.month, today.day + 1, 9);
-      }
-      if (isSameDay(day, today)) {
-        // Today: 09:00 when it is still ahead, else the next full hour.
-        final hour = today.hour < 8 ? 9 : today.hour + 1;
-        return DateTime(day.year, day.month, day.day, hour > 23 ? 23 : hour, hour > 23 ? 59 : 0);
-      }
-      return DateTime(day.year, day.month, day.day, 9);
+    if (initial != null) return initial;
+    final today = dayOnly(DateTime.now());
+    final chosen = widget.initialDay;
+    if (chosen == null || dayOnly(chosen).isBefore(today)) return addCalendarDays(today, 1);
+    return chosen;
+  }
+
+  /// Where the clock opens when a time is added: 09:00, or the next full hour
+  /// when the day is today and that has gone.
+  TimeOfDay _proposedTime() {
+    final now = DateTime.now();
+    final day = parseStrictDate(_dateController.text);
+    if (day == null || !isSameDay(day, now) || now.hour < 8) {
+      return const TimeOfDay(hour: 9, minute: 0);
     }
-    if (initial.hour == 0 && initial.minute == 0) {
-      return DateTime(initial.year, initial.month, initial.day, 9);
-    }
-    return initial;
+    return now.hour == 23
+        ? const TimeOfDay(hour: 23, minute: 59)
+        : TimeOfDay(hour: now.hour + 1, minute: 0);
   }
 
   /// Closing a picker hands the focus back to the field that had it, which
@@ -185,7 +186,7 @@ class _ReminderFormState extends State<ReminderForm> {
     _dropFocus();
     final picked = await showClockTimePicker(
       context: context,
-      initialTime: _time,
+      initialTime: _time ?? _proposedTime(),
     );
     if (picked != null) {
       setState(() => _time = picked);
@@ -211,12 +212,15 @@ class _ReminderFormState extends State<ReminderForm> {
 
   Future<void> _pickRecurrenceEndDate() async {
     _dropFocus();
-    final initialDate = parseStrictDate(_recurrenceEndDateController.text) ?? DateTime.now();
+    // Not before the reminder itself.
+    final first = parseStrictDate(_dateController.text) ?? dayOnly(DateTime.now());
+    final typed = parseStrictDate(_recurrenceEndDateController.text) ?? first;
+    final last = addCalendarDays(first, 365 * 10);
     final picked = await showDatePicker(
       context: context,
-      initialDate: initialDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+      initialDate: typed.isBefore(first) ? first : (typed.isAfter(last) ? last : typed),
+      firstDate: first,
+      lastDate: last,
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
@@ -231,9 +235,28 @@ class _ReminderFormState extends State<ReminderForm> {
     return null;
   }
 
+  /// The last day of a recurring one: before the first it would never come up.
+  String? _validateLastDate(String? value) {
+    final invalid = _validateDate(value);
+    if (invalid != null) return invalid;
+    final first = parseStrictDate(_dateController.text.trim());
+    final last = parseStrictDate(value!.trim())!;
+    return first != null && last.isBefore(first) ? context.l10n.remindersLastDateTooEarly : null;
+  }
+
+  static const _numberMax = 999;
+
+  /// Every how many days or months, for how many times.
+  String? _validateNumber(String? value) {
+    final number = int.tryParse((value ?? '').trim());
+    return number == null || number < 1 || number > _numberMax
+        ? context.l10n.remindersNumberRange(1, _numberMax)
+        : null;
+  }
+
   /// The first (or only) date of a reminder. A NEW reminder cannot start in the past:
   /// the day is checked against today, and a spot or recurring one against the
-  /// chosen time too (today at an hour already gone). Editing an existing one is
+  /// chosen time too, if any (today at an hour already gone). Editing an existing one is
   /// not checked: an overdue reminder stays editable, and a recurring one moves
   /// forward on its own. Dates are the phone's own, so time zones need no care.
   String? _validateStartDate(String? value) {
@@ -244,16 +267,21 @@ class _ReminderFormState extends State<ReminderForm> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     if (day.isBefore(today)) return context.l10n.remindersDatePast;
-    if (_kind != EventKind.course &&
+    if (_timeInUse != null &&
         _combine(day).isBefore(now.subtract(const Duration(minutes: 1)))) {
       return context.l10n.remindersTimePast;
     }
     return null;
   }
 
-  /// The typed day at the chosen time of day.
-  DateTime _combine(DateTime day) =>
-      DateTime(day.year, day.month, day.day, _time.hour, _time.minute);
+  /// The time the reminder is saved with. A course has none of its own (it rings
+  /// at its dose times): only one saved with it keeps it.
+  TimeOfDay? get _timeInUse =>
+      _kind == EventKind.course && widget.initial?.kind != EventKind.course ? null : _time;
+
+  /// The typed day at the chosen time of day; midnight when it is all day.
+  DateTime _combine(DateTime day) => DateTime(
+      day.year, day.month, day.day, _timeInUse?.hour ?? 0, _timeInUse?.minute ?? 0);
 
   /// While the reminder is being saved (the server takes a few seconds), the
   /// button shows it is working and cannot be pressed twice.
@@ -278,6 +306,7 @@ class _ReminderFormState extends State<ReminderForm> {
       title: _titleController.text.trim(),
       kind: _kind,
       dueAt: dueAt,
+      allDay: _timeInUse == null,
       anchorDay: anchorDay,
       note: _noteController.text.trim(),
       intervalUnit: _kind == EventKind.recurring ? _intervalUnit : null,
@@ -313,7 +342,7 @@ class _ReminderFormState extends State<ReminderForm> {
       // Mirrors the pet form: a date typo shows its error as soon as the
       // owner types it, not only after they hit Salva.
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: AppCard(
+      child: SizedBox(
         width: double.infinity,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,47 +381,42 @@ class _ReminderFormState extends State<ReminderForm> {
               onSubtype: (subtype) => setState(() => _subtype = subtype),
             ),
             const SizedBox(height: AppSpacing.lg),
-            LayoutBuilder(
-              builder: (context, box) {
-                final date = _DatePickerField(
-                  label: switch (_kind) {
-                    EventKind.spot => context.l10n.remindersFieldDate,
-                    EventKind.recurring => context.l10n.remindersFieldNextDue,
-                    EventKind.course => context.l10n.remindersFieldStartDate,
-                  },
-                  controller: _dateController,
-                  onPick: _pickDate,
-                  validator: _validateStartDate,
-                );
-                // A course is notified at its dose times instead.
-                if (_kind == EventKind.course) return date;
-                final time = AppField(
-                  label: context.l10n.remindersFieldTime,
-                  child: PickerField(
-                    icon: Icons.schedule_rounded,
-                    text: formatDisplayTime(_time.hour, _time.minute),
-                    onTap: _pickTime,
-                    // Narrow, next to the date: no arrow to squeeze the value.
-                    trailing: null,
-                  ),
-                );
-                // Side by side only where the whole date and the whole time fit.
-                if (box.maxWidth < MediaQuery.textScalerOf(context).scale(_dateAndTimeRow)) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [date, const SizedBox(height: AppSpacing.md), time],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 3, child: date),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(flex: 2, child: time),
-                  ],
-                );
+            _DatePickerField(
+              label: switch (_kind) {
+                EventKind.spot => context.l10n.remindersFieldDate,
+                EventKind.recurring => context.l10n.remindersFieldNextDue,
+                EventKind.course => context.l10n.remindersFieldStartDate,
               },
+              controller: _dateController,
+              onPick: _pickDate,
+              validator: _validateStartDate,
             ),
+            // A course is notified at its dose times instead.
+            if (_kind != EventKind.course) ...[
+              const SizedBox(height: AppSpacing.md),
+              FieldLabel(context.l10n.remindersFieldTime),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  ReminderKindChip(
+                    key: const ValueKey('reminder-all-day'),
+                    label: context.l10n.remindersAllDay,
+                    selected: _time == null,
+                    onTap: () => setState(() => _time = null),
+                  ),
+                  ReminderKindChip(
+                    key: const ValueKey('reminder-time'),
+                    leading: (ink) => Icon(Icons.schedule_rounded, size: 18, color: ink),
+                    label: _time == null
+                        ? context.l10n.remindersAddTime
+                        : formatDisplayTime(_time!.hour, _time!.minute),
+                    selected: _time != null,
+                    onTap: _pickTime,
+                  ),
+                ],
+              ),
+            ],
             if (_kind == EventKind.recurring) ...[
               const SizedBox(height: AppSpacing.lg),
               FieldLabel(context.l10n.remindersRepeats),
@@ -405,17 +429,24 @@ class _ReminderFormState extends State<ReminderForm> {
                   _intervalUnit = unit;
                   _intervalValue = value;
                 }),
-                onCustom: () => setState(() => _customInterval = true),
+                onCustom: () => setState(() {
+                  _customInterval = true;
+                  // What is written is what is saved.
+                  _customIntervalController.text = '$_intervalValue';
+                }),
               ),
               if (_customInterval) ...[
                 const SizedBox(height: AppSpacing.md),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: _TextField(
+                        key: const ValueKey('reminder-interval'),
                         controller: _customIntervalController,
                         hintText: context.l10n.remindersCustomNumberHint,
                         keyboardType: TextInputType.number,
+                        validator: _validateNumber,
                         onChanged: (value) {
                           final parsed = int.tryParse(value);
                           if (parsed != null && parsed > 0) {
@@ -444,9 +475,11 @@ class _ReminderFormState extends State<ReminderForm> {
               if (_recurrenceEnd == RecurrenceEnd.afterOccurrences) ...[
                 const SizedBox(height: AppSpacing.md),
                 _TextField(
+                  key: const ValueKey('reminder-times'),
                   controller: _occurrenceCountController,
                   hintText: context.l10n.remindersOccurrenceCountHint,
                   keyboardType: TextInputType.number,
+                  validator: _validateNumber,
                   onChanged: (value) {
                     final parsed = int.tryParse(value);
                     if (parsed != null && parsed > 0) {
@@ -461,7 +494,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   label: context.l10n.remindersLastDate,
                   controller: _recurrenceEndDateController,
                   onPick: _pickRecurrenceEndDate,
-                  validator: _validateDate,
+                  validator: _validateLastDate,
                 ),
               ],
             ],
@@ -508,10 +541,10 @@ class _ReminderFormState extends State<ReminderForm> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                    child: FilledButton(
+                FilledButton(
                         onPressed: _saving ? null : _save,
                         child: _saving
                             ? Row(
@@ -530,12 +563,9 @@ class _ReminderFormState extends State<ReminderForm> {
                                   ),
                                 ],
                               )
-                            : Text(context.l10n.commonSave))),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OutlinedButton(
-                      onPressed: widget.onCancel, child: Text(context.l10n.commonCancel)),
-                ),
+                            : Text(context.l10n.commonSave)),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(onPressed: widget.onCancel, child: Text(context.l10n.commonCancel)),
               ],
             ),
           ],
@@ -556,30 +586,17 @@ class _KindSelector extends StatelessWidget {
   final EventKind value;
   final ValueChanged<EventKind> onChanged;
 
-  static const _options = <(EventKind, IconData)>[
-    (EventKind.spot, Icons.event_outlined),
-    (EventKind.recurring, Icons.autorenew_rounded),
-    (EventKind.course, Icons.medication_outlined),
-  ];
-
-  static String _label(BuildContext context, EventKind kind) => switch (kind) {
-        EventKind.spot => context.l10n.remindersKindEvent,
-        EventKind.recurring => context.l10n.remindersKindOptionRecurring,
-        EventKind.course => context.l10n.remindersKindOptionCourse,
-      };
-
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        for (var i = 0; i < _options.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.xs),
+        for (final kind in EventKind.values) ...[
+          if (kind != EventKind.values.first) const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: _KindOption(
-              icon: _options[i].$2,
-              label: _label(context, _options[i].$1),
-              selected: value == _options[i].$1,
-              onTap: () => onChanged(_options[i].$1),
+              kind: kind,
+              selected: value == kind,
+              onTap: () => onChanged(kind),
             ),
           ),
         ],
@@ -590,14 +607,12 @@ class _KindSelector extends StatelessWidget {
 
 class _KindOption extends StatelessWidget {
   const _KindOption({
-    required this.icon,
-    required this.label,
+    required this.kind,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
+  final EventKind kind;
   final bool selected;
   final VoidCallback onTap;
 
@@ -610,18 +625,18 @@ class _KindOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          border: Border.all(
-              color: selected ? AppColors.primary : AppColors.borderStrong),
+          color: selected ? AppColors.primary : AppColors.secondarySoft,
+          borderRadius: BorderRadius.circular(AppRadii.large),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 18,
-                color:
-                    selected ? AppColors.onPrimary : AppColors.secondaryText),
+            ReminderKindSign(
+              kind,
+              size: 20,
+              spoken: false,
+              color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+            ),
             const SizedBox(height: 4),
             // The same height for the three, whatever each name takes.
             SizedBox(
@@ -629,7 +644,7 @@ class _KindOption extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  label,
+                  reminderKindName(context.l10n, kind),
                   maxLines: 1,
                   style: AppTextStyles.caption.copyWith(
                     color: selected ? AppColors.onPrimary : AppColors.secondaryText,
@@ -694,6 +709,12 @@ class _IntervalPresetChips extends StatelessWidget {
   final bool isCustom;
   final void Function(IntervalUnit unit, int value) onPreset;
   final VoidCallback onCustom;
+
+  /// Whether there is a ready choice for it.
+  static bool has(IntervalUnit unit, int value) => switch (unit) {
+        IntervalUnit.days => value == 7 || value == 30,
+        IntervalUnit.months => value == 6 || value == 12,
+      };
 
   bool _isSelected(IntervalUnit unit, int value) =>
       !isCustom && selectedUnit == unit && selectedValue == value;
@@ -770,7 +791,6 @@ class _UnitToggle extends StatelessWidget {
       selected: {value},
       showSelectedIcon: false,
       onSelectionChanged: (selection) => onChanged(selection.first),
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
     );
   }
 }
@@ -873,6 +893,7 @@ class _DurationStepperState extends State<_DurationStepper> {
 
 class _TextField extends StatelessWidget {
   const _TextField({
+    super.key,
     required this.controller,
     this.hintText,
     this.validator,
@@ -899,6 +920,7 @@ class _TextField extends StatelessWidget {
       style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
       decoration: InputDecoration(
         hintText: hintText,
+        errorMaxLines: 3,
       ),
     );
   }

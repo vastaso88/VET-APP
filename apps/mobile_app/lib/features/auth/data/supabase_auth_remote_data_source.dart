@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +9,7 @@ import '../../../shared/auth/auth.dart';
 import '../../../shared/config/app_runtime_config.dart';
 import '../../../shared/errors/app_auth_error.dart';
 import '../../../shared/types/result.dart';
+import '../domain/auth_error_messages.dart';
 import 'auth_remote_data_source.dart';
 
 const kPasswordRecoveryRedirect = 'vetapp://auth-callback';
@@ -32,6 +35,26 @@ String authEmailRedirect({bool? isWeb, String? origin}) {
   return (isWeb ?? kIsWeb) ? (origin ?? Uri.base.origin) : kPasswordRecoveryRedirect;
 }
 
+/// How long a sign-in is waited for in all, before saying that the service is busy.
+const signInPatience = Duration(seconds: 60);
+
+/// Makes [attempt] a second time, once, when the server answers that it is too busy (5xx): a
+/// database that is just waking up fails the first request and serves the next. Every other error,
+/// a wrong password first of all, goes straight to the caller.
+@visibleForTesting
+Future<T> againWhenServerIsBusy<T>(
+  Future<T> Function() attempt, {
+  Duration pause = const Duration(seconds: 2),
+}) async {
+  try {
+    return await attempt();
+  } on AuthException catch (error) {
+    if ((int.tryParse(error.statusCode ?? '') ?? 0) < 500) rethrow;
+    await Future<void>.delayed(pause);
+    return attempt();
+  }
+}
+
 class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   const SupabaseAuthRemoteDataSource({
     required this.config,
@@ -51,10 +74,12 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
 
     try {
-      final response = await _client.signInWithPassword(
-        email: credentials.email.trim(),
-        password: credentials.password,
-      );
+      final response = await againWhenServerIsBusy(
+        () => _client.signInWithPassword(
+          email: credentials.email.trim(),
+          password: credentials.password,
+        ),
+      ).timeout(signInPatience);
       final session = response.session;
       final user = response.user;
       if (session == null || user == null || user.email == null) {
@@ -74,6 +99,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           code: error.statusCode ?? 'auth_error',
           message: error.message,
         ),
+      );
+    } on TimeoutException {
+      return Result.failure(
+        const AppAuthError(code: authServerBusyCode, message: 'No answer to the sign-in'),
       );
     } catch (error) {
       return Result.failure(

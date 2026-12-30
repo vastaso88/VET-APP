@@ -351,7 +351,7 @@ class HttpRangeSource:
             raise ExtractError(
                 f"limite di {self._max_requests} richieste raggiunto (--max-requests)"
             )
-        self._sleep(self._turns.seconds_to_wait(self.host))
+        self._sleep(self._turns.reserve(self.host))
         end = offset + length - 1
         headers = {"User-Agent": USER_AGENT, "Range": f"bytes={offset}-{end}"}
         if self._etag:

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/shell/home_shell_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -15,13 +14,17 @@ import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../local_activities/data/local_activities_repository.dart';
 import '../../../local_activities/domain/local_activity.dart';
 import '../../../local_activities/presentation/pages/local_activity_detail_page.dart';
+import '../../../location/data/address_geocoder.dart';
 import '../../../location/data/device_location_service.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/domain/geo_math.dart';
 import '../../../location/domain/supported_countries.dart';
 import '../../../location/presentation/distance_label.dart';
+import '../../../location/presentation/home_address_dialog.dart';
+import '../../../location/presentation/location_failure_message.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
+import '../../../nearby_places/data/reverse_geocoder.dart';
 import '../../../nearby_places/domain/radar_competence.dart';
 import '../../../nearby_places/domain/radar_place.dart';
 import '../../../nearby_places/presentation/pages/radar_map_page.dart';
@@ -33,7 +36,9 @@ import '../../../nearby_places/presentation/widgets/radar_chip.dart';
 import '../../../nearby_places/presentation/widgets/radar_map.dart';
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
+import '../../../settings/presentation/pages/location_picker_page.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 
@@ -50,13 +55,22 @@ import '../../../../shared/widgets/empty_state.dart';
 /// is known the page shows a loader, and without one it asks for it. A
 /// position saved earlier shows the page at once; nothing else (GPS,
 /// services, radar) holds the whole page back.
+///
+/// "Cerca intorno a" moves the page to another address or to a point of the map (the
+/// owner, 28 December 2026): only while the page is open, the Località stays as it is.
 class LocalEventsPage extends StatefulWidget {
   const LocalEventsPage({
     super.key,
     this.radarPlacesRepository,
     this.locationSampler = const GeolocatorLocationSampler(),
     this.contributions,
+    this.geocoder,
+    this.reverseGeocoder,
   });
+
+  /// Injectable for tests; default to the backend's address search.
+  final AddressGeocoder? geocoder;
+  final ReverseGeocoder? reverseGeocoder;
 
   /// Injectable for tests; defaults to the real HTTP repository.
   final RadarPlacesRepository? radarPlacesRepository;
@@ -179,6 +193,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   /// also writes the store (a fresh GPS reading) and must not restart
   /// itself.
   String? _loadedLocationKey;
+
+  /// Where the owner is looking instead of their Località; null for that one.
+  ({Coordinates at, String label})? _elsewhere;
   bool _loadingLocation = false;
 
   static String _locationKey(UserLocationPreference preference) =>
@@ -200,7 +217,8 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   }
 
   void _onLocationChanged() {
-    if (!mounted || _loadingLocation) {
+    // Looking somewhere else, the page stays there.
+    if (!mounted || _loadingLocation || _elsewhere != null) {
       return;
     }
     if (_locationKey(LocationPreferenceStore.instance.preference) == _loadedLocationKey) {
@@ -220,7 +238,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   Future<_LocalEventsViewData?> _loadData() async {
     _loadingLocation = true;
     try {
-      final location = await _resolveLocation();
+      final location = _elsewhere?.at ?? await _resolveLocation();
       return location == null ? null : _LocalEventsViewData(referenceLocation: location);
     } finally {
       _loadedLocationKey = _locationKey(LocationPreferenceStore.instance.preference);
@@ -276,8 +294,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       _locationConsentAsked = true;
       final choice = await _askLocationConsent();
       if (choice == _LocationChoice.address) {
-        // Opens Impostazioni; on return the page reloads with the address.
-        WidgetsBinding.instance.addPostFrameCallback((_) => _openSettings());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _chooseAddress();
+        });
         return null;
       }
       if (choice != _LocationChoice.allow) {
@@ -338,6 +357,105 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
         currentCapturedAt: DateTime.now(),
       ),
     );
+  }
+
+  void _lookAround(Coordinates at, String label) {
+    if (!mounted) return;
+    setState(() {
+      _elsewhere = (at: at, label: label);
+      _radarGeneration++;
+      _dataFuture = _loadData();
+      _radarFutures.clear();
+      _lastRadarResults.clear();
+    });
+  }
+
+  /// What the page is centred on, in words.
+  String _aroundLabel() {
+    if (_elsewhere case final elsewhere?) return elsewhere.label;
+    final preference = LocationPreferenceStore.instance.preference;
+    final home = preference.home != null &&
+        (preference.mode == LocationMode.homeResidence || preference.current == null);
+    return home
+        ? context.l10n.settingsLocationHomeTitle
+        : context.l10n.settingsLocationCurrentTitle;
+  }
+
+  Future<void> _chooseAround(Coordinates center) async {
+    final l10n = context.l10n;
+    final home = LocationPreferenceStore.instance.preference.home;
+    final choice = await showModalBottomSheet<_Around>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(l10n.localEventsAround, style: AppTextStyles.title),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final (value, icon, label) in [
+              (_Around.here, Icons.my_location_rounded, l10n.localEventsAroundHere),
+              if (home != null)
+                (_Around.home, Icons.home_outlined, l10n.settingsLocationHomeTitle),
+              (_Around.address, Icons.search_rounded, l10n.localEventsAroundAddress),
+              (_Around.map, Icons.map_outlined, l10n.localEventsAroundMap),
+            ])
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                leading: Icon(icon, color: AppColors.primary),
+                title: Text(label),
+                onTap: () => Navigator.of(sheetContext).pop(value),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(l10n.localEventsAroundNote, style: AppTextStyles.caption),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case _Around.here:
+        final reading = await widget.locationSampler.requestCurrentPosition();
+        if (!mounted) return;
+        if (reading.coordinates case final here?) {
+          _lookAround(here, l10n.settingsLocationCurrentTitle);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(locationFailureMessage(l10n, reading.failure!))));
+        }
+      case _Around.home:
+        _lookAround(home!, l10n.settingsLocationHomeTitle);
+      case _Around.address:
+        final found = await showDialog<GeocodedAddress>(
+          context: context,
+          builder: (_) => HomeAddressDialog.elsewhere(
+            title: l10n.localEventsAroundAddress,
+            confirmLabel: l10n.localEventsAroundSearch,
+            geocoder: widget.geocoder,
+          ),
+        );
+        if (found != null) _lookAround(found.coordinates, found.displayLabel);
+      case _Around.map:
+        final found = await Navigator.of(context).push<GeocodedAddress>(
+          MaterialPageRoute(
+            builder: (_) => LocationPickerPage(
+              initialPosition: center,
+              initialZoom: 13,
+              locationSampler: widget.locationSampler,
+              reverseGeocoder: widget.reverseGeocoder,
+            ),
+          ),
+        );
+        if (found != null) _lookAround(found.coordinates, found.displayLabel);
+    }
   }
 
   Future<_LocationChoice?> _askLocationConsent() async {
@@ -420,11 +538,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     await _dataFuture;
   }
 
-  /// Switches to Impostazioni → Località. When the user saves a new
-  /// Località there, the store notifies and [_onLocationChanged] reloads.
-  void _openSettings() {
-    HomeShellNavigation.showSettingsLocation();
-  }
+  /// Asks for an address here; once saved the store notifies and
+  /// [_onLocationChanged] reloads this page.
+  void _chooseAddress() => unawaited(setHomeResidence(context, useIt: true));
 
   void _retryRadarPlaces() {
     setState(() {
@@ -522,7 +638,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             }
             final data = snapshot.data;
             if (data == null) {
-              return _NoLocationState(onOpenSettings: _openSettings, onRetry: _reload);
+              return _NoLocationState(onChooseAddress: _chooseAddress, onRetry: _reload);
             }
             return FutureBuilder<Result<RadarPlacesResult>>(
               future: _radarFor(_radiusKm),
@@ -623,6 +739,15 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           AppSpacing.xxxl,
         ),
         children: [
+          AppField(
+            label: context.l10n.localEventsAround,
+            child: PickerField(
+              icon: Icons.place_outlined,
+              text: _aroundLabel(),
+              onTap: () => unawaited(_chooseAround(data.referenceLocation)),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           _RadiusSelector(
             options: _radiusOptionsKm,
             selected: _radiusKm,
@@ -723,6 +848,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
 }
 
 enum _LocationChoice { allow, address }
+
+/// What «Cerca intorno a» offers.
+enum _Around { here, home, address, map }
 
 class _LocalEventsViewData {
   const _LocalEventsViewData({required this.referenceLocation});
@@ -966,9 +1094,9 @@ class _PageLoader extends StatelessWidget {
 /// Shown instead of a map on some default city when the app has no
 /// position to center on: GPS unavailable or denied, and no home saved.
 class _NoLocationState extends StatelessWidget {
-  const _NoLocationState({required this.onOpenSettings, required this.onRetry});
+  const _NoLocationState({required this.onChooseAddress, required this.onRetry});
 
-  final VoidCallback onOpenSettings;
+  final VoidCallback onChooseAddress;
   final VoidCallback onRetry;
 
   @override
@@ -980,9 +1108,9 @@ class _NoLocationState extends StatelessWidget {
         action: Column(
           children: [
             FilledButton.icon(
-              onPressed: onOpenSettings,
-              icon: const Icon(Icons.settings_outlined),
-              label: Text(context.l10n.localEventsOpenSettings),
+              onPressed: onChooseAddress,
+              icon: const Icon(Icons.place_outlined),
+              label: Text(context.l10n.localEventsConsentChooseAddress),
             ),
             TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
           ],

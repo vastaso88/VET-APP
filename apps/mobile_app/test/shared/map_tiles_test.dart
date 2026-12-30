@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart' show NetworkImageLoadException;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:vet_app_mobile/shared/maps/map_tiles.dart';
 
 void main() {
@@ -27,5 +29,33 @@ void main() {
     expect(line, contains('HTTP 403'));
     expect(line, isNot(contains('tile.example.com')));
     expect(line, isNot(contains('34800')));
+  });
+
+  for (final status in [429, 403]) {
+    test('a tile refused with $status is never asked again', () async {
+      var calls = 0;
+      final client = tileRetryClient(MockClient((_) async {
+        calls++;
+        return http.Response('', status);
+      }));
+
+      final response = await client.get(Uri.parse('https://tile.example.com/1/1/1.png'));
+
+      expect(response.statusCode, status);
+      expect(calls, 1);
+    });
+  }
+
+  test('a tile answered 503 is asked again after a wait', () async {
+    var calls = 0;
+    final client = tileRetryClient(MockClient((_) async {
+      calls++;
+      return http.Response('', calls == 1 ? 503 : 200);
+    }));
+
+    final response = await client.get(Uri.parse('https://tile.example.com/1/1/1.png'));
+
+    expect(response.statusCode, 200);
+    expect(calls, 2);
   });
 }

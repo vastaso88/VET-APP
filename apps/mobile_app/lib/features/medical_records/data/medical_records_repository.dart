@@ -290,15 +290,6 @@ class MedicalRecordsRepository {
   static List<MedicalRecordEntry> get previewRecords =>
       List<MedicalRecordEntry>.unmodifiable(_previewRecords);
 
-  static MedicalRecordEntry? previewRecordById(String id) {
-    for (final record in _previewRecords) {
-      if (record.id == id) {
-        return record;
-      }
-    }
-    return _previewRecords.isEmpty ? null : _previewRecords.first;
-  }
-
   SupabaseClient? _resolveClient() {
     if (_client != null) {
       return _client;

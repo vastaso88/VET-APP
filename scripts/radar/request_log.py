@@ -22,10 +22,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from packages.shared.config.external_hosts import forbidden_reason
+from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from scripts.requests.turno import Turns
 
 LOG_NAME = "requests.log"
-TURNS_NAME = "ultima_richiesta.json"
 STOPPED_NAME = "host_fermati.json"
 MIN_GAP_SECONDS = 30.0
 JITTER_SECONDS = 15.0
@@ -81,8 +81,8 @@ class HostStoppedError(Exception):
 
 
 class HostTurns:
-    """Minimum gap between two requests to one host, kept on disk so that a
-    rerun of the same command respects it too, and the list of stopped hosts."""
+    """The stopped hosts of one folder, and the turn before each request: the turn is the
+    one shared by every program on this computer (scripts/requests/turno.py)."""
 
     def __init__(
         self,
@@ -91,11 +91,9 @@ class HostTurns:
         clock: Callable[[], float] = time.time,
         jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS),
     ) -> None:
-        self._turns_path = local_dir / TURNS_NAME
         self._stopped_path = local_dir / STOPPED_NAME
         self._gap = max(MIN_GAP_SECONDS, gap_seconds)
-        self._clock = clock
-        self._jitter = jitter
+        self._turns = Turns(clock=clock, jitter=jitter)
 
     def _read(self, path: Path) -> dict[str, object]:
         if not path.exists():
@@ -112,9 +110,13 @@ class HostTurns:
 
     def stopped_reason(self, host: str) -> str | None:
         """Why `host` is out: the permanent list first (never contacted),
-        then the hosts stopped by a 403/429 in an earlier run."""
+        then the temporary stops kept in the repository (seen on GitHub too,
+        where .local/ does not exist), then the hosts stopped by a 403/429 in
+        an earlier local run."""
         if permanent := forbidden_reason(host):
             return f"escluso per sempre: {permanent}"
+        if paused := paused_reason(host, datetime.now(UTC).date()):
+            return f"fermato: {paused}"
         reason = self._read(self._stopped_path).get(host)
         return str(reason) if reason is not None else None
 
@@ -123,15 +125,17 @@ class HostTurns:
         stopped[host] = f"{datetime.now(UTC).isoformat(timespec='seconds')} {reason}"
         self._write(self._stopped_path, stopped)
 
+    def reserve(self, host: str) -> float:
+        """Books the turn (atomically, across programs) and says how long to wait before
+        the request. Call it once, right before sending. A stopped host gets no turn."""
+        if reason := self.stopped_reason(host):
+            raise HostStoppedError(host, reason)
+        return self._turns.reserve(host, self._gap)
+
     def seconds_to_wait(self, host: str) -> float:
-        last = self._read(self._turns_path).get(host)
-        if not isinstance(last, int | float):
-            return 0.0
-        return max(0.0, float(last) + self._gap - self._clock())
+        """How long the turn is from now, without booking it."""
+        return self._turns.seconds_to_wait(host, self._gap)
 
     def record(self, host: str) -> None:
-        """Called when a request to `host` ends (the gap counts from there,
-        plus this turn's random wait)."""
-        turns = self._read(self._turns_path)
-        turns[host] = self._clock() + max(0.0, self._jitter())
-        self._write(self._turns_path, turns)
+        """Called when a request to `host` ends (the pauses count from there)."""
+        self._turns.done(host)

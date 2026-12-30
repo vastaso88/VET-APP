@@ -48,7 +48,7 @@ class ReminderPresentation {
           icon: reminder.effectiveCategory.icon,
           kindLabel: appL10n.remindersKindEvent,
           isSingleEvent: true,
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          dateLabel: _dayAndTime(reminder, shownDay),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.recurring:
@@ -58,7 +58,7 @@ class ReminderPresentation {
             _intervalLabel(reminder),
             _recurrenceEndLabel(reminder),
           ),
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          dateLabel: _dayAndTime(reminder, shownDay),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.course:
@@ -74,11 +74,15 @@ class ReminderPresentation {
     final String dateLabel;
     final DashboardTone tone;
     if (dayNumber < 1) {
-      dateLabel = appL10n.remindersCourseStarts(relativeDayLabel(reminder.dueAt));
+      dateLabel = appL10n.remindersCourseStarts(datedDayLabel(reminder.dueAt));
       tone = DashboardTone.neutral;
     } else if (dayNumber > duration) {
-      dateLabel = appL10n.remindersCourseCompleted;
-      tone = DashboardTone.success;
+      // Its days are over, but only «Fatto» closes it: until then it is late, not completed.
+      dateLabel = reminder.isDone
+          ? appL10n.remindersCourseCompleted
+          : appL10n.remindersCourseLastDay(
+              datedDayLabel(addCalendarDays(startOfCourse, duration - 1)));
+      tone = reminder.isDone ? DashboardTone.success : DashboardTone.warning;
     } else {
       final dayLabel = appL10n.remindersCourseDayOf(dayNumber, duration);
       // "Giorno 2 di 4 · 08:00, 20:00": what is to be done that day.
@@ -98,10 +102,14 @@ class ReminderPresentation {
     );
   }
 
-  /// "Domani · 15:30"; date-only reminders (midnight) keep just the day.
-  static String _withTime(String dayLabel, DateTime dueAt) {
-    if (dueAt.hour == 0 && dueAt.minute == 0) return dayLabel;
-    return '$dayLabel · ${formatDisplayTime(dueAt.hour, dueAt.minute)}';
+  /// "domani · 15:30"; an all-day reminder keeps just the day. Under [shownDay] in a
+  /// calendar the date is already in the heading.
+  static String _dayAndTime(ReminderEntry reminder, DateTime? shownDay) {
+    final time = reminder.isAllDay
+        ? null
+        : formatDisplayTime(reminder.dueAt.hour, reminder.dueAt.minute);
+    if (shownDay == null) return datedDayLabel(reminder.dueAt, time: time);
+    return [relativeDayLabel(shownDay), if (time != null) time].join(' · ');
   }
 
   static DashboardTone _urgencyTone(DateTime dueAt, DateTime startOfToday) {

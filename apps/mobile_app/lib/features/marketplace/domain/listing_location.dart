@@ -6,7 +6,7 @@ const listingLocationStepsPerDegree = 100;
 
 /// Snaps an exact position to the nearest point of a fixed ~1 km grid.
 ///
-/// Replaces the per-listing random offset (geo_math.dart:fuzzCoordinates)
+/// Replaces the per-listing random offset
 /// used before 2026-10-07: an offset that changes with every listing can be
 /// averaged away across one seller's listings, while a snapped position is
 /// the same for everyone in the cell and reveals nothing finer than the

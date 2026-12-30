@@ -1,6 +1,6 @@
 /* Quokka site. Colours are the tokens of apps/mobile_app/lib/design_system/tokens/app_colors.dart
-   (60% paper, 30% sage, 10% petrol; the brand ground is paper on petrol, as on the app's
-   opening screen). Contrast checked against WCAG 2.2 AA. Fonts are the app's own (Figtree,
+   (paper, petrol ink, and the bright bands of the app's activities; the drawing is the app's
+   island). Contrast checked against WCAG 2.2 AA. Fonts are the app's own (Figtree,
    Fraunces), served from this site under the SIL Open Font License (assets/fonts/OFL-*.txt).
    No scripts, no external resources, nothing stored in the browser. */
 
@@ -27,24 +27,29 @@
 
 :root {
   color-scheme: light;
-  --background: #f6f1ea;
-  --background-deep: #ede6dc;
-  --surface: #fcfaf7;
+  --background: #fffcf5;
+  --background-deep: #f7f0e1;
+  --surface: #fffcf5;
   --surface-elevated: #ffffff;
-  --border: #e6ddd2;
-  --border-strong: #d8ccbf;
-  --text: #213134;
-  --text-secondary: #52645f;
-  --secondary-soft: #e4ede7;
-  --secondary-strong: #35604f;
-  --primary: #2e686a;
-  --primary-strong: #214e50;
-  --primary-soft: #dceaea;
-  --on-primary: #f9f6f0;
+  --border: #e6ddc8;
+  --border-strong: #4f7480;
+  --text: #0e3b47;
+  --text-secondary: #44626b;
+  --secondary-soft: #efe4cb;
+  --secondary-strong: #0b5466;
+  --primary: #0b5466;
+  --primary-strong: #0e3b47;
+  --primary-soft: #cdefec;
+  --on-primary: #fffcf5;
   --brand-deep: #0e3b47;
   --brand-paper: #f7f5f0;
   --warning-soft: #f8ebd4;
   --warning-strong: #7a5416;
+  --sky: #cff3f4;
+  --coral: #ff9a8a;
+  --lagoon: #2cc5d2;
+  --sunny: #ffc531;
+  --leaf: #8ed6a0;
   --measure: 46rem;
   --wide: 68rem;
   --radius: .9rem;
@@ -144,22 +149,56 @@ mark { background: var(--warning-soft); color: var(--warning-strong); padding: 0
 }
 .button:hover { background: var(--primary-strong); color: var(--on-primary); }
 
-/* home: the brand band (paper on petrol, like the app's opening screen) */
-.hero { background: var(--brand-deep); color: var(--brand-paper); }
-.hero .wrap-wide {
-  display: grid; gap: 1.5rem 3rem; align-items: center;
-  padding-top: 2.75rem; padding-bottom: 3rem;
-}
-.hero h1 { color: var(--brand-paper); font-size: clamp(2.3rem, 1.6rem + 3vw, 3.4rem); margin: 0 0 .75rem; }
-.hero .lead { color: var(--brand-paper); max-width: 38rem; margin: 0 0 1.25rem; }
-.hero a { color: var(--brand-paper); }
-.hero .button { background: var(--brand-paper); color: var(--brand-deep); }
-.hero .button:hover { background: #ffffff; color: var(--brand-deep); }
+/* home: the app's island, then one bright band after the other, each ending in a wave of the
+   colour below */
+.hero { position: relative; background: var(--sky); overflow: hidden; }
+.hero .wrap-wide { position: static; display: grid; gap: 1.5rem 3rem; align-items: center; padding-top: 2.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4rem); line-height: 1.05; margin: 0 0 1rem; text-wrap: balance; }
+.hero .lead { max-width: 34rem; margin: 0 0 1.25rem; }
+.hero .button { background: var(--brand-deep); color: var(--on-primary); }
+.hero .soon { margin: 0 0 1rem; max-width: 34rem; }
+.hero > .wave { z-index: 2; }
+.hero-art { position: relative; display: grid; justify-items: end; align-self: end; padding-right: .5rem; }
+.hero-art .island { position: absolute; bottom: 1rem; left: -4rem; width: 40rem; max-width: none; height: auto; }
+.hero-art .phone { position: relative; width: min(16.5rem, 72vw); z-index: 1; margin-bottom: -10rem; }
+.sea { position: absolute; left: 0; right: 0; bottom: 0; height: 8.5rem; background: linear-gradient(transparent 2.5rem, var(--lagoon) 2.5rem); }
+.sea .wave { height: 2.6rem; }
 .hero-logo { width: clamp(7rem, 20vw, 13rem); height: auto; justify-self: center; }
-.hero .soon { margin: 0; max-width: 38rem; border-left: 3px solid var(--brand-paper); padding-left: .9rem; }
+.phone {
+  display: block; width: min(17.5rem, 72vw); height: auto; justify-self: center;
+  border: .5rem solid var(--brand-deep); border-radius: 2.4rem; background: var(--brand-deep);
+}
+.wave { position: relative; display: block; width: 100%; height: clamp(1.6rem, 4vw, 3.6rem); margin-bottom: -1px; }
+.to-coral { fill: var(--coral); }
+.to-lagoon { fill: var(--lagoon); }
+.to-sunny { fill: var(--sunny); }
+.to-leaf { fill: var(--leaf); }
+.to-paper { fill: var(--background); }
+
+.strip { position: relative; z-index: 1; margin-top: -1px; color: var(--brand-deep); }
+.strip .wrap-wide { display: grid; gap: 2rem 4rem; align-items: center; padding-top: 2.5rem; padding-bottom: 2rem; }
+.strip h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem); line-height: 1.1; margin: 0 0 .9rem; color: inherit; text-wrap: balance; }
+.strip p { font-size: 1.2rem; line-height: 1.5; max-width: 34rem; }
+.strip p.small { font-size: 1rem; }
+.coral { background: var(--coral); }
+.lagoon { background: var(--lagoon); }
+.sunny { background: var(--sunny); }
+.leaf { background: var(--leaf); }
+.bubbles { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+.bubbles li {
+  margin: 0; justify-self: end; background: var(--brand-deep); color: var(--on-primary);
+  padding: .8rem 1.2rem; border-radius: 1.4rem 1.4rem .3rem 1.4rem; font-size: 1.12rem; font-weight: 600;
+}
+.bubbles li:nth-child(even) { margin-right: 2.5rem; }
+.ticks { list-style: none; padding: 0; margin: 0; font-size: 1.12rem; }
+.ticks li { margin: 0; padding: .65rem 0; border-top: 2px solid rgba(14, 59, 71, .22); }
+.ticks li:first-child { border-top: 0; }
 @media (min-width: 48rem) {
-  .hero .wrap-wide { grid-template-columns: 1fr auto; }
-  .hero-logo { order: 2; }
+  .hero .wrap-wide { grid-template-columns: 1.1fr 1fr; padding-top: 3rem; }
+  .hero-text { padding-bottom: 9rem; }
+  .strip .wrap-wide { grid-template-columns: 1.1fr 1fr; }
+  .strip.flip .wrap-wide { grid-template-columns: 1fr 1.1fr; }
+  .strip.flip .phone { order: -1; }
 }
 
 .band { padding: 2.75rem 0; }
@@ -211,7 +250,7 @@ a.tile span { color: var(--text-secondary); font-size: .97rem; }
 /* tables scroll sideways on narrow screens instead of breaking the page */
 .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface-elevated); }
 table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: .95rem; }
-th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+th, td { overflow-wrap: break-word; text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
 th { background: var(--primary-soft); color: var(--primary-strong); position: sticky; top: 0; }
 tr:last-child td { border-bottom: 0; }
 
@@ -239,7 +278,8 @@ dl.facts dd { margin: 0; }
 
 @media print {
   .site-header nav, .skip, .toc { display: none; }
-  body, .hero, .site-footer { background: #fff; color: #000; }
+  body, .hero, .strip, .site-footer { background: #fff; color: #000; }
+  .wave, .sea, .island { display: none; }
   .hero h1, .hero .lead, .site-footer a, .site-footer h2 { color: #000; }
 }
 

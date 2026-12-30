@@ -35,7 +35,6 @@ from packages.core.domain.radar_places.competences import (
     RadarCompetenceClaim,
     groups_from_name,
     groups_from_osm_details,
-    matches_group,
 )
 from packages.core.domain.radar_places.models import RadarDataSource, RadarPlace
 from packages.infrastructure.persistence.in_memory_repositories import (
@@ -126,15 +125,6 @@ def test_the_osm_mapper_keeps_treats_tags_in_the_details() -> None:
 )
 def test_name_rules_are_strict(name: str, groups: list[str]) -> None:
     assert groups_from_name(name) == groups
-
-
-def test_a_general_exotic_competence_matches_every_group() -> None:
-    general = [ExoticCompetence(group=EXOTIC_GENERAL, source="x", basis="name")]
-    birds = [ExoticCompetence(group="bird", source="x", basis="osm_tag")]
-
-    assert matches_group(general, "fish") and matches_group(general, None)
-    assert matches_group(birds, "bird") and not matches_group(birds, "fish")
-    assert not matches_group([], None)
 
 
 # ------------------------------------------------------------ nearby service
