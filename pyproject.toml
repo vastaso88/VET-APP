@@ -7,15 +7,17 @@ requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.6.0",
     # Store billing: ES256/RS256 signatures and certificate chains (App Store, Google Play).
-    "cryptography>=42.0",
+    # The floor keeps the security fixes of 50.0 (#104).
+    "cryptography>=50.0.0",
     "fastapi>=0.116.0",
     "httpx>=0.28.0",
     "pydantic>=2.11.0",
     "pydantic-settings>=2.10.0",
+    # Reads PDFs uploaded by users: the floor keeps its security fixes and limits (#104).
+    "pypdf>=7.4.2",
     # Required at runtime for FastAPI's File/UploadFile (chat attachments,
     # ad photos) — FastAPI raises at request time without it, not at
     # import time, so this is easy to miss until the endpoint is hit.
-    "pypdf>=5.0",
     "python-multipart>=0.0.20",
     "supabase>=2.17.0",
     "uvicorn>=0.35.0",
@@ -36,7 +38,9 @@ radar-import = [
 ]
 privacy = [
     "presidio-analyzer>=2.2.0",
-    "presidio-anonymizer>=2.2.0",
+    # Each release caps cryptography: without this floor the resolver goes back to an old
+    # uncapped anonymizer to reach a newer cryptography.
+    "presidio-anonymizer>=2.2.366",
     "spacy>=3.7.0",
 ]
 
