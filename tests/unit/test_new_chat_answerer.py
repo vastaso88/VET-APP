@@ -67,6 +67,22 @@ TODAY = datetime.now(UTC).date()
 USAGE = NewChatUsage(model=MODEL, input_tokens=300, cache_read_tokens=9000, output_tokens=250)
 
 
+class ChatOfToday:
+    def __init__(self) -> None:
+        self.asked: list[ChatOrchestratorInput] = []
+
+    def answer(self, data: ChatOrchestratorInput) -> ChatOrchestratorResult:
+        self.asked.append(data)
+        return ChatOrchestratorResult(
+            answer="La chat di oggi.",
+            mode="echo",
+            confidence="low",
+            ai_generated=True,
+            provider="echo",
+            model="echo",
+        )
+
+
 class FakeEngine:
     model = MODEL
 
@@ -87,6 +103,7 @@ class World:
 
     def __init__(self, *outcomes: NewChatReply | NewChatError, consent: bool = True) -> None:
         self.engine = FakeEngine(*outcomes)
+        self.minors = ChatOfToday()
         self.pets = InMemoryPetProfileRepository()
         self.pets.save(
             PetProfile(
@@ -134,6 +151,7 @@ class World:
             reminders=self.reminders,
             weighings=self.weighings,
             locations=self.locations,
+            minors=self.minors,
             budget=self.budget,
             usage=self.usage,
         )
@@ -180,6 +198,18 @@ def _ask(
         user_message=text, species="Cane", pet_name="Milo", pet_id="pet-1", owner_id="user-1"
     )
     return world.answerer().answer(data.model_copy(update=changes))
+
+
+def test_an_account_aged_14_to_17_is_answered_by_the_chat_of_today() -> None:
+    world = World()
+    result = _ask(world, owner_is_minor=True)
+    assert result.answer == "La chat di oggi."
+    assert [data.user_message for data in world.minors.asked] == ["Perché tira al guinzaglio?"]
+    assert world.engine.requests == []
+
+    _ask(world)
+    assert len(world.minors.asked) == 1
+    assert len(world.engine.requests) == 1
 
 
 # --- what the engine may read ------------------------------------------------------------------

@@ -8,6 +8,8 @@ refunds, limits and the app stay as they are. The differences, all wanted:
 - the medical record travels as data (entries, illnesses, reminders, weighings), read here within
   the limits of the consent text (`consent_text.py`), never beyond them;
 - the owner's name and town go to the engine only to be covered before the request leaves;
+- an account aged 14 to 17 is answered by the chat of today, which has the note for that age and
+  the helpline for the under-18 (privacy text, section 6): the new one has neither yet;
 - one answer that failed is said kindly, and the question is given back by the caller, which
   recognises it by `model="natural-answer-guard"` (`not_answered`).
 """
@@ -19,6 +21,7 @@ import re
 import time
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from typing import TYPE_CHECKING
 
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
 from packages.core.application.ports.new_chat_engine import (
@@ -66,6 +69,9 @@ from packages.core.domain.pet_profile.weight_measurement import (
 )
 from packages.core.domain.reminders.models import Reminder
 from packages.shared.errors.base import ValidationError
+
+if TYPE_CHECKING:
+    from packages.core.application.services.send_chat_message import ChatAnswerer
 
 logger = logging.getLogger(__name__)
 
@@ -125,10 +131,12 @@ class NewChatAnswerer:
         reminders: ReminderRepository,
         weighings: WeightMeasurementRepository,
         locations: UserLocationRepository,
+        minors: ChatAnswerer,
         budget: LlmBudget | None = None,
         usage: LlmUsageRepository | None = None,
     ) -> None:
         self._engine = engine
+        self._minors = minors
         self._pets = pets
         self._records = records
         self._reminders = reminders
@@ -138,6 +146,8 @@ class NewChatAnswerer:
         self._usage = usage
 
     def answer(self, data: ChatOrchestratorInput) -> ChatOrchestratorResult:
+        if data.owner_is_minor:
+            return self._minors.answer(data)
         started = time.monotonic() if data.turn_started_at is None else data.turn_started_at
         words = data.user_message.strip()
         notice = self._attachment_notice(data, words)

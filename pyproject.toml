@@ -48,6 +48,11 @@ privacy = [
 requires = ["setuptools>=69.0"]
 build-backend = "setuptools.build_meta"
 
+# Runs on Vercel after the libraries are installed: the new chat from its private storage
+# (docs/features/new_chat.md).
+[tool.vercel.scripts]
+build = "python scripts/release/fetch_new_chat.py"
+
 [tool.setuptools]
 include-package-data = true
 
