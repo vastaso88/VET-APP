@@ -359,6 +359,24 @@ end $$;
 alter table public.reminders add column if not exists category text;
 alter table public.reminders add column if not exists subtype text;
 
+-- What was done (scripts/setup/pet_done_events.sql): one row for each activity of an animal
+-- ticked as done that is not an entry of its medical history (those are clinical_events),
+-- with the note the owner writes on it. No key towards reminders, on purpose: it stays when
+-- the reminder is deleted. done_at null = opened again; the note waits.
+create table if not exists public.pet_done_events (
+    id text primary key,
+    owner_id text not null default auth.uid()::text,
+    pet_id text not null references public.pet_profiles(id) on delete cascade,
+    reminder_id text not null,
+    title text not null check (char_length(title) <= 300),
+    kind text not null,
+    category text,
+    due_on date not null,
+    done_at timestamptz,
+    notes text check (char_length(notes) <= 1000),
+    created_at timestamptz not null default now()
+);
+
 -- Account-level consents (docs/compliance/04_termini_e_consensi.md): ToS,
 -- privacy policy, marketing email, analytics. One row per owner; each key
 -- maps to {granted: bool, version: text, decided_at: timestamptz}.
@@ -531,12 +549,20 @@ create index if not exists idx_pet_conditions_pet_id on public.pet_conditions(pe
 create index if not exists idx_pet_conditions_owner_id on public.pet_conditions(owner_id);
 create index if not exists idx_reminders_owner_id on public.reminders(owner_id);
 create index if not exists idx_reminders_pet_id on public.reminders(pet_id);
+create index if not exists idx_pet_done_events_owner_id on public.pet_done_events(owner_id);
+create index if not exists idx_pet_done_events_pet_id on public.pet_done_events(pet_id);
 
 alter table public.pet_profiles enable row level security;
 alter table public.conversations enable row level security;
 alter table public.clinical_events enable row level security;
 alter table public.pet_conditions enable row level security;
 alter table public.reminders enable row level security;
+alter table public.pet_done_events enable row level security;
+
+-- Written out: a new table is not open to the app by itself on every project, and
+-- without this the policies below have nothing to filter.
+grant select, insert, update, delete on table public.pet_done_events to authenticated;
+grant all on table public.pet_done_events to service_role;
 alter table public.account_consents enable row level security;
 alter table public.subscriptions enable row level security;
 alter table public.user_devices enable row level security;
@@ -760,6 +786,47 @@ with check (
 drop policy if exists reminders_delete_own on public.reminders;
 create policy reminders_delete_own
 on public.reminders
+for delete
+using (owner_id = auth.uid()::text);
+
+drop policy if exists pet_done_events_select_own on public.pet_done_events;
+create policy pet_done_events_select_own
+on public.pet_done_events
+for select
+using (owner_id = auth.uid()::text);
+
+drop policy if exists pet_done_events_insert_own on public.pet_done_events;
+create policy pet_done_events_insert_own
+on public.pet_done_events
+for insert
+with check (
+    owner_id = auth.uid()::text
+    and exists (
+        select 1
+        from public.pet_profiles
+        where public.pet_profiles.id = public.pet_done_events.pet_id
+          and public.pet_profiles.owner_id = auth.uid()::text
+    )
+);
+
+drop policy if exists pet_done_events_update_own on public.pet_done_events;
+create policy pet_done_events_update_own
+on public.pet_done_events
+for update
+using (owner_id = auth.uid()::text)
+with check (
+    owner_id = auth.uid()::text
+    and exists (
+        select 1
+        from public.pet_profiles
+        where public.pet_profiles.id = public.pet_done_events.pet_id
+          and public.pet_profiles.owner_id = auth.uid()::text
+    )
+);
+
+drop policy if exists pet_done_events_delete_own on public.pet_done_events;
+create policy pet_done_events_delete_own
+on public.pet_done_events
 for delete
 using (owner_id = auth.uid()::text);
 

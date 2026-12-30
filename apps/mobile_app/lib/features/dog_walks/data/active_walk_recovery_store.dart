@@ -36,10 +36,21 @@ class ActiveWalkRecoveryStore {
     }
   }
 
+  /// Drops the snapshot when it is of [walkId]: the account has that walk, or the owner
+  /// deleted it. Never the one of another walk.
+  Future<void> forget(String walkId) async {
+    if ((await loadUnsent())?.id == walkId) await clear();
+  }
+
   /// Null when there is nothing to recover, or the saved snapshot no longer
   /// looks like an in-progress walk (already ended by another path before
   /// the app was killed, or corrupt).
-  Future<WalkSession?> load() async {
+  Future<WalkSession?> load() => _read(WalkStatus.inProgress);
+
+  /// The finished walk whose last save did not reach the account; null when there is none.
+  Future<WalkSession?> loadUnsent() => _read(WalkStatus.completed);
+
+  Future<WalkSession?> _read(WalkStatus status) async {
     try {
       final preferences = await SharedPreferences.getInstance();
       final raw = preferences.getString(_storageKey);
@@ -47,7 +58,7 @@ class ActiveWalkRecoveryStore {
 
       final walk =
           DogWalksRepository.fromRow(jsonDecode(raw) as Map<String, dynamic>);
-      if (walk == null || walk.status != WalkStatus.inProgress) return null;
+      if (walk == null || walk.status != status) return null;
       return walk;
     } catch (_) {
       return null;

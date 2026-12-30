@@ -63,7 +63,7 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/auth/presentation/pages/auth_placeholder_page.dart': 'first page, on the petrol of the splash',
     'lib/features/auth/presentation/widgets/auth_widgets.dart': 'the same petrol over the access forms',
     'lib/features/language/presentation/widgets/language_selector.dart': 'paper on that petrol',
-    'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
+    'lib/app/splash/opening_screen.dart': 'opening screen, same as the native splash',
     'lib/app/splash/splash_phrases.dart': 'its phrases, on the same petrol',
     'lib/design_system/island/petrol_shore.dart': 'shore and flakes on the petrol of those two',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',

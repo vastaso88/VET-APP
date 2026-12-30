@@ -20,9 +20,12 @@ if TYPE_CHECKING:
 # plain client serves them all.
 _TIMEOUT_SECONDS = 60.0
 _CONNECT_TIMEOUT_SECONDS = 10.0
+# Who the caller is: asked at every request, answered in well under a second. A longer wait
+# only keeps the server busy while the database does not answer.
+_IDENTITY_TIMEOUT_SECONDS = 8.0
 
 
-def _http_client() -> httpx.Client:
+def _http_client(timeout_seconds: float = _TIMEOUT_SECONDS) -> httpx.Client:
     import httpx
 
     from packages.shared.http_identity import USER_AGENT
@@ -31,16 +34,20 @@ def _http_client() -> httpx.Client:
         headers={"User-Agent": USER_AGENT},  # our own name, also towards our own database
         http2=False,
         follow_redirects=True,
-        timeout=httpx.Timeout(_TIMEOUT_SECONDS, connect=_CONNECT_TIMEOUT_SECONDS),
+        timeout=httpx.Timeout(
+            timeout_seconds, connect=min(timeout_seconds, _CONNECT_TIMEOUT_SECONDS)
+        ),
     )
 
 
-def _create(url: str, key: str) -> Client:
+def _create(url: str, key: str, timeout_seconds: float = _TIMEOUT_SECONDS) -> Client:
     from supabase.lib.client_options import SyncClientOptions
 
     from supabase import create_client
 
-    return create_client(url, key, options=SyncClientOptions(httpx_client=_http_client()))
+    return create_client(
+        url, key, options=SyncClientOptions(httpx_client=_http_client(timeout_seconds))
+    )
 
 
 def build_supabase_client(settings: Settings) -> Client:
@@ -60,3 +67,10 @@ def _service_client(url: str, key: str) -> Client:
 
 def build_supabase_public_client(settings: Settings) -> Client:
     return _create(settings.supabase_url, settings.supabase_anon_key)
+
+
+def build_supabase_identity_client(settings: Settings) -> Client:
+    """Only for `auth.get_user`: the service client with a short wait."""
+    return _create(
+        settings.supabase_url, settings.supabase_service_role_key, _IDENTITY_TIMEOUT_SECONDS
+    )

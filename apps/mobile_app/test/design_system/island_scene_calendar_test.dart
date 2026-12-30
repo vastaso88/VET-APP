@@ -159,6 +159,22 @@ void main() {
         seen.add(islandSceneFor(day, countryCode: country));
       }
     }
-    expect(seen, IslandScene.values.toSet());
+    // The birthday is not a day of the calendar: it is the animals'.
+    expect(seen, IslandScene.values.toSet()..remove(IslandScene.birthday));
+  });
+
+  test('on an animal\'s birthday the party, over every other holiday', () {
+    for (final day in [DateTime(2027, 5, 9), DateTime(2026, 12, 25), DateTime(2027, 1, 1)]) {
+      for (final country in ['IT', 'AU']) {
+        expect(islandSceneFor(day, countryCode: country, birthday: true), IslandScene.birthday);
+      }
+    }
+  });
+
+  test('without the holiday backgrounds there is no birthday one either', () {
+    expect(
+      islandSceneFor(DateTime(2026, 12, 25), countryCode: 'IT', holidays: false, birthday: true),
+      IslandScene.winter,
+    );
   });
 }

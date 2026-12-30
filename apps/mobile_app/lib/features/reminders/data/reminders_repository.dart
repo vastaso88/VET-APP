@@ -251,6 +251,7 @@ class RemindersRepository {
       return;
     }
 
+    _touchedMeanwhile.clear();
     try {
       final response = await client
           .from('reminders')
@@ -265,18 +266,28 @@ class RemindersRepository {
           loaded.add(entry);
         }
       }
-      // A change still on its way to the server: this answer may be older than it.
-      for (final (:owner, :change) in _onTheirWay.values) {
-        if (owner != ownerId) continue;
-        final index = loaded.indexWhere((r) => r.id == change.id);
-        index == -1 ? loaded.insert(0, change) : loaded[index] = change;
+      // Signed out while the server was answering: these are no longer anybody's.
+      if (CurrentUser.get()?.id != ownerId) return;
+      // What was changed since the question, or is still on its way to the server: this
+      // answer may be older than it, even when the change has been accepted meanwhile.
+      final newer = {
+        ..._touchedMeanwhile,
+        for (final (:owner, :change) in _onTheirWay.values)
+          if (owner == ownerId) change.id,
+      };
+      for (final id in newer) {
+        final here = _localReminders.where((r) => r.id == id).firstOrNull;
+        final index = loaded.indexWhere((r) => r.id == id);
+        if (here == null) {
+          if (index != -1) loaded.removeAt(index);
+        } else {
+          index == -1 ? loaded.insert(0, here) : loaded[index] = here;
+        }
       }
       _localReminders = loaded;
       _hydratedOwnerId = ownerId;
       changes.value++;
-      unawaited(_cache.write(ownerId, [
-        for (final row in rows) Map<String, dynamic>.from(row as Map),
-      ]));
+      _keepCopy(ownerId);
     } catch (_) {
       // Leave current contents in place; retried next call since
       // _hydratedOwnerId wasn't set.
@@ -326,6 +337,62 @@ class RemindersRepository {
     _localReminders.addAll(_seedReminders);
   }
 
+  /// The ids changed or deleted here since the server was last asked for all of them.
+  static final Set<String> _touchedMeanwhile = {};
+
+  /// The copy the next run starts from follows every change: written only when the server
+  /// was read, it brought back as «to do», with their red mark, activities done long before
+  /// (owner, 30 Dec). Nobody waits for it; two writes keep their order.
+  static void _keepCopy(String? ownerId) {
+    // Before anything was read, the list is not the owner's: the copy stays as it is.
+    if (ownerId == null || (ownerId != _hydratedOwnerId && ownerId != _restoredOwnerId)) return;
+    unawaited(_cache.write(ownerId, [
+      for (final reminder in _localReminders) _rowOf(reminder, ownerId, reminder.petId),
+    ]));
+  }
+
+  /// A reminder as a row of `reminders`, without the columns some databases lack.
+  static Map<String, Object?> _coreRowOf(ReminderEntry reminder, String ownerId, String? petId) => {
+        'id': reminder.id,
+        'owner_id': ownerId,
+        'pet_id': petId,
+        'pet_name': reminder.petName,
+        'title': reminder.title,
+        'due_date': isoDate(reminder.dueAt),
+        'notes': reminder.note,
+        'kind': reminder.kind.name,
+        'due_at': _dueAtColumn(reminder),
+        'interval_unit': reminder.intervalUnit?.name,
+        'interval_value': reminder.intervalValue,
+        'recurrence_end': reminder.recurrenceEnd?.name,
+        'occurrence_count': reminder.occurrenceCount,
+        'recurrence_end_date': reminder.recurrenceEndDate?.toIso8601String(),
+        'course_duration_days': reminder.courseDurationDays,
+        'is_done': reminder.isDone,
+        // Only sent when set, so reminders without dose times keep saving on a
+        // database where scripts/setup/supabase_schema.sql's dose_times column
+        // hasn't been added yet.
+        if (reminder.doseTimes.isNotEmpty) 'dose_times': reminder.doseTimes,
+      };
+
+  static Map<String, Object?> _categoryColumnsOf(ReminderEntry reminder) => {
+        if (reminder.category != null) 'category': reminder.category!.key,
+        if (reminder.subtype != null) 'subtype': reminder.subtype,
+      };
+
+  static Map<String, Object?> _anchorColumnsOf(ReminderEntry reminder) =>
+      {if (reminder.anchorDay != null) 'interval_anchor_day': reminder.anchorDay};
+
+  static Map<String, Object?> _allDayColumnsOf(ReminderEntry reminder) =>
+      {if (reminder.allDay != null) 'all_day': reminder.allDay};
+
+  static Map<String, dynamic> _rowOf(ReminderEntry reminder, String ownerId, String? petId) => {
+        ..._coreRowOf(reminder, ownerId, petId),
+        ..._categoryColumnsOf(reminder),
+        ..._anchorColumnsOf(reminder),
+        ..._allDayColumnsOf(reminder),
+      };
+
   /// What the owner already sees and the server does not have yet, by reminder id.
   static final Map<String, ({String? owner, ReminderEntry change})> _onTheirWay = {};
 
@@ -347,9 +414,11 @@ class RemindersRepository {
     } else {
       _localReminders[index] = reminder;
     }
+    _touchedMeanwhile.add(reminder.id);
     changes.value++;
 
     final owner = CurrentUser.get()?.id;
+    _keepCopy(owner);
     _onTheirWay[reminder.id] = (owner: owner, change: reminder);
     final before = _writes[reminder.id];
     final done = Completer<void>();
@@ -383,42 +452,12 @@ class RemindersRepository {
       if (petId == null) {
         throw ReminderSyncException(appL10n.remindersErrorPetNotSynced);
       }
-      final row = <String, Object?>{
-        'id': reminder.id,
-        'owner_id': ownerId,
-        'pet_id': petId,
-        'pet_name': reminder.petName,
-        'title': reminder.title,
-        'due_date': isoDate(reminder.dueAt),
-        'notes': reminder.note,
-        'kind': reminder.kind.name,
-        'due_at': _dueAtColumn(reminder),
-        'interval_unit': reminder.intervalUnit?.name,
-        'interval_value': reminder.intervalValue,
-        'recurrence_end': reminder.recurrenceEnd?.name,
-        'occurrence_count': reminder.occurrenceCount,
-        'recurrence_end_date': reminder.recurrenceEndDate?.toIso8601String(),
-        'course_duration_days': reminder.courseDurationDays,
-        'is_done': reminder.isDone,
-        // Only sent when set, so reminders without dose times keep saving on a
-        // database where scripts/setup/supabase_schema.sql's dose_times column
-        // hasn't been added yet.
-        if (reminder.doseTimes.isNotEmpty) 'dose_times': reminder.doseTimes,
-      };
-      final categoryColumns = <String, Object?>{
-        if (reminder.category != null) 'category': reminder.category!.key,
-        if (reminder.subtype != null) 'subtype': reminder.subtype,
-      };
       await upsertWithColumnFallback(
         (values) async => await client.from('reminders').upsert(values),
-        row: row,
-        categoryColumns: categoryColumns,
-        anchorColumns: {
-          if (reminder.anchorDay != null) 'interval_anchor_day': reminder.anchorDay,
-        },
-        allDayColumns: {
-          if (reminder.allDay != null) 'all_day': reminder.allDay,
-        },
+        row: _coreRowOf(reminder, ownerId, petId),
+        categoryColumns: _categoryColumnsOf(reminder),
+        anchorColumns: _anchorColumnsOf(reminder),
+        allDayColumns: _allDayColumnsOf(reminder),
       );
     } catch (error) {
       if (error is ReminderSyncException) rethrow;
@@ -433,7 +472,10 @@ class RemindersRepository {
     final previous = index == -1 ? null : _localReminders[index];
     _localReminders.removeWhere((r) => r.id == id);
     _onTheirWay.remove(id);
+    _touchedMeanwhile.add(id);
     changes.value++;
+    final owner = CurrentUser.get()?.id;
+    _keepCopy(owner);
 
     final client = _resolveClient();
     if (client == null) {
@@ -449,6 +491,7 @@ class RemindersRepository {
         _localReminders.insert(index.clamp(0, _localReminders.length), previous);
       }
       changes.value++;
+      _keepCopy(owner);
       throw ReminderSyncException(appL10n.remindersErrorDeleteFailed);
     }
   }
@@ -458,7 +501,10 @@ class RemindersRepository {
     final index = _localReminders.indexWhere((r) => identical(r, refused));
     if (index == -1) return;
     previous == null ? _localReminders.removeAt(index) : _localReminders[index] = previous;
+    // It is as it was: what the server says about it is as good as the copy here.
+    _touchedMeanwhile.remove(refused.id);
     changes.value++;
+    _keepCopy(CurrentUser.get()?.id);
   }
 
   /// Defensive parsing: `kind` and `due_at` are now required fields, so a

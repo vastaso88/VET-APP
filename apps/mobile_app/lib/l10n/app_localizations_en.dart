@@ -6734,6 +6734,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'I couldn\'t read the conditions: they are not in the PDF.';
 
   @override
+  String get medHistoryAddPast => 'Add a past event';
+
+  @override
+  String medHistoryAddOnDay(String date) {
+    return 'Add an event on $date';
+  }
+
+  @override
+  String get medHistoryAddWhen => 'When did it happen?';
+
+  @override
+  String get medFieldTherapyEnd => 'Last day, if it is over (optional)';
+
+  @override
+  String medTherapyUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get medTherapyEndBefore => 'It is before the start';
+
+  @override
+  String get medPeriodTitle => 'Which period?';
+
+  @override
+  String get medPeriodAll => 'The whole history';
+
+  @override
+  String get medPeriodLastYear => 'Last 12 months';
+
+  @override
+  String medPeriodThisYear(String year) {
+    return 'This year ($year)';
+  }
+
+  @override
+  String get medPeriodPick => 'Choose the dates';
+
+  @override
+  String get medPdfPeriod => 'Period';
+
+  @override
+  String medPdfPeriodFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get medPdfMadeWith => 'Made with Quokka';
+
+  @override
+  String get medPdfAbout =>
+      'The app that helps you understand your animal and manage daily life together: records, vaccines, reminders and weight in one place.';
+
+  @override
+  String get medPdfScan => 'Scan the code or go to quokkapet.net';
+
+  @override
+  String get medPdfOwnerData =>
+      'The data in this document is entered by the animal’s owner: Quokka does not check it.';
+
+  @override
   String medPdfTitle(String petName) {
     return 'Clinical history of $petName';
   }
@@ -7029,6 +7090,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String remindersDoneRecorded(String pet) {
     return 'Recorded in $pet\'s history.';
   }
+
+  @override
+  String petsDetailCalendarHint(String pet) {
+    return 'What\'s coming up and everything $pet has already done. Tap something done to add a note.';
+  }
+
+  @override
+  String get remindersNoteAdd => 'Add a note';
+
+  @override
+  String get remindersNoteDelete => 'Delete the note';
+
+  @override
+  String get remindersNoteSaved => 'Note saved.';
+
+  @override
+  String get remindersNoteDeleted => 'Note deleted. The event stays.';
+
+  @override
+  String get remindersNoteSaveFailed =>
+      'I couldn\'t save the note. Check your connection and try again.';
+
+  @override
+  String get remindersNoteAlsoInHistory =>
+      'This is the same note as in the History and its PDF.';
+
+  @override
+  String get remindersOpenReminder => 'Open the reminder';
+
+  @override
+  String get remindersOpenInHistory => 'Open from the History';
+
+  @override
+  String get accountExportReadmeDoneEvents => 'Things done';
 
   @override
   String get remindersDoneMarked => 'Marked as done.';

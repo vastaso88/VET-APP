@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
+import '../../shared/auth/current_user.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/unsaved_guard.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
@@ -22,6 +23,7 @@ import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
+import '../../features/pets/presentation/birthday/birthday_party.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/l10n.dart';
@@ -34,6 +36,8 @@ import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
+import '../splash/birthday_opening.dart';
+import '../splash/opening_screen.dart';
 import '../launch/route_restoration.dart';
 import '../../features/notifications/presentation/notice_mark.dart';
 import 'shell_bottom_bar.dart';
@@ -75,6 +79,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   @override
   void initState() {
     super.initState();
+    _opening = BirthdayOpening.take();
+    if (_opening) _openingLimit = Timer(BirthdayOpening.longest, _endOpening);
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
@@ -82,11 +88,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
-      if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
-      if (_ready) unawaited(_checkSessionOnResume());
+      if (_ready) unawaited(_greetBirthdays(after: _checkSessionOnResume()));
       // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
       // it again (at most one call: a read of the last 10 s is reused).
       if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
+      unawaited(ActiveWalkController.instance.sendUnsentWalk(CurrentUser.get()?.id));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreOpenPages());
@@ -96,8 +102,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
       _checkForInterruptedWalk().whenComplete(() {
         if (!mounted) return;
         HomeWidgetActionStore.instance.shellReady();
-        unawaited(_maybeShowTrialCountdown());
-        unawaited(_checkAccountAfterSignIn());
+        final trial = _maybeShowTrialCountdown(), account = _checkAccountAfterSignIn();
         _ready = true;
         // A notification tap that launched the app, then the reminders that
         // fell due while it was closed. The tap is read by the notifications
@@ -108,7 +113,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           _askAboutTappedReminder();
           _openTappedMemory();
           _openTappedCourse();
-          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+          unawaited(_greetBirthdays(after: Future.wait([trial, account]))
+              .whenComplete(_askNotificationPermission));
         }));
       });
     });
@@ -116,6 +122,54 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   AppLifecycleListener? _lifecycle;
   bool _ready = false;
+  bool _greeting = false;
+
+  /// The opening screen is still up, over a Home that is already loading behind it.
+  bool _opening = false;
+
+  /// With the Home in view the party still opens if it is ready this soon.
+  static const _uncoveredPartyWait = Duration(seconds: 2);
+  Timer? _openingLimit;
+
+  void _endOpening() {
+    if (_opening && mounted) setState(() => _opening = false);
+  }
+
+  /// On an animal's birthday its party opens first, once [after] is over: nothing is
+  /// celebrated over a page the account must answer. Then the reminders that fell due,
+  /// which on every other day do not wait for [after].
+  Future<void> _greetBirthdays({required Future<void> after}) async {
+    if (_greeting) return;
+    _greeting = true;
+    try {
+      await PetDemoStore.instance.ensureHydrated();
+      final now = DateTime.now();
+      if (mounted && (await birthdaysToGreet(now)).isNotEmpty) {
+        final covered = _opening, waited = Stopwatch()..start();
+        await after.catchError((Object _) {});
+        final pets = await birthdaysToGreet(now);
+        // Too late, the owner is already using the Home; or something else is open (a
+        // tapped notification, the trial): at the next opening.
+        final inTime = covered ? _opening : waited.elapsed < _uncoveredPartyWait;
+        if (mounted &&
+            inTime &&
+            pets.isNotEmpty &&
+            (ModalRoute.of(context)?.isCurrent ?? false)) {
+          final party = showBirthdayParty(context, pets, now);
+          // Once the party has covered it, so that the Home is not seen in between.
+          _openingLimit?.cancel();
+          _openingLimit = Timer(const Duration(milliseconds: 600), _endOpening);
+          await party;
+        }
+      }
+    } catch (_) {
+      // The reminders below never depend on a party.
+    } finally {
+      _greeting = false;
+      _endOpening();
+    }
+    if (mounted) await ReminderCompletionPrompter.instance.checkDue();
+  }
 
   /// Reminders exist but the phone may not allow notifications (a fresh install,
   /// a sign-in on another phone): ask, once or twice, so they can ring.
@@ -180,6 +234,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
+    _openingLimit?.cancel();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -274,9 +329,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Future<void> _maybeShowTrialCountdown() async {
     final result = await HttpSubscriptionRemoteDataSource().fetchStatus();
     if (!mounted) return;
-    result.fold(
+    await result.fold(
       onSuccess: (status) => showTrialCountdownIfDue(context, status),
-      onFailure: (_) {},
+      onFailure: (_) async {},
     );
   }
 
@@ -289,7 +344,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (ActiveWalkController.instance.isActive) return;
 
     final recovered = await const ActiveWalkRecoveryStore().load();
-    if (recovered == null || !mounted) return;
+    if (recovered == null) {
+      unawaited(ActiveWalkController.instance.sendUnsentWalk(CurrentUser.get()?.id));
+      return;
+    }
+    if (!mounted) return;
 
     final shouldResume = await showDialog<bool>(
       context: context,
@@ -343,7 +402,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         if (didPop) return;
         _handleSystemBack();
       },
-      child: Scaffold(
+      child: _underOpening(Scaffold(
         backgroundColor: AppColors.background,
         body: Column(
           children: [
@@ -392,9 +451,21 @@ class _HomeShellPageState extends State<HomeShellPage> {
             );
           },
         ),
-      ),
+      )),
     );
   }
+
+  Widget _underOpening(Widget shell) => Stack(
+        children: [
+          shell,
+          if (_opening)
+            const Positioned.fill(
+              child: BlockSemantics(
+                child: AbsorbPointer(child: OpeningScreen(arriving: false)),
+              ),
+            ),
+        ],
+      );
 
   Widget _buildTabsArea(BuildContext context) {
     return LayoutBuilder(

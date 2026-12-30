@@ -4074,6 +4074,23 @@
   "medHistoryPreparing": "Preparando el PDF…",
   "medHistoryExportFailed": "No pude preparar el PDF. Inténtalo de nuevo.",
   "medHistoryConditionsMissing": "No pude leer las patologías: no aparecen en el PDF.",
+  "medHistoryAddPast": "Añadir un evento pasado",
+  "medHistoryAddOnDay": "Añadir un evento el {date}",
+  "medHistoryAddWhen": "¿Cuándo ocurrió?",
+  "medFieldTherapyEnd": "Último día, si ha terminado (opcional)",
+  "medTherapyUntil": "Hasta el {date}",
+  "medTherapyEndBefore": "Es anterior al inicio",
+  "medPeriodTitle": "¿Qué periodo?",
+  "medPeriodAll": "Todo el historial",
+  "medPeriodLastYear": "Últimos 12 meses",
+  "medPeriodThisYear": "Este año ({year})",
+  "medPeriodPick": "Elige las fechas",
+  "medPdfPeriod": "Periodo",
+  "medPdfPeriodFromTo": "{from} – {to}",
+  "medPdfMadeWith": "Preparado con Quokka",
+  "medPdfAbout": "La app que te ayuda a entender a tu animal y a cuidarlo cada día: informes, vacunas, recordatorios y peso en un solo lugar.",
+  "medPdfScan": "Escanea el código o entra en quokkapet.net",
+  "medPdfOwnerData": "Los datos de este documento los introduce el propietario del animal: Quokka no los verifica.",
   "medPdfTitle": "Historial clínico de {petName}",
   "@medPdfTitle": {
     "placeholders": {
@@ -4292,6 +4309,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Lo que viene y todo lo que {pet} ya ha hecho. Toca un evento hecho para añadir una nota.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Añade una nota",
+  "remindersNoteDelete": "Borrar la nota",
+  "remindersNoteSaved": "Nota guardada.",
+  "remindersNoteDeleted": "Nota borrada. El evento se queda.",
+  "remindersNoteSaveFailed": "No he podido guardar la nota. Comprueba la conexión e inténtalo de nuevo.",
+  "remindersNoteAlsoInHistory": "Es la misma nota del Historial y de su PDF.",
+  "remindersOpenReminder": "Abrir el recordatorio",
+  "remindersOpenInHistory": "Abrir desde el Historial",
+  "accountExportReadmeDoneEvents": "Eventos hechos",
   "remindersDoneMarked": "Marcado como hecho.",
   "remindersDoneDismissed": "Marcado como no hecho.",
   "remindersDoneCourseContinues": "El tratamiento continúa: los días que quedan siguen programados.",

@@ -4074,6 +4074,23 @@
   "medHistoryPreparing": "PDF wird vorbereitet…",
   "medHistoryExportFailed": "Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
   "medHistoryConditionsMissing": "Die Erkrankungen konnten nicht gelesen werden: Im PDF fehlen sie.",
+  "medHistoryAddPast": "Vergangenes Ereignis hinzufügen",
+  "medHistoryAddOnDay": "Ereignis am {date} hinzufügen",
+  "medHistoryAddWhen": "Wann war das?",
+  "medFieldTherapyEnd": "Letzter Tag, falls beendet (optional)",
+  "medTherapyUntil": "Bis {date}",
+  "medTherapyEndBefore": "Liegt vor dem Beginn",
+  "medPeriodTitle": "Welcher Zeitraum?",
+  "medPeriodAll": "Gesamter Verlauf",
+  "medPeriodLastYear": "Letzte 12 Monate",
+  "medPeriodThisYear": "Dieses Jahr ({year})",
+  "medPeriodPick": "Zeitraum selbst wählen",
+  "medPdfPeriod": "Zeitraum",
+  "medPdfPeriodFromTo": "{from} – {to}",
+  "medPdfMadeWith": "Erstellt mit Quokka",
+  "medPdfAbout": "Die App, mit der Sie Ihr Tier besser verstehen und den Alltag organisieren: Befunde, Impfungen, Erinnerungen und Gewicht an einem Ort.",
+  "medPdfScan": "Code scannen oder quokkapet.net öffnen",
+  "medPdfOwnerData": "Die Daten in diesem Dokument stammen vom Tierhalter: Quokka prüft sie nicht.",
   "medPdfTitle": "Krankengeschichte von {petName}",
   "@medPdfTitle": {
     "placeholders": {
@@ -4292,6 +4309,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Was ansteht und alles, was {pet} schon erledigt hat. Tippen Sie auf etwas Erledigtes, um eine Notiz hinzuzufügen.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Notiz hinzufügen",
+  "remindersNoteDelete": "Notiz löschen",
+  "remindersNoteSaved": "Notiz gespeichert.",
+  "remindersNoteDeleted": "Notiz gelöscht. Der Eintrag bleibt.",
+  "remindersNoteSaveFailed": "Die Notiz konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "remindersNoteAlsoInHistory": "Es ist dieselbe Notiz wie im Verlauf und in seinem PDF.",
+  "remindersOpenReminder": "Erinnerung öffnen",
+  "remindersOpenInHistory": "Aus dem Verlauf öffnen",
+  "accountExportReadmeDoneEvents": "Erledigtes",
   "remindersDoneMarked": "Als erledigt markiert.",
   "remindersDoneDismissed": "Als nicht erledigt markiert.",
   "remindersDoneCourseContinues": "Die Kur geht weiter: Die restlichen Tage bleiben geplant.",

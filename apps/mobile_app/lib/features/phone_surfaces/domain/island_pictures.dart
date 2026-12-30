@@ -21,6 +21,7 @@ const pictureScenes = {
   'easter_in_autumn',
   'halloween',
   'halloween_in_spring',
+  'birthday',
 };
 
 /// The name of [value] in the resources: small letters and underscores only.

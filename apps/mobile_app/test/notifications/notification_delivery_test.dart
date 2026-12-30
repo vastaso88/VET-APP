@@ -99,6 +99,9 @@ class _FakeGateway implements LocalNotificationsGateway {
   Future<void> cancelPending() async => scheduled.clear();
 
   @override
+  Future<void> cancelScheduled(int id) async => scheduled.remove(id);
+
+  @override
   Future<void> cancelAll() async => scheduled.clear();
 
   final List<String> shownCancelledForPets = [];

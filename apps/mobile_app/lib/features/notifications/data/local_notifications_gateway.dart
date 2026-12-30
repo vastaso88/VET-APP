@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../pets/application/birthday_scene.dart';
 import '../../../design_system/island/island_scene_calendar.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../l10n/l10n.dart';
@@ -24,6 +25,9 @@ abstract class LocalNotificationsGateway {
 
   /// Removes scheduled notifications not shown yet.
   Future<void> cancelPending();
+
+  /// Removes one of those scheduled; what is in the shade stays.
+  Future<void> cancelScheduled(int id);
 
   /// Removes scheduled ones and those already in the notification shade
   /// (logout: no pet names left on the screen).
@@ -82,6 +86,9 @@ class NoopNotificationsGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> cancelPending() async {}
+
+  @override
+  Future<void> cancelScheduled(int id) async {}
 
   @override
   Future<void> cancelAll() async {}
@@ -196,6 +203,13 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
   }
 
   @override
+  Future<void> cancelScheduled(int id) async {
+    await _ensureInitialized();
+    // Those shown carry a tag ([notificationTag]): without it only the alarm goes.
+    await _plugin.cancel(id: id);
+  }
+
+  @override
   Future<void> cancelAll() async {
     await _ensureInitialized();
     await _plugin.cancelAll();
@@ -300,6 +314,7 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
         day,
         countryCode: currentTerritory().countryCode,
         holidays: holidays && FestiveBackgroundsStore.instance.enabled,
+        birthday: isBirthdayOfAPet(day),
       );
 
   /// One Android channel per category, so the owner can also silence one

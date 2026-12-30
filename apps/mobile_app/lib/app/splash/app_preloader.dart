@@ -57,6 +57,14 @@ class AppPreloader {
     }
   }
 
+  /// What the Home shows first. Both share the read the preload has already begun.
+  static Future<void> essentials() async {
+    await Future.wait([
+      _guard(PetDemoStore.instance.ensureHydrated),
+      _guard(RemindersRepository().ensureHydrated),
+    ]);
+  }
+
   static List<Future<void> Function()> defaultTasks() => [
         warmUpBackend,
         PetDemoStore.instance.ensureHydrated,

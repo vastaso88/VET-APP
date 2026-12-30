@@ -21,7 +21,7 @@ enum QuokkaHat {
   /// The hat of a scene; none on ordinary days.
   static QuokkaHat? of(IslandScene scene) => switch (scene) {
         IslandScene.christmas || IslandScene.christmasInSummer => santa,
-        IslandScene.newYear || IslandScene.newYearInSummer => party,
+        IslandScene.newYear || IslandScene.newYearInSummer || IslandScene.birthday => party,
         IslandScene.easter || IslandScene.easterInAutumn => daisy,
         IslandScene.halloween || IslandScene.halloweenInSpring => witch,
         IslandScene.base ||

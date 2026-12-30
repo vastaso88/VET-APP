@@ -40,8 +40,10 @@ ReminderEntry _reminder(String id, DateTime dueAt, {bool done = false}) => Remin
 HomeToday _of(List<ReminderEntry> reminders, {List<AnsweredOccurrence> answers = const []}) =>
     HomeToday.from(reminders, [_pet], _now, answers: answers);
 
-AnsweredOccurrence _answer(String id, {DateTime? due, DateTime? at, bool done = true}) =>
-    AnsweredOccurrence(reminderId: id, dueAt: due ?? _today, at: at ?? _now, done: done);
+AnsweredOccurrence _answer(String id,
+        {DateTime? due, DateTime? at, DateTime? doneOn, bool done = true}) =>
+    AnsweredOccurrence(
+        reminderId: id, dueAt: due ?? _today, at: at ?? _now, done: done, doneOn: doneOn);
 
 void main() {
   test('tomorrow never covers what is late', () {
@@ -87,11 +89,18 @@ void main() {
       expect((home.doneToday, home.totalToday), (1, 1));
     });
 
-    test('done late or early, it stands at the time it was done', () {
-      for (final due in [_late, _tomorrow]) {
-        final home = _of([repeating], answers: [_answer('vitamine', due: due)]);
-        expect(home.todayDone.single.dueAt, _now);
-      }
+    test('done early, it stands at the time it was done', () {
+      final home = _of([repeating], answers: [_answer('vitamine', due: _tomorrow)]);
+      expect(home.todayDone.single.dueAt, _now);
+    });
+
+    test('one of an earlier day ticked today is not a thing done today', () {
+      final home = _of([_reminder('vecchio', _late, done: true)],
+          answers: [_answer('vecchio', due: _late)]);
+      expect((home.doneToday, home.totalToday), (0, 0));
+      // Unless the owner said it happened today.
+      final today = _of([repeating], answers: [_answer('vitamine', due: _late, doneOn: _now)]);
+      expect(today.todayDone.single.dueAt, _now);
     });
 
     test('«Non fatto» and yesterday\'s answers are not things done today', () {

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/history_event.dart';
+import 'package:vet_app_mobile/features/medical_records/domain/history_period.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/pet_condition.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/history_export.dart';
@@ -156,6 +157,7 @@ void main() {
           'Storico clinico di Moka '
           'Specie e razza: Cane · Meticcio di taglia media '
           'Data di nascita: mag 2021 '
+          'Periodo: Tutto lo storico '
           'Data di esportazione: 21 ott 2026 '
           'Data Categoria Titolo Note ',
         ),
@@ -237,6 +239,79 @@ void main() {
       expect(historyPdfFileName('Moka', DateTime(2026, 10, 21)), 'Storico_Moka_2026-10-21.pdf');
       expect(historyPdfFileName('Fido Il Grande ✨', DateTime(2026, 1, 2)), 'Storico_Fido-Il-Grande_2026-01-02.pdf');
       expect(historyPdfFileName('🐕', DateTime(2026, 1, 2)), 'Storico_pet_2026-01-02.pdf');
+    });
+  });
+
+  group('the period (owner, 30 Dec)', () {
+    PetConditionEntry illness(String id, {DateTime? from, DateTime? to, bool ongoing = false}) =>
+        PetConditionEntry(
+            id: id, petId: 'p', name: id, startedOn: from, endedOn: to, ongoing: ongoing);
+    List<String> titles(HistoryPeriod period) => [
+          for (final event in buildHistoryEvents(
+            records: [
+              _record('a', 'primo giorno', RecordCategory.visit, DateTime(2026, 3, 1, 23)),
+              _record('b', 'ultimo giorno', RecordCategory.visit, DateTime(2026, 3, 31)),
+              _record('c', 'prima', RecordCategory.visit, DateTime(2026, 2, 28)),
+              _record('d', 'dopo', RecordCategory.visit, DateTime(2026, 4, 1)),
+              _record('e', 'senza data', RecordCategory.visit, null),
+            ],
+            conditions: [
+              illness('cominciata prima, ancora lì', from: DateTime(2025), ongoing: true),
+              illness('finita dentro', from: DateTime(2025), to: DateTime(2026, 3, 2)),
+              illness('finita prima', from: DateTime(2025), to: DateTime(2026, 2, 2)),
+              illness('cominciata dopo', from: DateTime(2026, 5), ongoing: true),
+              illness('in corso, senza inizio', ongoing: true),
+              illness('risolta, senza date'),
+            ],
+          ))
+            if (period.contains(event)) event.title,
+        ];
+
+    test('both ends included, and the illnesses that were there', () {
+      expect(titles(HistoryPeriod(from: DateTime(2026, 3), to: DateTime(2026, 3, 31))), [
+        'in corso, senza inizio',
+        'cominciata prima, ancora lì',
+        'finita dentro',
+        'primo giorno',
+        'ultimo giorno',
+      ]);
+    });
+
+    test('the whole history leaves nothing out', () {
+      expect(titles(const HistoryPeriod.all()), hasLength(11));
+    });
+
+    test('it is written on the paper, with who made it', () async {
+      final text = _pdfText(await buildHistoryPdf(
+        pet: moka,
+        events: events,
+        exportedAt: DateTime(2026, 10, 21),
+        period: HistoryPeriod(from: DateTime(2026, 3), to: DateTime(2026, 3, 31)),
+        l10n: l10n,
+        compress: false,
+      ));
+      expect(text, contains('Periodo: 1 mar 2026 - 31 mar 2026'));
+      expect(text, contains('Preparato con Quokka'));
+      expect(text, contains('quokkapet.net'));
+    });
+
+    testWidgets('a sample, with the logo', (tester) async {
+      await tester.runAsync(() async {
+        final logo = await loadPdfLogo();
+        expect(logo, isNotNull);
+        final bytes = await buildHistoryPdf(
+          pet: moka,
+          events: events,
+          exportedAt: DateTime(2026, 10, 21),
+          period: HistoryPeriod.thisYear(DateTime(2026, 10, 21)),
+          l10n: l10n,
+          logo: logo,
+          symbols: await renderHistorySymbols(),
+        );
+        expect(bytes.length, lessThan(200 * 1024));
+        final sample = Platform.environment['PDF_SAMPLE'];
+        if (sample != null) File(sample).writeAsBytesSync(bytes);
+      });
     });
   });
 
