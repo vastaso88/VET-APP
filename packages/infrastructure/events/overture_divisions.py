@@ -2,7 +2,7 @@
 
 The builder (``scripts/events/build_gazetteer.py``) reads, for one country, the ``division`` rows
 of subtype ``locality`` from the public Overture release with DuckDB, the same way and with the
-same request log as the radar (``scripts/radar/import_overture_places.py``). Each row has a name,
+same request log as the radar (``scripts/radar/overture_release.py``). Each row has a name,
 a point, the ISO 3166-2 code of its region and a hierarchy (country, region, county, locality...).
 
 - A locality whose parent is not another locality is a municipality (in Italy a comune; its

@@ -6,21 +6,26 @@
 --   drop function public.place_import_due(), public.place_users_outside_zones(),
 --       public.place_users_by_country(),
 --       public.place_country_at(double precision, double precision),
+--       public.place_nearest_country(double precision, double precision),
 --       public.place_bubble_claim(text, integer),
 --       public.place_zones_at(double precision, double precision);
 --   drop table public.place_bubble_usage, public.place_zones, public.place_import_settings,
 --       public.place_sources;
 --   alter table public.radar_places_osm drop column source_key;
---   alter table public.radar_country_coverage drop column osm_fresh_until;
+--   alter table public.radar_country_coverage drop column osm_fresh_until,
+--       drop column overture_fresh_until, drop column overture_licenses,
+--       drop column overture_rule;
+--   svuotare ed eliminare il bucket place-extracts.
 --   poi rieseguire admin_claim_due_schedules(integer) da supabase_schema.sql precedente.
 
 -- Tabelle INTERNE del team, senza dati di utenti: solo service_role.
 -- kind 'file': estratto OpenStreetMap (.osm.pbf) letto dal lavoro su GitHub, per le zone.
+-- kind 'overture': il bucket pubblico di Overture Maps, letto dallo stesso lavoro, un paese per riga.
 -- kind 'live': server con l'interfaccia Overpass, chiesto dal backend, per la bolla.
 create table if not exists public.place_sources (
     key text primary key check (key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
     name text not null,
-    kind text not null check (kind in ('file','live')),
+    kind text not null check (kind in ('file','overture','live')),
     country text check (country is null or country ~ '^[A-Z]{2}$'),
     -- Il file contiene il paese intero (false: solo una regione).
     whole_country boolean not null default false,
@@ -37,7 +42,7 @@ create table if not exists public.place_sources (
     last_error text,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
-    constraint place_sources_file_has_country check (kind <> 'file' or country is not null),
+    constraint place_sources_file_has_country check (kind = 'live' or country is not null),
     constraint place_sources_enabled_only_if_allowed check (
         not enabled or (terms_status = 'allowed' and checked_on is not null)
     )
@@ -56,6 +61,8 @@ create table if not exists public.place_import_settings (
     bubble_radii_km double precision[] not null default '{}',
     bubble_valid_days integer check (bubble_valid_days > 0),
     bubble_wait_hours integer check (bubble_wait_hours > 0),
+    -- Sotto questa affidabilità, dichiarata da Overture, un luogo non si importa.
+    min_confidence double precision check (min_confidence between 0 and 1),
     updated_at timestamptz not null default now(),
     constraint place_import_settings_complete check (
         not bubble_enabled or (
@@ -67,7 +74,9 @@ create table if not exists public.place_import_settings (
 alter table public.place_import_settings enable row level security;
 revoke all on public.place_import_settings from public, anon, authenticated;
 grant select, insert, update on public.place_import_settings to service_role;
-insert into public.place_import_settings (id) values (true) on conflict (id) do nothing;
+-- Valore di partenza (quello usato finora), poi si cambia dal pannello.
+insert into public.place_import_settings (id, min_confidence) values (true, 0.7)
+on conflict (id) do nothing;
 
 -- Che cosa è stato davvero importato, cerchio per cerchio: da una programmazione del pannello
 -- (origin 'zone') o da una bolla. Il centro di una bolla è arrotondato a due decimali (circa
@@ -141,9 +150,53 @@ alter table public.radar_places_osm add column if not exists source_key text;
 
 -- Fino a quando un paese intero conta come aggiornato: un giro saltato è tollerato, due no.
 alter table public.radar_country_coverage add column if not exists osm_fresh_until timestamptz;
+alter table public.radar_country_coverage add column if not exists overture_fresh_until timestamptz;
+-- Le licenze dei record importati (prima stavano in docs/licenses, un file per paese).
+alter table public.radar_country_coverage
+    add column if not exists overture_licenses jsonb not null default '{}'::jsonb;
+-- Con quale versione e quale affidabilità è stato scritto: se non cambia nulla, non si riscrive.
+alter table public.radar_country_coverage
+    add column if not exists overture_rule jsonb not null default '{}'::jsonb;
+
+-- Le righe di ogni versione di Overture, già ridotte ai luoghi per animali e divise per paese: si
+-- scarica una volta per versione e ogni paese si scrive nel suo giorno. Privato: solo service_role.
+insert into storage.buckets (id, name, public)
+values ('place-extracts', 'place-extracts', false)
+on conflict (id) do update set public = false;
 
 -- Il paese di un punto è quello del luogo più vicino, nel riquadro di mezzo grado: nessun confine da
 -- tenere aggiornato, e un paese nuovo funziona appena importato.
+create or replace function public.place_nearest_country(p_latitude double precision, p_longitude double precision)
+returns text
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+    select nearest.country
+    from (
+        (select p.country, power(p.latitude - p_latitude, 2)
+                + power((p.longitude - p_longitude) * cos(radians(p_latitude)), 2) as distance
+         from public.radar_places_osm p
+         where p.latitude between p_latitude - 0.5 and p_latitude + 0.5
+           and p.longitude between p_longitude - 0.5 and p_longitude + 0.5
+         order by distance limit 1)
+        union all
+        (select p.country, power(p.latitude - p_latitude, 2)
+                + power((p.longitude - p_longitude) * cos(radians(p_latitude)), 2) as distance
+         from public.radar_places_open p
+         where p.latitude between p_latitude - 0.5 and p_latitude + 0.5
+           and p.longitude between p_longitude - 0.5 and p_longitude + 0.5
+         order by distance limit 1)
+    ) nearest
+    order by nearest.distance
+    limit 1
+$$;
+revoke all on function public.place_nearest_country(double precision, double precision)
+    from public, anon, authenticated;
+grant execute on function public.place_nearest_country(double precision, double precision)
+    to service_role;
+
 create or replace function public.place_country_at(p_latitude double precision, p_longitude double precision)
 returns setof public.radar_country_coverage
 language sql
@@ -151,16 +204,8 @@ stable
 security invoker
 set search_path = ''
 as $$
-    select c.*
-    from (
-        select p.country from public.radar_places_osm p
-        where p.latitude between p_latitude - 0.5 and p_latitude + 0.5
-          and p.longitude between p_longitude - 0.5 and p_longitude + 0.5
-        order by power(p.latitude - p_latitude, 2)
-                 + power((p.longitude - p_longitude) * cos(radians(p_latitude)), 2)
-        limit 1
-    ) nearest
-    join public.radar_country_coverage c on c.country = nearest.country
+    select c.* from public.radar_country_coverage c
+    where c.country = (select public.place_nearest_country(p_latitude, p_longitude))
 $$;
 revoke all on function public.place_country_at(double precision, double precision)
     from public, anon, authenticated;
@@ -174,21 +219,17 @@ stable
 security invoker
 set search_path = ''
 as $$
-    select nearest.country, count(*)::integer
+    select o.country, count(*)::integer
     from (
-        select coalesce(l.home_latitude, l.current_latitude) as lat,
-               coalesce(l.home_longitude, l.current_longitude) as lon
+        select public.place_nearest_country(
+                   coalesce(l.home_latitude, l.current_latitude),
+                   coalesce(l.home_longitude, l.current_longitude)
+               ) as country
         from public.user_locations l
+        where coalesce(l.home_latitude, l.current_latitude) is not null
+          and coalesce(l.home_longitude, l.current_longitude) is not null
     ) o
-    left join lateral (
-        select p.country from public.radar_places_osm p
-        where p.latitude between o.lat - 0.5 and o.lat + 0.5
-          and p.longitude between o.lon - 0.5 and o.lon + 0.5
-        order by power(p.latitude - o.lat, 2) + power((p.longitude - o.lon) * cos(radians(o.lat)), 2)
-        limit 1
-    ) nearest on true
-    where o.lat is not null and o.lon is not null
-    group by nearest.country
+    group by o.country
 $$;
 revoke all on function public.place_users_by_country() from public, anon, authenticated;
 grant execute on function public.place_users_by_country() to service_role;
@@ -348,4 +389,66 @@ values
     ('geofabrik-ua', 'Geofabrik: Ucraina', 'file', 'UA', true, 'https://download.geofabrik.de/europe/ukraine-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'denied', '2026-12-30', false),
     ('geofabrik-pt-azzorre', 'Geofabrik: Azzorre', 'file', 'PT', false, 'https://download.geofabrik.de/europe/azores-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'denied', '2026-12-30', false),
     ('geofabrik-es-canarie', 'Geofabrik: Canarie', 'file', 'ES', false, 'https://download.geofabrik.de/africa/canary-islands-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'denied', '2026-12-30', false)
+on conflict (key) do nothing;
+
+-- Overture Maps: la fonte in uso (licenze lette il 14/10/2026; nessun robots.txt sul bucket pubblico il
+-- 30/12/2026). Un paese si aggiunge con una riga dal pannello.
+insert into public.place_sources
+    (key, name, kind, country, whole_country, url, license, terms_url, terms_status, checked_on, enabled)
+values
+    ('overture-al', 'Overture: Albania', 'overture', 'AL', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ad', 'Overture: Andorra', 'overture', 'AD', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-au', 'Overture: Australia', 'overture', 'AU', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-at', 'Overture: Austria', 'overture', 'AT', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-be', 'Overture: Belgio', 'overture', 'BE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-by', 'Overture: Bielorussia', 'overture', 'BY', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ba', 'Overture: Bosnia ed Erzegovina', 'overture', 'BA', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-bg', 'Overture: Bulgaria', 'overture', 'BG', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-cz', 'Overture: Cechia', 'overture', 'CZ', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-cy', 'Overture: Cipro', 'overture', 'CY', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-va', 'Overture: Città del Vaticano', 'overture', 'VA', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-hr', 'Overture: Croazia', 'overture', 'HR', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-dk', 'Overture: Danimarca', 'overture', 'DK', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ee', 'Overture: Estonia', 'overture', 'EE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-fi', 'Overture: Finlandia', 'overture', 'FI', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-fr', 'Overture: Francia', 'overture', 'FR', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ge', 'Overture: Georgia', 'overture', 'GE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-de', 'Overture: Germania', 'overture', 'DE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-gi', 'Overture: Gibilterra', 'overture', 'GI', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-gr', 'Overture: Grecia', 'overture', 'GR', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-gg', 'Overture: Guernsey', 'overture', 'GG', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ie', 'Overture: Irlanda', 'overture', 'IE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-is', 'Overture: Islanda', 'overture', 'IS', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-im', 'Overture: Isola di Man', 'overture', 'IM', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-fo', 'Overture: Isole Faroe', 'overture', 'FO', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-it', 'Overture: Italia', 'overture', 'IT', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-je', 'Overture: Jersey', 'overture', 'JE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-xk', 'Overture: Kosovo', 'overture', 'XK', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-lv', 'Overture: Lettonia', 'overture', 'LV', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-li', 'Overture: Liechtenstein', 'overture', 'LI', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-lt', 'Overture: Lituania', 'overture', 'LT', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-lu', 'Overture: Lussemburgo', 'overture', 'LU', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-mk', 'Overture: Macedonia del Nord', 'overture', 'MK', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-mt', 'Overture: Malta', 'overture', 'MT', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-md', 'Overture: Moldavia', 'overture', 'MD', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-mc', 'Overture: Monaco', 'overture', 'MC', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-me', 'Overture: Montenegro', 'overture', 'ME', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-no', 'Overture: Norvegia', 'overture', 'NO', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-nl', 'Overture: Paesi Bassi', 'overture', 'NL', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-pl', 'Overture: Polonia', 'overture', 'PL', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-pt', 'Overture: Portogallo', 'overture', 'PT', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-gb', 'Overture: Regno Unito', 'overture', 'GB', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ro', 'Overture: Romania', 'overture', 'RO', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ru', 'Overture: Russia', 'overture', 'RU', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-sm', 'Overture: San Marino', 'overture', 'SM', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-rs', 'Overture: Serbia', 'overture', 'RS', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-sk', 'Overture: Slovacchia', 'overture', 'SK', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-si', 'Overture: Slovenia', 'overture', 'SI', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-es', 'Overture: Spagna', 'overture', 'ES', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-us', 'Overture: Stati Uniti', 'overture', 'US', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-se', 'Overture: Svezia', 'overture', 'SE', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ch', 'Overture: Svizzera', 'overture', 'CH', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-tr', 'Overture: Turchia', 'overture', 'TR', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-ua', 'Overture: Ucraina', 'overture', 'UA', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true),
+    ('overture-hu', 'Overture: Ungheria', 'overture', 'HU', true, 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com', 'CDLA-Permissive-2.0, Apache-2.0, CC0-1.0', 'https://docs.overturemaps.org/attribution/', 'allowed', '2026-12-30', true)
 on conflict (key) do nothing;

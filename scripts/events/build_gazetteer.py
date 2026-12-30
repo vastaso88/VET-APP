@@ -6,7 +6,7 @@
 Reads the localities of one country from the public Overture Maps release ("divisions" theme)
 with DuckDB, exactly as the radar reads Overture places: same host, same name
 (QuokkaImport/1.0), no retries, 120 s timeout, every request in `.local/radar/requests.log`
-(scripts/radar/import_overture_places.py, scripts/radar/request_log.py). What was downloaded is
+(scripts/radar/overture_release.py, scripts/radar/request_log.py). What was downloaded is
 kept in `.local/events/gazetteer/` (git-ignored) and reused; `--refresh` downloads again.
 
 The table keeps municipalities (and towns), coordinates to 3 decimals, the region as the app
@@ -27,7 +27,7 @@ from typing import Any
 RADAR_DIR = Path(__file__).resolve().parents[1] / "radar"
 sys.path.insert(0, str(RADAR_DIR))
 
-import import_overture_places as overture  # type: ignore[import-not-found]  # noqa: E402
+import overture_release as overture  # type: ignore[import-not-found]  # noqa: E402
 from common import ROOT_DIR, now_iso, parse_country  # type: ignore[import-not-found]  # noqa: E402
 from request_log import HostStoppedError  # type: ignore[import-not-found]  # noqa: E402
 

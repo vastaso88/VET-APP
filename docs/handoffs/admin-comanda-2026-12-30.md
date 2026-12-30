@@ -41,15 +41,13 @@ ricerca rapida a raggi crescenti al login o all'apertura dell'app, mai seguendo 
 Come funziona: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle».
 - **SQL da eseguire prima del rilascio**, nell'ordine: `20261230190000_event_sources.sql` (ritoccato: la
   funzione restituisce anche l'id), poi `20261231090000_place_zones.sql`. Nessuno dei due è stato eseguito.
-- **Dopo il rilascio**: passare a Supabase Pro, provare i file con `check_file`, poi «Programma paesi» in
-  «Ingestion jobs». Senza paesi in programma non si aggiorna nulla. Circa 250 MB stimati per l'Europa.
-- **La bolla è spenta**: servono una fonte dal vivo (fornitore da scegliere, che ammetta richieste
-  ravvicinate), i raggi, la durata e l'attesa in «Fonti luoghi», e la riga nell'inventario fornitori.
+- **Fonte: Overture**, un paese per riga. Dopo il rilascio: Supabase Pro, poi «Programma paesi» in «Ingestion
+  jobs». Il primo giro scarica 13 GB; senza paesi in programma non si aggiorna nulla.
 - **BLOCCO, 30/12/2026**: il `robots.txt` di Geofabrik vieta i file `.osm.pbf` (controllo automatico, prova su
   GitHub). Host escluso, fonti spente. Il lavoro mensile su `main` non legge il robots.txt: va disattivato.
-- **Non verificato**: download vero (`radar-places-import.yml` con `check_file`), tempi della bolla.
+- **Non verificato**: il giro completo su GitHub e la scrittura su un Supabase vero, tempi della bolla.
 - Le variabili `RADAR_COUNTRIES` di GitHub e il primo punto della sezione 3 sull'import mensile dei luoghi
-  non valgono più dopo il merge. Overture resta a mano, per paese.
+  non valgono più dopo il merge.
 - Restano nel codice i raggi di ricerca dell'app (5/10/25/50) e i parchi cani di Torino (sezione 5).
 
 ## 3. Stato della produzione
@@ -67,7 +65,7 @@ Come funziona: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle»
 ## 4. Conflitti trovati (l'admin dice una cosa, il sistema ne fa un'altra)
 | # | Conflitto | Dove |
 |---|---|---|
-| C1 | L'import mensile dei luoghi ignora zone e raggio dell'admin; i paesi sono nella variabile GitHub `RADAR_COUNTRIES` | `radar-places-import.yml`, `scripts/radar/import_osm_places.py`, `osm_pbf.py` |
+| C1 | L'import mensile dei luoghi ignora zone e raggio dell'admin; i paesi sono nella variabile GitHub `RADAR_COUNTRIES` | `radar-places-import.yml`, `scripts/radar/import_places.py`, `osm_pbf.py` |
 | C2 | I prezzi di «Pricing» (`pricing_store_prices`) non li legge nessuno; l'app mostra 3,49 / 6,99 / 11,99 fissi, cambiando solo il simbolo della valuta | `billing_demo_store.dart`, `plan_intro_page.dart` |
 | C3 | L'avviso «troppi animali» dopo un acquisto usa `LIMITS_BY_PLAN`, non i limiti dell'admin | `select_plan.py` (`pets_over_limit`); il fornitore giusto è `_pricing_limits_cache.load` in `container.py` |
 | C4 | «Pricing» modifica solo animali, chat e dispositivi; domande settimanali e mensili e risposte Sonnet restano nel codice | `subscription/limits.py`, `subscription/pricing.py`, `pricing_limits_cache.py` (si aspetta 15 righe) |

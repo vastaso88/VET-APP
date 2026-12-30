@@ -2,19 +2,25 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { saveBubble, saveSource } from "../app/data/places/actions";
+import { saveSettings, saveSource } from "../app/data/places/actions";
 import { eventCountryName, termsLabels, toList, type EventTermsStatus } from "../lib/event-sources";
 import {
   placeKindLabels,
   when,
-  type PlaceBubbleSettings,
+  type PlaceImportSettings,
   type PlaceLibrary,
   type PlaceSourceInput,
 } from "../lib/place-sources";
 
 const emptySource: PlaceSourceInput = {
-  key: "", name: "", kind: "file", country: null, whole_country: false, url: "", license: "",
+  key: "", name: "", kind: "overture", country: null, whole_country: false, url: "", license: "",
   terms_url: null, terms_status: "to_check", checked_on: null, notes: "", enabled: false,
+};
+
+const urlLabels: Record<PlaceSourceInput["kind"], string> = {
+  overture: "Indirizzo del bucket di Overture",
+  file: "Indirizzo del file (.osm.pbf)",
+  live: "Indirizzo del server (interfaccia Overpass)",
 };
 
 export function PlaceSourcesPanel({ library }: { library: PlaceLibrary }) {
@@ -30,7 +36,8 @@ export function PlaceSourcesPanel({ library }: { library: PlaceLibrary }) {
           </button>
         </div>
         <p className="muted">
-          I file servono ai paesi e alle zone di <Link href="/jobs">Ingestion jobs</Link>. La fonte dal vivo serve
+          Overture e i file servono ai paesi di <Link href="/jobs">Ingestion jobs</Link>; i file anche alle
+          zone. La fonte dal vivo serve
           alla bolla: ne può essere accesa una sola. Una fonte che risponde con un blocco si spegne da sola.
         </p>
         <div className="data-table place-sources-table">
@@ -64,6 +71,7 @@ export function PlaceSourcesPanel({ library }: { library: PlaceLibrary }) {
         />
       )}
 
+      <ConfidenceForm settings={library.settings} />
       <BubbleForm settings={library.settings} liveName={live?.name ?? null} />
 
       <section className="panel">
@@ -92,7 +100,43 @@ export function PlaceSourcesPanel({ library }: { library: PlaceLibrary }) {
   );
 }
 
-function BubbleForm({ settings, liveName }: { settings: PlaceBubbleSettings; liveName: string | null }) {
+function ConfidenceForm({ settings }: { settings: PlaceImportSettings }) {
+  const [message, setMessage] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <section className="panel">
+      <div className="panel-heading"><h2>Affidabilità dei luoghi</h2></div>
+      <p className="muted">
+        Overture dà a ogni luogo un voto da 0 a 1. Sotto questo valore il luogo non si importa. Un cambio
+        vale per ogni paese al suo prossimo aggiornamento.
+      </p>
+      <form
+        className="event-source-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = Number(new FormData(event.currentTarget).get("min_confidence"));
+          start(async () => {
+            const result = await saveSettings({ ...settings, min_confidence: value });
+            setMessage(result.ok ? "Salvato." : result.error);
+          });
+        }}
+      >
+        <label>Affidabilità minima
+          <input
+            name="min_confidence" type="number" min={0} max={1} step={0.01} required
+            defaultValue={settings.min_confidence ?? ""}
+          />
+        </label>
+        <div className="form-actions is-wide">
+          <button type="submit" className="primary-button" disabled={pending}>Salva affidabilità</button>
+          <span role="status">{message}</span>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function BubbleForm({ settings, liveName }: { settings: PlaceImportSettings; liveName: string | null }) {
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
 
@@ -104,7 +148,8 @@ function BubbleForm({ settings, liveName }: { settings: PlaceBubbleSettings; liv
       return;
     }
     start(async () => {
-      const result = await saveBubble({
+      const result = await saveSettings({
+        ...settings,
         bubble_enabled: form.get("enabled") === "on",
         bubble_radii_km: radii,
         bubble_valid_days: text("valid_days") ? Number(text("valid_days")) : null,
@@ -205,18 +250,18 @@ function SourceForm({ source, existing, onClose }: {
             {Object.entries(placeKindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
+        {kind !== "live" && (
+          <label>Paese (sigla)
+            <input name="country" defaultValue={source.country ?? ""} required maxLength={2} pattern="[A-Za-z]{2}" />
+          </label>
+        )}
         {kind === "file" && (
-          <>
-            <label>Paese (sigla)
-              <input name="country" defaultValue={source.country ?? ""} required maxLength={2} pattern="[A-Za-z]{2}" />
-            </label>
             <label className="checkbox-label is-wide">
               <input name="whole_country" type="checkbox" defaultChecked={source.whole_country} />
               Il file contiene il paese intero (non spuntare se è solo una regione)
             </label>
-          </>
         )}
-        <label className="is-wide">{kind === "file" ? "Indirizzo del file (.osm.pbf)" : "Indirizzo del server (interfaccia Overpass)"}
+        <label className="is-wide">{urlLabels[kind]}
           <input name="url" type="url" defaultValue={source.url} required />
         </label>
         <label>Licenza<input name="license" defaultValue={source.license} maxLength={200} /></label>

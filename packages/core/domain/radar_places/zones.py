@@ -20,12 +20,13 @@ from packages.core.domain.geo.models import Coordinates, haversine_distance_km
 
 
 class PlaceSource(BaseModel):
-    """`file`: an OpenStreetMap extract read by the job, for the zones. `live`: a server with the
-    Overpass interface asked by the backend, for the bubbles."""
+    """`file`: an OpenStreetMap extract. `overture`: one country of the Overture release in the
+    bucket at `url`. Both are read by the job. `live`: a server with the Overpass interface
+    asked by the backend, for the bubbles."""
 
     key: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", min_length=3, max_length=60)
     name: str = Field(min_length=2, max_length=160)
-    kind: Literal["file", "live"]
+    kind: Literal["file", "overture", "live"]
     country: str | None = None
     # The file holds the whole country, not one region of it.
     whole_country: bool = False
@@ -46,9 +47,12 @@ class PlaceSource(BaseModel):
             parts = urlsplit(url)
             if parts.scheme != "https" or not parts.hostname:
                 raise ValueError("gli indirizzi devono iniziare con https://")
+        if self.kind != "live" and self.country is None:
+            raise ValueError("indicare il paese")
+        if self.kind == "overture":
+            self.whole_country = True
+            self.url = self.url.rstrip("/")
         if self.kind == "file":
-            if self.country is None:
-                raise ValueError("indicare il paese del file")
             if not urlsplit(self.url).path.endswith(".osm.pbf"):
                 raise ValueError("il file deve finire con .osm.pbf")
         if self.enabled and not (
@@ -62,7 +66,8 @@ class PlaceSource(BaseModel):
 
 
 class PlaceImportSettings(BaseModel):
-    """The bubble, as the portal sets it. Off and without values until someone writes them."""
+    """The import and the bubble, as the portal sets them. The bubble is off and without
+    values until someone writes them."""
 
     bubble_enabled: bool = False
     # From the nearest to the widest: the first answer comes quickly, then it widens.
@@ -70,6 +75,8 @@ class PlaceImportSettings(BaseModel):
     bubble_valid_days: int | None = Field(default=None, gt=0)
     # Between two bubbles of the same owner: whoever opens the app along a journey starts one.
     bubble_wait_hours: int | None = Field(default=None, gt=0)
+    # Overture says how sure it is of each place: below this one it is not imported.
+    min_confidence: float | None = Field(default=None, ge=0, le=1)
 
     @model_validator(mode="after")
     def _check(self) -> PlaceImportSettings:

@@ -92,6 +92,7 @@ def _overture(name: str) -> object:
             "longitude": 9.19,
         },
         release="test",
+        min_confidence=0.7,
     )
 
 

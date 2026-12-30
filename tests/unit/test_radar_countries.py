@@ -240,7 +240,7 @@ def test_addr_country_tag_beats_the_position_for_the_language() -> None:
 
 def test_overture_sample_is_classified_in_every_country() -> None:
     for item in SAMPLE["overture"]:
-        places = overture_rows_to_places([item], release="test")
+        places = overture_rows_to_places([item], release="test", min_confidence=0.7)
         assert len(places) == 1, item["id"]
         assert places[0].place_type == item["expect"], (item["id"], item["name"])
 
@@ -256,7 +256,7 @@ def test_a_wrong_veterinary_category_is_only_corrected_by_a_plain_name() -> None
             "longitude": 0.0,
             "latitude": 0.0,
         }
-        return overture_rows_to_places([row], release="t")[0].place_type
+        return overture_rows_to_places([row], release="t", min_confidence=0.7)[0].place_type
 
     assert kind("Oak Street Veterinary Clinic") == "veterinary"
     assert kind("Pet Hospital of Springfield") == "veterinary"
@@ -270,19 +270,15 @@ def test_a_wrong_veterinary_category_is_only_corrected_by_a_plain_name() -> None
     assert kind("Grooming and Pet Store") == "veterinary"
 
 
-def test_overture_query_covers_the_country_rectangles_and_code() -> None:
-    query = build_overture_query("2026-09-23.1", get_radar_country("US"))  # type: ignore[arg-type]
-    assert "release/2026-09-23.1/theme=places" in query
-    assert "addresses[1].country = 'US'" in query
-    # contiguous states, Alaska and Hawaii: three rectangles joined by OR
-    assert query.count("bbox.xmin BETWEEN") == 3 and query.count(" OR ") == 2
+def test_overture_query_takes_the_wanted_countries_and_categories() -> None:
+    query = build_overture_query({"US", "NL"}, source="/tmp/x.parquet")
+    assert "addresses[1].country IN ('NL', 'US')" in query
     assert "'veterinarian'" in query and "'pet_groomer'" in query
 
 
 def test_open_rows_carry_the_country() -> None:
-    place = overture_rows_to_places([SAMPLE["overture"][0]], release="t")[0]
+    place = overture_rows_to_places([SAMPLE["overture"][0]], release="t", min_confidence=0.7)[0]
     assert place_to_open_row(place, imported_at="2026-10-14", country="GB")["country"] == "GB"
-    assert place_to_open_row(place, imported_at="2026-10-14")["country"] == "IT"
 
 
 # --- dedup in other languages --------------------------------------------------

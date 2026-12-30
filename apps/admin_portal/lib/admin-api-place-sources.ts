@@ -1,6 +1,6 @@
 import { authenticatedAdminRequest, isAdminApiUnavailable, requireAdminSession } from "./admin-api-core";
 import type {
-  PlaceBubbleSettings,
+  PlaceImportSettings,
   PlaceCountryInput,
   PlaceLibrary,
   PlacePreview,
@@ -28,7 +28,7 @@ async function send(path: string, method: "POST" | "PUT", body: unknown): Promis
 export const savePlaceSource = (source: PlaceSourceInput): Promise<void> =>
   send("/admin/place-sources", "POST", { source });
 
-export const savePlaceSettings = (settings: PlaceBubbleSettings): Promise<void> =>
+export const savePlaceSettings = (settings: PlaceImportSettings): Promise<void> =>
   send("/admin/place-sources/settings", "POST", { settings });
 
 /** A new zone, or the changed one: both are imported at the next round of the scheduler. */

@@ -213,12 +213,12 @@ class ListNearbyRadarPlacesService:
         if imported is not None and imported.osm_complete:
             # Told by the places themselves: any country, also outside the registry.
             country_row, level = imported, "complete"
-        up_to_date = (
-            imported is not None
-            and imported.osm_fresh_until is not None
-            and imported.osm_fresh_until > datetime.now(UTC)
-        )
-        osm_from_catalog = osm_source is not None and level == "complete"
+        up_to_date = imported is not None and imported.up_to_date(datetime.now(UTC))
+        # Kept up to date from Overture alone: complete, without any OpenStreetMap place.
+        overture_only = imported is not None and imported.scheduled and not imported.osm_complete
+        if overture_only:
+            level = "complete"
+        osm_from_catalog = osm_source is not None and level == "complete" and not overture_only
         # The circle that has everything the farthest around the point.
         zone = max(around, key=lambda item: item.reach_km(origin), default=None)
 
@@ -241,7 +241,7 @@ class ListNearbyRadarPlacesService:
         if osm_from_catalog and not legacy_covered and not catalog_osm_places and not open_places:
             osm_from_catalog = False
 
-        if zone is not None and not (osm_from_catalog and up_to_date):
+        if zone is not None and not up_to_date:
             whole = zone.reach_km(origin) >= search_radius_km
             if whole:
                 level = "complete"
@@ -267,6 +267,18 @@ class ListNearbyRadarPlacesService:
                     country_row.osm_complete_at.isoformat()
                     if country_row is not None and country_row.osm_complete_at is not None
                     else osm_source.imported_at.isoformat()
+                ),
+            )
+        elif imported is not None and overture_only:
+            osm = _OsmPlaces(
+                places=catalog_osm_places,
+                status="fresh" if up_to_date else "stale",
+                search_radius_km=search_radius_km,
+                coverage_key="catalog:overture",
+                refreshed_at=(
+                    imported.overture_imported_at.isoformat()
+                    if imported.overture_imported_at is not None
+                    else None
                 ),
             )
         else:
@@ -328,7 +340,7 @@ class ListNearbyRadarPlacesService:
             sources=[
                 source
                 for name, source in sources.items()
-                if name != OSM_SOURCE_NAME or osm_from_catalog
+                if name != OSM_SOURCE_NAME or osm_from_catalog or catalog_osm_places
             ],
         )
 

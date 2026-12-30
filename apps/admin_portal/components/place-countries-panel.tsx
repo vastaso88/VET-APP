@@ -22,7 +22,7 @@ export function PlaceCountriesPanel({ library, schedules }: {
 }) {
   const [editing, setEditing] = useState<AdminSchedule | null>(null);
   const [adding, setAdding] = useState(false);
-  const files = library.sources.filter((source) => source.kind === "file" && source.enabled);
+  const files = library.sources.filter((source) => source.kind !== "live" && source.enabled);
   const usersOf = (key: unknown): number => {
     const source = library.sources.find((item) => item.key === key);
     return (source?.whole_country && source.country && library.users_by_country[source.country]) || 0;

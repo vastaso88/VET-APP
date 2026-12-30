@@ -63,7 +63,7 @@ def test_open_row_of_a_municipal_park_carries_its_license() -> None:
     place = bologna_record_to_place(BOLOGNA_RECORD, release="2026-10-04")
     assert place is not None
 
-    row = place_to_open_row(place, imported_at="2026-10-04T00:00:00+00:00")
+    row = place_to_open_row(place, imported_at="2026-10-04T00:00:00+00:00", country="IT")
 
     assert (row["source"], row["license"], row["place_type"]) == (
         "comune_bologna",

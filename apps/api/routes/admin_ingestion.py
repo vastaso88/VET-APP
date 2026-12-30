@@ -354,7 +354,7 @@ def admin_spread_countries(request: CountrySpreadRequest) -> dict[str, object]:
         str(row["key"]): str(row["name"])
         for row in client.table("place_sources")
         .select("key,name")
-        .eq("kind", "file")
+        .in_("kind", ["file", "overture"])
         .execute()
         .data
         or []

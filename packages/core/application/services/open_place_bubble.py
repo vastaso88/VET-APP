@@ -66,7 +66,8 @@ class OpenPlaceBubbleService:
         if not started:
             # Places imported before the zones existed (a whole country) still count.
             widest = max(settings.bubble_radii_km)
-            if self._catalog.list_osm_places(bounding_box(point, widest)):
+            box = bounding_box(point, widest)
+            if self._catalog.list_osm_places(box) or self._catalog.list_open_places(box):
                 return OpenPlaceBubbleOutput(status="covered")
             if not self._zones.claim_bubble(owner_id, wait_hours=settings.bubble_wait_hours):
                 return OpenPlaceBubbleOutput(status="wait")

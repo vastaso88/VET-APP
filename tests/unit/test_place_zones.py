@@ -4,10 +4,11 @@ stubs and the database a small table in memory."""
 
 from __future__ import annotations
 
+import gzip
 import importlib
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,7 +53,7 @@ from packages.shared.errors.base import ProviderBlockedError, ProviderError
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "radar"))
-importer = importlib.import_module("import_osm_places")
+importer = importlib.import_module("import_places")
 
 NOW = datetime.now(UTC)
 BERLIN = Coordinates(latitude=52.52, longitude=13.405)
@@ -95,12 +96,12 @@ def _search(
     zones: InMemoryPlaceZonesRepository,
     point: Coordinates,
     radius_km: float,
+    *more_sources: str,
 ) -> Any:
     repository = InMemoryRadarPlacesRepository()
     catalog.sources = [
-        RadarDataSource(
-            source=OSM_SOURCE_NAME, release="x", license="x", attribution="x", imported_at=NOW
-        )
+        RadarDataSource(source=name, release="x", license="x", attribution="x", imported_at=NOW)
+        for name in (OSM_SOURCE_NAME, *more_sources)
     ]
     return ListNearbyRadarPlacesService(
         repository,
@@ -333,7 +334,8 @@ class _Table:
                 key = {"data_sources": "source", "radar_country_coverage": "country"}.get(
                     self.name, "id"
                 )
-                new = {"id": f"nuovo-{len(self.rows)}", **new}
+                before = next((row for row in self.rows if row.get(key) == new.get(key)), {})
+                new = {"id": f"nuovo-{len(self.rows)}", **before, **new}
                 self.rows[:] = [row for row in self.rows if row.get(key) != new[key]]
                 self.rows.append(dict(new))
         return SimpleNamespace(data=found, count=len(found))
@@ -368,6 +370,28 @@ def _old(external_id: str, latitude: float, **changes: Any) -> dict[str, Any]:
     }
 
 
+class _Bucket:
+    def __init__(self, files: dict[str, bytes]) -> None:
+        self.files = files
+
+    def list(self, folder: str, _: Any) -> list[dict[str, str]]:
+        start = f"{folder}/" if folder else ""
+        names = {
+            path.removeprefix(start).split("/")[0] for path in self.files if path.startswith(start)
+        }
+        return [{"name": name} for name in sorted(names)]
+
+    def upload(self, path: str, content: bytes, _: Any) -> None:
+        self.files[path] = content
+
+    def download(self, path: str) -> bytes:
+        return self.files[path]
+
+    def remove(self, paths: Sequence[str]) -> None:
+        for path in paths:
+            del self.files[path]
+
+
 class _Database:
     def __init__(self, source: dict[str, Any], *, has_users: bool = True) -> None:
         self.log: list[Any] = []
@@ -398,6 +422,9 @@ class _Database:
                 _old("node/6", 52.53),  # moved out of the zone, still in the file
             ],
         }
+
+        self.files: dict[str, bytes] = {}
+        self.storage = SimpleNamespace(from_=lambda _: _Bucket(self.files))
 
     def table(self, name: str) -> _Table:
         return _Table(self.tables.setdefault(name, []), self.log, name)
@@ -446,7 +473,7 @@ def _import(
 
     monkeypatch.setattr(importer, "read_file", read_file)
     code = importer.import_due(
-        database, pbf_dir=Path(), local_dir=Path(), gate=Mock(), delete=False, dry_run=dry
+        database, files_dir=Path(), local_dir=Path(), gate=Mock(), delete=False, dry_run=dry
     )
     return code, read
 
@@ -567,13 +594,186 @@ def test_a_real_file_is_read_and_removed(tmp_path: Path) -> None:
     places = importer.read_file(
         "https://files.example.com/de.osm.pbf",
         "DE",
-        pbf_dir=tmp_path,
+        files_dir=tmp_path,
         local_dir=tmp_path,
         gate=Mock(),
         delete=True,
     )
     assert [place.name for place in places.values()] == ["Tierklinik"]
     assert not path.exists()
+
+
+# -- the countries read from Overture
+
+
+def _overture(code: str, **changes: Any) -> dict[str, Any]:
+    return _source(
+        key=f"overture-{code.lower()}",
+        name=code,
+        kind="overture",
+        country=code,
+        url="https://bucket.example.com",
+        **changes,
+    )
+
+
+def _row(key: str, name: str, confidence: float = 0.9, latitude: float = 52.52) -> dict[str, Any]:
+    return {
+        "id": key,
+        "name": name,
+        "category": "veterinarian",
+        "confidence": confidence,
+        "operating_status": "open",
+        "longitude": BERLIN.longitude,
+        "latitude": latitude,
+        "license": "CDLA-Permissive-2.0",
+    }
+
+
+class _Overture:
+    """A database with Germany due and the Netherlands tomorrow, and the site of the release."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.database = _Database(_overture("DE"))
+        self.tables = self.database.tables
+        self.tables["place_sources"].append(_overture("NL"))
+        self.tables["place_import_settings"] = [{"min_confidence": 0.7}]
+        _country(self.database)
+        self.schedules = self.tables["admin_ingestion_schedules"]
+        self.schedules[0]["payload"] = {"source_key": "overture-de", "whole": True}
+        self.schedules.append(
+            {
+                **self.schedules[0],
+                "id": "s2",
+                "name": "Olanda",
+                "payload": {"source_key": "overture-nl", "whole": True},
+                "next_run_at": (NOW + timedelta(hours=24)).isoformat(),
+            }
+        )
+        self.tables["radar_places_open"] = [
+            {"id": "overture|gone", "country": "DE", "source": "overture", "imported_at": "x"},
+            {"id": "overture|fr", "country": "FR", "source": "overture", "imported_at": "x"},
+            {"id": "comune|1", "country": "DE", "source": "comune", "imported_at": "x"},
+        ]
+        self.release = "2026-12-16.0"
+        self.reads = 0
+        self.failure: Exception | None = None
+        monkeypatch.setattr(importer, "latest_release", lambda *_, **__: self.release)
+        monkeypatch.setattr(importer, "read_release", self._read)
+
+    def _read(self, _bucket: str, _release: str, countries: Any, **_: Any) -> dict[str, Any]:
+        self.reads += 1
+        if self.failure:
+            raise self.failure
+        assert set(countries) == {"DE", "NL"}
+        return {
+            "DE": [
+                _row("a", "Tierarztpraxis Nord"),
+                _row("b", "Tierklinik Ost", 0.5, 52.6),
+                _row("c", "Dr. Max Beispiel", latitude=52.7),
+            ],
+            "NL": [_row("n", "Dierenkliniek Voorbeeld")],
+        }
+
+    def run(self, *, dry: bool = False) -> int:
+        return int(
+            importer.import_due(
+                self.database,
+                files_dir=Path(),
+                local_dir=Path(),
+                gate=Mock(),
+                delete=True,
+                dry_run=dry,
+            )
+        )
+
+    @property
+    def places(self) -> list[str]:
+        return sorted(row["id"] for row in self.tables["radar_places_open"])
+
+
+def test_a_release_is_read_once_and_each_country_written_on_its_day(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _Overture(monkeypatch)
+    assert world.run() == 0
+    # Germany replaced; the municipal parks and France untouched; the unsure one and the person out.
+    assert world.places == ["comune|1", "overture|a", "overture|fr"]
+    (coverage,) = world.tables["radar_country_coverage"]
+    assert (coverage["country"], coverage["overture_release"]) == ("DE", "2026-12-16.0")
+    assert coverage["overture_licenses"] == {"CDLA-Permissive-2.0": 1}
+    assert coverage["overture_fresh_until"] == (NOW + timedelta(hours=170)).isoformat()
+    assert not any(
+        b"Beispiel" in gzip.decompress(content)
+        for path, content in world.database.files.items()
+        if path.endswith(".gz")
+    )
+
+    # The day of the Netherlands: from what was kept, with no download.
+    world.schedules[1]["next_run_at"] = NOW.isoformat()
+    assert world.run() == 0
+    assert "overture|n" in world.places and world.reads == 1
+
+
+def test_an_unchanged_release_is_not_written_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = _Overture(monkeypatch)
+    world.run()
+    world.schedules[0]["next_run_at"] = NOW.isoformat()
+    world.database.log.clear()
+    assert world.run() == 0
+    assert not [entry for entry in world.database.log if entry[0] == "radar_places_open"]
+    assert world.schedules[0]["last_status"] == "completed"
+
+    # A new release, or another confidence in the portal, writes again.
+    world.tables["place_import_settings"][0]["min_confidence"] = 0.4
+    world.schedules[0]["next_run_at"] = NOW.isoformat()
+    world.run()
+    assert "overture|b" in world.places and world.reads == 1
+    world.release = "2027-01-20.0"
+    world.schedules[0]["next_run_at"] = NOW.isoformat()
+    world.run()
+    assert world.reads == 2
+    # Only the newest release is kept.
+    assert {path.split("/")[0] for path in world.database.files} == {"2027-01-20.0"}
+
+
+def test_a_release_not_read_to_the_end_changes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = _Overture(monkeypatch)
+    before = world.places
+    world.failure = TimeoutError("SEGRETO")
+    assert world.run() == 1
+    assert (world.places, world.database.files) == (before, {})
+    assert world.schedules[0]["last_status"] == "failed"
+    assert "SEGRETO" not in str(world.database.log)
+
+
+def test_a_block_switches_every_country_of_the_site_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = _Overture(monkeypatch)
+    world.failure = importer.HostStoppedError("bucket.example.com", "HTTP 429")
+    assert world.run() == 4
+    assert [source["enabled"] for source in world.tables["place_sources"]] == [False, False]
+
+
+def test_a_trial_of_overture_writes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = _Overture(monkeypatch)
+    assert world.run(dry=True) == 0
+    assert (world.database.log, world.database.files, world.reads) == ([], {}, 1)
+
+
+def test_a_country_kept_by_overture_alone_is_complete() -> None:
+    catalog, zones = InMemoryRadarCatalogRepository(), InMemoryPlaceZonesRepository()
+    catalog.open_places = [
+        _place("n", UTRECHT.latitude, UTRECHT.longitude).model_copy(
+            update={"source_name": "overture"}
+        )
+    ]
+    zones.country = RadarCountryCoverage(
+        country="NL", overture_imported_at=NOW, overture_fresh_until=NOW + timedelta(days=1)
+    )
+    result = _search(catalog, zones, UTRECHT, 25, "overture")
+    assert (len(result.places), result.country) == (1, "NL")
+    assert (result.coverage_level, result.coverage_status) == ("complete", "fresh")
+    assert [source.source for source in result.sources] == ["overture"]
 
 
 # -- what the portal may set
@@ -741,8 +941,11 @@ def test_no_value_of_the_portal_is_written_in_the_code() -> None:
         "packages/infrastructure/radar_places/osm_rows.py",
         "apps/api/routes/admin_place_sources.py",
         "apps/api/routes/admin_ingestion.py",
-        "scripts/radar/import_osm_places.py",
+        "scripts/radar/import_places.py",
         "scripts/radar/osm_pbf.py",
+        "scripts/radar/overture_release.py",
+        "scripts/radar/overture_store.py",
+        "packages/infrastructure/radar_places/overture_mapping.py",
         "apps/admin_portal/app/jobs/page.tsx",
         "apps/admin_portal/app/jobs/actions.ts",
         "apps/admin_portal/components/place-zones-panel.tsx",
@@ -753,7 +956,9 @@ def test_no_value_of_the_portal_is_written_in_the_code() -> None:
     ]
     code = "\n".join((ROOT / name).read_text("utf-8") for name in files)
     assert not re.search(r"(?i)(radius|raggio|radii)\w*\s*(:\s*[\w\[\]]+\s*)?=\s*[\"\[({]*\d", code)
-    assert not re.search(r"(?i)geofabrik\.de|RADAR_COUNTRIES|45\.46|kidney", code)
+    assert not re.search(
+        r"(?i)geofabrik\.de|overturemaps-us|RADAR_COUNTRIES|45\.46|kidney|confidence\w* = 0", code
+    )
     assert not re.search(r"defaultValue=\"\d", code)
     migration = (ROOT / "supabase/migrations/20261231090000_place_zones.sql").read_text("utf-8")
     assert migration in (ROOT / "scripts/setup/supabase_schema.sql").read_text("utf-8")

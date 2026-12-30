@@ -156,7 +156,19 @@ class RadarCountryCoverage(BaseModel):
     overture_release: str | None = None
     overture_imported_at: datetime | None = None
     overture_place_count: int = 0
+    overture_fresh_until: datetime | None = None
 
     @property
     def osm_complete(self) -> bool:
         return self.osm_complete_at is not None
+
+    @property
+    def scheduled(self) -> bool:
+        """The admin portal keeps this country up to date, from either source."""
+        return self.osm_fresh_until is not None or self.overture_fresh_until is not None
+
+    def up_to_date(self, now: datetime) -> bool:
+        return any(
+            until is not None and until > now
+            for until in (self.osm_fresh_until, self.overture_fresh_until)
+        )

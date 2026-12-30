@@ -22,8 +22,13 @@ await db.exec(`
           check (last_status in ('completed','failed')));
   create table public.radar_places_osm(id text primary key, name text, country text,
       latitude double precision, longitude double precision);
+  create table public.radar_places_open(id text primary key, country text,
+      latitude double precision, longitude double precision);
+  insert into public.radar_places_open values ('olanda', 'NL', 52.1, 5.1);
+  create schema storage;
+  create table storage.buckets(id text primary key, name text, public boolean);
   create table public.radar_country_coverage(country text primary key, osm_complete_at timestamptz);
-  insert into public.radar_country_coverage values ('IT', '2026-10-01'), ('CH', now());
+  insert into public.radar_country_coverage values ('IT', '2026-10-01'), ('CH', now()), ('NL', null);
   create table public.data_sources(source text primary key, release text not null,
       license text not null, attribution text not null, url text,
       place_count integer not null default 0);
@@ -58,6 +63,10 @@ assert.deepEqual(await one("select bubble_radii_km from public.place_import_sett
 assert.equal(await one("select count(*)::int from public.radar_places_osm"), 2);
 assert.equal(await one("select place_count from public.data_sources"), 8069);
 
+assert.equal(await one("select public from storage.buckets where id = 'place-extracts'"), false);
+assert.equal(await one("select count(*)::int from public.place_sources where kind = 'overture' and enabled"), 55);
+assert.equal(await one("select min_confidence from public.place_import_settings"), 0.7);
+
 // The bubble goes on only when it is complete, and only one live source at a time.
 await assert.rejects(db.exec("update public.place_import_settings set bubble_enabled = true"));
 await db.exec(`insert into public.place_sources(key, name, kind, url, terms_status, checked_on, enabled)
@@ -83,7 +92,8 @@ assert.deepEqual(await claimed("geographic"), ["italia"]);
 const country = (lat, lon) => rows(`select country from public.place_country_at(${lat}, ${lon})`);
 assert.deepEqual(await country(45.5, 9.1), [{ country: "IT" }]);
 assert.deepEqual(await country(45.9, 9.0), [{ country: "CH" }]);
-assert.deepEqual(await country(52, 5), []);
+assert.deepEqual(await country(52, 5), [{ country: "NL" }]); // From Overture alone.
+assert.deepEqual(await country(60, 5), []);
 assert.deepEqual(await rows("select * from public.place_users_by_country() order by country"),
   [{ country: "IT", users: 1 }, { country: null, users: 1 }]);
 assert.equal(await one("select count(*)::int from public.place_sources where kind = 'file' and not enabled and terms_status = 'denied'"), 50);

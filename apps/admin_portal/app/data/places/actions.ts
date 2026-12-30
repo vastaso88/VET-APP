@@ -11,7 +11,7 @@ import {
 } from "../../../lib/admin-api";
 import type {
   Outcome,
-  PlaceBubbleSettings,
+  PlaceImportSettings,
   PlaceCountryInput,
   PlacePreview,
   PlaceSourceInput,
@@ -36,7 +36,7 @@ async function attempt<T>(work: () => Promise<T>, changes = true): Promise<Outco
 export const saveSource = async (source: PlaceSourceInput): Promise<Outcome<void>> =>
   attempt(() => savePlaceSource(source));
 
-export const saveBubble = async (settings: PlaceBubbleSettings): Promise<Outcome<void>> =>
+export const saveSettings = async (settings: PlaceImportSettings): Promise<Outcome<void>> =>
   attempt(() => savePlaceSettings(settings));
 
 export const saveZone = async (zone: PlaceZoneInput): Promise<Outcome<void>> =>

@@ -4,7 +4,7 @@ Pagina unica (`LocalEventsPage`, titolo "Vicino a me" dal 2026-10-04) che riunis
 
 Origine: il motore di ricerca su OpenStreetMap (`overpass_places_source.py`) è stato scritto da Roberto sul branch `roberto`. Cache per zona, API e schermata sono stati costruiti su `Francesco` il 2026-10-03. Parere legale: `docs/compliance/06_radar_mappe_sponsorizzazioni.md`.
 
-**Dal 2026-11-26**: gli import OSM leggono l'estratto Geofabrik del paese (`scripts/radar/import_osm_places.py`, pyosmium), non più i server Overpass; la ricerca in diretta non ha nessun server configurato e overpass-api.de non si usa: il suo robots.txt lo vieta ai programmi. Le parti sotto che descrivono quel server e l'import per regione sono storiche. Dettagli in `docs/maps/COUNTRIES.md` §2-3.
+**Dal 2026-11-26**: gli import OSM leggono l'estratto Geofabrik del paese (`scripts/radar/import_places.py`, pyosmium), non più i server Overpass; la ricerca in diretta non ha nessun server configurato e overpass-api.de non si usa: il suo robots.txt lo vieta ai programmi. Le parti sotto che descrivono quel server e l'import per regione sono storiche. Dettagli in `docs/maps/COUNTRIES.md` §2-3.
 
 ## Da dove arrivano i dati (dal 2026-10-04)
 
@@ -13,7 +13,7 @@ Il radar risponde dal nostro database. Due archivi aperti vengono importati peri
 | Fonte | Tabella | Cosa porta | Import |
 | --- | --- | --- | --- |
 | Overture Maps Places | `radar_places_open` | veterinari, toelettature, negozi, pensioni, pet sitter, addestratori, allevamenti | `scripts/radar/import_overture_places.py` |
-| OpenStreetMap | `radar_places_osm` | aree cani (con i dettagli) e le stesse categorie viste dai volontari | `scripts/radar/import_osm_places.py` |
+| OpenStreetMap | `radar_places_osm` | aree cani (con i dettagli) e le stesse categorie viste dai volontari | `scripts/radar/import_places.py` |
 
 `data_sources` registra per ogni fonte versione, licenza, attribuzione, data dell'import e area coperta. Dal 25 novembre 2026 (collaudo F29, decisione del proprietario: luoghi scaricati prima) nessuna richiesta aspetta un server pubblico: dove non c'è nulla di scaricato il radar risponde subito con ciò che ha (cache per cella comprese, anche scadute) e l'app dice che i dati della zona sono in preparazione. La chiamata in diretta a Overpass esiste ancora solo con `RADAR_LIVE_SEARCH_ENABLED=true` (spenta).
 
@@ -34,13 +34,13 @@ uv run --with duckdb python scripts/radar/import_overture_places.py
 ```
 
 ```bash
-uv run python scripts/radar/import_osm_places.py
+uv run python scripts/radar/import_places.py
 ```
 
 Su un computer dove un antivirus intercetta le connessioni HTTPS (è il caso del PC del proprietario) servono due opzioni in più, altrimenti `uv` non riesce a scaricare i pacchetti e gli script non raggiungono Supabase. Comando usato per gli import in produzione del 2026-10-04:
 
 ```bash
-uv run --system-certs --with truststore python -u scripts/radar/import_osm_places.py
+uv run --system-certs --with truststore python -u scripts/radar/import_places.py
 ```
 
 Lo stesso vale per gli altri script della cartella (per Overture si aggiunge `--with duckdb`). Import in produzione del 2026-10-04: Overture 15.852 luoghi, OpenStreetMap Italia 8.069 (20 regioni su 20), Bologna 33, Torino 52, Milano 297.
@@ -51,14 +51,14 @@ Ogni import sostituisce il contenuto della propria tabella, rispetta le esclusio
 
 ### Import OpenStreetMap per tutta l'Italia: come regge i server pubblici
 
-`scripts/radar/import_osm_places.py` scarica una regione alla volta e si può rilanciare finché non ha finito:
+`scripts/radar/import_places.py` scarica una regione alla volta e si può rilanciare finché non ha finito:
 
 - ogni regione scaricata resta in `.local/radar/osm/` (fuori da git) per 24 ore: un nuovo lancio scarica solo quelle che mancano;
 - il server principale (`overpass-api.de`) concede a ogni indirizzo pochi posti e fa attendere dopo una richiesta pesante: lo script legge la sua pagina di stato, aspetta il tempo indicato e riprova fino a tre volte; i due server alternativi sono una seconda possibilità con attesa breve, e uno che non risponde non viene più interpellato in quel lancio;
 - `--max-seconds` (480 di default) ferma il lancio in modo pulito con codice di uscita 3 e il messaggio "Riprendi rilanciando lo stesso comando";
 - su Supabase non viene scritto nulla finché non ci sono tutte e 20 le regioni.
 
-Prova senza scrittura del 2026-10-04 (`uv run --extra dev python -u scripts/radar/import_osm_places.py --dry-run`): due lanci, cioè una ripresa. Il primo, con la versione precedente della gestione dei server, ha scaricato 3 regioni e si è fermato al limite di tempo; il secondo ha scaricato le altre 17 in 7 minuti e mezzo. Totale 8.069 luoghi: 2.517 aree cani, 2.033 negozi, 1.891 veterinari, 1.014 allevamenti, 393 toelettature, 141 pensioni, 80 educatori.
+Prova senza scrittura del 2026-10-04 (`uv run --extra dev python -u scripts/radar/import_places.py --dry-run`): due lanci, cioè una ripresa. Il primo, con la versione precedente della gestione dei server, ha scaricato 3 regioni e si è fermato al limite di tempo; il secondo ha scaricato le altre 17 in 7 minuti e mezzo. Totale 8.069 luoghi: 2.517 aree cani, 2.033 negozi, 1.891 veterinari, 1.014 allevamenti, 393 toelettature, 141 pensioni, 80 educatori.
 
 Il flusso mensile su GitHub rilancia da solo lo script quando esce con codice 3 (fino a quattro volte).
 
@@ -244,12 +244,17 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
 - **Un paese intero, non le zone, per i luoghi**: il file si scarica e si legge comunque tutto.
 - **Zone**: centro e raggio, senza massimo. Servono agli eventi; con una fonte importano anche i luoghi. Senza
   utenti si saltano.
-- **Fonti** («Fonti luoghi», tabella `place_sources`): i file OpenStreetMap, di un paese o di una regione, e la
-  fonte dal vivo. **Fermo dal 30/12/2026**: il `robots.txt` di download.geofabrik.de vieta i file (prova su
-  GitHub, nessun file scaricato). Lo script SQL li mette tutti spenti, e l'host è tra quelli esclusi. Serve un
-  permesso scritto o un'altra fonte. Azzorre e Canarie hanno un file proprio. Gli indirizzi dei
-  paesi aggiunti il 31/12 vengono dall'elenco del pacchetto pyrosm 0.9.1 e vanno provati con `check_file`.
-  Russia esclusa dai dati di partenza (file a parte, molto grande).
+- **Fonte in uso: Overture Maps** (dal 31/12/2026). Una riga per paese in «Fonti luoghi» (`place_sources`), 55 di
+  partenza. Overture pubblica una versione per tutto il pianeta (13 GB, 16 file): si scarica **una volta per
+  versione**, un file alla volta, e le righe dei luoghi per animali restano divise per paese nel bucket privato
+  `place-extracts`. Ogni paese si scrive poi nel suo giorno, senza altri download; se versione e affidabilità non
+  sono cambiate non si riscrive nulla. Un paese aggiunto dopo fa rileggere la versione.
+- **Affidabilità minima**: il voto di Overture sotto cui un luogo non si importa, nel pannello (partenza 0,7).
+- **Geofabrik è fermo dal 30/12/2026**: il suo `robots.txt` vieta i file (prova su GitHub, nessun file scaricato).
+  Le sue 50 fonti sono spente e l'host è escluso. Si riaccendono solo con un permesso scritto. Il codice dei file
+  OpenStreetMap resta, per quel caso o per un'altra fonte.
+- **Licenze** dei record importati: colonna `overture_licenses` di `radar_country_coverage` (i vecchi
+  `docs/licenses/overture_places_release*.md` restano come storia).
 - **Un solo scheduler**: `admin-scheduler.yml` chiede ogni ora al backend che cosa è scaduto e avvia
   `radar-places-import.yml`, che prende una programmazione alla volta. GitHub salta spesso dei giri: l'ora è
   indicativa. «In coda ora» fa partire al giro successivo.
@@ -330,7 +335,7 @@ Su Vercel l'indirizzo IP è condiviso con altri clienti, quindi i 429 possono es
 | `amenity=animal_shelter` (anche da Overture: `animal_shelter`, `pet_adoption`, `animal_rescue_service`) | `shelter` | Rifugi e adozioni (nome predefinito "Rifugio per animali"; specie da `animal_shelter=dog;cat`; dettaglio "Adozioni possibili" da `animal_shelter:adoption=yes`) |
 | `office=association`, `ngo`, `charity`, `foundation` o `club=*` con nome da associazione animalista; `association=animal*`; `club=dog`, `cat`, `animal` | `association` | Associazioni (nessun nome predefinito: senza nome non compare) |
 
-La categoria `shelter` è del 2026-10-07 e compare dopo il prossimo import OSM e Overture (`import_osm_places.py`, `import_overture_places.py`); fino ad allora le mostra solo la cache per celle delle zone non coperte dal catalogo. Numeri trovati prima di aggiungerle: vedi "Tre categorie chieste il 2026-10-07".
+La categoria `shelter` è del 2026-10-07 e compare dopo il prossimo import OSM e Overture (`import_places.py`, `import_overture_places.py`); fino ad allora le mostra solo la cache per celle delle zone non coperte dal catalogo. Numeri trovati prima di aggiungerle: vedi "Tre categorie chieste il 2026-10-07".
 
 ### Dichiarano di trattare animali esotici (2026-11-07; nome confermato il 2026-11-08)
 
@@ -381,7 +386,7 @@ OpenStreetMap non ha un tag specifico per le associazioni del mondo animale: in 
 
 Esclusi di proposito: "rifugio" (in Italia quasi sempre rifugi alpini) e le sigle dentro altre parole ("lida" sta in "solidarietà", "lav" in "lavoratori"); i casi sono nei test. Un canile o rifugio gestito da un'associazione resta in "Rifugi e adozioni": un luogo compare in una sola sezione. Nessun dato da Overture e nessuno scraping di siti: solo OpenStreetMap, con la stessa cache per cella e la stessa deduplica delle altre categorie. Le associazioni non si possono segnalare come mancanti con Segnala!.
 
-Compaiono dopo il prossimo import OSM (`import_osm_places.py`); fino ad allora solo nelle zone servite dalla cache per celle.
+Compaiono dopo il prossimo import OSM (`import_places.py`); fino ad allora solo nelle zone servite dalla cache per celle.
 
 ### Tre categorie chieste il 2026-10-07: cosa c'è nelle fonti
 

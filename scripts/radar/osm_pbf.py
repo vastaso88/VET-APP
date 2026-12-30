@@ -1,6 +1,6 @@
 """OpenStreetMap pet places from an extract (.osm.pbf) of a source of the admin portal.
 
-Used by import_osm_places.py. Which files, and whether their site may be read by a
+Used by import_places.py. Which files, and whether their site may be read by a
 program, is in `place_sources`; public Overpass servers are not used.
 
 - `download` fetches the file once: one request,

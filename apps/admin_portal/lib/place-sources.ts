@@ -4,7 +4,7 @@ import type { EventTermsStatus } from "./event-sources";
 export type PlaceSourceInput = {
   key: string;
   name: string;
-  kind: "file" | "live";
+  kind: "file" | "overture" | "live";
   country: string | null;
   whole_country: boolean;
   url: string;
@@ -22,11 +22,12 @@ export type PlaceSource = PlaceSourceInput & {
   last_error: string | null;
 };
 
-export type PlaceBubbleSettings = {
+export type PlaceImportSettings = {
   bubble_enabled: boolean;
   bubble_radii_km: number[];
   bubble_valid_days: number | null;
   bubble_wait_hours: number | null;
+  min_confidence: number | null;
 };
 
 export type PlaceBubble = {
@@ -40,7 +41,7 @@ export type PlaceBubble = {
 
 export type PlaceLibrary = {
   sources: PlaceSource[];
-  settings: PlaceBubbleSettings;
+  settings: PlaceImportSettings;
   bubbles: PlaceBubble[];
   users_outside_zones: number;
   users_by_country: Record<string, number>;
@@ -78,7 +79,8 @@ export type PlacePreview = { place_count: number; by_type: Record<string, number
 export type Outcome<T = undefined> = { ok: true; value: T } | { ok: false; error: string };
 
 export const placeKindLabels: Record<PlaceSourceInput["kind"], string> = {
-  file: "File per paesi e zone",
+  overture: "Overture, un paese",
+  file: "File OpenStreetMap, paesi e zone",
   live: "Dal vivo, per la bolla",
 };
 

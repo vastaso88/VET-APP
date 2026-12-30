@@ -1,7 +1,7 @@
 name: Radar places import
 
-# The places of the countries and zones set in the admin portal («Ingestion jobs»), from the OpenStreetMap
-# files listed there («Fonti luoghi»). Countries, zones, day, hour,
+# The places of the countries and zones set in the admin portal («Ingestion jobs»), from the
+# sources listed there («Fonti luoghi»): Overture Maps and OpenStreetMap files. Countries, zones, day, hour,
 # how often and files are changed only in the portal: nothing is written here or in a variable of the repository.
 #
 # There is one scheduler, admin-scheduler.yml: every hour it asks the backend what is due and,
@@ -43,7 +43,7 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    # One file after the other, up to about 5 GB each, read and deleted.
+    # One file after the other, read and deleted: a whole Overture release is about 13 GB.
     timeout-minutes: 240
     env:
       SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
@@ -71,14 +71,14 @@ jobs:
       - name: Import the zones that are due
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
-          args=(--pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf)
+          args=(--files-dir "$RUNNER_TEMP/files" --delete-files)
           if [ -n "$CHECK_FILE" ]; then
             args+=(--check-file "$CHECK_FILE")
           else
             args+=(--allow-production)
             if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           fi
-          uv run --extra radar-import python scripts/radar/import_osm_places.py "${args[@]}"
+          uv run --extra radar-import python scripts/radar/import_places.py "${args[@]}"
       # Off unless the repository variable RADAR_MUNICIPAL_ENABLED is "true",
       # set by the owner. Torino is the only municipal source still read by
       # program (robots.txt and terms read on 23/12/2026); the script reads
