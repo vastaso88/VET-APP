@@ -41,7 +41,9 @@ says; a package that cannot choose the region is refused at start.
 
 ## Switching it on
 
-1. Put the `quokka_chat` folder beside `app.py` in the deployment (never committed).
+1. `python scripts/release/new_chat_server_bundle.py <folder with quokka_chat> <new folder>` makes the
+   folder to upload: committed code plus the package beside `app.py` (never committed). It goes to a
+   Vercel project of its own, only for Quokka Francesco, until the chat reaches the main server.
 2. `NEW_CHAT_ENABLED=true`, `ANTHROPIC_API_KEY`, `ANTHROPIC_INFERENCE_GEO=us`.
 3. Without the package the server refuses to start, on purpose: better than the old chat in silence.
 
