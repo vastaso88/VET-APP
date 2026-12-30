@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/working_card.dart';
 
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as latlong;
@@ -398,9 +399,18 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                                   child: const Icon(Icons.photo_camera_rounded),
                                 ),
                               ),
+                            // Beside the buttons: the map and the walk go on meanwhile.
                             if (_capture.busy)
-                              Positioned.fill(
-                                child: _CaptureOverlay(capture: _capture),
+                              Positioned(
+                                left: AppSpacing.md,
+                                right: AppSpacing.md + 56,
+                                bottom: AppSpacing.md + kMapAttributionHeight,
+                                child: WorkingCard(
+                                  label: _capture.progress,
+                                  fraction: _capture.compressFraction,
+                                  onCancel: _capture.canCancel ? _capture.cancel : null,
+                                  canCancel: !_capture.cancelling,
+                                ),
                               ),
                             // Above the map credit, which stays visible (OSM policy).
                             Positioned(
@@ -567,51 +577,6 @@ class _HeadingIndicator extends StatelessWidget {
       child: Transform.rotate(
         angle: headingDegrees * (math.pi / 180),
         child: Icon(Icons.navigation_rounded, color: AppColors.secondaryStrong),
-      ),
-    );
-  }
-}
-
-/// Dims the map while a photo or video is being prepared and uploaded, with
-/// the same progress and Annulla as the gallery.
-class _CaptureOverlay extends StatelessWidget {
-  const _CaptureOverlay({required this.capture});
-
-  final PetMediaCapture capture;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.scrimSoft,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PetLoader(label: capture.progress, color: AppColors.onMedia),
-            if (capture.compressFraction case final fraction?) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: 200,
-                child: LinearProgressIndicator(
-                  value: fraction,
-                  color: AppColors.onMedia,
-                  backgroundColor: AppColors.onMediaFaint,
-                ),
-              ),
-            ],
-            if (capture.canCancel) ...[
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton(
-                onPressed: capture.cancelling ? null : capture.cancel,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.onMedia,
-                  side: const BorderSide(color: AppColors.onMediaMuted),
-                ),
-                child: Text(context.l10n.commonCancel),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

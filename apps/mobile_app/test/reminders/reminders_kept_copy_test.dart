@@ -128,6 +128,6 @@ void main() {
     await repository.saveReminder(_entry(isDone: true));
     unawaited(notices.refresh());
     await pumpEventQueue();
-    expect(notices.ofActivities, 0);
+    expect(notices.about('r1'), 0);
   });
 }

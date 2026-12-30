@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../app/launch/route_restoration.dart';
+import '../../../../shared/widgets/working_card.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../widgets/photo_timeline_view.dart';
 
@@ -377,33 +378,14 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
               child: ColoredBox(
                 color: AppColors.scrimSoft,
                 child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      PetLoader(label: _capture.progress, color: AppColors.onMedia),
-                      if (_capture.compressFraction case final fraction?) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        SizedBox(
-                          width: 200,
-                          child: LinearProgressIndicator(
-                            value: fraction,
-                            color: AppColors.onMedia,
-                            backgroundColor: AppColors.onMediaFaint,
-                          ),
-                        ),
-                      ],
-                      if (_capture.canCancel) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        OutlinedButton(
-                          onPressed: _capture.cancelling ? null : _capture.cancel,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.onMedia,
-                            side: const BorderSide(color: AppColors.onMediaMuted),
-                          ),
-                          child: Text(context.l10n.commonCancel),
-                        ),
-                      ],
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: WorkingCard(
+                      label: _capture.progress,
+                      fraction: _capture.compressFraction,
+                      onCancel: _capture.canCancel ? _capture.cancel : null,
+                      canCancel: !_capture.cancelling,
+                    ),
                   ),
                 ),
               ),

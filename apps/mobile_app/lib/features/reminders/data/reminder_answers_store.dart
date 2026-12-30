@@ -12,6 +12,7 @@ class AnsweredOccurrence {
     required this.dueAt,
     required this.at,
     required this.done,
+    this.doneOn,
   });
 
   final String reminderId;
@@ -24,6 +25,9 @@ class AnsweredOccurrence {
 
   /// False for "Non fatto".
   final bool done;
+
+  /// The day the owner said it was done, when it was asked; null otherwise.
+  final DateTime? doneOn;
 }
 
 /// The answers of the last [_kept], on this phone (private storage): a repeating
@@ -65,6 +69,7 @@ class ReminderAnswersStore extends ChangeNotifier {
             dueAt: DateTime.parse(item['due'] as String),
             at: DateTime.parse(item['at'] as String),
             done: item['done'] as bool,
+            doneOn: DateTime.tryParse(item['on'] as String? ?? ''),
           ),
       ];
       if (_answers.isNotEmpty) notifyListeners();
@@ -127,6 +132,7 @@ class ReminderAnswersStore extends ChangeNotifier {
                 'due': one.dueAt.toIso8601String(),
                 'at': one.at.toIso8601String(),
                 'done': one.done,
+                if (one.doneOn case final day?) 'on': day.toIso8601String(),
               },
           ]),
         );

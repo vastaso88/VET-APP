@@ -110,6 +110,7 @@ void main() {
       List<HistoryEvent>? shown,
       ValueChanged<HistoryEvent>? onOpen,
       VoidCallback? onExport,
+      ValueChanged<DateTime>? onAdd,
     }) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
@@ -125,6 +126,7 @@ void main() {
                 events: shown ?? events,
                 onOpenEvent: onOpen ?? (_) {},
                 onExport: onExport,
+                onAdd: onAdd,
                 now: () => DateTime(2026, 3, 25),
               ),
             ),
@@ -206,6 +208,47 @@ void main() {
       expect(exported, 1);
     });
 
+    testWidgets('a swipe turns the months, a small movement does not', (tester) async {
+      await pumpSection(tester);
+      final day = find.text('12');
+      await tester.fling(day, const Offset(-200, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('Aprile 2026'), findsOneWidget);
+      await tester.fling(day, const Offset(200, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('Marzo 2026'), findsOneWidget);
+      await tester.timedDrag(day, const Offset(-40, 0), const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Marzo 2026'), findsOneWidget);
+    });
+
+    testWidgets('something past is added on the day chosen, or asking when', (tester) async {
+      final added = <DateTime>[];
+      await pumpSection(tester);
+      expect(find.byKey(const ValueKey('history-add')), findsNothing);
+
+      await pumpSection(tester, onAdd: added.add);
+      await tester.tap(find.text('Aggiungi un evento passato'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quando è successo?'), findsOneWidget);
+      await tester.tap(find.descendant(
+          of: find.byType(DatePickerDialog), matching: find.text('5')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(added, [DateTime(2026, 3, 5)]);
+
+      await tester.tap(find.text('12'));
+      await tester.pump();
+      await tester.tap(find.text('Aggiungi un evento il 12 mar'));
+      await tester.pumpAndSettle();
+      expect(added.last, DateTime(2026, 3, 12));
+
+      // Tomorrow is for the reminders.
+      await tester.tap(find.text('26'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('history-add')), findsNothing);
+    });
+
     testWidgets('does not overflow on a small phone with large text', (tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
@@ -232,6 +275,7 @@ void main() {
                 events: crowded,
                 onOpenEvent: (_) {},
                 onExport: () {},
+                onAdd: (_) {},
                 now: () => DateTime(2026, 3, 25),
               ),
             ),

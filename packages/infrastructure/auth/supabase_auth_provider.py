@@ -5,6 +5,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
+import httpx
+
 from packages.core.application.ports.auth_provider import (
     AuthenticatedUser,
     AuthProvider,
@@ -12,7 +14,7 @@ from packages.core.application.ports.auth_provider import (
 )
 from packages.core.domain.localization import SupportedLocale, normalize_locale
 from packages.shared.auth_context import get_access_token, get_identity_memo
-from packages.shared.errors.base import AuthenticationError
+from packages.shared.errors.base import AuthenticationError, ProviderError
 
 if TYPE_CHECKING:
     from supabase import Client as SupabaseClient
@@ -21,7 +23,7 @@ else:
 
 _SUPABASE_IMPORT_ERROR: ModuleNotFoundError | None
 try:
-    from supabase_auth.errors import AuthApiError
+    from supabase_auth.errors import AuthApiError, AuthRetryableError
 
     from supabase import Client as _SupabaseClient  # noqa: F401
 except ModuleNotFoundError as exc:  # pragma: no cover - exercised by local runtime environments
@@ -31,6 +33,9 @@ except ModuleNotFoundError as exc:  # pragma: no cover - exercised by local runt
         """Placeholder so get_current_user's except clause still resolves
         when the optional 'supabase' dependency isn't installed — that
         codepath already raises before reaching this class."""
+
+    class AuthRetryableError(Exception):  # type: ignore[no-redef]
+        """As above."""
 else:
     _SUPABASE_IMPORT_ERROR = None
 
@@ -73,13 +78,21 @@ def sign_in_time_from_token(token: str) -> datetime | None:
 
 
 class SupabaseAuthProvider(AuthProvider):
-    def __init__(self, public_client: SupabaseClient, admin_client: SupabaseClient) -> None:
+    def __init__(
+        self,
+        public_client: SupabaseClient,
+        admin_client: SupabaseClient,
+        identity_client: SupabaseClient | None = None,
+    ) -> None:
+        """[identity_client] asks who the caller is, with a short wait of its own; without it
+        the admin one does."""
         if _SUPABASE_IMPORT_ERROR is not None:
             raise AuthenticationError(
                 "Supabase auth provider requires the optional 'supabase' dependency"
             ) from _SUPABASE_IMPORT_ERROR
         self._public_client = public_client
         self._admin_client = admin_client
+        self._identity_client = identity_client or admin_client
 
     def get_current_user(self) -> AuthenticatedUser:
         access_token = get_access_token()
@@ -97,7 +110,7 @@ class SupabaseAuthProvider(AuthProvider):
                 return remembered.model_copy()
 
         try:
-            response = self._admin_client.auth.get_user(access_token)
+            response = self._ask_who(access_token)
         except AuthApiError as exc:
             # Expired/malformed/revoked token — a routine client-side
             # condition (the mobile app should refresh and retry), not a
@@ -124,6 +137,18 @@ class SupabaseAuthProvider(AuthProvider):
             return verified
         memo.put(access_token, verified)
         return verified.model_copy()
+
+    def _ask_who(self, access_token: str) -> Any:
+        """Asked twice at most. On 30 Dec 2026 the database stopped answering for some
+        minutes: every request waited 60 seconds here, the waits piled up on the server and
+        each ended as an unexplained 500. Now the owner is told to try again."""
+        for last in (False, True):
+            try:
+                return self._identity_client.auth.get_user(access_token)
+            except (AuthRetryableError, httpx.TransportError) as exc:
+                if last:
+                    raise ProviderError("identity check: no answer") from exc
+        raise AssertionError("unreachable")
 
     def last_sign_in_at(self) -> datetime | None:
         token = get_access_token()

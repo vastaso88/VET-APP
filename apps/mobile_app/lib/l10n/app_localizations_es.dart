@@ -6772,6 +6772,67 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pude leer las patologías: no aparecen en el PDF.';
 
   @override
+  String get medHistoryAddPast => 'Añadir un evento pasado';
+
+  @override
+  String medHistoryAddOnDay(String date) {
+    return 'Añadir un evento el $date';
+  }
+
+  @override
+  String get medHistoryAddWhen => '¿Cuándo ocurrió?';
+
+  @override
+  String get medFieldTherapyEnd => 'Último día, si ha terminado (opcional)';
+
+  @override
+  String medTherapyUntil(String date) {
+    return 'Hasta el $date';
+  }
+
+  @override
+  String get medTherapyEndBefore => 'Es anterior al inicio';
+
+  @override
+  String get medPeriodTitle => '¿Qué periodo?';
+
+  @override
+  String get medPeriodAll => 'Todo el historial';
+
+  @override
+  String get medPeriodLastYear => 'Últimos 12 meses';
+
+  @override
+  String medPeriodThisYear(String year) {
+    return 'Este año ($year)';
+  }
+
+  @override
+  String get medPeriodPick => 'Elige las fechas';
+
+  @override
+  String get medPdfPeriod => 'Periodo';
+
+  @override
+  String medPdfPeriodFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get medPdfMadeWith => 'Preparado con Quokka';
+
+  @override
+  String get medPdfAbout =>
+      'La app que te ayuda a entender a tu animal y a cuidarlo cada día: informes, vacunas, recordatorios y peso en un solo lugar.';
+
+  @override
+  String get medPdfScan => 'Escanea el código o entra en quokkapet.net';
+
+  @override
+  String get medPdfOwnerData =>
+      'Los datos de este documento los introduce el propietario del animal: Quokka no los verifica.';
+
+  @override
   String medPdfTitle(String petName) {
     return 'Historial clínico de $petName';
   }

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -12,6 +13,7 @@ import '../../pets/domain/pet_models.dart';
 import '../data/medical_records_repository.dart';
 import '../data/pet_conditions_repository.dart';
 import '../domain/history_event.dart';
+import '../domain/history_period.dart';
 import '../domain/pet_condition.dart';
 import '../domain/record_category.dart';
 import 'history_labels.dart';
@@ -121,7 +123,24 @@ Future<void> sharePdfThenDelete(
   }
 }
 
-/// Builds the PDF with the whole history of [pet] and shares it. Everything
+/// The logo for white paper; without it the PDF still goes out.
+Future<Uint8List?> loadPdfLogo() async {
+  try {
+    final file = await rootBundle.load('assets/brand/quokka_logo.png');
+    // As large as it is printed: the original would make every PDF heavier.
+    final codec =
+        await ui.instantiateImageCodec(file.buffer.asUint8List(), targetWidth: 420, targetHeight: 420);
+    final image = (await codec.getNextFrame()).image;
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    codec.dispose();
+    return png?.buffer.asUint8List();
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Builds the PDF with the history of [pet] in [period] and shares it. Everything
 /// happens on the device. When the illnesses cannot be read the PDF still
 /// goes out with the records, and the owner is told what is missing.
 Future<void> exportPetHistory(
@@ -129,6 +148,7 @@ Future<void> exportPetHistory(
   required PetProfile pet,
   required List<MedicalRecordEntry> records,
   required List<PetConditionEntry>? conditions,
+  HistoryPeriod period = const HistoryPeriod.all(),
   bool includeDocuments = false,
 }) async {
   final l10n = context.l10n;
@@ -146,15 +166,18 @@ Future<void> exportPetHistory(
   }
 
   try {
-    final events =
-        buildHistoryEvents(records: records, conditions: illnesses ?? const []);
+    final events = buildHistoryEvents(records: records, conditions: illnesses ?? const [])
+        .where(period.contains)
+        .toList(growable: false);
     final now = DateTime.now();
     final documents =
-        includeDocuments ? await collectDocumentPages(records) : const CollectedDocuments();
+        includeDocuments ? await collectDocumentPages([for (final event in events) if (event.record case final record?) record]) : const CollectedDocuments();
     final pdf = await buildHistoryPdf(
       pet: pet,
       events: events,
       exportedAt: now,
+      period: period,
+      logo: await loadPdfLogo(),
       l10n: l10n,
       symbols: await renderHistorySymbols(),
       attachmentPages: documents.pages,

@@ -118,12 +118,14 @@ class PlatformWiring(ContainerState):
                 )
                 from packages.infrastructure.persistence.supabase.client import (
                     build_supabase_client,
+                    build_supabase_identity_client,
                     build_supabase_public_client,
                 )
 
                 return SupabaseAuthProvider(
                     public_client=build_supabase_public_client(self.settings),
                     admin_client=build_supabase_client(self.settings),
+                    identity_client=build_supabase_identity_client(self.settings),
                 )
             except ModuleNotFoundError:
                 if self.settings.environment != "production":

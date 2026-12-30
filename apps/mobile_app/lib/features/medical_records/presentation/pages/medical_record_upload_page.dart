@@ -47,6 +47,7 @@ class MedicalRecordUploadPage extends StatefulWidget {
     required this.petName,
     this.petId,
     this.initialCategory = RecordCategory.document,
+    this.initialDate,
     this.existing,
   });
 
@@ -56,6 +57,9 @@ class MedicalRecordUploadPage extends StatefulWidget {
   /// [petName] everywhere (two pets may share a name).
   final String? petId;
   final RecordCategory initialCategory;
+
+  /// The day a new entry happened, when it is already known (a day of the Storico).
+  final DateTime? initialDate;
   final MedicalRecordEntry? existing;
 
   @override
@@ -70,6 +74,9 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
   final _titleController = TextEditingController();
   final _dateController = TextEditingController();
   final _notesController = TextEditingController();
+
+  /// The last day of a therapy already over; written in the first line of its notes.
+  final _endController = TextEditingController();
   PlatformFile? _picked;
   bool _saving = false;
 
@@ -134,7 +141,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
       _titleEdited = true;
     }
     _dateController.text = formatDateForInput(
-      existing?.eventDate ?? DateTime.now(),
+      existing?.eventDate ?? widget.initialDate ?? DateTime.now(),
     );
     _titleController.addListener(() => setState(() {}));
   }
@@ -144,6 +151,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
     _titleController.dispose();
     _dateController.dispose();
     _notesController.dispose();
+    _endController.dispose();
     super.dispose();
   }
 
@@ -159,22 +167,44 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
     setState(() => _picked = file);
   }
 
-  Future<void> _pickDate() async {
+  Future<void> _pickDate(TextEditingController controller) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: parseStrictDate(_dateController.text) ?? now,
+      initialDate: parseStrictDate(controller.text) ?? parseStrictDate(_dateController.text) ?? now,
       firstDate: DateTime(1990),
       lastDate: now.add(const Duration(days: 365)),
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
-      setState(() => _dateController.text = formatDateForInput(picked));
+      setState(() => controller.text = formatDateForInput(picked));
     }
   }
 
   String? _validateDate(String? value) =>
       parseStrictDate(value ?? '') == null ? context.l10n.medDateInvalid : null;
+
+  bool get _asksForEnd => !_editing && _category == RecordCategory.therapy;
+
+  /// It may be left empty; one that is typed is a real day, not before the first.
+  String? _validateEnd(String? value) {
+    final raw = (value ?? '').trim();
+    if (raw.isEmpty) return null;
+    final end = parseStrictDate(raw);
+    if (end == null) return context.l10n.medDateInvalid;
+    final start = parseStrictDate(_dateController.text);
+    return start != null && end.isBefore(start) ? context.l10n.medTherapyEndBefore : null;
+  }
+
+  String get _notesToSave {
+    final notes = _notesController.text.trim();
+    final end = _asksForEnd ? parseStrictDate(_endController.text) : null;
+    if (end == null) return notes;
+    return [
+      context.l10n.medTherapyUntil(formatAppDate(end, 'd MMM y')),
+      if (notes.isNotEmpty) notes,
+    ].join('\n');
+  }
 
   bool get _canSave =>
       !_saving && (_picked != null || _titleController.text.trim().isNotEmpty);
@@ -346,7 +376,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
       category: _category,
       subtype: _subtype,
       eventDate: parseStrictDate(_dateController.text),
-      notes: _notesController.text.trim(),
+      notes: _notesToSave,
       createdOn: now,
       timeline: [
         MedicalRecordTimelineEntry(
@@ -560,7 +590,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
                         child: TypedDateField(
                           controller: _dateController,
                           validator: _validateDate,
-                          onPick: _pickDate,
+                          onPick: () => _pickDate(_dateController),
                           pickIcon: Icon(
                             Icons.calendar_today_outlined,
                             size: 18,
@@ -572,6 +602,24 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with 
                           decoration: _decoration(hint: l10n.medDatePlaceholder),
                         ),
                       ),
+                      if (_asksForEnd) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        AppField(
+                          label: l10n.medFieldTherapyEnd,
+                          child: TypedDateField(
+                            controller: _endController,
+                            validator: _validateEnd,
+                            onPick: () => _pickDate(_endController),
+                            pickIcon: Icon(
+                              Icons.calendar_today_outlined,
+                              size: 18,
+                              color: AppColors.secondaryStrong,
+                            ),
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                            decoration: _decoration(hint: l10n.medDatePlaceholder),
+                          ),
+                        ),
+                      ],
                       if (!_editing) ...[
                         const SizedBox(height: AppSpacing.lg),
                         FieldLabel(l10n.medFieldFile),

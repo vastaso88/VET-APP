@@ -11211,6 +11211,108 @@ abstract class AppLocalizations {
   /// **'Non sono riuscito a leggere le patologie: nel PDF non ci sono.'**
   String get medHistoryConditionsMissing;
 
+  /// No description provided for @medHistoryAddPast.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un evento passato'**
+  String get medHistoryAddPast;
+
+  /// No description provided for @medHistoryAddOnDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un evento il {date}'**
+  String medHistoryAddOnDay(String date);
+
+  /// No description provided for @medHistoryAddWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando è successo?'**
+  String get medHistoryAddWhen;
+
+  /// No description provided for @medFieldTherapyEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo giorno, se è finita (facoltativo)'**
+  String get medFieldTherapyEnd;
+
+  /// No description provided for @medTherapyUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino al {date}'**
+  String medTherapyUntil(String date);
+
+  /// No description provided for @medTherapyEndBefore.
+  ///
+  /// In it, this message translates to:
+  /// **'È prima dell’inizio'**
+  String get medTherapyEndBefore;
+
+  /// No description provided for @medPeriodTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale periodo?'**
+  String get medPeriodTitle;
+
+  /// No description provided for @medPeriodAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto lo storico'**
+  String get medPeriodAll;
+
+  /// No description provided for @medPeriodLastYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 12 mesi'**
+  String get medPeriodLastYear;
+
+  /// No description provided for @medPeriodThisYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Quest’anno ({year})'**
+  String medPeriodThisYear(String year);
+
+  /// No description provided for @medPeriodPick.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le date'**
+  String get medPeriodPick;
+
+  /// No description provided for @medPdfPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo'**
+  String get medPdfPeriod;
+
+  /// No description provided for @medPdfPeriodFromTo.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} – {to}'**
+  String medPdfPeriodFromTo(String from, String to);
+
+  /// No description provided for @medPdfMadeWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparato con Quokka'**
+  String get medPdfMadeWith;
+
+  /// No description provided for @medPdfAbout.
+  ///
+  /// In it, this message translates to:
+  /// **'L’app che ti aiuta a capire il tuo animale e a gestirlo ogni giorno: referti, vaccini, promemoria e peso in un posto solo.'**
+  String get medPdfAbout;
+
+  /// No description provided for @medPdfScan.
+  ///
+  /// In it, this message translates to:
+  /// **'Inquadra il codice o vai su quokkapet.net'**
+  String get medPdfScan;
+
+  /// No description provided for @medPdfOwnerData.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati di questo documento sono inseriti dal proprietario dell’animale: Quokka non li verifica.'**
+  String get medPdfOwnerData;
+
   /// No description provided for @medPdfTitle.
   ///
   /// In it, this message translates to:
