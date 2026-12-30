@@ -1,17 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../billing/data/plan_access_refusal.dart';
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../../shared/config/app_runtime_config_loader.dart';
+import '../../../shared/date/calendar_days.dart';
 import '../../pets/data/pet_demo_store.dart';
+import '../../pets/domain/pet_models.dart';
 import '../domain/record_category.dart';
 
 class MedicalRecordEntry {
   const MedicalRecordEntry({
     required this.id,
     required this.petName,
+    this.petId,
     required this.title,
     required this.subtitle,
     required this.meta,
@@ -29,6 +33,12 @@ class MedicalRecordEntry {
 
   final String id;
   final String petName;
+
+  /// The pet's id (`clinical_events.pet_id`, NOT NULL on the table): read with
+  /// every record from the server and set by every save path. Two pets may
+  /// share a name, so lists and saves go by this id; null only on a record
+  /// built without it (preview/demo entries), where [petName] stands in.
+  final String? petId;
   final String title;
   final String subtitle;
   final String meta;
@@ -64,6 +74,7 @@ class MedicalRecordEntry {
   DateTime get sortDate => eventDate ?? createdOn ?? DateTime.fromMillisecondsSinceEpoch(0);
 
   MedicalRecordEntry copyWith({
+    String? petId,
     String? title,
     RecordCategory? category,
     String? subtype,
@@ -74,6 +85,7 @@ class MedicalRecordEntry {
     return MedicalRecordEntry(
       id: id,
       petName: petName,
+      petId: petId ?? this.petId,
       title: title ?? this.title,
       subtitle: subtitle,
       meta: meta,
@@ -132,16 +144,6 @@ class MedicalRecordsRepository {
     }
   }
 
-  Future<MedicalRecordEntry?> loadRecordById(String id) async {
-    final records = await loadRecords();
-    for (final record in records) {
-      if (record.id == id) {
-        return record;
-      }
-    }
-    return records.isEmpty ? null : records.first;
-  }
-
   Future<void> saveRecord(MedicalRecordEntry record) async {
     final client = _resolveClient();
     if (client == null) {
@@ -155,10 +157,11 @@ class MedicalRecordsRepository {
       throw MedicalRecordSaveException(appL10n.medicalSaveNoSession);
     }
     await PetDemoStore.instance.ensureHydrated();
-    final petId = PetDemoStore.instance.byName(record.petName)?.id;
+    final petId = resolveRecordPetId(record, PetDemoStore.instance);
     if (petId == null) {
       throw MedicalRecordSaveException(appL10n.medicalSavePetNotSynced(record.petName));
     }
+    final saved = record.petId == petId ? record : record.copyWith(petId: petId);
 
     final now = DateTime.now().toUtc();
     final legacyRow = <String, Object?>{
@@ -169,7 +172,7 @@ class MedicalRecordsRepository {
       // table always had), so even before the category columns exist an
       // entry keeps its category after a reload instead of becoming a document.
       'event_type': record.category.key,
-      'event_date': _isoDate(record.eventDate ?? now),
+      'event_date': isoDate(record.eventDate ?? now),
       'created_at': now.toIso8601String(),
       'title': record.title,
       'pet_name': record.petName,
@@ -195,11 +198,12 @@ class MedicalRecordsRepository {
         if (!_isMissingColumn(error)) rethrow;
         await client.from('clinical_events').upsert(legacyRow);
       }
-    } catch (_) {
-      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    } catch (error) {
+      final refusal = handlePlanRefusal(error);
+      throw MedicalRecordSaveException(refusal?.message ?? appL10n.medicalSaveFailed);
     }
-    _savedThisSession.removeWhere((item) => item.id == record.id);
-    _savedThisSession.add(record);
+    _savedThisSession.removeWhere((item) => item.id == saved.id);
+    _savedThisSession.add(saved);
     changes.value++;
   }
 
@@ -218,7 +222,7 @@ class MedicalRecordsRepository {
     final legacyChanges = <String, Object?>{
       'title': updated.title,
       'event_type': updated.category.key,
-      if (updated.eventDate != null) 'event_date': _isoDate(updated.eventDate!),
+      if (updated.eventDate != null) 'event_date': isoDate(updated.eventDate!),
     };
     try {
       try {
@@ -236,8 +240,9 @@ class MedicalRecordsRepository {
         if (!_isMissingColumn(error)) rethrow;
         await client.from('clinical_events').update(legacyChanges).eq('id', updated.id);
       }
-    } catch (_) {
-      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    } catch (error) {
+      final refusal = handlePlanRefusal(error);
+      throw MedicalRecordSaveException(refusal?.message ?? appL10n.medicalSaveFailed);
     }
     final sessionIndex = _savedThisSession.indexWhere((item) => item.id == updated.id);
     if (sessionIndex != -1) _savedThisSession[sessionIndex] = updated;
@@ -256,8 +261,9 @@ class MedicalRecordsRepository {
 
     try {
       await client.from('clinical_events').update({'title': title}).eq('id', record.id);
-    } catch (_) {
-      throw MedicalRecordSaveException(appL10n.medicalRenameFailed);
+    } catch (error) {
+      final refusal = handlePlanRefusal(error);
+      throw MedicalRecordSaveException(refusal?.message ?? appL10n.medicalRenameFailed);
     }
     final sessionIndex = _savedThisSession.indexWhere((item) => item.id == record.id);
     if (sessionIndex != -1) _savedThisSession[sessionIndex] = record.copyWith(title: title);
@@ -283,15 +289,6 @@ class MedicalRecordsRepository {
 
   static List<MedicalRecordEntry> get previewRecords =>
       List<MedicalRecordEntry>.unmodifiable(_previewRecords);
-
-  static MedicalRecordEntry? previewRecordById(String id) {
-    for (final record in _previewRecords) {
-      if (record.id == id) {
-        return record;
-      }
-    }
-    return _previewRecords.isEmpty ? null : _previewRecords.first;
-  }
 
   SupabaseClient? _resolveClient() {
     if (_client != null) {
@@ -419,6 +416,21 @@ class MedicalRecordsRepository {
   }
 }
 
+/// Whether [record] is about [pet]: by id (two pets may share a name), by name
+/// only for a record that has no id. What the pet's records tab and each
+/// category page show.
+bool recordIsOfPet(MedicalRecordEntry record, PetProfile pet) {
+  final id = record.petId;
+  if (id != null) return id == pet.id;
+  return record.petName == pet.name;
+}
+
+/// The `pet_id` a new record is saved with: its own id when it has one (every
+/// save path sets it), the pet with that name only for a record built without
+/// it. Null when no such pet is known here.
+String? resolveRecordPetId(MedicalRecordEntry record, PetDemoStore pets) =>
+    record.petId ?? pets.byName(record.petName)?.id;
+
 /// A write to the server that did not happen. The message is shown to the owner.
 class MedicalRecordSaveException implements Exception {
   const MedicalRecordSaveException(this.message);
@@ -456,6 +468,7 @@ MedicalRecordEntry medicalRecordFromRow(Map<String, dynamic> row) {
   return MedicalRecordEntry(
     id: (row['id'] ?? '').toString(),
     petName: (row['pet_name'] ?? '').toString(),
+    petId: row['pet_id']?.toString(),
     title: (row['title'] ?? appL10n.medicalDefaultRecordTitle).toString(),
     subtitle: (row['subtitle'] ?? '').toString(),
     meta: (row['meta'] ?? '').toString(),
@@ -477,9 +490,6 @@ DateTime? _parseDay(Object? value) {
   final parsed = DateTime.tryParse(value?.toString() ?? '');
   return parsed == null ? null : DateTime(parsed.year, parsed.month, parsed.day);
 }
-
-String _isoDate(DateTime utc) =>
-    '${utc.year.toString().padLeft(4, '0')}-${utc.month.toString().padLeft(2, '0')}-${utc.day.toString().padLeft(2, '0')}';
 
 /// Display text for a `created_at` timestamptz from the server, in local time.
 /// Unparseable values are shown as they are rather than hidden.

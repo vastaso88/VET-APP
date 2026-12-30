@@ -3,8 +3,10 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/auth/current_user.dart';
 import '../../../shared/config/app_runtime_config_loader.dart';
+import '../../billing/data/subscription_required_signal.dart';
 import '../domain/event_submission.dart';
 
 /// Esito dell'invio di una segnalazione. Il messaggio di [rejected] arriva dal
@@ -65,6 +67,7 @@ class EventSubmissionRepository {
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',
+              'Accept-Language': AppLocaleHolder.current.languageCode,
             },
             body: jsonEncode(draft.toJson()),
           )
@@ -72,10 +75,18 @@ class EventSubmissionRepository {
 
       if (response.statusCode == 201) return const EventSubmissionSent();
       if (response.statusCode == 401) return const EventSubmissionNotSignedIn();
-      if (response.statusCode == 429) return const EventSubmissionLimitReached();
+      if (handleSubscriptionRequired(response.statusCode)) {
+        return const EventSubmissionFailed();
+      }
+      if (response.statusCode == 429) {
+        return const EventSubmissionLimitReached();
+      }
       if (response.statusCode == 400) {
-        final detail = (jsonDecode(response.body) as Map<String, dynamic>)['detail'];
-        if (detail is String && detail.isNotEmpty) return EventSubmissionRejected(detail);
+        // `message` is in the app's language; `detail` is the Italian sentence, all an
+        // older server sends.
+        final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final reason = body['message'] ?? body['detail'];
+        if (reason is String && reason.isNotEmpty) return EventSubmissionRejected(reason);
       }
       return const EventSubmissionFailed();
     } on TimeoutException {

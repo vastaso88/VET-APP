@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../medical_records/presentation/record_category_labels.dart';
 import '../../domain/reminder_category.dart';
 import '../reminder_category_labels.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// The category of a reminder as chips - each with the symbol of its record
 /// category - and, for the clinical ones that have them, the finer types.
@@ -37,8 +37,7 @@ class ReminderCategoryPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.remindersFormCategory, style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
+        FieldLabel(l10n.remindersFormCategory),
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
@@ -54,8 +53,7 @@ class ReminderCategoryPicker extends StatelessWidget {
         ),
         if (showSubtypes && category.subtypes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          Text(l10n.remindersFormSubtype, style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.xs),
+          FieldLabel(l10n.remindersFormSubtype),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -92,17 +90,17 @@ class _Choice extends StatelessWidget {
     return ChoiceChip(
       avatar: icon == null
           ? null
-          : Icon(icon, size: 16, color: selected ? AppColors.onPrimary : AppColors.secondaryText),
+          : Icon(icon, size: 16, color: selected ? AppColors.onPrimary : AppColors.text),
       label: Text(label),
       selected: selected,
       onSelected: (_) => onSelected(),
       labelStyle: TextStyle(
-        color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+        color: selected ? AppColors.onPrimary : AppColors.text,
         fontWeight: FontWeight.w700,
       ),
       selectedColor: AppColors.primary,
-      backgroundColor: AppColors.surface,
-      side: const BorderSide(color: AppColors.border),
+      backgroundColor: AppColors.secondarySoft,
+      side: BorderSide.none,
       showCheckmark: false,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
     );

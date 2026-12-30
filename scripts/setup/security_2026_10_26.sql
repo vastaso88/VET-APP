@@ -74,7 +74,7 @@ begin
         'radar_country_coverage', 'radar_user_reports', 'radar_report_votes',
         'radar_place_ratings', 'admin_ingestion_schedules',
         'llm_usage', 'llm_usage_daily', 'chat_user_daily_usage',
-        'chat_answer_cache', 'pet_news_snapshots', 'event_submissions',
+        'pet_news_snapshots', 'event_submissions',
         'billing_founder_slots', 'billing_webhook_events'
     ]
     loop

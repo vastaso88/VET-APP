@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_seed_data.dart';
-import 'package:vet_app_mobile/features/chat/chat.dart';
+import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
 
 /// The empty state illustration overflows a too-short viewport, and some
 /// content needs more vertical room than the default 800x600 test surface.

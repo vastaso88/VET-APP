@@ -11,6 +11,8 @@ import 'package:vet_app_mobile/features/territory/domain/territory.dart';
 
 import '../territory/territory_test_helpers.dart';
 
+import '../support/fields.dart';
+
 const _me = Coordinates(latitude: 45.46, longitude: 9.19);
 
 MarketplaceListing _listing(String id, {String country = 'IT', double kmNorth = 1}) {
@@ -128,13 +130,16 @@ void main() {
 
   group('no animals, in any country', () {
     for (final variant in ['it', 'es', 'de']) {
-      testWidgets('the form states the rule and has no confirmation checkbox ($variant)',
+      testWidgets('the form states the rule; its only checkbox is the private-seller one ($variant)',
           (tester) async {
         await useLanguageVariant(variant);
         await _openCreate(tester, MarketplaceRepository.inMemory(const []));
 
         expect(find.byKey(const ValueKey('marketplace-rules')), findsOneWidget);
-        expect(find.byType(CheckboxListTile), findsNothing);
+        // No "no animals" confirmation: the rule is stated, not ticked. The one
+        // box is the private-seller declaration (owner decision 2026-11-09).
+        expect(find.byType(CheckboxListTile), findsOneWidget);
+        expect(find.byKey(const ValueKey('marketplace-private-seller')), findsOneWidget);
       });
     }
 
@@ -143,15 +148,15 @@ void main() {
       final repository = MarketplaceRepository.inMemory(const []);
       await _openCreate(tester, repository);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Título'), 'Correa');
+      await tester.enterText(fieldNamed('Título'), 'Correa');
       await tester.tap(find.byType(DropdownButtonFormField<ListingCategory>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Correas, collares y arneses').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Perro'));
-      await tester.enterText(find.widgetWithText(TextFormField, 'Precio (€)'), '5');
+      await tester.enterText(fieldNamed('Precio (€)'), '5');
 
-      await tester.tap(find.text('Publicar anuncio'));
+      await _tapPublish(tester, 'Publicar anuncio');
       await tester.pumpAndSettle();
 
       final created = (await repository.loadActiveListings()).single;
@@ -164,13 +169,45 @@ void main() {
       final repository = MarketplaceRepository.inMemory(const []);
       await _openCreate(tester, repository);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Vendo cuccioli');
-      await tester.tap(find.text('Pubblica annuncio'));
+      await tester.enterText(fieldNamed('Titolo'), 'Vendo cuccioli');
+      await _tapPublish(tester, 'Pubblica annuncio');
       await tester.pumpAndSettle();
+      // The refusal sits under the title, at the top of the form.
+      const refusal = 'Sul Mercatino si vendono solo oggetti per animali, non animali.';
+      await tester.scrollUntilVisible(
+        find.text(refusal),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
 
-      expect(find.text('Sul Mercatino si vendono solo oggetti per animali, non animali.'),
-          findsOneWidget);
+      expect(find.text(refusal), findsOneWidget);
       expect(await repository.loadActiveListings(), isEmpty);
     });
   });
+}
+
+/// The legal note above the button (owner decision 2026-11-08) can push it out
+/// of the lazily built list: scroll to it first.
+Future<void> _tapPublish(WidgetTester tester, String label) async {
+  await _declarePrivateSeller(tester);
+  await tester.scrollUntilVisible(
+    find.text(label),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(find.text(label));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+}
+
+/// Owner decision 2026-11-09: every publication declares a private seller.
+Future<void> _declarePrivateSeller(WidgetTester tester) async {
+  final box = find.byKey(const ValueKey('marketplace-private-seller'));
+  await tester.scrollUntilVisible(box, 300, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(box);
+  await tester.pumpAndSettle();
+  if (tester.widget<CheckboxListTile>(box).value != true) {
+    await tester.tap(box);
+    await tester.pump();
+  }
 }

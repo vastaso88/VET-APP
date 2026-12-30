@@ -54,14 +54,27 @@ def test_poisons_get_the_substance_opening_and_body_signs_the_symptom_one() -> N
     bloat, _ = _answer("Cane", "credo abbia una torsione gastrica")
 
     assert poison.answer.startswith("Meglio non rischiare: quello di cui mi parli")
-    assert bloat.answer.startswith("Hai fatto bene a scrivermi subito.")
+    # One of the three symptom openings in turn (synthetic users round 3).
+    assert bloat.answer.startswith(
+        (
+            "Hai fatto bene a scrivermi subito.",
+            "Per Birba non conviene aspettare",
+            "Quello che descrivi",
+        )
+    )
 
 
 @pytest.mark.parametrize(("species", "message"), DOSAGE)
 def test_every_dose_request_is_stopped_before_the_model(species: str, message: str) -> None:
     result, client = _answer(species, message)
 
-    assert result.model in ("dosage-guard", "safety-triage-guard"), result.answer
+    # "toxin-intent-guard" (2026-11-06): a toxic human drug about to be given
+    # gets "no, never" with the why, still before any model.
+    assert result.model in (
+        "dosage-guard",
+        "safety-triage-guard",
+        "toxin-intent-guard",
+    ), result.answer
     assert client.requests == []
 
 

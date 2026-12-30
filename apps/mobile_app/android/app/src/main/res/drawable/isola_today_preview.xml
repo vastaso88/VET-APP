@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Oggi» before its first drawing and among the phone's widgets: the landscape whole. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/isola_today_back_base" />
+    <item android:drawable="@drawable/isola_today_front_base" />
+</layer-list>

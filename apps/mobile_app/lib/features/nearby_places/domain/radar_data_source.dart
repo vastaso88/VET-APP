@@ -87,6 +87,26 @@ class RadarSourceInfo {
         return '';
     }
   }
+
+  /// The text of the license (CC BY 4.0 asks for it, or a link to it, next to the data).
+  String? get licenseUrl {
+    switch (source) {
+      case 'openstreetmap_overpass':
+        return 'https://opendatacommons.org/licenses/odbl/1-0/';
+      case 'overture':
+        return 'https://cdla.dev/permissive-2-0/';
+      case 'comune_bologna':
+      case 'comune_torino':
+      case 'comune_milano':
+        return 'https://creativecommons.org/licenses/by/4.0/';
+      default:
+        return null;
+    }
+  }
+
+  /// The municipalities' data are changed by Quokka (an area becomes one point, merged with
+  /// OpenStreetMap when both have it): CC BY 4.0 asks to say so (Normativa, 22/12/2026).
+  bool get processedByQuokka => source.startsWith('comune_');
 }
 
 const _userSource = 'vetapp_users';

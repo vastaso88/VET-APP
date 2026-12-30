@@ -23,9 +23,12 @@ from packages.core.application.services.send_chat_message import (
 )
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.localization import translate
+from packages.core.domain.medical_record.consent_text import CURRENT_VERSION
 from packages.core.domain.medical_record.models import ClinicalEvent, MedicalRecordConsentRecord
+from packages.core.domain.pet_profile.birth_label import age_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails, PetProfile
-from packages.core.domain.pet_profile.weight import WEIGHT_SUGGESTION_MARKER, is_weight_relevant
+from packages.core.domain.pet_profile.weight import is_weight_relevant
 from packages.core.domain.reminders.models import Reminder
 from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
@@ -40,6 +43,7 @@ from packages.infrastructure.persistence.in_memory_repositories import (
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
 
 TODAY = date(2026, 10, 3)
+WEIGHT_SUGGESTION_MARKER = translate("weight_marker", "it")
 BLOOD_TEST_TEXT = "Esame emocromocitometrico del 12/09/2026: ematocrito 38% (37-55)."
 
 
@@ -125,6 +129,33 @@ def test_prompt_carries_the_full_pet_profile() -> None:
         "Today's date: 2026-10-03",
     ):
         assert expected in prompt
+
+
+def test_prompt_says_the_age_worked_out_from_the_birth_date() -> None:
+    # Collaudo round 54: «a quest'età, con i denti che spuntano» to a dog of two years. The app
+    # stores only the birth date, so the prompt had no age at all.
+    client = RecordingLLMClient()
+
+    _orchestrator(client).answer(
+        ChatOrchestratorInput(
+            user_message="mi morde le mani quando giochiamo, cosa faccio?",
+            species="Cane",
+            pet_name="Ombra",
+            birth_date_label="26 dic 2024",
+            today=date(2026, 12, 27),
+        )
+    )
+
+    assert "Age: 2 years\nBorn: 26 dic 2024" in _prompt(client)
+
+
+def test_age_for_prompt_needs_a_full_date_in_the_past() -> None:
+    assert age_for_prompt("26 dic 2024", date(2026, 12, 24)) == "23 months"
+    assert age_for_prompt("05 Mag 2026", TODAY) == "4 months"
+    assert age_for_prompt("12 set 2026", TODAY) == "3 weeks"
+    assert age_for_prompt("29 feb 2016", TODAY) == "10 years"
+    for label in ("Feb 2022", "31 feb 2025", "04 ott 2026", "", None):
+        assert age_for_prompt(label, TODAY) is None
 
 
 def test_prompt_omits_profile_fields_the_owner_never_filled_in() -> None:
@@ -213,10 +244,24 @@ def test_reminder_summary_keeps_only_active_relevant_reminders_of_this_pet() -> 
     summary = ReminderContextRetriever(repository).summarize_for_pet("owner-1", "pet-1", TODAY)
 
     assert summary is not None
-    assert "Antibiotico (terapia in corso dal 2026-10-01 al 2026-10-08) — 2 volte" in summary
+    assert "Antibiotico (terapia in corso dal 2026-10-01 al 2026-10-07) — 2 volte" in summary
     assert "Vaccino di richiamo (previsto per il 2026-10-13)" in summary
     for excluded in ("Già fatto", "Vecchio", "Lontano", "Altro pet"):
         assert excluded not in summary
+
+
+def test_a_course_ends_on_its_last_day_as_in_the_app_calendar() -> None:
+    # Seven days from the 1st are the 1st to the 7th; the chat used to say the 8th.
+    repository = InMemoryReminderRepository()
+    start = date(2026, 12, 1)
+    repository.save(_reminder("Antibiotico", start, kind="course", course_duration_days=7))
+    retriever = ReminderContextRetriever(repository)
+
+    last_day = retriever.summarize_for_pet("owner-1", "pet-1", date(2026, 12, 7))
+    day_after = retriever.summarize_for_pet("owner-1", "pet-1", date(2026, 12, 8))
+
+    assert last_day is not None and "dal 2026-12-01 al 2026-12-07" in last_day
+    assert day_after == ("- Antibiotico (terapia finita il 2026-12-07, non segnata come fatta)")
 
 
 def test_reminder_summary_is_none_when_nothing_is_relevant() -> None:
@@ -239,6 +284,10 @@ def test_send_chat_message_feeds_profile_and_reminders_into_the_prompt() -> None
             species="Cane",
             sex="Maschio",
             weight_label="30 kg",
+            # R25 (2026-11-07): the reminders follow the record consent.
+            medical_record_consent=MedicalRecordConsentRecord(
+                granted=True, version=CURRENT_VERSION
+            ),
         )
     )
     reminders = InMemoryReminderRepository()
@@ -520,7 +569,9 @@ def test_no_weight_suggestion_on_an_emergency_escalation() -> None:
         )
     )
 
-    assert result.mode == "triage"
+    # 2026-11-06: a human drug not yet given gets "no, never" (toxin-intent
+    # guard) instead of the triage; neither carries the weight hint.
+    assert result.model == "toxin-intent-guard"
     assert WEIGHT_SUGGESTION_MARKER not in result.answer
 
 

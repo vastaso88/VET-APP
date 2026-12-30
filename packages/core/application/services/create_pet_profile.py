@@ -1,11 +1,17 @@
 from pydantic import BaseModel, Field
 
+from packages.core.application.ports.owner_limits import OwnerLimitsLookup
 from packages.core.application.ports.pet_profile_repository import PetProfileRepository
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails, PetProfile
+from packages.core.domain.pet_profile.validation import validate_pet_fields
+from packages.shared.errors.base import PlanLimitError
 
 
 class CreatePetProfileInput(BaseModel):
     owner_id: str
+    # The account's e-mail, only to look up the plan limits (developer
+    # accounts have none); never stored on the profile.
+    owner_email: str | None = None
     name: str
     species: str
     breed: str | None = None
@@ -29,9 +35,40 @@ class CreatePetProfileOutput(BaseModel):
 
 
 class CreatePetProfileService:
-    def __init__(self, repository: PetProfileRepository) -> None:
+    def __init__(
+        self, repository: PetProfileRepository, owner_limits: OwnerLimitsLookup | None = None
+    ) -> None:
         self._repository = repository
+        # None: this deployment has no plans, so no limit on the number of pets.
+        self._owner_limits = owner_limits
 
     def execute(self, data: CreatePetProfileInput) -> CreatePetProfileOutput:
-        pet_profile = PetProfile(**data.model_dump())
+        self._require_room_for_another_pet(data)
+        values = data.model_dump(exclude={"owner_email", "owner_id"})
+        values["name"] = values["name"].strip()
+        # Judge every field that was given (name and species always).
+        validate_pet_fields(
+            values,
+            {key for key, value in values.items() if value is not None} | {"name", "species"},
+        )
+        pet_profile = PetProfile(owner_id=data.owner_id, **values)
         return CreatePetProfileOutput(pet_profile=self._repository.save(pet_profile))
+
+    def _require_room_for_another_pet(self, data: CreatePetProfileInput) -> None:
+        if self._owner_limits is None:
+            return
+        limits = self._owner_limits(data.owner_id, data.owner_email)
+        if limits is None:
+            return
+        # Only the active pets take a place of the plan: a pet in Ricordi does not
+        # (owner decision 2026-11-16; the same rule is in plan_access_rules.sql).
+        active = [
+            pet for pet in self._repository.list_by_owner(data.owner_id) if not pet.is_memorial
+        ]
+        if len(active) >= limits.max_pets:
+            raise PlanLimitError(
+                "pets",
+                limit=limits.max_pets,
+                message=f"il tuo piano consente fino a {limits.max_pets} animali.",
+                upgrade_to=limits.upgrade_to,
+            )

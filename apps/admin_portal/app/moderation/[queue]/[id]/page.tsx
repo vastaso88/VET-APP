@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { MarketplaceRestrictForm } from "../../../../components/marketplace-restrict-form";
 import { AdminShell } from "../../../../components/admin-shell";
 import { getModerationDetail } from "../../../../lib/admin-api";
 import {
   resolveChatReport,
+  resolveMarketplaceMessageReport,
   resolveMarketplaceReport,
   resolveRadarReport,
 } from "../../actions";
@@ -33,10 +35,10 @@ export default async function ModerationDetailPage({
   params: Promise<{ queue: string; id: string }>;
 }) {
   const { queue, id } = await params;
-  if (!["radar", "chat", "marketplace"].includes(queue)) notFound();
+  if (!["radar", "chat", "marketplace", "marketplace_messages"].includes(queue)) notFound();
 
   const detail = await getModerationDetail(
-    queue as "radar" | "chat" | "marketplace",
+    queue as "radar" | "chat" | "marketplace" | "marketplace_messages",
     id,
   );
 
@@ -63,11 +65,26 @@ export default async function ModerationDetailPage({
     queue === "marketplace" && item.listing && typeof item.listing === "object"
       ? item.listing as Record<string, unknown>
       : null;
+  const conversation =
+    queue === "marketplace_messages" && item.conversation && typeof item.conversation === "object"
+      ? item.conversation as Record<string, unknown>
+      : null;
+  const messages = queue === "marketplace_messages" && Array.isArray(item.messages)
+    ? item.messages as Array<Record<string, unknown>>
+    : [];
+  const accesses = queue === "marketplace_messages" && Array.isArray(item.accesses)
+    ? item.accesses as Array<Record<string, unknown>>
+    : [];
+  // A participant who deleted the account appears by role only.
+  const isDeleted = (id: unknown) => typeof id === "string" && id.startsWith("deleted-");
+  const keptAfterErasure = Boolean(conversation?.erased_participant_at);
 
   return (
     <AdminShell title="Moderation detail" eyebrow={queue}>
       <div>
         <Link className="table-action-link" href="/moderation">← Back to moderation</Link>
+        {listing && Boolean(listing.owner_id) && !isDeleted(listing.owner_id) && <Link className="table-action-link" href={`/users/${encodeURIComponent(String(listing.owner_id))}`}> · Scheda venditore →</Link>}
+        {conversation && [conversation.buyer_id, conversation.seller_id].filter(owner => typeof owner === "string" && !isDeleted(owner)).map(owner => <Link key={String(owner)} className="table-action-link" href={`/users/${encodeURIComponent(String(owner))}`}> · Scheda utente {String(owner).slice(0, 8)} →</Link>)}
       </div>
 
       <section className="panel">
@@ -115,6 +132,75 @@ export default async function ModerationDetailPage({
           ) : null}
         </div>
 
+        {queue === "marketplace_messages" ? (
+          <div className="detail-grid">
+            <div><span>Listing</span><strong>{conversation ? value(conversation, "listing_title") : "—"}</strong></div>
+            <div><span>Buyer</span><strong>{conversation ? value(conversation, "buyer_id") : "—"}</strong></div>
+            <div><span>Seller</span><strong>{conversation ? value(conversation, "seller_id") : "—"}</strong></div>
+            <div><span>Reporter</span><strong>{value(item, "reporter_id")}</strong></div>
+            <div><span>Closed by the team</span><strong>{conversation ? dateValue(conversation, "moderation_closed_at") : "—"}</strong></div>
+            <div>
+              <span>Kept after an account deletion</span>
+              <strong>
+                {keptAfterErasure
+                  ? `yes, until ${item.kept_until ? dateValue(item, "kept_until") : "the decision on the report"}`
+                  : "no"}
+              </strong>
+            </div>
+            <div><span>Resolution note</span><strong>{value(item, "resolution_note")}</strong></div>
+          </div>
+        ) : null}
+
+        {queue === "marketplace_messages" ? (
+          <div className="detail-copy">
+            <h3>Messages (read only because this conversation was reported)</h3>
+            <div className="compact-list">
+              {messages.length ? messages.map((message) => (
+                <span key={String(message.id)}>
+                  {value(message, "role")} · {dateValue(message, "created_at")}: {value(message, "body")}
+                </span>
+              )) : <span>No messages left.</span>}
+            </div>
+          </div>
+        ) : null}
+
+        {queue === "marketplace_messages" ? (
+          <div className="detail-copy">
+            <h3>Who of the team looked at this report</h3>
+            <div className="compact-list">
+              {accesses.length ? accesses.map((access) => (
+                <span key={String(access.id)}>
+                  {dateValue(access, "accessed_at")} · {value(access, "admin_id")} · {value(access, "action")}
+                </span>
+              )) : <span>No access recorded yet.</span>}
+            </div>
+          </div>
+        ) : null}
+
+        {queue === "marketplace_messages" && conversation ? (
+          <div className="detail-copy">
+            <h3>Keep one of the two out of the Mercatino</h3>
+            {isDeleted(conversation.buyer_id) ? (
+              <p className="muted">The buyer deleted the account.</p>
+            ) : (
+              <MarketplaceRestrictForm
+                ownerId={String(conversation.buyer_id ?? "")}
+                caseRef={conversation.buyer_id !== item.reporter_id ? { owner_id: String(conversation.buyer_id), queue: "marketplace_messages", id } : undefined}
+                label="Keep the buyer out"
+              />
+            )}
+            {isDeleted(conversation.seller_id) ? (
+              <p className="muted">The seller deleted the account.</p>
+            ) : (
+              <MarketplaceRestrictForm
+                ownerId={String(conversation.seller_id ?? "")}
+                caseRef={conversation.seller_id !== item.reporter_id ? { owner_id: String(conversation.seller_id), queue: "marketplace_messages", id } : undefined}
+                label="Keep the seller out"
+              />
+            )}
+          </div>
+        ) : null}
+
         {queue === "chat" ? (
           <div className="detail-copy">
             <h3>Reported answer</h3>
@@ -157,6 +243,16 @@ export default async function ModerationDetailPage({
             <h3>Description</h3>
             <p>{value(listing, "description")}</p>
           </div>
+          {listing.owner_id ? (
+            <div className="detail-copy">
+              <h3>Keep the seller out of the Mercatino</h3>
+              <MarketplaceRestrictForm
+                ownerId={String(listing.owner_id)}
+                caseRef={{ owner_id: String(listing.owner_id), queue: "marketplace", id }}
+                label="Keep the seller out"
+              />
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -202,6 +298,20 @@ export default async function ModerationDetailPage({
           <form action={resolveMarketplaceReport} className="moderation-action-form">
             <input type="hidden" name="report_id" value={id} />
             <label>
+              Reason told to the seller when the listing is removed
+              <select name="removal_reason" defaultValue={value(item, "reason")}>
+                <option value="spam">Spam</option>
+                <option value="scam">Scam</option>
+                <option value="prohibited_item">Item not allowed</option>
+                <option value="inappropriate">Inappropriate content</option>
+                <option value="sells_animals">Sells animals</option>
+                <option value="food">Food or feed</option>
+                <option value="supplement">Supplements</option>
+                <option value="medicine">Medicines or products with active ingredients</option>
+                <option value="other">Another breach of the marketplace rules</option>
+              </select>
+            </label>
+            <label>
               Note
               <input name="resolution_note" placeholder="Optional moderation note" />
             </label>
@@ -210,6 +320,21 @@ export default async function ModerationDetailPage({
               <button className="primary-button" name="action" value="dismiss_report">Dismiss / keep listing</button>
               <button className="ghost-button" name="action" value="restore_listing">Restore listing</button>
               <button className="ghost-button" name="action" value="reopen_report">Reopen report</button>
+            </div>
+          </form>
+        ) : null}
+
+        {queue === "marketplace_messages" ? (
+          <form action={resolveMarketplaceMessageReport} className="moderation-action-form">
+            <input type="hidden" name="report_id" value={id} />
+            <label>
+              Note
+              <input name="resolution_note" maxLength={1000} placeholder="Optional moderation note" />
+            </label>
+            <div className="form-actions">
+              <button className="danger-button" name="action" value="close_conversation">Close conversation</button>
+              <button className="primary-button" name="action" value="dismiss_report">Dismiss</button>
+              <button className="ghost-button" name="action" value="reopen_report">Reopen report and conversation</button>
             </div>
           </form>
         ) : null}

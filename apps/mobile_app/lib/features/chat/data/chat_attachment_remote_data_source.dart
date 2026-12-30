@@ -9,6 +9,7 @@ import '../../../shared/auth/current_user.dart';
 import '../../../shared/files/attachment_media_type.dart';
 import '../../../shared/files/image_metadata.dart';
 import '../../../shared/config/app_runtime_config_loader.dart';
+import '../../../shared/date/utc_offset_header.dart';
 import '../../../shared/errors/app_network_error.dart';
 import '../../../shared/types/result.dart';
 import 'chat_remote_data_source.dart' show quotaExceededMessage;
@@ -21,11 +22,16 @@ class ChatAttachmentUploadResult {
     required this.id,
     required this.analysis,
     required this.analysisFailed,
+    this.photoReadingOff = false,
   });
 
   final String id;
   final String? analysis;
   final bool analysisFailed;
+
+  /// The server saves photos but does not read them for now (its
+  /// `photo_reading: false`): not a failure, a different message.
+  final bool photoReadingOff;
 }
 
 abstract class ChatAttachmentRemoteDataSource {
@@ -55,11 +61,16 @@ class HttpChatAttachmentRemoteDataSource implements ChatAttachmentRemoteDataSour
 
   String get _baseUrl => _configLoader.load().apiBaseUrl;
 
+  /// [purpose] `medical_record` from the cartella upload page (the server sends
+  /// the file to the AI provider only with the consent to the record) and
+  /// `pet_condition` from an illness (never sent), 2/12/2026. The chat sends
+  /// nothing (`chat` on the server).
   @override
   Future<Result<ChatAttachmentUploadResult>> upload({
     required String petId,
     required Uint8List imageBytes,
     required String fileName,
+    String? purpose,
   }) async {
     try {
       final token = CurrentUser.accessToken();
@@ -67,9 +78,11 @@ class HttpChatAttachmentRemoteDataSource implements ChatAttachmentRemoteDataSour
         ..headers.addAll({
           // The backend words its refusals (daily allowance) in this language.
           'Accept-Language': AppLocaleHolder.current.languageCode,
+          ...utcOffsetHeader(),
           if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
         })
         ..fields['pet_id'] = petId
+        ..fields.addAll({if (purpose != null) 'purpose': purpose})
         ..files.add(http.MultipartFile.fromBytes(
           'file',
           stripImageMetadata(imageBytes),
@@ -103,6 +116,7 @@ class HttpChatAttachmentRemoteDataSource implements ChatAttachmentRemoteDataSour
           id: attachment['id'] as String,
           analysis: attachment['analysis'] as String?,
           analysisFailed: attachment['analysis_failed'] as bool? ?? false,
+          photoReadingOff: json['photo_reading'] == false,
         ),
       );
     } on TimeoutException {
@@ -190,6 +204,7 @@ const _knownCodes = {
   'unsupported_attachment_type',
   'pdf_too_many_pages',
   'pdf_unreadable',
+  'pet_in_memories',
 };
 
 String _messageFor(String? detailCode, int statusCode) {
@@ -202,6 +217,8 @@ String _messageFor(String? detailCode, int statusCode) {
       return appL10n.chatErrorPdfTooManyPages;
     case 'pdf_unreadable':
       return appL10n.chatErrorPdfUnreadable;
+    case 'pet_in_memories':
+      return appL10n.petInMemoriesWrite;
   }
   if (statusCode == 413) return appL10n.chatErrorAttachmentTooLarge;
   return appL10n.chatErrorAttachmentUpload;

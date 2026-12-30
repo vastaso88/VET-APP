@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/info_button.dart';
 
 class PetSection extends StatelessWidget {
   const PetSection({
@@ -11,30 +13,39 @@ class PetSection extends StatelessWidget {
     required this.children,
     super.key,
     this.subtitle,
+    this.info,
   });
 
   final String title;
   final String? subtitle;
+
+  /// An explanation behind the «i» beside the title.
+  final String? info;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      // As wide as the page also when what is inside is short.
+      width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTextStyles.title),
+          if (info != null)
+            Row(
+              children: [
+                Expanded(child: WholeWordsText(title, style: AppTextStyles.title)),
+                InfoButton(about: title, text: info!),
+              ],
+            )
+          else
+            WholeWordsText(title, style: AppTextStyles.title),
           if (subtitle != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(subtitle!, style: AppTextStyles.bodySmall),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          // The «i» is as tall as a finger: it already leaves room under the title.
+          SizedBox(height: info != null && subtitle == null ? AppSpacing.xs : AppSpacing.lg),
           ...children,
         ],
       ),
@@ -52,115 +63,36 @@ class PetInfoRow extends StatelessWidget {
   final String label;
   final String value;
 
+  static const _labelWidth = 120.0;
+
   @override
   Widget build(BuildContext context) {
+    final labelStyle = AppTextStyles.caption.copyWith(
+      color: AppColors.mutedText,
+      fontWeight: FontWeight.w700,
+    );
+    final labelText = Text(label, style: labelStyle);
+    final valueText = Text(
+      value,
+      style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+    );
+    // Large text or a long word: one under the other, the words stay whole.
+    final stacked = MediaQuery.textScalerOf(context).scale(14) > 20 ||
+        widestWord(context, [label], labelStyle) > _labelWidth;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 106,
-            child: Text(
-              label,
-              style: AppTextStyles.caption.copyWith(
-                color: AppColors.mutedText,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class PetMetricChip extends StatelessWidget {
-  const PetMetricChip({
-    required this.label,
-    required this.value,
-    required this.backgroundColor,
-    super.key,
-  });
-
-  final String label;
-  final String value;
-  final Color backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: AppTextStyles.caption.copyWith(color: AppColors.primary)),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            value,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class PetActionButton extends StatelessWidget {
-  const PetActionButton({
-    required this.label,
-    super.key,
-    this.icon,
-    this.onPressed,
-    this.primary = false,
-  });
-
-  final String label;
-  final IconData? icon;
-  final VoidCallback? onPressed;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final backgroundColor =
-        primary ? AppColors.primary : AppColors.secondarySoft;
-    final foregroundColor =
-        primary ? AppColors.onPrimary : AppColors.secondaryStrong;
-
-    return SizedBox(
-      width: double.infinity,
-      child: primary
-          ? ElevatedButton.icon(
-              onPressed: onPressed,
-              icon: Icon(icon ?? Icons.arrow_forward_rounded),
-              label: Text(label),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [labelText, valueText],
             )
-          : OutlinedButton.icon(
-              onPressed: onPressed,
-              icon: Icon(icon ?? Icons.edit_rounded),
-              label: Text(label),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: backgroundColor,
-                foregroundColor: foregroundColor,
-                side: BorderSide(color: backgroundColor),
-              ),
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: _labelWidth, child: labelText),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: valueText),
+              ],
             ),
     );
   }

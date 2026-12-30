@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../design_system/island/island_landscape.dart';
+import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../language/presentation/widgets/language_selector.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 const _kAuthContentMaxWidth = 520.0;
 
@@ -16,20 +20,21 @@ enum AuthBannerStatus {
   error,
 }
 
-/// A single warm card holding title, subtitle and page-specific content.
-/// Every auth screen (hub, login, register, reset) shares this shell so the
-/// primary action is always the first and only button the user sees.
+/// Every page of the access after the first one (sign in, register, reset):
+/// the petrol of the opening page at the top, with the quokka looking out of
+/// it, then the title and the form on the page itself, so the primary action
+/// is always the first and only button the user sees.
 class AuthScreenScaffold extends StatelessWidget {
   const AuthScreenScaffold({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.child,
     this.allowBack = true,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget child;
   final bool allowBack;
 
@@ -37,67 +42,105 @@ class AuthScreenScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (ctx, viewport) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: onPetrolOverlay,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PetrolHeader(
+                onBack: allowBack && Navigator.of(context).canPop()
+                    ? () => Navigator.of(context).pop()
+                    : null,
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(maxWidth: _kAuthContentMaxWidth),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _BrandRow(
-                        onBack: allowBack && Navigator.of(context).canPop()
-                            ? () => Navigator.of(context).pop()
-                            : null,
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadii.xl),
-                          border: Border.all(color: AppColors.border),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: AppColors.shadow,
-                              blurRadius: 28,
-                              offset: Offset(0, 16),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title,
-                                style: AppTextStyles.display
-                                    .copyWith(fontSize: 28)),
+              SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _kAuthContentMaxWidth),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, AppSpacing.xxl),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(title, style: AppTextStyles.display.copyWith(fontSize: 28)),
+                          if (subtitle != null) ...[
                             const SizedBox(height: AppSpacing.sm),
-                            Text(subtitle, style: AppTextStyles.body),
-                            const SizedBox(height: AppSpacing.xl),
-                            child,
+                            Text(subtitle!, style: AppTextStyles.body),
                           ],
+                          const SizedBox(height: AppSpacing.xl),
+                          child,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Light icons in the phone's status bar over the petrol, in both themes.
+const onPetrolOverlay = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarBrightness: Brightness.dark,
+  statusBarIconBrightness: Brightness.light,
+);
+
+class _PetrolHeader extends StatelessWidget {
+  const _PetrolHeader({required this.onBack});
+
+  final VoidCallback? onBack;
+
+  static const _face = 104.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.brandDeep,
+      child: Stack(
+        children: [
+          // Only the head to the chin: the wave of the page covers the rest.
+          Positioned(
+            right: AppSpacing.xl,
+            bottom: 2,
+            child: QuokkaFace(hat: QuokkaHat.of(AppColors.scene.scene), width: _face),
+          ),
+          Column(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, AppSpacing.xs, AppSpacing.sm, 0),
+                  child: Row(
+                    children: [
+                      if (onBack != null)
+                        IconButton(
+                          onPressed: onBack,
+                          tooltip: context.l10n.commonBack,
+                          color: AppColors.brandPaper,
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                      const Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: LanguageSelector.onPetrol(),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
+              const SizedBox(height: 72),
+              IslandWave(color: AppColors.background, height: 34),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -182,7 +225,7 @@ class AuthInputField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.hintText,
+    this.hintText,
     this.keyboardType,
     this.obscureText = false,
     this.autofillHints,
@@ -192,7 +235,7 @@ class AuthInputField extends StatefulWidget {
 
   final TextEditingController controller;
   final String label;
-  final String hintText;
+  final String? hintText;
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<String>? autofillHints;
@@ -211,43 +254,27 @@ class _AuthInputFieldState extends State<AuthInputField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      keyboardType: widget.keyboardType,
-      obscureText: _obscured,
-      autofillHints: widget.autofillHints,
-      validator: widget.validator,
-      decoration: InputDecoration(
-        labelText: widget.label,
-        errorText: widget.serverError,
-        hintText: widget.hintText,
-        filled: true,
-        fillColor: AppColors.background,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
+    return AppField(
+      label: widget.label,
+      child: TextFormField(
+        controller: widget.controller,
+        keyboardType: widget.keyboardType,
+        obscureText: _obscured,
+        autofillHints: widget.autofillHints,
+        validator: widget.validator,
+        decoration: InputDecoration(
+          errorText: widget.serverError,
+          hintText: widget.hintText,
+          suffixIcon: widget.obscureText
+              ? IconButton(
+                  icon: Icon(_obscured ? Icons.visibility_off : Icons.visibility),
+                  tooltip: _obscured
+                      ? context.l10n.authPasswordShow
+                      : context.l10n.authPasswordHide,
+                  onPressed: () => setState(() => _obscured = !_obscured),
+                )
+              : null,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        suffixIcon: widget.obscureText
-            ? IconButton(
-                icon: Icon(_obscured ? Icons.visibility_off : Icons.visibility),
-                tooltip: _obscured
-                    ? context.l10n.authPasswordShow
-                    : context.l10n.authPasswordHide,
-                onPressed: () => setState(() => _obscured = !_obscured),
-              )
-            : null,
       ),
     );
   }
@@ -279,29 +306,6 @@ class AuthFooterLink extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BrandRow extends StatelessWidget {
-  const _BrandRow({required this.onBack});
-
-  final VoidCallback? onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        if (onBack != null)
-          TextButton.icon(
-            style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: Text(context.l10n.commonBack),
-          ),
-        const Spacer(),
-        const Flexible(flex: 3, child: LanguageSelector()),
-      ],
     );
   }
 }

@@ -32,7 +32,26 @@ from packages.shared.errors.base import ProviderError
 # identity and the rules EXPLAIN THE WHY, OFFICIAL POSITIONS, OWNER DUTIES
 # (system prompt 1313 -> 1698 tokens, measured with token_budget.py: see
 # docs/features/chat_quality_measurements.md).
-SYSTEM_PROMPT_MAX_CHARS = 7900
+# 2026-11-06: +700 for WHAT YOU ARE NOT (stress test: no false identity, no
+# certificate, no bare yes/no to a health question, no invented law, a
+# refusal that says what it can do instead).
+# Second round of the same day: AI identity, no prices, OFF TOPIC rule.
+# Wide eval 2026-11-06: OWNER DUTIES says the notes describe Italy.
+# 2026-11-07: the history and reference-material sentences (synthetic users P7, P11).
+# 2026-11-16: +200 for the harmful-content sentence of WHAT YOU ARE NOT (Anthropic's
+# rules for products minors may use, docs/compliance/08 point 57).
+# 2026-11-16: +250 for the LAST CHECK line (at most 180 words, never ask what the
+# profile already says), last in the prompt so the model weighs it most.
+# 2026-11-16, synthetic users round 3: +250 for "24-48 ore only if it fits the
+# species", "never ask about a sign the owner did not write" and "stay consistent
+# with your earlier replies, say when advice changes" (about 60 tokens, cached).
+# 2026-12-14: +100 for the steps addressed to the owner (collaudo giro 21: «fermo subito il
+# gioco… mi allontano»).
+# 2026-12-14: +100 for a reply neutral on the owner's gender (collaudo giro 25: «Quando ti senti
+# più tranquilla» to someone who never said it).
+# 2026-12-14: +100 for three style words (collaudo giro 26: the doctor said twice with a
+# different hurry, «Non punirlo» before saying who, «Argo» in two sentences running).
+SYSTEM_PROMPT_MAX_CHARS = 10700
 QUESTION = "da due giorni zoppica dopo le passeggiate"
 
 
@@ -110,6 +129,7 @@ def test_a_long_history_is_sent_as_recent_turns_plus_a_line_of_older_topics() ->
         NoopPiiAnonymizer(),
         history_recent_messages=4,
         history_message_chars=100,
+        history_last_reply_chars=100,
     )
     history: list[ChatMessage] = []
     for turn in range(1, 6):

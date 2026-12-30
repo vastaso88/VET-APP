@@ -1,3 +1,4 @@
+import '../../../account_consents/presentation/widgets/account_consents_group.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_router.dart';
-import '../../../../app/shell/home_shell_page.dart';
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -15,9 +16,12 @@ import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../../shared/auth/current_user.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/coming_soon_page.dart';
 import '../../../account_consents/data/account_consents_remote_data_source.dart';
 import '../../../account_consents/domain/account_consent_models.dart';
+import '../../../account_consents/domain/consent_availability.dart';
+import '../../../age/data/age_store.dart';
 import '../../../auth/data/auth_repository_factory.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -28,6 +32,8 @@ import '../../../location/data/device_location_service.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/data/location_repository.dart';
 import '../../../location/domain/coordinates.dart';
+import '../../../location/presentation/home_address_dialog.dart';
+import '../../../location/presentation/location_failure_message.dart';
 import '../../../notifications/application/notification_scheduler.dart';
 import '../../../notifications/data/notification_preferences_store.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
@@ -42,19 +48,26 @@ import '../../../account/presentation/pages/export_data_page.dart';
 import '../../../../app/launch/restorable_pages.dart';
 import '../../../../shared/crash/crash_reporting.dart';
 import '../../../../shared/permissions/permission_explainer.dart';
-import '../../../../app/launch/warm_start_store.dart';
 import '../../../account/presentation/widgets/profile_avatar.dart';
+import '../../data/festive_backgrounds_store.dart';
 import '../../data/gallery_save_settings_store.dart';
 import '../../data/layout_settings_store.dart';
+import '../../data/theme_choice_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import '../../../auth/data/legal_site_pages.dart';
+import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
-import 'location_picker_page.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline});
+
+  /// The «Fonti e licenze» entry: hidden until the site page is online
+  /// (`--dart-define=SOURCES_PAGE_ONLINE=true`).
+  final bool showSourcesAndLicences;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -77,22 +90,11 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadConsents();
     unawaited(LayoutSettingsStore.instance.ensureLoaded());
     unawaited(GallerySaveSettingsStore.instance.ensureLoaded());
-    unawaited(_restoreOpenSection());
     unawaited(_loadLocation());
     unawaited(_loadSupportContact());
     unawaited(_loadAppVersion());
     unawaited(_loadNotificationPermission());
     unawaited(BillingDemoStore.instance.syncFromBackend());
-    if (HomeShellNavigation.consumeLocationScroll()) {
-      _openSection = 'localita';
-    }
-    HomeShellNavigation.locationScrollRequests.addListener(_scrollToLocation);
-  }
-
-  @override
-  void dispose() {
-    HomeShellNavigation.locationScrollRequests.removeListener(_scrollToLocation);
-    super.dispose();
   }
 
   /// Accordion: at most one section is open, and all start closed.
@@ -100,21 +102,22 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _toggleSection(String id) {
     setState(() => _openSection = _openSection == id ? null : id);
-    // Remembered so a restart (app killed in the background) reopens it.
-    unawaited(const WarmStartStore().saveDraft(_openSectionDraftKey, _openSection ?? ''));
   }
 
-  static const _openSectionDraftKey = 'settings.open_section';
-
-  Future<void> _restoreOpenSection() async {
-    final id = await const WarmStartStore().loadDraft(_openSectionDraftKey);
-    if (mounted && _openSection == null && id != null && id.isNotEmpty) {
-      setState(() => _openSection = id);
+  Future<void> _openFullPrivacyPolicy() async {
+    // Once the site pages are online the full policy is read there.
+    final site = legalSitePageOnline(AccountConsentKeys.privacyPolicy)
+        ? legalSitePage(AccountConsentKeys.privacyPolicy)
+        : null;
+    if (site != null) {
+      if (!await openLegalSitePage(site) && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.authLegalReadFullTextError)));
+      }
+      return;
     }
-  }
-
-  void _openFullPrivacyPolicy() {
-    Navigator.of(context).push(
+    if (!mounted) return;
+    unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => LegalTextPage(
           consentKey: AccountConsentKeys.privacyPolicy,
@@ -122,15 +125,7 @@ class _SettingsPageState extends State<SettingsPage> {
           shareable: true,
         ),
       ),
-    );
-  }
-
-  /// From "Scegli un indirizzo": open Località; the section scrolls itself
-  /// into view when it expands.
-  void _scrollToLocation() {
-    if (!mounted) return;
-    HomeShellNavigation.consumeLocationScroll();
-    setState(() => _openSection = 'localita');
+    ));
   }
 
   Future<void> _loadNotificationPermission() async {
@@ -219,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     setState(() => _capturingLocation = false);
     if (!result.isSuccess) {
-      setState(() => _locationError = _locationErrorMessage(result.failure!));
+      setState(() => _locationError = locationFailureMessage(context.l10n, result.failure!));
       return;
     }
     final preference = LocationPreferenceStore.instance.preference;
@@ -233,31 +228,8 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  String _locationErrorMessage(LocationRequestFailure failure) {
-    switch (failure) {
-      case LocationRequestFailure.permissionDenied:
-      case LocationRequestFailure.permissionDeniedForever:
-        return context.l10n.settingsLocationErrorPermissionDenied;
-      case LocationRequestFailure.serviceDisabled:
-        return context.l10n.settingsLocationErrorServiceDisabled;
-      case LocationRequestFailure.timeout:
-        return context.l10n.settingsLocationErrorTimeout;
-      case LocationRequestFailure.unsupported:
-        return context.l10n.settingsLocationErrorUnsupported;
-    }
-  }
-
   String _formatCoordinates(Coordinates coordinates) =>
       '${coordinates.latitude.toStringAsFixed(3)}, ${coordinates.longitude.toStringAsFixed(3)}';
-
-  Future<void> _showSetHomeLocationDialog(UserLocationPreference preference) async {
-    final result = await showDialog<GeocodedAddress>(
-      context: context,
-      builder: (_) => const _HomeAddressDialog(),
-    );
-    if (result == null) return;
-    _updateLocation(preference.copyWith(home: result.coordinates, homeLabel: result.displayLabel));
-  }
 
   Future<void> _loadConsents() async {
     setState(() {
@@ -287,6 +259,17 @@ class _SettingsPageState extends State<SettingsPage> {
     unawaited(CrashReporting.instance.applyConsent(granted));
   }
 
+  /// A decision counts only under the current version of its text; after a change
+  /// the switch is off and says «Da confermare» until it is confirmed again.
+  bool _isOn(AccountConsentsSnapshot consents, String key) =>
+      consentDecisionIsCurrent(consents.decisions[key], consents.catalog[key]) &&
+      (consents.decisions[key]?.granted ?? false);
+
+  String? _confirmNote(AccountConsentsSnapshot consents, String key) =>
+      consentNeedsReconfirm(consents.decisions[key], consents.catalog[key])
+          ? context.l10n.settingsConsentToConfirm
+          : null;
+
   Future<void> _setConsent(String key, bool granted) async {
     final previous = _consents;
     // Optimistic flip so the toggle feels immediate; reverted below on failure.
@@ -301,7 +284,11 @@ class _SettingsPageState extends State<SettingsPage> {
         );
       });
     }
-    final result = await _consentsDataSource.setConsent(consentKey: key, granted: granted);
+    final result = await _consentsDataSource.setConsent(
+      consentKey: key,
+      granted: granted,
+      shownVersion: previous?.catalog[key]?.version,
+    );
     if (!mounted) return;
     result.fold(
       onSuccess: (snapshot) {
@@ -366,13 +353,19 @@ class _SettingsPageState extends State<SettingsPage> {
     Navigator.of(context).push(restorableRoute<void>('data_sources'));
   }
 
+  Future<void> _openSourcesAndLicences() async {
+    final title = context.l10n.settingsSourcesLicencesTitle;
+    if (!await openSourcesAndLicences() && mounted) {
+      _showInfoDialog(title, sourcesAndLicencesPage.toString());
+    }
+  }
+
   void _openHelpCenter() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ComingSoonPage(
           title: context.l10n.settingsHelpCenterTitle,
           icon: Icons.help_outline_rounded,
-          description: context.l10n.settingsHelpCenterComingSoon,
         ),
       ),
     );
@@ -439,7 +432,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return [
         _Row(
           icon: Icons.hourglass_empty_rounded,
-          iconColor: AppColors.mutedText,
+          iconColor: AppColors.text,
           title: context.l10n.commonLoading,
         ),
       ];
@@ -468,18 +461,25 @@ class _SettingsPageState extends State<SettingsPage> {
         title: context.l10n.settingsConsentPrivacy,
         icon: Icons.shield_outlined,
       ),
+      // Never shown to a declared minor (privacy notice §9).
+      if (marketingConsentOffered(AgeStore.instance.status.band))
       _ToggleRow(
         icon: Icons.mail_outline_rounded,
-        iconColor: AppColors.secondaryStrong,
+        iconColor: AppColors.text,
         title: context.l10n.settingsConsentMarketingEmail,
-        value: consents.decisions[AccountConsentKeys.marketingEmail]?.granted ?? false,
+        value: _isOn(consents, AccountConsentKeys.marketingEmail),
+        subtitle: _confirmNote(consents, AccountConsentKeys.marketingEmail),
         onChanged: (value) => _setConsent(AccountConsentKeys.marketingEmail, value),
       ),
+      // Hidden until the app has an analytics tool: a switch for something
+      // that does not exist would make this page false.
+      if (analyticsToolExists)
       _ToggleRow(
         icon: Icons.insights_outlined,
-        iconColor: AppColors.info,
+        iconColor: AppColors.text,
         title: context.l10n.settingsConsentAnalytics,
-        value: consents.decisions[AccountConsentKeys.analytics]?.granted ?? false,
+        value: _isOn(consents, AccountConsentKeys.analytics),
+        subtitle: _confirmNote(consents, AccountConsentKeys.analytics),
         onChanged: (value) => _setConsent(AccountConsentKeys.analytics, value),
       ),
       // Only in a build that can send error reports at all (CRASH_REPORTING
@@ -487,9 +487,10 @@ class _SettingsPageState extends State<SettingsPage> {
       if (CrashReporting.instance.isAvailable)
         _ToggleRow(
           icon: Icons.bug_report_outlined,
-          iconColor: AppColors.warning,
+          iconColor: AppColors.text,
           title: context.l10n.settingsConsentDiagnostics,
-          value: consents.decisions[AccountConsentKeys.diagnostics]?.granted ?? false,
+          value: _isOn(consents, AccountConsentKeys.diagnostics),
+        subtitle: _confirmNote(consents, AccountConsentKeys.diagnostics),
           onChanged: (value) => _setConsent(AccountConsentKeys.diagnostics, value),
         ),
       ValueListenableBuilder<int>(
@@ -510,12 +511,14 @@ class _SettingsPageState extends State<SettingsPage> {
     final decision = consents.decisions[key];
     final entry = consents.catalog[key];
     final text = entry?.text ?? '';
+    // A text that changed since the owner accepted it must be confirmed again.
+    final accepted = decision != null && (entry == null || decision.version == entry.version);
 
     return _Row(
       icon: icon,
-      iconColor: AppColors.mutedText,
+      iconColor: AppColors.text,
       title: title,
-      subtitle: decision != null
+      subtitle: accepted
           ? context.l10n.settingsConsentAccepted(
               decision.version,
               _numericDate(decision.decidedAt),
@@ -524,7 +527,7 @@ class _SettingsPageState extends State<SettingsPage> {
       onTap: () => _showInfoDialog(
         title,
         text,
-        onConfirm: decision == null ? () => _setConsent(key, true) : null,
+        onConfirm: accepted ? null : () => _setConsent(key, true),
       ),
     );
   }
@@ -539,61 +542,70 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final user = CurrentUser.get();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListenableBuilder(
+    return ListenableBuilder(
           listenable: Listenable.merge([
             LayoutSettingsStore.instance,
             LocationPreferenceStore.instance,
             GallerySaveSettingsStore.instance,
+            FestiveBackgroundsStore.instance,
+            ThemeChoiceStore.instance,
           ]),
           builder: (context, _) {
             final layout = LayoutSettingsStore.instance.settings;
             final location = LocationPreferenceStore.instance.preference;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.xxxl,
+            return IslandPage(
+              header: PageHeader(
+                title: CurrentUser.fullName(fallback: context.l10n.settingsGuestName),
+                subtitle: user?.email ?? context.l10n.settingsNoActiveSession,
+                root: true,
+                showBack: false,
+                ground: HeaderGround.island,
               ),
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xxxl),
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(context.l10n.settingsTitle, style: AppTextStyles.display.copyWith(fontSize: 28)),
-                const SizedBox(height: AppSpacing.xl),
-                _Row(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: _Row(
                   leading: ProfileAvatar(
                     letter: CurrentUser.firstName(fallback: context.l10n.settingsGuestInitial)
                         .substring(0, 1)
                         .toUpperCase(),
                     avatarPath: user?.avatarPath,
                   ),
-                  title: CurrentUser.fullName(fallback: context.l10n.settingsGuestName),
-                  subtitle: user?.email ?? context.l10n.settingsNoActiveSession,
+                  title: context.l10n.settingsAccountProfile,
                   onTap: _openProfile,
                 ),
-                CollapsibleSection(
-                  sectionId: 'abbonamento',
-                  expanded: _openSection == 'abbonamento',
-                  onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionSubscription,
-                  children: [
-                    ListenableBuilder(
-                      listenable: BillingDemoStore.instance,
-                      builder: (context, _) => _Row(
-                        icon: Icons.workspace_premium_outlined,
-                        iconColor: AppColors.secondaryStrong,
-                        title: context.l10n.settingsSubscriptionAndPayments,
-                        trailingText: BillingDemoStore.instance.isOnTrial
-                            ? context.l10n.settingsTrialExpiresOn(
-                                _numericDate(BillingDemoStore.instance.trialEndsAt!),
-                              )
-                            : BillingDemoStore.instance.currentPlan.displayName,
-                        onTap: _openBilling,
-                      ),
+                ),
+                // One tap: the page itself, not a section with one row in it.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: ListenableBuilder(
+                    listenable: BillingDemoStore.instance,
+                    builder: (context, _) => _Row(
+                      icon: Icons.workspace_premium_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsSubscriptionAndPayments,
+                      trailingText: BillingDemoStore.instance.isTestPeriod
+                          ? context.l10n.billingTestPeriodShort(
+                              BillingDemoStore
+                                      .instance.currentPlan?.displayName ??
+                                  '',
+                            )
+                          : BillingDemoStore.instance.isOnTrial
+                              ? context.l10n.settingsTrialExpiresOn(
+                                  _numericDate(
+                                      BillingDemoStore.instance.trialEndsAt!),
+                                )
+                              : BillingDemoStore
+                                      .instance.currentPlan?.displayName ??
+                                  context.l10n.billingNoPlanName,
+                      onTap: _openBilling,
                     ),
-                  ],
+                  ),
                 ),
                 CollapsibleSection(
                   sectionId: 'notifiche',
@@ -603,7 +615,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _ToggleRow(
                       icon: Icons.notifications_active_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsNotificationsToggle,
                       value: _notifications,
                       onChanged: (value) => unawaited(_setNotifications(value)),
@@ -622,19 +634,22 @@ class _SettingsPageState extends State<SettingsPage> {
                   onToggle: _toggleSection,
                   title: context.l10n.settingsSectionLayout,
                   children: [
-                    _StepperRow(
-                      icon: Icons.view_week_outlined,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsLayoutWeeksTitle,
-                      subtitle: context.l10n.settingsLayoutWeeksSubtitle,
-                      value: layout.weeksShown,
-                      minValue: 1,
-                      maxValue: 4,
-                      onChanged: (value) => _updateLayout(layout.copyWith(weeksShown: value)),
+                    _OptionsRow<ThemeMode>(
+                      icon: Icons.brightness_6_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsThemeTitle,
+                      options: [
+                        (value: ThemeMode.system, label: context.l10n.settingsThemePhone),
+                        (value: ThemeMode.light, label: context.l10n.settingsThemeLight),
+                        (value: ThemeMode.dark, label: context.l10n.settingsThemeDark),
+                      ],
+                      selected: ThemeChoiceStore.instance.mode,
+                      onSelected: (mode) =>
+                          unawaited(ThemeChoiceStore.instance.update(mode)),
                     ),
                     _ChoiceRow(
                       icon: Icons.calendar_view_week_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLayoutWeekStartTitle,
                       leftLabel: _capitalized(appLongWeekdaysMondayFirst()[0]),
                       rightLabel: _capitalized(appLongWeekdaysMondayFirst()[6]),
@@ -646,7 +661,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _OptionsRow<ChatTextSize>(
                       icon: Icons.text_fields_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLayoutChatTextSizeTitle,
                       options: [
                         for (final size in ChatTextSize.values) (value: size, label: size.label),
@@ -661,11 +676,19 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    _ToggleRow(
+                      icon: Icons.celebration_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsFestiveBackgrounds,
+                      value: FestiveBackgroundsStore.instance.enabled,
+                      onChanged: (value) =>
+                          unawaited(FestiveBackgroundsStore.instance.update(enabled: value)),
+                    ),
                     ListenableBuilder(
                       listenable: UnitSettingsStore.instance,
                       builder: (context, _) => _OptionsRow<UnitSystem>(
                         icon: Icons.straighten_rounded,
-                        iconColor: AppColors.info,
+                        iconColor: AppColors.text,
                         title: context.l10n.settingsLayoutUnitsTitle,
                         options: [
                           for (final system in UnitSystem.values)
@@ -690,7 +713,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _ToggleRow(
                       icon: Icons.photo_library_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsGallerySaveTitle,
                       subtitle: context.l10n.settingsGallerySaveSubtitle,
                       value: GallerySaveSettingsStore.instance.enabled,
@@ -712,7 +735,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: AppSpacing.sm),
                     _ChoiceRow(
                       icon: Icons.my_location_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationReferenceTitle,
                       leftLabel: context.l10n.settingsLocationModeCurrent,
                       rightLabel: context.l10n.settingsLocationModeHome,
@@ -724,7 +747,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.gps_fixed_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationCurrentTitle,
                       subtitle: _capturingLocation
                           ? context.l10n.settingsLocationDetecting
@@ -736,14 +759,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.home_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationHomeTitle,
                       subtitle: location.home != null
                           ? _shortPlaceLabel(
                               location.homeLabel ?? _formatCoordinates(location.home!))
                           : context.l10n.settingsLocationHomeNotSet,
                       trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
-                      onTap: () => _showSetHomeLocationDialog(location),
+                      onTap: () => setHomeResidence(context),
                     ),
                     if (_locationError != null) ...[
                       const SizedBox(height: AppSpacing.sm),
@@ -761,9 +784,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     ..._buildConsentRows(),
                     _Row(
                       icon: Icons.description_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsPrivacyPolicyFullTitle,
-                      subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
                       onTap: _openFullPrivacyPolicy,
                     ),
                   ],
@@ -776,13 +798,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.help_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsHelpCenterTitle,
                       onTap: _openHelpCenter,
                     ),
                     _Row(
                       icon: Icons.mail_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsContactUs,
                       // The address comes from the backend (SUPPORT_CONTACT_EMAIL):
                       // none is shown until it is known, rather than a hardcoded
@@ -792,7 +814,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.star_outline_rounded,
-                      iconColor: AppColors.warning,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsRateApp,
                       onTap: _rateApp,
                     ),
@@ -806,14 +828,21 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.dataset_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsDataSourcesTitle,
                       subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
                     ),
+                    if (widget.showSourcesAndLicences)
+                      _Row(
+                        icon: Icons.menu_book_outlined,
+                        iconColor: AppColors.text,
+                        title: context.l10n.settingsSourcesLicencesTitle,
+                        onTap: _openSourcesAndLicences,
+                      ),
                     _Row(
                       icon: Icons.info_outline_rounded,
-                      iconColor: AppColors.mutedText,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAppVersion,
                       trailingText: _appVersion.isEmpty ? null : _appVersion,
                     ),
@@ -827,27 +856,26 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.person_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountProfile,
                       onTap: _openProfile,
                     ),
                     _Row(
                       icon: Icons.alternate_email_rounded,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountChangeEmail,
                       onTap: () => _openPage(const ChangeEmailPage()),
                     ),
                     _Row(
                       icon: Icons.lock_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountChangePassword,
                       onTap: () => _openPage(const ChangePasswordPage()),
                     ),
                     _Row(
                       icon: Icons.support_agent_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountSupport,
-                      subtitle: context.l10n.settingsAccountSupportSubtitle,
                       onTap: () => unawaited(_contactSupport()),
                     ),
                     _Row(
@@ -859,7 +887,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.download_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountExport,
                       subtitle: context.l10n.settingsAccountExportSubtitle,
                       onTap: () => _openPage(const ExportDataPage()),
@@ -875,10 +903,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ],
+              ),
             );
           },
-        ),
-      ),
     );
   }
 }
@@ -935,16 +962,7 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-      ),
-      child: Icon(icon, size: 18, color: color),
-    );
+    return SizedBox(width: 28, child: Icon(icon, size: 24, color: color));
   }
 }
 
@@ -969,6 +987,24 @@ class _Row extends StatelessWidget {
   final String? trailingText;
   final VoidCallback? onTap;
 
+  Widget _titleBlock() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.body.copyWith(
+              color: titleColor ?? AppColors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle!, style: AppTextStyles.bodySmall),
+          ],
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final effectiveLeading = leading ??
@@ -980,9 +1016,6 @@ class _Row extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
           child: Row(
             children: [
               if (effectiveLeading != null) ...[
@@ -990,29 +1023,26 @@ class _Row extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md)
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.body.copyWith(
-                        color: titleColor ?? AppColors.text,
-                        fontWeight: FontWeight.w600,
+                // Beside the title when both fit on one line each; otherwise the
+                // trailing text goes under it. Side by side, a long trailing
+                // text ("Prova · scade il 10/12/2026") left the title so little
+                // room that it broke inside its words (build 47 start-up test).
+                child: trailingText == null
+                    ? _titleBlock()
+                    : OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        overflowAlignment: OverflowBarAlignment.start,
+                        spacing: AppSpacing.sm,
+                        overflowSpacing: 2,
+                        children: [
+                          _titleBlock(),
+                          Text(trailingText!, style: AppTextStyles.bodySmall),
+                        ],
                       ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(subtitle!, style: AppTextStyles.bodySmall),
-                    ],
-                  ],
-                ),
               ),
-              if (trailingText != null) ...[
-                Text(trailingText!, style: AppTextStyles.bodySmall),
-                if (onTap != null) const SizedBox(width: AppSpacing.xs),
-              ],
+              if (trailingText != null && onTap != null) const SizedBox(width: AppSpacing.xs),
               if (onTap != null)
-                const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),
@@ -1042,9 +1072,6 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Row(
         children: [
           _IconBadge(icon: icon, color: iconColor),
@@ -1086,21 +1113,21 @@ class _NotificationCategoryToggles extends StatelessWidget {
           children: [
             _ToggleRow(
               icon: Icons.event_available_outlined,
-              iconColor: AppColors.success,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryReminders,
               value: preferences.reminders,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(reminders: value))),
             ),
             _ToggleRow(
               icon: Icons.medication_outlined,
-              iconColor: AppColors.info,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryMedicines,
               value: preferences.medicines,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(medicines: value))),
             ),
             _ToggleRow(
               icon: Icons.cake_outlined,
-              iconColor: AppColors.secondaryStrong,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryBirthdays,
               value: preferences.birthdays,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(birthdays: value))),
@@ -1108,77 +1135,6 @@ class _NotificationCategoryToggles extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _StepperRow extends StatelessWidget {
-  const _StepperRow({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.minValue,
-    required this.maxValue,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final int value;
-  final int minValue;
-  final int maxValue;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(
-        children: [
-          _IconBadge(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body
-                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: value > minValue ? () => onChanged(value - 1) : null,
-            icon: const Icon(Icons.remove_circle_outline),
-            color: AppColors.secondaryStrong,
-            visualDensity: VisualDensity.compact,
-          ),
-          Text(
-            '$value',
-            style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
-          ),
-          IconButton(
-            onPressed: value < maxValue ? () => onChanged(value + 1) : null,
-            icon: const Icon(Icons.add_circle_outline),
-            color: AppColors.secondaryStrong,
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
-      ),
     );
   }
 }
@@ -1208,25 +1164,34 @@ class _ChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Row(
         children: [
           _IconBadge(icon: icon, color: iconColor),
           const SizedBox(width: AppSpacing.md),
+          // Beside the name when both fit on one line; otherwise the choices go
+          // under it, as in _OptionsRow: the name is never cut.
           Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.start,
+              spacing: AppSpacing.sm,
+              children: [
+                WholeWordsText(
+                  title,
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+                ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
+                    _ChoicePill(
+                        label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+                  ],
+                ),
+              ],
             ),
           ),
-          _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
-          const SizedBox(width: AppSpacing.xs),
-          _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
         ],
       ),
     );
@@ -1258,9 +1223,6 @@ class _OptionsRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1309,187 +1271,37 @@ class _ChoicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+    // Spoken as one choice of a group, with whether it is the one in use (A01).
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: MinTapTarget(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
+        child: Material(
+          color: selected ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          child: InkWell(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: selected ? AppColors.onPrimary : AppColors.text,
-              fontWeight: FontWeight.w700,
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+              ),
+              child: Text(
+                label,
+                style: AppTextStyles.caption.copyWith(
+                  color: selected ? AppColors.onPrimary : AppColors.text,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HomeAddressDialog extends StatefulWidget {
-  // ignore: unused_element_parameter
-  const _HomeAddressDialog({this.geocoder});
-
-  /// Injectable for widget tests (not yet exercised); defaults to the real
-  /// Nominatim lookup, same pattern as CreateListingPage's locationSampler.
-  final AddressGeocoder? geocoder;
-
-  @override
-  State<_HomeAddressDialog> createState() => _HomeAddressDialogState();
-}
-
-class _HomeAddressDialogState extends State<_HomeAddressDialog> {
-  late final AddressGeocoder _geocoder = widget.geocoder ?? NominatimAddressGeocoder();
-  final _formKey = GlobalKey<FormState>();
-  final _streetController = TextEditingController();
-  final _postalCodeController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _countryController = TextEditingController(text: appHomeCountryDefault());
-
-  bool _submitting = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _streetController.dispose();
-    _postalCodeController.dispose();
-    _cityController.dispose();
-    _countryController.dispose();
-    super.dispose();
-  }
-
-  String? _required(String? value, String message) =>
-      (value == null || value.trim().isEmpty) ? message : null;
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-
-    final result = await _geocoder.geocode(
-      street: _streetController.text.trim(),
-      postalCode: _postalCodeController.text.trim(),
-      city: _cityController.text.trim(),
-      country: _countryController.text.trim(),
-    );
-    if (!mounted) return;
-
-    if (result == null) {
-      setState(() {
-        _submitting = false;
-        _error = context.l10n.settingsHomeAddressNotFound;
-      });
-      return;
-    }
-    Navigator.of(context).pop(result);
-  }
-
-  Future<void> _pickOnMap() async {
-    final current = LocationPreferenceStore.instance.preference;
-    final result = await Navigator.of(context).push<GeocodedAddress>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerPage(
-          initialPosition: current.home ??
-              current.current ??
-              Coordinates(
-                latitude: appRegionalFormat().mapLatitude,
-                longitude: appRegionalFormat().mapLongitude,
-              ),
-        ),
-      ),
-    );
-    if (result == null || !mounted) return;
-    Navigator.of(context).pop(result);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final format = appRegionalFormat();
-    final postalCodeField = TextFormField(
-      controller: _postalCodeController,
-      keyboardType: format.postalCodeNumeric ? TextInputType.number : TextInputType.text,
-      textCapitalization: TextCapitalization.characters,
-      decoration: InputDecoration(
-        labelText: context.l10n.settingsHomeAddressPostalCode,
-        hintText: format.postalCodeExample,
-      ),
-      validator: (value) => _required(value, context.l10n.settingsHomeAddressPostalCodeRequired),
-    );
-    final cityField = TextFormField(
-      controller: _cityController,
-      decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressCity),
-      validator: (value) => _required(value, context.l10n.settingsHomeAddressCityRequired),
-    );
-    return AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
-      title: Text(context.l10n.settingsLocationHomeTitle, style: AppTextStyles.title.copyWith(fontSize: 17)),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _submitting ? null : _pickOnMap,
-                icon: const Icon(Icons.map_outlined, size: 18),
-                label: Text(context.l10n.settingsLocationPickerTitle),
-                style: OutlinedButton.styleFrom(minimumSize: Size.zero),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(context.l10n.settingsHomeAddressOrType, style: AppTextStyles.bodySmall),
-              const SizedBox(height: AppSpacing.sm),
-              TextFormField(
-                controller: _streetController,
-                decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressStreet),
-                validator: (value) =>
-                    _required(value, context.l10n.settingsHomeAddressStreetRequired),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              // Germany/France/Spain/Italy/... write "10115 Berlin"; UK, US and
-              // Australia write the city first and the code last.
-              ...(format.postalCodeBeforeCity
-                  ? [postalCodeField, const SizedBox(height: AppSpacing.md), cityField]
-                  : [cityField, const SizedBox(height: AppSpacing.md), postalCodeField]),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _countryController,
-                decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressCountry),
-                validator: (value) =>
-                    _required(value, context.l10n.settingsHomeAddressCountryRequired),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(_error!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
-              ],
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: Text(context.l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: _submitting ? null : _submit,
-          child: Text(
-            _submitting ? context.l10n.settingsHomeAddressSearching : context.l10n.commonSave,
-          ),
-        ),
-      ],
     );
   }
 }

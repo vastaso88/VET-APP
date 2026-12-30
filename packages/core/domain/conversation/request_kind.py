@@ -117,7 +117,8 @@ _EXPLAIN_MARKERS = (
     "vuol dire",
     "vuole dire",
     "cosa dice",
-    "che dice",
+    # Not "che dice": "un veterinario che dice di non curare rettili" (synthetic
+    # users round 3) was taken for a report to explain.
     "cosa c'è scritto",
     "cosa indica",
     "cosa risulta",
@@ -128,8 +129,7 @@ _EXPLAIN_MARKERS = (
     "vanno bene",
     "normale",
     "normali",
-    "alt",
-    "bass",
+    # "alto"/"basso" as whole words (_HIGH_LOW): as stems they matched "altri pesci".
     "interpret",
     "legg",
     "letto",
@@ -511,6 +511,11 @@ DUTY_ROOTS: tuple[str, ...] = (
     "condominio",
     "denunci",
     "registrar",
+    "razze pericolose",
+    "razza pericolosa",
+    "cani pericolosi",
+    "lista delle razze",
+    "lista razze",
     # en
     "registration",
     "register",
@@ -529,6 +534,9 @@ DUTY_ROOTS: tuple[str, ...] = (
     "rabies",
     "licence",
     "license",
+    "dangerous breeds",
+    "banned breeds",
+    "breed list",
     # es
     "registro",
     "correa obligatoria",
@@ -542,6 +550,8 @@ DUTY_ROOTS: tuple[str, ...] = (
     "pasaporte",
     "antirrábica",
     "licencia",
+    "razas peligrosas",
+    "ppp",
     # de
     "mikrochip",
     "registrier",
@@ -556,6 +566,8 @@ DUTY_ROOTS: tuple[str, ...] = (
     "tollwut",
     "hundesteuer",
     "sachkunde",
+    "listenhund",
+    "kampfhund",
     # fr
     "puce électronique",
     "pucé",
@@ -571,7 +583,17 @@ DUTY_ROOTS: tuple[str, ...] = (
     "obligatoire",
     "passeport",
     "antirabique",
+    "chiens dangereux",
+    "chien de catégorie",
+    "catégorie 1",
+    "catégorie 2",
 )
+
+
+def is_duty_question(message: str) -> bool:
+    """About a legal duty of whoever keeps the animal (microchip, leash,
+    travel papers, dangerous breeds...)."""
+    return _has_any(message.strip().lower(), DUTY_ROOTS)
 
 
 def is_behavioural_or_duty(message: str) -> bool:
@@ -584,6 +606,9 @@ def is_behavioural_or_duty(message: str) -> bool:
 _NAMED_EXAM = re.compile(
     r"(esam\w+|analisi|prelievo|referto|controll\w+)\s+(del|della|delle|dei|di)\s+\w+"
 )
+
+
+_HIGH_LOW = re.compile(r"\b(?:alt|bass)(?:[oaie]|in[oaie]|ett[oaie]|issim[oaie])\b")
 
 
 def _has_any(text: str, markers: tuple[str, ...]) -> bool:
@@ -604,14 +629,16 @@ def classify_request(message: str, *, has_attachment: bool = False) -> RequestKi
     attached file); `has_attachment` says a file came with it."""
     lowered = message.strip().lower()
     about_document = _has_word(lowered, _DOCUMENT_WORDS) or _has_word(lowered, ANALYTES)
-    asks_to_explain = _has_any(lowered, _EXPLAIN_MARKERS)
+    asks_to_explain = _has_any(lowered, _EXPLAIN_MARKERS) or bool(_HIGH_LOW.search(lowered))
     # "esami del sangue", "esame delle feci" name a document, not a symptom.
     describes_symptom = _has_any(_NAMED_EXAM.sub(" ", lowered), _SYMPTOM_MARKERS)
 
     if has_attachment and (asks_to_explain or is_question(lowered) or not describes_symptom):
         # "cosa dice?" with a file attached: the file is the subject.
         return RequestKind.REPORT
-    if about_document and asks_to_explain and not describes_symptom:
+    if about_document and asks_to_explain and not describes_symptom and len(lowered) < 600:
+        # A long message that mentions "analisi" among many other points
+        # (stress test 2026-11-06) is not a request to read a document.
         return RequestKind.REPORT
     if describes_symptom:
         return RequestKind.SYMPTOM

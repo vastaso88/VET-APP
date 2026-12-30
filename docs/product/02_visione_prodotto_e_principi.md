@@ -1,5 +1,19 @@
 # 02 — Visione Prodotto e Principi
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Visione aggiornata
+
+Il posizionamento ufficiale è quello definito nel [documento 11](11_riposizionamento_consapevolezza_proprietario.md): Quokka è uno strumento di divulgazione che aiuta chi vive con un animale a capirlo e a gestirlo bene. La salute è uno dei cinque ambiti, non il centro esclusivo. La promessa è consapevolezza, relazione, gestione quotidiana e continuità; non diagnosi, terapia o certificazione.
+
+Confermati i principi: consumer first, evidenze verificabili, supporto e non sostituzione, memoria, modularità disciplinata e scope freeze. Applicarli anche a home, onboarding, libreria, territorio, comunicazione commerciale e abbonamenti. Ogni claim pubblico deve corrispondere a una funzionalità effettivamente disponibile, al paese e alla lingua verificati. La presenza di un modulo nel codice non autorizza la sua promozione.
+
+La scelta di mercati, piattaforme e moduli del lancio resta una decisione separata, non deducibile dalla copertura tecnica.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Visione di lungo periodo
 Diventare il layer digitale di riferimento per il proprietario di animali d'affezione nella gestione quotidiana del pet: orientamento, memoria, continuità e accesso più ordinato all'ecosistema dei servizi.
 

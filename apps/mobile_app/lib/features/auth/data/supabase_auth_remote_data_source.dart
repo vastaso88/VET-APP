@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,9 +9,51 @@ import '../../../shared/auth/auth.dart';
 import '../../../shared/config/app_runtime_config.dart';
 import '../../../shared/errors/app_auth_error.dart';
 import '../../../shared/types/result.dart';
+import '../domain/auth_error_messages.dart';
 import 'auth_remote_data_source.dart';
 
 const kPasswordRecoveryRedirect = 'vetapp://auth-callback';
+
+/// Where the link that CONFIRMS A SIGN-UP brings the person back. On a phone it is the page
+/// `<API>/auth/confirmed` (https), because the link may be opened on a computer, which does not
+/// know the app's scheme; that page has a button that opens the app. Without a usable https
+/// API address it falls back to the app's scheme; on the web it is the app's own origin.
+/// The page has to be among the project's allowed redirect URLs.
+String signUpConfirmationRedirect({bool? isWeb, String? origin, String? apiBaseUrl}) {
+  if (isWeb ?? kIsWeb) return origin ?? Uri.base.origin;
+  final base = (apiBaseUrl ?? '').trim().replaceAll(RegExp(r'/+$'), '');
+  if (base.startsWith('https://') && base.length > 'https://'.length) {
+    return '$base/auth/confirmed';
+  }
+  return kPasswordRecoveryRedirect;
+}
+
+/// Where the link of an e-mail (confirmation, recovery, change of address) brings
+/// the person back: this app's own origin on the web, the app's scheme on a phone.
+/// Without it the link ends on the project's Site URL, which is not the app.
+String authEmailRedirect({bool? isWeb, String? origin}) {
+  return (isWeb ?? kIsWeb) ? (origin ?? Uri.base.origin) : kPasswordRecoveryRedirect;
+}
+
+/// How long a sign-in is waited for in all, before saying that the service is busy.
+const signInPatience = Duration(seconds: 60);
+
+/// Makes [attempt] a second time, once, when the server answers that it is too busy (5xx): a
+/// database that is just waking up fails the first request and serves the next. Every other error,
+/// a wrong password first of all, goes straight to the caller.
+@visibleForTesting
+Future<T> againWhenServerIsBusy<T>(
+  Future<T> Function() attempt, {
+  Duration pause = const Duration(seconds: 2),
+}) async {
+  try {
+    return await attempt();
+  } on AuthException catch (error) {
+    if ((int.tryParse(error.statusCode ?? '') ?? 0) < 500) rethrow;
+    await Future<void>.delayed(pause);
+    return attempt();
+  }
+}
 
 class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   const SupabaseAuthRemoteDataSource({
@@ -30,10 +74,12 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
     }
 
     try {
-      final response = await _client.signInWithPassword(
-        email: credentials.email.trim(),
-        password: credentials.password,
-      );
+      final response = await againWhenServerIsBusy(
+        () => _client.signInWithPassword(
+          email: credentials.email.trim(),
+          password: credentials.password,
+        ),
+      ).timeout(signInPatience);
       final session = response.session;
       final user = response.user;
       if (session == null || user == null || user.email == null) {
@@ -53,6 +99,10 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
           code: error.statusCode ?? 'auth_error',
           message: error.message,
         ),
+      );
+    } on TimeoutException {
+      return Result.failure(
+        const AppAuthError(code: authServerBusyCode, message: 'No answer to the sign-in'),
       );
     } catch (error) {
       return Result.failure(
@@ -77,6 +127,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       final response = await _client.signUp(
         email: request.email.trim(),
         password: request.password,
+        emailRedirectTo: signUpConfirmationRedirect(apiBaseUrl: config.apiBaseUrl),
         data: {
           if (request.displayName != null && request.displayName!.trim().isNotEmpty)
             'display_name': request.displayName!.trim(),
@@ -117,6 +168,34 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
+  Future<Result<void>> resendConfirmation(String email) async {
+    if (!isConfigured) {
+      return Result.failure(_missingConfigError());
+    }
+
+    try {
+      await _client.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+        emailRedirectTo: signUpConfirmationRedirect(apiBaseUrl: config.apiBaseUrl),
+      );
+      return Result.success(null);
+    } on AuthException catch (error) {
+      return Result.failure(
+        AppAuthError(code: error.code ?? error.statusCode ?? 'auth_error', message: error.message),
+      );
+    } catch (error) {
+      return Result.failure(
+        AppAuthError(
+          code: 'unexpected_resend_error',
+          message: 'Unable to send the email again right now',
+          details: error,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<Result<void>> resetPasswordForEmail(String email) async {
     if (!isConfigured) {
       return Result.failure(_missingConfigError());
@@ -128,7 +207,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       // filter in AndroidManifest.xml — see docs/auth/01_brainstorm.md).
       await _client.resetPasswordForEmail(
         email.trim(),
-        redirectTo: kIsWeb ? Uri.base.origin : kPasswordRecoveryRedirect,
+        redirectTo: authEmailRedirect(),
       );
       return Result.success(null);
     } on AuthException catch (error) {
@@ -231,7 +310,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
       final target = newEmail.trim();
       final response = await _client.updateUser(
         UserAttributes(email: target),
-        emailRedirectTo: kIsWeb ? Uri.base.origin : kPasswordRecoveryRedirect,
+        emailRedirectTo: authEmailRedirect(),
       );
       // With email confirmation off in the project the new address is applied
       // straight away; with it on, GoTrue keeps the old one and parks the new
@@ -280,7 +359,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<Result<void>> deleteAccount({String? email}) async {
+  Future<Result<void>> deleteAccount({String? email, bool immediate = false}) async {
     if (!isConfigured) {
       return Result.failure(_missingConfigError());
     }
@@ -293,7 +372,7 @@ class SupabaseAuthRemoteDataSource implements AuthRemoteDataSource {
         );
       }
       final response = await http.delete(
-        Uri.parse('${config.apiBaseUrl}/account'),
+        Uri.parse('${config.apiBaseUrl}/account${immediate ? '?immediate=true' : ''}'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 60));
       if (response.statusCode == 401) {

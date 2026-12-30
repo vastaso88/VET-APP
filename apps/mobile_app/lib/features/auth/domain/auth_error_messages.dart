@@ -1,6 +1,9 @@
 import '../../../l10n/l10n.dart';
 import '../../../shared/errors/app_error.dart';
 
+/// The code of a sign-in given up because no answer came.
+const authServerBusyCode = 'auth_server_busy';
+
 enum AuthErrorField { email, password }
 
 class AuthErrorPresentation {
@@ -29,6 +32,12 @@ String localizedAuthMessage(AppError error) {
     return appL10n.authErrorGeneric;
   }
   return error.message;
+}
+
+/// True when the error says the address has not confirmed its e-mail yet.
+bool isEmailNotConfirmed(AppError error) {
+  return error.code.toLowerCase() == 'email_not_confirmed' ||
+      error.message.toLowerCase().contains('email not confirmed');
 }
 
 AuthErrorPresentation? _knownAuthError(AppError error) {
@@ -67,6 +76,21 @@ AuthErrorPresentation? _knownAuthError(AppError error) {
     return AuthErrorPresentation(message: l10n.authErrorEmailNotConfirmed);
   }
 
+  // The sender refused or could not deliver (the project's default sender only writes to
+  // its own team; a bad address; a failed hand-over): never the provider's raw text.
+  if (code == 'email_address_not_authorized' ||
+      (code == 'unexpected_failure' && raw.contains('sending')) ||
+      raw.contains('error sending') ||
+      raw.contains('not authorized') ||
+      raw.contains('smtp')) {
+    return AuthErrorPresentation(message: l10n.authErrorEmailUndeliverable);
+  }
+
+  // A link opened where it was not asked for (PKCE needs the device that started it).
+  if (raw.contains('code verifier') || raw.contains('pkce') || code == 'bad_code_verifier') {
+    return AuthErrorPresentation(message: l10n.authErrorLinkOtherDevice);
+  }
+
   if (code == 'email_not_found' || raw.contains('no account found')) {
     return AuthErrorPresentation(message: l10n.authErrorEmailNotFound);
   }
@@ -84,7 +108,11 @@ AuthErrorPresentation? _knownAuthError(AppError error) {
     return AuthErrorPresentation(message: l10n.authErrorLinkExpired);
   }
 
-  if (code == 'over_email_send_rate_limit' || raw.contains('rate limit')) {
+  if (code == 'over_email_send_rate_limit' ||
+      code == 'over_request_rate_limit' ||
+      code == '429' ||
+      raw.contains('rate limit') ||
+      raw.contains('too many')) {
     return AuthErrorPresentation(message: l10n.authErrorRateLimit);
   }
 
@@ -92,6 +120,19 @@ AuthErrorPresentation? _knownAuthError(AppError error) {
       raw.contains('invalid login credentials') ||
       raw.contains('email or password is incorrect')) {
     return AuthErrorPresentation(message: l10n.authErrorInvalidCredentials);
+  }
+
+  // The sign-in server is up but too slow or busy (it answers for the gateway in English, «upstream
+  // request timeout»: seen by the owner on 25 December 2026): nothing the person can correct.
+  final status = int.tryParse(code) ?? 0;
+  if (code == authServerBusyCode ||
+      status == 408 ||
+      (status >= 500 && status < 600) ||
+      raw.contains('upstream') ||
+      raw.contains('timeout') ||
+      raw.contains('timed out') ||
+      raw.contains('gateway')) {
+    return AuthErrorPresentation(message: l10n.authErrorServerBusy);
   }
 
   return null;

@@ -6,6 +6,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/files/attachment_media_type.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -16,6 +17,11 @@ import '../../data/medical_records_repository.dart';
 import '../../data/pet_conditions_repository.dart';
 import '../../domain/pet_condition.dart';
 import '../record_file_actions.dart';
+import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 
 /// Adds or edits one illness of a pet: name, when it started, ongoing or
 /// resolved (and when it ended), the therapy, notes and an optional file
@@ -30,7 +36,7 @@ class PetConditionFormPage extends StatefulWidget {
   State<PetConditionFormPage> createState() => _PetConditionFormPageState();
 }
 
-class _PetConditionFormPageState extends State<PetConditionFormPage> {
+class _PetConditionFormPageState extends State<PetConditionFormPage> with OpenFormState {
   final _repository = PetConditionsRepository();
   final _attachmentDataSource = HttpChatAttachmentRemoteDataSource();
   final _formKey = GlobalKey<FormState>();
@@ -50,6 +56,10 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
   String? _attachmentName;
 
   bool get _editing => widget.existing != null;
+
+  /// A pet in Ricordi: the illness is shown as it was, nothing can be
+  /// changed, deleted or saved (docs/product/17_ricordi_animali.md).
+  bool get _readOnly => widget.pet.isMemorial;
 
   @override
   void initState() {
@@ -146,6 +156,8 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
         petId: widget.pet.id,
         imageBytes: bytes,
         fileName: picked.name,
+        // The file of an illness never goes to the AI provider (doc 03).
+        purpose: 'pet_condition',
       );
       String? failure;
       result.fold(
@@ -228,6 +240,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
       MedicalRecordEntry(
         id: widget.existing?.id ?? id,
         petName: widget.pet.name,
+        petId: widget.pet.id,
         title: name,
         subtitle: '',
         meta: '',
@@ -248,29 +261,27 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(_editing ? l10n.medCatCondition : l10n.medNewCondition),
+      appBar: PageHeader(
+        title: _editing ? l10n.medCatCondition : l10n.medNewCondition,
         actions: [
-          if (_editing)
-            IconButton(
+          if (_editing && !_readOnly)
+            OutlineIconButton(
               tooltip: l10n.commonDelete,
               onPressed: _delete,
-              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              icon: Icons.delete_outline,
+              color: AppColors.danger,
             ),
         ],
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                  AppSpacing.page,
                   AppSpacing.lg,
                 ),
                 child: Form(
@@ -283,70 +294,81 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
                         style: AppTextStyles.bodySmall,
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medCondName),
-                      TextFormField(
-                        controller: _nameController,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _decoration(),
-                        validator: (value) => (value ?? '').trim().isEmpty
-                            ? l10n.medCondNameRequired
-                            : null,
+                      AppField(
+                        label: l10n.medCondName,
+                        child: TextFormField(
+                          controller: _nameController,
+                          readOnly: _readOnly,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(),
+                          validator: (value) => (value ?? '').trim().isEmpty
+                              ? l10n.medCondNameRequired
+                              : null,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medCondStarted),
-                      _DateField(
-                        controller: _startedController,
-                        validator: _validateOptionalDate,
-                        onPick: () => _pickDate(_startedController),
+                      AppField(
+                        label: l10n.medCondStarted,
+                        child: IgnorePointer(
+                          ignoring: _readOnly,
+                          child: _DateField(
+                            controller: _startedController,
+                            validator: _validateOptionalDate,
+                            onPick: () => _pickDate(_startedController),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medCondStatus),
+                      FieldLabel(l10n.medCondStatus),
                       Wrap(
                         spacing: AppSpacing.sm,
                         children: [
                           _StatusChip(
                             label: l10n.medCondOngoing,
                             selected: _ongoing,
-                            onTap: () => setState(() => _ongoing = true),
+                            onTap: _readOnly ? () {} : () => setState(() => _ongoing = true),
                           ),
                           _StatusChip(
                             label: l10n.medCondResolved,
                             selected: !_ongoing,
-                            onTap: () => setState(() => _ongoing = false),
+                            onTap: _readOnly ? () {} : () => setState(() => _ongoing = false),
                           ),
                         ],
                       ),
                       if (!_ongoing) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        _Label(l10n.medCondEnded),
-                        _DateField(
-                          controller: _endedController,
-                          validator: _validateEndDate,
-                          onPick: () => _pickDate(_endedController),
+                        AppField(
+                          label: l10n.medCondEnded,
+                          child: IgnorePointer(
+                            ignoring: _readOnly,
+                            child: _DateField(
+                              controller: _endedController,
+                              validator: _validateEndDate,
+                              onPick: () => _pickDate(_endedController),
+                            ),
+                          ),
                         ),
                       ],
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medCondTherapy),
-                      TextField(
-                        controller: _therapyController,
-                        minLines: 2,
-                        maxLines: 5,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _decoration(hint: l10n.medCondTherapyHint),
+                      AppField(
+                        label: l10n.medCondTherapy,
+                        child: TextField(
+                          controller: _therapyController,
+                          readOnly: _readOnly,
+                          minLines: 2,
+                          maxLines: 5,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(hint: l10n.medCondTherapyHint),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medCondAttachment),
-                      Container(
-                        width: double.infinity,
+                      FieldLabel(l10n.medCondAttachment),
+                      AppCard(
                         padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadii.large),
-                          border: Border.all(color: AppColors.border),
-                        ),
+                        width: double.infinity,
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.attach_file_rounded,
                               color: AppColors.secondaryStrong,
                             ),
@@ -366,52 +388,57 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
                                 onPressed: _openAttachment,
                                 child: Text(l10n.medCondOpenFile),
                               ),
-                            TextButton(
-                              onPressed: _pickFile,
-                              child: Text(
-                                hasFile ? l10n.medAttachChange : l10n.medAttachAdd,
+                            if (!_readOnly)
+                              TextButton(
+                                onPressed: _pickFile,
+                                child: Text(
+                                  hasFile ? l10n.medAttachChange : l10n.medAttachAdd,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _Label(l10n.medFieldNotes),
-                      TextField(
-                        controller: _notesController,
-                        minLines: 3,
-                        maxLines: 6,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _decoration(hint: l10n.medFieldNotesHint),
+                      AppField(
+                        label: l10n.medFieldNotes,
+                        child: TextField(
+                          controller: _notesController,
+                          readOnly: _readOnly,
+                          minLines: 3,
+                          maxLines: 6,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving || _nameController.text.trim().isEmpty
-                      ? null
-                      : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: PetLoader.small(color: AppColors.onPrimary),
-                        )
-                      : Text(l10n.commonSave),
+            if (!_readOnly)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _saving || _nameController.text.trim().isEmpty
+                        ? null
+                        : _save,
+                    child: _saving
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: PetLoader.small(color: AppColors.onPrimary),
+                          )
+                        : Text(l10n.commonSave),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -419,37 +446,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
   }
 }
 
-InputDecoration _decoration({String? hint}) {
-  OutlineInputBorder border() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadii.medium),
-    borderSide: const BorderSide(color: AppColors.border),
-  );
-  return InputDecoration(
-    hintText: hint,
-    filled: true,
-    fillColor: AppColors.surface,
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
-      vertical: AppSpacing.md,
-    ),
-    border: border(),
-    enabledBorder: border(),
-  );
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Text(text, style: AppTextStyles.caption),
-    );
-  }
-}
+InputDecoration _decoration({String? hint}) => InputDecoration(hintText: hint);
 
 class _DateField extends StatelessWidget {
   const _DateField({
@@ -468,7 +465,7 @@ class _DateField extends StatelessWidget {
       controller: controller,
       validator: validator,
       onPick: onPick,
-      pickIcon: const Icon(
+      pickIcon: Icon(
         Icons.calendar_today_outlined,
         size: 18,
         color: AppColors.secondaryStrong,
@@ -503,7 +500,7 @@ class _StatusChip extends StatelessWidget {
       ),
       selectedColor: AppColors.primary,
       backgroundColor: AppColors.surface,
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: AppColors.borderStrong),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.pill),
       ),

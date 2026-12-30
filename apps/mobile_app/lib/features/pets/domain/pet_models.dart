@@ -9,13 +9,6 @@ import 'pet_details.dart';
 import 'pet_value_labels.dart';
 import '../../../design_system/tokens/app_colors.dart';
 
-enum PetsScreenStatus {
-  loading,
-  empty,
-  error,
-  success,
-}
-
 /// One species' headcount within an aquarium population — split by sex
 /// (fish are usually stocked and sexed that way, unlike a single pet with
 /// one "Sesso" field) e.g. "Guppy" — 3 males, 5 females.
@@ -76,14 +69,8 @@ class HabitatDetails {
 
   bool get hasDimensions => lengthCm != null || widthCm != null || heightCm != null;
 
-  /// e.g. "80×35×40 cm" — "?" fills in any dimension the owner left blank.
-  String get dimensionsLabel {
-    if (!hasDimensions) return '';
-    String part(int? value) => value?.toString() ?? '?';
-    return '${part(lengthCm)}×${part(widthCm)}×${part(heightCm)} cm';
-  }
-
-  /// [dimensionsLabel] in the owner's unit system (inches instead of cm).
+  /// e.g. "80×35×40 cm", in the owner's unit system (inches instead of cm);
+  /// "?" fills in any dimension the owner left blank.
   String dimensionsLabelIn(UnitSystem system) {
     if (!hasDimensions) return '';
     String part(int? value) =>
@@ -120,6 +107,9 @@ class PetProfile {
     this.aquariumStock = const [],
     this.isMemorial = false,
     this.memorialDate,
+    this.memorialBirthdayReminder = false,
+    this.memorialWalksReminder = false,
+    this.memorialPhotosReminder = false,
     this.habitat,
     this.dogSizeCategory,
     this.isSterilized,
@@ -171,8 +161,16 @@ class PetProfile {
   /// drops out of the active Animali list but its profile is kept.
   final bool isMemorial;
 
-  /// When this pet was moved to Ricordi, if it was.
+  /// The date of the loss, picked by the owner when moving the pet to
+  /// Ricordi (docs/product/17_ricordi_animali.md).
   final DateTime? memorialDate;
+
+  /// Memory reminders the owner chose for a pet in Ricordi — all off unless
+  /// switched on (doc 17 §5): the birthday, the anniversaries of favourite
+  /// walks, and photos taken on this day in past years.
+  final bool memorialBirthdayReminder;
+  final bool memorialWalksReminder;
+  final bool memorialPhotosReminder;
 
   /// Aquarium/terrarium/aviary details — set only for species that live in
   /// an enclosure (Pesce, Rettili e anfibi, Uccello).
@@ -221,7 +219,7 @@ class PetProfile {
     if (breed.trim() == 'Altro' && size != null && size.isNotEmpty) {
       return appL10n.petsBreedOtherWithSize(localizedDogSizeLabel(size));
     }
-    return breed.trim();
+    return localizedBreedLabel(breed.trim());
   }
 
   PetProfile copyWith({
@@ -245,6 +243,10 @@ class PetProfile {
     List<FishStock>? aquariumStock,
     bool? isMemorial,
     DateTime? memorialDate,
+    bool clearMemorialDate = false,
+    bool? memorialBirthdayReminder,
+    bool? memorialWalksReminder,
+    bool? memorialPhotosReminder,
     HabitatDetails? habitat,
     String? dogSizeCategory,
     bool clearDogSizeCategory = false,
@@ -273,12 +275,16 @@ class PetProfile {
       avatarEmoji: avatarEmoji ?? this.avatarEmoji,
       accentColor: accentColor ?? this.accentColor,
       identityColor: identityColor ?? this.identityColor,
-      photoBytes: clearPhoto ? null : (photoBytes ?? this.photoBytes),
-      photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
+      // A photo given here is kept: [clearPhoto] only forgets the old one.
+      photoBytes: photoBytes ?? (clearPhoto ? null : this.photoBytes),
+      photoPath: photoPath ?? (clearPhoto ? null : this.photoPath),
       medicalRecordConsentGranted: medicalRecordConsentGranted ?? this.medicalRecordConsentGranted,
       aquariumStock: aquariumStock ?? this.aquariumStock,
       isMemorial: isMemorial ?? this.isMemorial,
-      memorialDate: memorialDate ?? this.memorialDate,
+      memorialDate: clearMemorialDate ? null : (memorialDate ?? this.memorialDate),
+      memorialBirthdayReminder: memorialBirthdayReminder ?? this.memorialBirthdayReminder,
+      memorialWalksReminder: memorialWalksReminder ?? this.memorialWalksReminder,
+      memorialPhotosReminder: memorialPhotosReminder ?? this.memorialPhotosReminder,
       habitat: habitat ?? this.habitat,
       dogSizeCategory:
           clearDogSizeCategory ? null : (dogSizeCategory ?? this.dogSizeCategory),

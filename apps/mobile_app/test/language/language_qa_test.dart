@@ -4,22 +4,44 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/profile_edit_page.dart';
+import 'package:vet_app_mobile/features/account/data/account_deletion_remote_data_source.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/delete_account_page.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/restore_account_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_gate_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/emergency_notice_gate_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/recover_account_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/pages/birth_date_prompt_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/pages/closed_account_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/register_page.dart';
 import 'package:vet_app_mobile/features/billing/presentation/pages/billing_page.dart';
+import 'package:vet_app_mobile/features/events/data/events_repository.dart';
+import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
+import 'package:vet_app_mobile/features/events/presentation/widgets/official_calendars_card.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/add_first_pet_prompt_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
 import 'package:vet_app_mobile/features/language/data/language_store.dart';
 import 'package:vet_app_mobile/features/language/domain/app_language.dart';
 import 'package:vet_app_mobile/features/language/presentation/widgets/language_settings_section.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversation_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversations_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_info_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_content.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/widgets/listing_content_dialog.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
+import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
+import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 /// Final per-language QA: the same pages in every translation, at the
@@ -43,19 +65,76 @@ const _languages = {
 
 final _pages = <String, Widget Function()>{
   'login': () => const LoginPage(),
+  'auth hub': () => const AuthPlaceholderPage(),
+  'recover account': () => const RecoverAccountPage(),
+  'restore account': () => RestoreAccountPage(
+        status: DeletionStatus(pending: true, graceDays: 30, purgeAfter: DateTime(2026, 12, 16)),
+      ),
+  'delete account': () => const DeleteAccountPage(),
+  'consent gate': () => const ConsentGatePage(),
+  'emergency notice gate': () => const EmergencyNoticeGatePage(),
   'register': () => const RegisterPage(),
+  'register form': () => RegisterPage(initialBirthDate: DateTime(1990, 1, 1)),
+  'age prompt': () => const BirthDatePromptPage(reason: 'Per continuare ci serve la tua data.'),
+  'underage notice': () => const UnderageNoticePage(),
+  'closed account': () => const ClosedAccountPage(),
   'profile edit': () => const ProfileEditPage(),
   'plan intro': () => const PlanIntroPage(),
   'tutorial': () => const TutorialPage(),
   'add first pet': () => const AddFirstPetPromptPage(),
   'pet create': () => const PetCreatePage(),
   'billing': () => const BillingPage(),
+  'marketplace messages': () => const MarketplaceConversationsPage(),
+  'marketplace info': () => const MarketplaceInfoPage(),
+  'marketplace my listings': () => const MyListingsPage(),
+  'marketplace content notice': () => const ListingContentDialog(
+        required: ListingConfirmationRequiredException(
+          notices: ListingContentNotice.values,
+          words: {},
+        ),
+      ),
+  'marketplace conversation': () =>
+      const MarketplaceConversationPage(listingId: 'ad', listingTitle: 'Ad'),
+  'around the world': () => TravelGuidePage(repository: _NoTravelCards()),
+  'events': () => EventsPage(repository: _OneEvent(), launcher: (_) async {}),
+  'events official calendars': () => Scaffold(
+        body: SingleChildScrollView(
+          child: OfficialCalendarsCard(onOpen: (_) async {}, today: DateTime(2026, 12, 24)),
+        ),
+      ),
   'language section': () => Scaffold(
         body: SingleChildScrollView(
           child: LanguageSettingsSection(expanded: true, onToggle: (_) {}),
         ),
       ),
 };
+
+class _NoTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => const [];
+}
+
+class _OneEvent extends EventsRepository {
+  @override
+  Future<EventsLoadResult> loadEvents({
+    required DateTime from,
+    required DateTime to,
+    String? country,
+  }) async {
+    final day = DateTime(from.year, from.month, from.day + 3);
+    return EventsLoadResult(events: [
+      EventEntry(
+        id: 'a',
+        title: 'Expo',
+        eventType: 'dog_show',
+        level: EventLevel.national,
+        startsOn: day,
+        endsOn: day,
+        city: 'Cremona',
+      ),
+    ]);
+  }
+}
 
 /// Overflows found by this very test and not fixed here (layout belongs to
 /// the UI sessions). Each entry is tolerated *only* for its page and, when
@@ -171,7 +250,6 @@ void main() {
   setUpAll(_loadRealFonts);
 
   setUp(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     LanguageStore.instance.resetForTest();
     LanguageStore.availableOverride = () => availableLanguageVariants(AppLocalizations.supportedLocales);
@@ -212,11 +290,16 @@ void main() {
   // German is the longest language: the same pages at an ordinary phone size
   // with the system text enlarged (accessibility setting) must not overflow.
   // New pages and new long texts are covered by adding them to `_pages`.
-  for (final scale in [1.5, 2.0]) {
-    group('de @ 360x640, system text x$scale', () {
+  for (final (size, scale) in const [
+    (Size(360, 640), 1.5),
+    (Size(360, 640), 2.0),
+    // The smallest phone with more than the app lets through (the ceiling).
+    (_narrow, 2.4),
+  ]) {
+    group('de @ ${size.width.round()}x${size.height.round()}, system text x$scale', () {
       for (final page in _pages.entries) {
         testWidgets('${page.key}: no overflow', (tester) async {
-          tester.view.physicalSize = const Size(360, 640);
+          tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(tester.view.resetPhysicalSize);

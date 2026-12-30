@@ -21,7 +21,7 @@ from packages.core.application.ports.llm_client import (
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
 from packages.core.application.services.llm_budget import LlmBudget
 from packages.core.domain.llm_usage.models import LlmUsageEvent, estimate_tokens
-from packages.shared.errors.base import ProviderError
+from packages.shared.errors.base import PaidCall, ProviderError
 
 logger = logging.getLogger("vetgpt.llm_usage")
 
@@ -43,13 +43,17 @@ class InstrumentedLLMClient(LLMClient):
         try:
             response = self.inner.generate(request)
         except ProviderError as exc:
+            self._record_paid(exc.paid_calls, request)
+            outcome = "rate_limited" if "429" in str(exc) else "error"
+            if str(exc) == "Anthropic billing limit":
+                outcome = "billing_error"
             self._record(
                 LlmUsageEvent(
                     model=f"({request.model_class})",
                     model_class=request.model_class,
                     purpose=request.purpose,
                     duration_ms=int((time.perf_counter() - started) * 1000),
-                    outcome="rate_limited" if "429" in str(exc) else "error",
+                    outcome=outcome,
                 )
             )
             raise
@@ -65,36 +69,77 @@ class InstrumentedLLMClient(LLMClient):
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             cached_prompt_tokens=response.cached_prompt_tokens,
+            cache_write_tokens=response.cache_write_tokens,
             total_tokens=total,
             duration_ms=int((time.perf_counter() - started) * 1000),
             outcome="length" if response.finish_reason == "length" else "ok",
         )
         if self._budget is not None:
-            self._budget.note_usage(response.model, total)
+            self._budget.note_usage(
+                response.model,
+                total,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                cached_prompt_tokens=response.cached_prompt_tokens,
+                cache_write_tokens=response.cache_write_tokens,
+            )
         self._record(event)
         return response
 
+    def _record_paid(self, calls: tuple[PaidCall, ...], request: LLMGenerationRequest) -> None:
+        """Calls that were paid and gave nothing: the euro limit counts them as well."""
+        for call in calls:
+            total = call.prompt_tokens + call.completion_tokens
+            if self._budget is not None:
+                self._budget.note_usage(
+                    call.model,
+                    total,
+                    prompt_tokens=call.prompt_tokens,
+                    completion_tokens=call.completion_tokens,
+                    cached_prompt_tokens=call.cached_prompt_tokens,
+                    cache_write_tokens=call.cache_write_tokens,
+                )
+            self._record(
+                LlmUsageEvent(
+                    model=call.model,
+                    model_class=request.model_class,
+                    purpose=request.purpose,
+                    prompt_tokens=call.prompt_tokens,
+                    completion_tokens=call.completion_tokens,
+                    cached_prompt_tokens=call.cached_prompt_tokens,
+                    cache_write_tokens=call.cache_write_tokens,
+                    total_tokens=total,
+                    outcome="length",
+                )
+            )
+
     def _record(self, event: LlmUsageEvent) -> None:
-        # Counts and names only: never the prompt or the reply.
-        logger.info(
-            "llm_usage %s",
-            json.dumps(
-                {
-                    "model": event.model,
-                    "class": event.model_class,
-                    "purpose": event.purpose,
-                    "prompt_tokens": event.prompt_tokens,
-                    "completion_tokens": event.completion_tokens,
-                    "cached_prompt_tokens": event.cached_prompt_tokens,
-                    "total_tokens": event.total_tokens,
-                    "duration_ms": event.duration_ms,
-                    "outcome": event.outcome,
-                }
-            ),
-        )
-        if self._repository is None:
-            return
-        try:
-            self._repository.record(event)
-        except Exception:  # noqa: BLE001 - see module docstring
-            logger.exception("llm_usage: could not store the usage row")
+        store_usage_event(self._repository, event)
+
+
+def store_usage_event(repository: LlmUsageRepository | None, event: LlmUsageEvent) -> None:
+    """The log line and the ledger row of one model call, for whoever makes calls outside
+    `LLMClient` as well (the new chat). Counts and names only: never the prompt or the reply."""
+    logger.info(
+        "llm_usage %s",
+        json.dumps(
+            {
+                "model": event.model,
+                "class": event.model_class,
+                "purpose": event.purpose,
+                "prompt_tokens": event.prompt_tokens,
+                "completion_tokens": event.completion_tokens,
+                "cached_prompt_tokens": event.cached_prompt_tokens,
+                "cache_write_tokens": event.cache_write_tokens,
+                "total_tokens": event.total_tokens,
+                "duration_ms": event.duration_ms,
+                "outcome": event.outcome,
+            }
+        ),
+    )
+    if repository is None:
+        return
+    try:
+        repository.record(event)
+    except Exception:  # noqa: BLE001 - see module docstring
+        logger.exception("llm_usage: could not store the usage row")
