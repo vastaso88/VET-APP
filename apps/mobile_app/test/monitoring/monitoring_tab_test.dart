@@ -10,6 +10,7 @@ import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/settings/data/unit_settings_store.dart';
 import 'package:vet_app_mobile/features/settings/domain/unit_system.dart';
+import 'package:vet_app_mobile/shared/navigation/open_forms.dart';
 
 final _today = DateTime(2026, 10, 14);
 
@@ -178,7 +179,7 @@ void main() {
 
     expect(find.text('Curva di crescita'), findsOneWidget);
     expect(find.text('Andamento peso'), findsNothing);
-    expect(find.text('Aggiungi un\'altra misurazione per vedere l\'andamento.'),
+    expect(find.text('Serve un\'altra misura per il grafico.'),
         findsOneWidget);
   });
 
@@ -230,7 +231,7 @@ void main() {
     await _open(tester, _pet(species: 'Cane'));
 
     expect(find.byKey(const ValueKey('activity-empty')), findsOneWidget);
-    expect(find.textContaining('Nessuna passeggiata negli ultimi 3 mesi'),
+    expect(find.textContaining('negli ultimi 3 mesi'),
         findsOneWidget);
     expect(find.byKey(const ValueKey('activity-chart')), findsNothing);
   });
@@ -282,6 +283,26 @@ void main() {
         '9,5 kg');
   });
 
+  // Collaudo giro 54: the second tap also closed the page under the sheet.
+  testWidgets('two quick taps on «Salva» save once and close only the sheet', (tester) async {
+    final pet = _pet();
+    final repository = WeightMeasurementsRepository(ownerIdResolver: () => 'o');
+    await _open(tester, pet, repository: repository);
+    await tester.tap(find.byKey(const ValueKey('monitoring-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('measurement-weight')), '13,2');
+
+    // Both before the sheet has a chance to redraw, as two quick taps do.
+    final save =
+        tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('measurement-save')));
+    save.onPressed!();
+    save.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MonitoringTab), findsOneWidget);
+    expect(await repository.load(pet.id), hasLength(1));
+  });
+
   testWidgets('typed in pounds it is stored in kilograms', (tester) async {
     await UnitSettingsStore.instance.setSystem(UnitSystem.uk);
     final pet = _pet();
@@ -290,6 +311,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('monitoring-add')));
     await tester.pumpAndSettle();
+    expect(OpenForms.instance.any, isTrue);
     expect(find.text('Peso (lb)'), findsOneWidget);
     await tester.enterText(
         find.byKey(const ValueKey('measurement-weight')), '22,5');
@@ -297,6 +319,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await repository.load(pet.id)).single.weightKg, 10.206);
+    expect(OpenForms.instance.any, isFalse);
   });
 
   testWidgets(

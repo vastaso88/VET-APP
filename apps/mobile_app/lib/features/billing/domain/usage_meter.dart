@@ -24,8 +24,6 @@ class UsageEntry {
 
   bool get isNearLimit => limit > 0 && used / limit >= nearLimitShare;
 
-  bool get isUsedUp => limit > 0 && used >= limit;
-
   /// From this share of an allowance the chat shows a calm note.
   static const nearLimitShare = 0.8;
 }

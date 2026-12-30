@@ -12,10 +12,11 @@ import 'reminder_notification_permission.dart';
 
 const _askedKey = 'vet_app.exact_alarm_permission_asked';
 
-/// Whether the owner gave [reminder] an hour: always, except a course with no
-/// dose times (a notification a day, at the app's own hour).
-bool reminderHasChosenTime(ReminderEntry reminder) =>
-    reminder.kind != EventKind.course || reminder.doseTimes.isNotEmpty;
+/// Whether the owner gave [reminder] an hour: not when it is all day, nor for a
+/// course with no dose times (both ring at the app's own hour).
+bool reminderHasChosenTime(ReminderEntry reminder) => reminder.kind == EventKind.course
+    ? reminder.doseTimes.isNotEmpty
+    : !reminder.isAllDay;
 
 /// A reminder must ring exactly at the hour the owner chose, but from Android 14
 /// the access to exact alarms is off until they give it. So the first time they

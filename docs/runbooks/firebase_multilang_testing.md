@@ -37,6 +37,7 @@ Variables dell'environment:
 | `FIREBASE_TESTER_GROUPS` | Alias del gruppo gia esistente, ad esempio `internal-testers`; piu alias separati da virgola senza spazi |
 | `TEST_API_BASE_URL` | URL HTTPS del backend scelto per i test, raggiungibile dal telefono |
 | `TEST_SUPABASE_URL` | URL HTTPS del progetto di autenticazione scelto per i test |
+| `ANDROID_SIGNING_CERT_SHA256` | Impronta SHA-256 del certificato delle app già installate: la build si ferma se l'APK è firmato con un altro |
 
 Secrets dell'environment:
 
@@ -74,12 +75,14 @@ cieca: la disinstallazione puo cancellare i dati locali. I tre flavor si install
 1. In GitHub aprire `vastaso88/VET-APP` → Actions → CI → Run workflow.
 2. Selezionare `main`, `roberto` o `Francesco` per ottenere la rispettiva app.
 3. Attivare `distribute_firebase`.
-4. Inserire `build_number`, intero superiore al version code dell'ultima build
-   installata/distribuita. GitHub non controlla quel numero su Firebase: va scelto
-   considerando anche le build pubblicate da Francesco o da altri workflow.
-5. Inserire note di test; branch, commit e version code vengono aggiunti automaticamente.
-6. Avviare e, se configurata, approvare la distribuzione nell'environment.
-7. Installare la release da Firebase App Tester sul telefono.
+4. Inserire note di test; branch, flavor, commit e version code vengono aggiunti
+   automaticamente. Il version code è il numero della run (vedi
+   [android_app_tester_ci.md](android_app_tester_ci.md)): non si sceglie più a mano.
+5. Avviare e approvare la distribuzione nell'environment.
+6. Installare la release da Firebase App Tester sul telefono.
+
+Guida operativa completa (segreti, firma, errori frequenti):
+[android_app_tester_ci.md](android_app_tester_ci.md).
 
 L'APK release resta scaricabile dagli artifact GitHub per 7 giorni anche se
 l'upload Firebase fallisce. Le credenziali temporanee vengono eliminate a fine

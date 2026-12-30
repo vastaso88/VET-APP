@@ -57,6 +57,11 @@ class _DataSourcesPageState extends State<DataSourcesPage> {
                   context.l10n.placesSourcesIntro,
                   style: AppTextStyles.bodySmall,
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  context.l10n.placesSourcesMunicipalProcessed,
+                  style: AppTextStyles.bodySmall,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 for (final info in radarSourceCatalog) ...[
                   _SourceCard(info: info, imported: imported[info.source]),
@@ -104,11 +109,19 @@ class _SourceCard extends StatelessWidget {
               ),
               style: AppTextStyles.caption,
             ),
+          if (info.processedByQuokka)
+            Text(context.l10n.placesSourceProcessedByQuokka, style: AppTextStyles.caption),
           TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => launchUrl(Uri.parse(info.url), webOnlyWindowName: '_blank'),
             child: Text(context.l10n.placesSourceLicenseLink),
           ),
+          if (info.licenseUrl case final licenseUrl?)
+            TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => launchUrl(Uri.parse(licenseUrl), webOnlyWindowName: '_blank'),
+              child: Text(context.l10n.placesSourceLicenseTextLink),
+            ),
         ],
       ),
     );

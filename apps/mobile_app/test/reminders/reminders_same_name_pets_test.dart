@@ -16,7 +16,7 @@ import 'package:vet_app_mobile/shared/widgets/pill_row.dart';
 import 'package:vet_app_mobile/shared/widgets/typed_date_field.dart';
 
 /// Two pets may have the same name: each one's Promemoria tab, and the
-/// reminders list filtered on it, show only its own reminders (matched by id,
+/// calendar filtered on it, show only its own reminders (matched by id,
 /// not by name). The name is used only for a reminder that has no id.
 
 PetProfile _pet(String id, Color color) => PetProfile(
@@ -106,7 +106,7 @@ void main() {
     expect(await inTab(_petA), {_ofA, _withoutId});
     expect(await inTab(_petB), {_ofB, _withoutId});
 
-    // The list's pet filter: two chips both called «Luna».
+    // The calendar's pet filter: two chips both called «Luna».
     await tester.runAsync(() => PetDemoStore.instance.upsert(_petA));
     await tester.runAsync(() => PetDemoStore.instance.upsert(_petB));
     addTearDown(() async {
@@ -114,7 +114,7 @@ void main() {
       await PetDemoStore.instance.delete(_petB.id);
     });
 
-    await tester.pumpWidget(_app(const RemindersListPage()));
+    await tester.pumpWidget(_app(RemindersCalendarPage(initialDay: _entry('', '', null).dueAt)));
     await _settle(tester);
     expect(_shown(), _titles.toSet());
 
@@ -122,6 +122,7 @@ void main() {
     expect(chips, findsNWidgets(2));
     final byChip = <Set<String>>[];
     for (var i = 0; i < 2; i++) {
+      await tester.ensureVisible(chips.at(i));
       await tester.tap(chips.at(i));
       await _settle(tester);
       byChip.add(_shown());

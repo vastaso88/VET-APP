@@ -4,5 +4,5 @@ library;
 
 export 'reminder_create_edit_pages.dart' show ReminderCreatePage, ReminderEditPage, openReminderCreate;
 export 'reminder_detail_page.dart' show ReminderDetailPage;
-export 'reminders_list_page.dart' show RemindersListPage;
+export 'reminders_calendar_page.dart' show MonthDayCell, RemindersCalendarPage;
 export '../widgets/reminder_page_parts.dart' show saveReminderInBackground, saveReminderKeepingForm, showReminderFailure;

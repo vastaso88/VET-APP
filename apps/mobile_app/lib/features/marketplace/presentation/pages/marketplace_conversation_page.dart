@@ -114,9 +114,16 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty || _busy) return;
-    // Writing needs the accepted rules (reading a conversation does not).
-    if (!await ensureMarketplaceRulesAccepted(context) || !mounted) return;
+    // Before any wait: two quick taps would send the message twice.
     setState(() => _busy = true);
+    // Writing needs the accepted rules (reading a conversation does not).
+    var accepted = false;
+    try {
+      accepted = await ensureMarketplaceRulesAccepted(context);
+    } finally {
+      if (!accepted && mounted) setState(() => _busy = false);
+    }
+    if (!accepted || !mounted) return;
     try {
       final id = _conversation?.id;
       final sent = id == null

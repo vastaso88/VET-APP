@@ -1,7 +1,9 @@
 """Calendari di eventi: il «ponte» e il V-F (doc 20 §23.12, decisione del proprietario 2/12/2026).
 
-Il programma legge da un calendario SOLO i fatti (nome, date, città e Paese, sede, organizzatore,
-collegamento), host per host, e solo se l'host è scritto dalla Normativa in uno di due file:
+Il programma legge da un calendario SOLO i fatti, host per host, e solo se l'host è scritto dalla
+Normativa in uno di due file. Campi: nome, date, città e Paese, sede, collegamento; l'organizzatore
+SOLO per il V-F, mai per il ponte (decisione del proprietario del 2/12, campi allineati dalla
+Normativa il 23/12: il codice lo toglie al ponte anche se il file lo elencasse):
 
 - `host_ponte.json`: federazioni con una clausola «non riprodurre»; scade al più tardi il
   31/3/2027, poi l'host torna R da solo;
@@ -15,6 +17,10 @@ ogni giro rilegge `robots.txt` (il Fetcher) e i segnali `tdm-reservation` e `Con
 pagina chiede un accesso con credenziali; si scrivono solo i `campi` ammessi; senza
 `collegamento` non c'è l'indirizzo dell'evento; con `"uso": "ritirato"` gli eventi dell'ente si
 tolgono entro 24 ore. Mai `WebFetch` né il browser: solo il Fetcher del progetto.
+
+Campo facoltativo `collegamento_solo_home` (booleano) in tutti e due i file: con `true` il
+`source_url` di un evento può essere solo la home dell'host (schema + host + «/»), mai una
+pagina interna; senza il campo (o con `false`) vale il controllo di sempre.
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from packages.core.domain.events.rules import EVENTS_BRIDGE_HOSTS, EVENTS_BRIDGE_LAST_DAY
 from scripts.sources import product_notes
 from scripts.sources.fetcher import Blocked, Fetcher
 
@@ -34,7 +41,7 @@ BRIDGE_FILE = "host_ponte.json"
 VF_FILE = "host_eventi_vf.json"
 EXCLUDED_FILE = "host_eventi_esclusi.json"  # lo scrive il programma: segnali, accessi, blocchi
 LOG_FILE = "registro_eventi.jsonl"
-BRIDGE_LAST_DAY = date(2027, 3, 31)
+BRIDGE_LAST_DAY = EVENTS_BRIDGE_LAST_DAY  # one date for the reader, eventi-valida and the import
 DEFAULT_MAX_PAGES = 5
 DEFAULT_RECHECK_DAYS = 90
 
@@ -47,6 +54,8 @@ FIELD_MAP: dict[str, tuple[str, ...]] = {
     "organizzatore": ("organizer_name",),
     "collegamento": ("source_url",),
 }
+# campi che il ponte non ammette mai, anche se `host_ponte.json` li elencasse
+BRIDGE_NEVER = frozenset({"organizzatore"})
 # campi tecnici del file curato: non vengono dal sito (o sono nostri)
 TECHNICAL_FIELDS = frozenset(
     {
@@ -166,8 +175,11 @@ def read_event_page(
     if pages_tonight(data_dir, host, today) >= limit:
         return f"STOP: al massimo {limit} pagine a notte per questo host", None
     try:
-        page = fetcher.get(url)  # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop
+        # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop; mai su un altro host
+        page = fetcher.get(url, same_host=True, purpose="eventi")
     except Blocked as err:
+        if err.reason.startswith("reindirizzato su un altro host"):
+            return f"STOP: {err.reason}", None
         if "riserva" not in err.reason and "tdmrep" not in err.reason:
             raise
         # The Fetcher already stops the host for an express TDM reservation or «noai».
@@ -175,6 +187,8 @@ def read_event_page(
         return f"STOP: tdm-reservation ({err.reason}) (l'host esce)", None
     with (data_dir / LOG_FILE).open("a", encoding="utf-8") as log:
         log.write(json.dumps({"data": today.isoformat(), "host": bare(host), "url": url}) + "\n")
+    if bare(urlparse(page.url).hostname or "") != bare(host):  # seconda difesa
+        return "STOP: la pagina arriva da un altro host: non ammesso", None
     raw = page.body.decode("utf-8", "replace")
     if save_html is not None:  # solo per trovare i collegamenti ai calendari dei Paesi
         save_html.write_text(raw, "utf-8")
@@ -188,13 +202,30 @@ def read_event_page(
     if page.status != 200:
         return f"STOP: risposta {page.status}", None
     # alcune pagine hanno il corpo dentro elementi che l'estrattore scarta come «cornice»
-    return "OK", page.text if len(page.text) > 1500 else (page.full_text or page.text)
+    text = page.text if len(page.text) > 1500 else (page.full_text or page.text)
+    if not text.strip():  # mai un «OK» con un testo vuoto
+        return f"STOP: testo vuoto ({page.note or 'nessun testo nella pagina'})", None
+    return "OK", text
+
+
+def is_home(url: str, host: str | None = None) -> bool:
+    """Vero solo per «schema://host/»: niente percorso, query, frammento o credenziali."""
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    if parts.path != "/" or parts.params or parts.query or parts.fragment:
+        return False
+    if parts.username or parts.password or url.endswith(("?", "#")):
+        return False
+    return host is None or bare(parts.hostname) == bare(host)
 
 
 def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
     """Perché un evento curato non rispetta i campi ammessi dell'ente."""
     allowed = set(TECHNICAL_FIELDS)
     for field in entry.get("campi", []):
+        if field in BRIDGE_NEVER and entry.get("_file") == "ponte":
+            continue  # l'organizzatore solo per il V-F
         allowed.update(FIELD_MAP.get(field, ()))
     problems: list[str] = []
     extra = sorted(set(event) - allowed)
@@ -202,15 +233,27 @@ def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
         problems.append(f"campi non ammessi per questo host: {', '.join(extra)}")
     if not entry.get("collegamento", True) and "source_url" in event:
         problems.append("l'ente non permette il collegamento: niente source_url")
+    if (
+        entry.get("collegamento_solo_home") is True
+        and "source_url" in event
+        and not is_home(str(event["source_url"]), entry.get("_host"))
+    ):
+        problems.append(
+            "l'ente ammette il collegamento solo alla home: source_url = schema://host/"
+        )
     if len(str(event.get("description", ""))) > MAX_DESCRIPTION:
         problems.append(f"description oltre {MAX_DESCRIPTION} caratteri: parole nostre, brevi")
     return problems
 
 
 def validate_events(
-    events: list[dict[str, Any]], hosts: dict[str, dict[str, Any]]
+    events: list[dict[str, Any]],
+    hosts: dict[str, dict[str, Any]],
+    today: date | None = None,
 ) -> dict[str, list[str]]:
-    """Per slug: i problemi (vuoto se va bene). L'host viene dal `source_url`."""
+    """Per slug: i problemi (vuoto se va bene). L'host viene dal `source_url`.
+    Con `today`, un evento di un host del ponte scaduto (sua «scade_il» o fine del ponte)
+    va tolto, come per l'import."""
     out: dict[str, list[str]] = {}
     for event in events:
         slug = str(event.get("slug", "?"))
@@ -222,7 +265,23 @@ def validate_events(
             out[slug] = [f"uso «{entry.get('uso')}»: da togliere"]
         else:
             out[slug] = validate_event(event, entry)
+            if today is not None and entry.get("_file") == "ponte":
+                expires = entry.get("scade_il")
+                limit = min(date.fromisoformat(expires), BRIDGE_LAST_DAY) if expires else None
+                if limit is None or today > limit:
+                    when = limit.isoformat() if limit else "senza «scade_il»"
+                    out[slug].append(f"ponte scaduto ({when}): l'evento va tolto entro 24 ore")
     return out
+
+
+def unregistered_bridge_hosts(hosts: dict[str, dict[str, Any]]) -> list[str]:
+    """Host del ponte con «uso: fatti» che il repository non conosce (EVENTS_BRIDGE_HOSTS):
+    il controllo automatico della fine del ponte non li vedrebbe."""
+    return sorted(
+        h
+        for h, e in hosts.items()
+        if e.get("_file") == "ponte" and e.get("uso") == "fatti" and h not in EVENTS_BRIDGE_HOSTS
+    )
 
 
 def withdrawn_hosts(hosts: dict[str, dict[str, Any]]) -> list[str]:

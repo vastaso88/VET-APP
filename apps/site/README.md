@@ -105,12 +105,12 @@ Oggi tutto è in **modalità bozza**: ogni pagina ha `noindex` e `robots.txt` bl
 - **`/` porta alla lingua del browser**, senza cookie né script:
   - Firebase Hosting, con `"i18n": {"root": "/intl"}` in `firebase.json`, serve `/intl/<lingua>_ALL/index.html` a chi chiede quella lingua, e il generatore crea la cartella solo per le lingue pubblicate;
   - per tutti gli altri `/index.html` porta a `/it/`;
-  - **da provare al primo deploy** su `quokkapet.web.app`, con il browser in inglese: in locale non si può.
+  - **da provare al primo deploy** su `vetapp-test2.web.app`, con il browser in inglese: in locale non si può.
   - `vercel.json`, che è l'alternativa, porta sempre a `/it/`.
 
 ## Accessibilità
 
-Obiettivo WCAG 2.2 AA, dichiarato in `/it/accessibilita/`. Ogni modifica all'aspetto va riprovata su tutte le pagine, a 1024, 375 e 320 pixel di larghezza: contrasto (minimo 4,5:1; oggi il peggiore è 5,66:1), una sola `h1` e titoli in ordine, testo alternativo, nome di ogni collegamento, comandi di almeno 24×24 pixel, nessuno scorrimento laterale della pagina, collegamento «Vai al contenuto» e contorno del punto attivo visibili con la tastiera. Aggiornare la data e l'esito nella dichiarazione.
+Obiettivo WCAG 2.2 AA, dichiarato in `/it/accessibilita/`. Ogni modifica all'aspetto va riprovata su tutte le pagine, a 1024, 375 e 320 pixel di larghezza: contrasto (minimo 4,5:1; oggi il peggiore è 5,78:1), una sola `h1` e titoli in ordine, testo alternativo, nome di ogni collegamento, comandi di almeno 24×24 pixel, nessuno scorrimento laterale della pagina, collegamento «Vai al contenuto» e contorno del punto attivo visibili con la tastiera. Aggiornare la data e l'esito nella dichiarazione.
 
 ## Sicurezza (coerente con `docs/security/`)
 

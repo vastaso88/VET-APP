@@ -22,6 +22,7 @@ from apps.api.routes.admin_notifications import router as admin_notifications_ro
 from apps.api.routes.admin_pets import router as admin_pets_router
 from apps.api.routes.admin_pricing import router as admin_pricing_router
 from apps.api.routes.admin_support_erasure import router as admin_support_erasure_router
+from apps.api.routes.admin_travel import router as admin_travel_router
 from apps.api.routes.admin_user_actions import router as admin_user_actions_router
 from apps.api.routes.admin_users import router as admin_users_router
 from apps.api.routes.auth import router as auth_router
@@ -32,6 +33,7 @@ from apps.api.routes.chat_attachments import router as chat_attachments_router
 from apps.api.routes.chat_response_reports import router as chat_response_reports_router
 from apps.api.routes.conversations import router as conversations_router
 from apps.api.routes.devices import router as devices_router
+from apps.api.routes.did_you_know import router as did_you_know_router
 from apps.api.routes.events import router as events_router
 from apps.api.routes.geocoding import router as geocoding_router
 from apps.api.routes.health import router as health_router
@@ -420,6 +422,7 @@ app.include_router(auth_pages_router)
 app.include_router(admin_router)
 app.include_router(admin_age_router)
 app.include_router(admin_llm_usage_router)
+app.include_router(admin_travel_router)
 app.include_router(admin_notifications_router)
 app.include_router(admin_users_router)
 app.include_router(admin_pets_router)
@@ -444,6 +447,7 @@ app.include_router(billing_router)
 app.include_router(devices_router)
 app.include_router(local_services_router)
 app.include_router(news_router)
+app.include_router(did_you_know_router)
 app.include_router(travel_router)
 app.include_router(events_router)
 app.include_router(geocoding_router)

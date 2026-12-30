@@ -37,6 +37,7 @@ IN_MEMORY = {
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "InMemoryChatAttachmentRepository",
     "chat_message_key_repository": "InMemoryMessageKeyRepository",
+    "chat_answerer": "ChatOrchestrator",
     "chat_orchestrator": "ChatOrchestrator",
     "chat_response_report_repository": "InMemoryChatResponseReportRepository",
     "clinical_event_repository": "InMemoryClinicalEventRepository",
@@ -53,7 +54,6 @@ IN_MEMORY = {
     "llm_budget": "LlmBudget",
     "llm_client": "InstrumentedLLMClient",
     "llm_usage_repository": "InMemoryLlmUsageRepository",
-    "local_activity_repository": "InMemoryLocalActivityRepository",
     "marketplace_listing_repository": "InMemoryMarketplaceListingRepository",
     "marketplace_messaging_repository": "InMemoryMarketplaceMessagingRepository",
     "media_storage": "LocalFileStorage",
@@ -81,6 +81,7 @@ SUPABASE = {
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "SupabaseChatAttachmentRepository",
     "chat_message_key_repository": "SupabaseMessageKeyRepository",
+    "chat_answerer": "ChatOrchestrator",
     "chat_orchestrator": "ChatOrchestrator",
     "chat_response_report_repository": "SupabaseChatResponseReportRepository",
     "clinical_event_repository": "SupabaseClinicalEventRepository",
@@ -97,7 +98,6 @@ SUPABASE = {
     "llm_budget": "LlmBudget",
     "llm_client": "InstrumentedLLMClient",
     "llm_usage_repository": "SupabaseLlmUsageRepository",
-    "local_activity_repository": "SupabaseLocalActivityRepository",
     "marketplace_listing_repository": "SupabaseMarketplaceListingRepository",
     "marketplace_messaging_repository": "SupabaseMarketplaceMessagingRepository",
     "media_storage": "SupabaseMediaStorage",
@@ -193,7 +193,9 @@ PUBLIC_NAMES = [
     "submit_competence_claim_service",
     "submit_event_service",
     "submit_radar_report_service",
+    "sweep_media_storage_service",
     "travel_cards_service",
+    "travel_documentation",
     "underage_review_dry_run_service",
     "update_listing_service",
     "update_pet_profile_service",
@@ -210,6 +212,7 @@ BUILD_HOOKS = [
     "_build_account_eraser",
     "_build_account_exporter",
     "_build_auth_provider",
+    "_build_chat_answerer",
     "_build_chat_attachment_repository",
     "_build_chat_message_key_repository",
     "_build_chat_response_report_repository",
@@ -220,6 +223,7 @@ BUILD_HOOKS = [
     "_build_event_catalog_repository",
     "_build_event_submission_repository",
     "_build_evidence_retriever",
+    "_build_fetch_state_store",
     "_build_image_analyzer",
     "_build_inner_auth_provider",
     "_build_listing_photo_vault",
@@ -227,7 +231,6 @@ BUILD_HOOKS = [
     "_build_listing_review_repository",
     "_build_llm_client",
     "_build_llm_usage_repository",
-    "_build_local_activity_repository",
     "_build_marketplace_listing_repository",
     "_build_marketplace_messaging_repository",
     "_build_media_storage",
@@ -247,6 +250,7 @@ BUILD_HOOKS = [
     "_build_user_device_repository",
     "_build_user_location_repository",
     "_build_weight_measurement_repository",
+    "_medical_record_context_retriever",
 ]
 
 # Attributes that are not collaborators (plain values, caches, the in-memory `None`).
@@ -521,7 +525,7 @@ def test_supabase_configuration_wires_supabase_collaborators_with_fake_clients(
     assert type(inner).__name__ == "SupabaseAuthProvider"
     # Construction asks for the service-role client once per collaborator and for the
     # anon client once (the auth provider); `client.py` turns the former into one per process.
-    assert (fake_supabase.service, fake_supabase.public) == (31, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (30, 1)
 
 
 def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_client(
@@ -533,7 +537,10 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
 
     # Every factory builds its lazy collaborators too (the notices build the deletion service;
     # the session revoker has its own admin client).
-    assert (fake_supabase.service, fake_supabase.public) == (41, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (
+        41,
+        1,
+    )  # the 41st: the state of the sites the news come from
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

@@ -13,6 +13,7 @@ import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/settings/data/unit_settings_store.dart';
 import 'package:vet_app_mobile/features/settings/domain/unit_system.dart';
+import 'package:vet_app_mobile/shared/widgets/info_button.dart';
 
 final _now = DateTime(2026, 10, 14);
 
@@ -318,7 +319,15 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('growth-disclaimer'))).data,
         contains('non una diagnosi'),
       );
-      expect(find.byKey(const ValueKey('growth-legend')), findsOneWidget);
+      // How to read the colours is behind the «i» of the chart.
+      expect(find.textContaining('Area scura'), findsNothing);
+      await tester.ensureVisible(find.byType(InfoButton));
+      await tester.tap(find.byType(InfoButton));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Area scura'), findsOneWidget);
+      expect(find.textContaining("confrontato con l'area di riferimento"), findsOneWidget);
+      await tester.tap(find.text('Chiudi'));
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('growth-prompt')), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -398,7 +407,11 @@ void main() {
           ageMonths: 4, kg: 2);
       expect(find.byKey(const ValueKey('growth-source')), findsNothing);
       expect(find.byKey(const ValueKey('weight-chart')), findsOneWidget);
+      await tester.ensureVisible(find.byType(InfoButton));
+      await tester.tap(find.byType(InfoButton));
+      await tester.pumpAndSettle();
       expect(find.textContaining('senza curve di riferimento'), findsOneWidget);
+      expect(find.textContaining('Area scura'), findsNothing);
     });
   });
 }

@@ -572,6 +572,24 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Link: Die Adresse (http/https) der Veranstaltungsseite ist nötig",
         "fr": "Lien : l'adresse (http/https) de la page de l'événement est nécessaire",
     },
+    # Pre-check of "Segnala un evento" (precheck_submission): the link the moderator could
+    # never approve, said at once.
+    "event_link_not_official": {
+        "it": "Serve la pagina dell'evento sul sito dell'organizzatore, non un social o Eventbrite.",
+        "en": "We need the event page on the organizer's website, not social media or Eventbrite.",
+        "es": (
+            "Hace falta la página del evento en el sitio del organizador, "
+            "no una red social ni Eventbrite."
+        ),
+        "de": (
+            "Nötig ist die Veranstaltungsseite auf der Website des Veranstalters, "
+            "nicht Social Media oder Eventbrite."
+        ),
+        "fr": (
+            "Il faut la page de l'événement sur le site de l'organisateur, "
+            "pas un réseau social ni Eventbrite."
+        ),
+    },
     "event_submission_limit": {
         "it": "Hai già inviato {max} segnalazioni oggi: riprova domani.",
         "en": "You have already sent {max} suggestions today: try again tomorrow.",
@@ -979,6 +997,43 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "es": "Confirma la dosis exacta con el veterinario.",
         "de": "Klären Sie die genaue Dosis mit der Tierärztin bzw. dem Tierarzt.",
         "fr": "Confirmez la posologie exacte avec le vétérinaire.",
+    },
+    # The new chat (NEW_CHAT_ENABLED): the turns that got no answer, never counted.
+    "new_chat_personal_data": {
+        "it": "Nel messaggio c'è ancora un dato personale (per esempio un nome, un indirizzo o un numero di telefono), quindi per sicurezza non l'ho inviato. Riscrivilo senza quel dato: questa domanda non viene contata.",
+        "en": "Your message still contains personal information (for example a name, an address or a phone number), so to be safe I did not send it. Please write it again without that detail: this question is not counted.",
+        "es": "En el mensaje todavía hay un dato personal (por ejemplo, un nombre, una dirección o un número de teléfono), así que por seguridad no lo he enviado. Escríbelo de nuevo sin ese dato: esta pregunta no se cuenta.",
+        "de": "Ihre Nachricht enthält noch personenbezogene Angaben (zum Beispiel einen Namen, eine Adresse oder eine Telefonnummer), deshalb habe ich sie sicherheitshalber nicht gesendet. Schreiben Sie sie bitte ohne diese Angabe noch einmal: Diese Frage wird nicht gezählt.",
+        "fr": "Votre message contient encore une donnée personnelle (par exemple un nom, une adresse ou un numéro de téléphone) ; par sécurité, je ne l'ai donc pas envoyé. Réécrivez-le sans cette donnée : cette question n'est pas comptée.",
+    },
+    "new_chat_refused": {
+        "it": "A questa domanda non riesco a rispondere. Prova a scriverla con altre parole; se il tuo animale sta male, contatta il veterinario. Questa domanda non viene contata.",
+        "en": "I cannot answer this question. Try writing it in other words; if your animal is unwell, contact your veterinarian. This question is not counted.",
+        "es": "No puedo responder a esta pregunta. Intenta escribirla con otras palabras; si tu animal está mal, contacta con el veterinario. Esta pregunta no se cuenta.",
+        "de": "Diese Frage kann ich nicht beantworten. Versuchen Sie, sie anders zu formulieren; wenn es Ihrem Tier schlecht geht, wenden Sie sich an die Tierarztpraxis. Diese Frage wird nicht gezählt.",
+        "fr": "Je n'arrive pas à répondre à cette question. Essayez de l'écrire autrement ; si votre animal ne va pas bien, contactez le vétérinaire. Cette question n'est pas comptée.",
+    },
+    "new_chat_too_long": {
+        "it": "Il messaggio è troppo lungo: scrivilo in meno di {limit} caratteri. Questa domanda non viene contata.",
+        "en": "The message is too long: please keep it under {limit} characters. This question is not counted.",
+        "es": "El mensaje es demasiado largo: escríbelo en menos de {limit} caracteres. Esta pregunta no se cuenta.",
+        "de": "Die Nachricht ist zu lang: Bitte schreiben Sie sie mit weniger als {limit} Zeichen. Diese Frage wird nicht gezählt.",
+        "fr": "Le message est trop long : écrivez-le en moins de {limit} caractères. Cette question n'est pas comptée.",
+    },
+    "new_chat_official_text": {
+        "it": "Testo ufficiale",
+        "en": "Official text",
+        "es": "Texto oficial",
+        "de": "Amtlicher Text",
+        "fr": "Texte officiel",
+    },
+    # Before the text read from the file attached to the message.
+    "new_chat_document_text": {
+        "it": "Testo del documento allegato:",
+        "en": "Text of the attached document:",
+        "es": "Texto del documento adjunto:",
+        "de": "Text des angehängten Dokuments:",
+        "fr": "Texte du document joint :",
     },
     "provider_failure": {
         "it": "In questo momento non riesco a elaborare una risposta (il servizio è temporaneamente non disponibile). Riprova tra poco, oppure consulta il veterinario se la situazione richiede attenzione ora.",

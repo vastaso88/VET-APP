@@ -14,6 +14,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 
 import '../../../../design_system/app_text_scaler.dart';
+import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -34,6 +35,7 @@ import '../widgets/chat_compact_scope.dart';
 import '../widgets/chat_message_bubble.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../../design_system/atoms/whole_words_text.dart';
 
 class ChatConversationDetailPage extends StatefulWidget {
   const ChatConversationDetailPage({
@@ -200,15 +202,11 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
             return ChatCompactScope(
               child: Builder(builder: (context) => Column(
               children: [
-                Padding(
-                  // Keyboard open: every pixel counts for the list.
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
-                    AppSpacing.lg,
-                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
-                  ),
-                  child: _Header(conversation: conversation),
+                // Keyboard open: every pixel counts for the list.
+                _Header(
+                  conversation: conversation,
+                  pet: _petOfConversation(conversation),
+                  compact: ChatCompactScope.of(context),
                 ),
                 Expanded(
                   child: AnimatedSwitcher(
@@ -336,6 +334,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final failed = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: isLimitReached
                 ? null
@@ -418,6 +419,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final edited = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: canRetry
                 ? SnackBarAction(
@@ -479,12 +483,38 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
 class _Header extends StatelessWidget {
   const _Header({
     required this.conversation,
+    required this.pet,
+    required this.compact,
   });
 
   final ChatConversationDetail conversation;
+  final PetProfile? pet;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Stack(
+        children: [
+          Positioned.fill(child: ColoredBox(color: AppColors.sky)),
+          if (!compact)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IslandWave(color: AppColors.background, height: 22),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              compact ? 0 : AppSpacing.xs,
+              AppSpacing.sm,
+              compact ? 0 : 22,
+            ),
+            child: _content(context),
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     // Capped at 2 lines total (title + pet name) — this header doesn't
     // scroll away, so every extra line here is a line the message list
     // below permanently loses.
@@ -495,7 +525,11 @@ class _Header extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icons.arrow_back_rounded,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
+        if (pet case final pet?) ...[
+          PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,14 +538,14 @@ class _Header extends StatelessWidget {
                 _headerTitle(context, conversation),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                // Two lines of its own, the typeface of every header.
-                style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
+                style: AppTextStyles.bodySmall.copyWith(height: 1.2, color: AppColors.onSky),
               ),
-              Text(
+              // Smaller before it is cut: whose chat it is must be read.
+              WholeWordsText(
                 conversation.petName,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySmall.copyWith(height: 1.3),
+                style: AppTextStyles.title
+                    .copyWith(fontSize: 20, height: 1.15, color: AppColors.onSky),
               ),
             ],
           ),
@@ -673,6 +707,8 @@ class _SuccessConversationView extends StatelessWidget {
                         // after an upgrade or the reset.
                         if (!closedByLimit) UsageNudge(refreshKey: conversation.messages.length),
                         ChatComposer(
+                          // Once there is something to read, the reading gets the room.
+                          oneRow: conversation.messages.isNotEmpty,
                           hintText: context.l10n.chatComposerHint(conversation.petName),
                           petName: conversation.petName,
                           petId: conversation.petId,
@@ -711,7 +747,10 @@ class _NewConversationPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final pet = this.pet;
     final field = this.field;
-    return Center(
+    return LayoutBuilder(builder: (context, box) {
+      // A low phone: a smaller picture, so that the first question is whole over the field.
+      final low = box.maxHeight < 260;
+      return Center(
       // Scrolls when the keyboard or a large text leaves little room.
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -719,7 +758,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (pet != null)
-              PetRingAvatar(pet: pet, size: 72)
+              PetRingAvatar(pet: pet, size: low ? 40 : 72)
             else
               Container(
                 width: 56,
@@ -734,7 +773,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
                   size: 26,
                 ),
               ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: low ? AppSpacing.sm : AppSpacing.md),
             Text(
               context.l10n.chatNewConversationOnPet(petName),
               textAlign: TextAlign.center,
@@ -755,7 +794,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
               ),
             ),
             if (field != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: low ? AppSpacing.xs : AppSpacing.md),
               _ExampleQuestions(
                 questions: exampleQuestionsFor(context.l10n, petName: petName, pet: pet),
                 field: field,
@@ -764,7 +803,8 @@ class _NewConversationPlaceholder extends StatelessWidget {
           ],
         ),
       ),
-    );
+      );
+    });
   }
 }
 
@@ -892,9 +932,8 @@ class _ChatTypingBubbleState extends State<ChatTypingBubble> {
           vertical: AppSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColors.secondarySoft,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

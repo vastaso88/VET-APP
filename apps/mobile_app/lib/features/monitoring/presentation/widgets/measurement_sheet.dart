@@ -7,6 +7,8 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../pets/domain/pet_details.dart';
@@ -77,7 +79,7 @@ class MeasurementSheet extends StatefulWidget {
   State<MeasurementSheet> createState() => _MeasurementSheetState();
 }
 
-class _MeasurementSheetState extends State<MeasurementSheet> {
+class _MeasurementSheetState extends State<MeasurementSheet> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _dateController;
   late final TextEditingController _weightController;
@@ -157,10 +159,16 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
     return null;
   }
 
-  String? _validateWeight(String? value) =>
-      parseWeightInput(value ?? '', widget.system, small: _small) == null
-          ? context.l10n.monitoringErrorWeight
-          : null;
+  String? _validateWeight(String? value) {
+    final typed = value ?? '';
+    if (isAboveMaxWeight(typed, widget.system, small: _small)) {
+      return context.l10n
+          .monitoringErrorWeightMax(maxWeightText(widget.system, small: _small));
+    }
+    return parseWeightInput(typed, widget.system, small: _small) == null
+        ? context.l10n.monitoringErrorWeight
+        : null;
+  }
 
   /// Twenty times more (or less) than the known weight is almost always a slip of the unit.
   Future<bool> _confirmJump(double typedKg) async {
@@ -188,6 +196,8 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
   }
 
   Future<void> _save() async {
+    // The second of two quick taps: the sheet is already closing, or asking.
+    if (!isTopRoute(context)) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final weightKg = parseWeightInput(_weightController.text, widget.system, small: _small)!;
     if (isWeightJump(weightKg, _knownKg) && !await _confirmJump(weightKg)) return;

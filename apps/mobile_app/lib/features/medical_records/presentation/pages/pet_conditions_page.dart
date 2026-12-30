@@ -14,6 +14,7 @@ import '../../data/pet_conditions_repository.dart';
 import '../../domain/pet_condition.dart';
 import '../record_category_labels.dart';
 import 'pet_condition_form_page.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -77,7 +78,7 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.medAddAction),
             ),
-      body: SafeArea(
+      body: PageBody(
         child: FutureBuilder<List<PetConditionEntry>>(
           future: _future,
           builder: (context, snapshot) {

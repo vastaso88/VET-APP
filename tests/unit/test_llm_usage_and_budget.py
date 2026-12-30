@@ -13,7 +13,7 @@ from packages.core.application.ports.llm_client import LLMGenerationRequest
 from packages.core.application.services.llm_budget import (
     LlmBudget,
     QuotaExhausted,
-    format_wait_it,
+    format_wait,
     parse_budgets,
 )
 from packages.core.application.services.llm_usage_recorder import InstrumentedLLMClient
@@ -185,7 +185,7 @@ def test_a_zero_limit_means_no_limit() -> None:
 
 def test_budgets_setting_and_wait_wording() -> None:
     assert parse_budgets("a=200000, b=500_000,bad,=3") == {"a": 200000, "b": 500000}
-    assert format_wait_it(90) == "pochi minuti"
-    assert format_wait_it(20 * 60) == "20 minuti"
-    assert format_wait_it(2 * 3600 + 60) == "2 ore"
-    assert format_wait_it(3600 + 20 * 60) == "1 ora e 20 minuti"
+    assert format_wait(90) == "pochi minuti"
+    assert format_wait(20 * 60) == "20 minuti"
+    assert format_wait(2 * 3600 + 60) == "2 ore"
+    assert format_wait(3600 + 20 * 60) == "1 ora e 20 minuti"

@@ -16,6 +16,8 @@ class PlanFeatureList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The labels come from the global texts: this repaints them when the language changes.
+    Localizations.localeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

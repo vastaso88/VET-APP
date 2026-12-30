@@ -132,3 +132,15 @@ def test_milano_features_without_an_outline_or_id_are_skipped() -> None:
     no_id = {**MILANO_FEATURE, "properties": {}}
 
     assert municipal_records_to_places(MILANO, [no_geometry, no_id], release="r") == []
+
+
+def test_no_dataset_read_by_program_sits_on_a_forbidden_or_stopped_host() -> None:
+    from packages.infrastructure.radar_places.municipal_mapping import MUNICIPAL_DATASETS
+    from packages.shared.config.external_hosts import forbidden_reason
+
+    hosts = {dataset.download_url.split("/")[2] for dataset in MUNICIPAL_DATASETS}
+    # Bologna: robots.txt forbids /api/ to programs; Milano: 403 on 22/12/2026.
+    assert "opendata.comune.bologna.it" not in hosts
+    assert "dati.comune.milano.it" not in hosts
+    assert all(forbidden_reason(host) is None for host in hosts)
+    assert forbidden_reason("https://opendata.comune.bologna.it/api/x") is not None

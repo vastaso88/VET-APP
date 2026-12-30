@@ -7,6 +7,9 @@ class AppSpacing {
   /// From the edge of the screen to what a page shows, the same on every page.
   static const page = lg;
 
+  /// Height of a main button, at least.
+  static const button = 56.0;
+
   static const xl = 24.0;
   static const xxl = 32.0;
   static const xxxl = 40.0;

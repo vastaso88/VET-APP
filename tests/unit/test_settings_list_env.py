@@ -15,7 +15,6 @@ LIST_ENV_NAMES = (
     "OVERPASS_FALLBACK_URLS",
     "RADAR_REPORT_PLACE_TYPES",
     "RADAR_OPEN_SOURCES",
-    "RETRIEVAL_LANGUAGES",
 )
 
 
@@ -46,10 +45,10 @@ def test_comma_separated_text_is_trimmed_and_empty_items_dropped(
 
 def test_a_json_array_still_works(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADMIN_EMAILS", '["a@example.com", " c@example.org ", ""]')
-    monkeypatch.setenv("RETRIEVAL_LANGUAGES", '["en"]')
+    monkeypatch.setenv("RADAR_OPEN_SOURCES", '["overture"]')
     settings = _settings()
     assert settings.admin_emails == ["a@example.com", "c@example.org"]
-    assert settings.retrieval_languages == ["en"]
+    assert settings.radar_open_sources == ["overture"]
 
 
 def test_malformed_json_does_not_crash_the_application(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -71,12 +70,10 @@ def test_every_list_setting_accepts_comma_separated_text(
     monkeypatch.setenv("OVERPASS_FALLBACK_URLS", "https://one.example/api, https://two.example/api")
     monkeypatch.setenv("RADAR_REPORT_PLACE_TYPES", "veterinary, shop")
     monkeypatch.setenv("RADAR_OPEN_SOURCES", "overture,municipal")
-    monkeypatch.setenv("RETRIEVAL_LANGUAGES", "it")
     settings = _settings()
     assert settings.overpass_fallback_urls == ["https://one.example/api", "https://two.example/api"]
     assert settings.radar_report_place_types == ["veterinary", "shop"]
     assert settings.radar_open_sources == ["overture", "municipal"]
-    assert settings.retrieval_languages == ["it"]
 
 
 def test_defaults_are_unchanged() -> None:
@@ -84,7 +81,6 @@ def test_defaults_are_unchanged() -> None:
     assert settings.developer_emails == []
     assert settings.admin_emails == []
     assert settings.radar_open_sources == ["*"]
-    assert settings.retrieval_languages == ["en", "it"]
     assert settings.radar_report_place_types == [
         "veterinary",
         "grooming",

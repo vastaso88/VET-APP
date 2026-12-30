@@ -6,15 +6,20 @@ import 'package:flutter/semantics.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 /// The tabs of the animal's page: all of them always in view across the full
 /// width, every title whole and at the same size. One row when the titles fit,
 /// otherwise the same tabs on two (four: 2 + 2; a dog's five: 3 + 2).
 class PetTabBar extends StatelessWidget {
-  const PetTabBar({super.key, required this.controller, required this.labels});
+  const PetTabBar({super.key, required this.controller, required this.labels, this.waiting});
 
   final TabController controller;
   final List<String> labels;
+
+  /// How many things wait for the owner on the first tab: a red dot by its title.
+  final int Function(ArrivedNotices notices)? waiting;
 
   /// As few rows as the titles need, as even as possible. [widths] are what
   /// each title takes; the result holds the index of the tabs of each row.
@@ -35,29 +40,37 @@ class PetTabBar extends StatelessWidget {
     ];
   }
 
+  static const rowHeight = 48.0;
+
+  // Measured exactly as it is drawn, with what the page's text style adds.
+  static TextStyle _boldOf(BuildContext context) => DefaultTextStyle.of(context)
+      .style
+      .merge(AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
+
+  static List<double> _widthsOf(BuildContext context, List<String> labels) => [
+        for (final label in labels)
+          TextPainter.computeWidth(
+                text: TextSpan(text: label, style: _boldOf(context)),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              ) +
+              2 * AppSpacing.xs,
+      ];
+
+  /// How many rows, [rowHeight] each, [labels] take on a page [maxWidth] wide.
+  static int rowCount(BuildContext context, List<String> labels, double maxWidth) =>
+      rowsFor(_widthsOf(context, labels), maxWidth).length;
+
   @override
   Widget build(BuildContext context) {
-    // Measured exactly as it is drawn, with what the page's text style adds.
-    final bold = DefaultTextStyle.of(context)
-        .style
-        .merge(AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
+    final bold = _boldOf(context);
 
     // The titles are measured: again when the app's own font arrives.
     return ListenableBuilder(
       listenable: PaintingBinding.instance.systemFonts,
       builder: (context, _) {
-        final widths = [
-          for (final label in labels)
-            TextPainter.computeWidth(
-                  text: TextSpan(text: label, style: bold),
-                  textDirection: direction,
-                  textScaler: scaler,
-                  maxLines: 1,
-                ) +
-                2 * AppSpacing.xs,
-        ];
+        final widths = _widthsOf(context, labels);
         return LayoutBuilder(
           builder: (context, constraints) {
             final rows = rowsFor(widths, constraints.maxWidth);
@@ -115,13 +128,22 @@ class PetTabBar extends StatelessWidget {
               ),
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: rowHeight),
               child: DefaultTextStyle(
                 style: bold.copyWith(
                   color: selected ? AppColors.primary : AppColors.mutedText,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                 ),
-                child: PetTabLabel(labels[index]),
+                child: index == 0 && waiting != null
+                    ? Center(
+                        child: NoticeMarked(
+                          count: waiting!,
+                          dot: true,
+                          offset: const Offset(11, 5),
+                          child: PetTabLabel(labels[index]),
+                        ),
+                      )
+                    : PetTabLabel(labels[index]),
               ),
             ),
           ),

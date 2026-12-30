@@ -15,6 +15,7 @@ import '../memorial_restore_message.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pets_scaffold.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/info_button.dart';
 
 /// "Sposta nei ricordi" in two quiet steps (docs/product/17_ricordi_animali.md
 /// §3): the date of the loss, then — only when at least one is possible —
@@ -287,16 +288,20 @@ class MemorialReminderSwitches extends StatelessWidget {
       bool value,
       MemorialReminderChoices Function(bool on) next,
     ) {
-      return SwitchListTile(
-        key: ValueKey(key),
-        contentPadding: EdgeInsets.zero,
-        value: value,
-        onChanged: onChanged == null ? null : (on) => onChanged(next(on)),
-        title: Text(title, style: AppTextStyles.body),
-        subtitle: Text(
-          help,
-          style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
-        ),
+      // The «i» is beside the switch, not inside it: opening it changes nothing.
+      return Row(
+        children: [
+          Expanded(
+            child: SwitchListTile(
+              key: ValueKey(key),
+              contentPadding: EdgeInsets.zero,
+              value: value,
+              onChanged: onChanged == null ? null : (on) => onChanged(next(on)),
+              title: Text(title, style: AppTextStyles.body),
+            ),
+          ),
+          InfoButton(about: title, text: help),
+        ],
       );
     }
 

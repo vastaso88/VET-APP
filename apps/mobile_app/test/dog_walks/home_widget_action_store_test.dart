@@ -13,6 +13,9 @@ void main() {
           Uri.parse('homewidget://new_reminder?petId=abc%201'));
       expect(reminder?.kind, HomeWidgetActionKind.newReminder);
       expect(reminder?.petId, 'abc 1');
+
+      final chat = HomeWidgetAction.tryParse(Uri.parse('homewidget://new_chat?petId=abc-1'));
+      expect(chat?.kind, HomeWidgetActionKind.newChat);
     });
 
     test('parses the active-walk URIs', () {

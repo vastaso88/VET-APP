@@ -204,10 +204,12 @@ def test_animal_associations_are_classified_by_their_tag_or_name() -> None:
 
 def test_the_overpass_query_asks_for_associations() -> None:
     from packages.infrastructure.radar_places.overpass_places_source import (
-        build_overpass_area_query,
+        _build_overpass_query,
     )
 
-    query = build_overpass_area_query(iso_3166_2="IT-25", timeout_seconds=90)
+    query = _build_overpass_query(
+        latitude=45.46, longitude=9.19, radius_meters=1000, timeout_seconds=90
+    )
 
     assert '["club"]["name"~' in query
     assert '["office"~"^(association|ngo|charity|foundation)$"]["association"~"animal",i]' in query

@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../data/listing_report_service.dart';
@@ -20,6 +21,7 @@ import '../widgets/listing_photo.dart';
 import '../widgets/listing_removal_notice.dart';
 import 'create_listing_page.dart';
 import 'marketplace_conversation_page.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Pops `true` whenever the listing changed (edited, deleted, removed by
@@ -101,6 +103,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   }
 
   Future<void> _reportListing() async {
+    if (_busy || !isTopRoute(context)) return;
     final reason = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -175,6 +178,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   }
 
   Future<void> _deleteListing() async {
+    if (_busy || !isTopRoute(context)) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -225,7 +229,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: listing.title),
-      body: SafeArea(
+      body: PageBody(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,

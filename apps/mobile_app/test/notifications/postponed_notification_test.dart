@@ -53,6 +53,12 @@ class _Phone implements LocalNotificationsGateway {
   Future<void> cancelAll() async => scheduled.clear();
 
   @override
+  Future<List<ShownNotice>> shown() async => const [];
+
+  @override
+  Future<void> cancelShown(ShownNotice notice) async {}
+
+  @override
   Future<void> cancelShownForPet(String petId) async {}
 
   @override

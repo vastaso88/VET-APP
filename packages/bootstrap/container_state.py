@@ -33,14 +33,13 @@ from packages.core.application.ports.listing_report_repository import ListingRep
 from packages.core.application.ports.listing_review_repository import ListingReviewRepository
 from packages.core.application.ports.llm_client import LLMClient
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
-from packages.core.application.ports.local_activity_repository import LocalActivityRepository
 from packages.core.application.ports.marketplace_listing_repository import (
     MarketplaceListingRepository,
 )
 from packages.core.application.ports.marketplace_messaging_repository import (
     MarketplaceMessagingRepository,
 )
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.message_key_repository import MessageKeyRepository
 from packages.core.application.ports.owner_contact_lookup import OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
@@ -65,6 +64,7 @@ from packages.core.application.services.get_pet_news import GetPetNewsService
 from packages.core.application.services.llm_budget import LlmBudget
 from packages.core.application.services.plan_access_sync import PlanAccessSync
 from packages.core.application.services.radar_reports import RadarReportSettings
+from packages.core.application.services.send_chat_message import ChatAnswerer
 from packages.core.application.services.store_billing import StoreBillingService
 from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.config.settings import Settings
@@ -112,13 +112,13 @@ class ContainerState:
     marketplace_messaging_repository: MarketplaceMessagingRepository
     listing_review_repository: ListingReviewRepository
     listing_photo_vault: ListingPhotoVault
-    local_activity_repository: LocalActivityRepository
     chat_response_report_repository: ChatResponseReportRepository
     chat_attachment_repository: ChatAttachmentRepository
     chat_message_key_repository: MessageKeyRepository
-    media_storage: MediaStorage
+    media_storage: ListableMediaStorage
     image_analyzer: ImageAnalyzer
     chat_orchestrator: ChatOrchestrator
+    chat_answerer: ChatAnswerer
     _pet_news_service: GetPetNewsService | None
     _event_submission_repository: EventSubmissionRepository | None
     _event_catalog_repository: EventCatalogRepository | None

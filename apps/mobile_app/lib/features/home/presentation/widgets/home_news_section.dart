@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/atoms/animal_portrait.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -12,12 +12,15 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
+import '../../../pet_news/presentation/widgets/did_you_know_card.dart';
+import '../../domain/home_curiosities.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart' show petNewsCategoryLabel;
 import '../../../pets/presentation/widgets/species_figure.dart';
 import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
-/// "Curiosità per i tuoi animali": the four stories, as cards swiped sideways.
+/// "Curiosità per i tuoi animali": the stories, as cards swiped sideways, and the
+/// «Lo sapevi?» cards for the animals that have few of them.
 class HomeNewsSection extends StatelessWidget {
   const HomeNewsSection({
     super.key,
@@ -27,7 +30,7 @@ class HomeNewsSection extends StatelessWidget {
     required this.onMore,
   });
 
-  final Future<List<PetNewsItem>> news;
+  final Future<HomeCuriosities> news;
   final VoidCallback onRetry;
   final ValueChanged<PetNewsItem> onOpen;
   final VoidCallback onMore;
@@ -37,20 +40,17 @@ class HomeNewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSectionHeader(
-          title: context.l10n.homeNewsTitle,
-          subtitle: context.l10n.homeNewsSubtitle,
-        ),
+        DashboardSectionHeader(title: context.l10n.homeNewsTitle),
         const SizedBox(height: AppSpacing.md),
-        FutureBuilder<List<PetNewsItem>>(
+        FutureBuilder<HomeCuriosities>(
           future: news,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const HomeSectionLoader();
             }
 
-            final items = snapshot.data ?? const <PetNewsItem>[];
-            if (items.isEmpty) {
+            final curiosities = snapshot.data ?? const HomeCuriosities();
+            Widget notice() {
               final served = petNewsEditionServed();
               return HomeSectionNotice(
                 // Edition without feeds yet: say so instead of "try later".
@@ -69,10 +69,21 @@ class HomeNewsSection extends StatelessWidget {
               );
             }
 
+            if (curiosities.isEmpty) return notice();
+
+            Widget story(PetNewsItem item) => HomeNewsCard(item: item, onTap: () => onOpen(item));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HomeNewsCarousel(items: items, onOpen: onOpen),
+                HomeNewsCarousel(
+                  cards: [
+                    ...curiosities.own.map(story),
+                    for (final card in curiosities.didYouKnow) DidYouKnowTile.tall(card: card),
+                    ...curiosities.others.map(story),
+                  ],
+                ),
+                // Our cards are there without a connection too; the stories can be asked again.
+                if (!curiosities.hasNews) ...[const SizedBox(height: AppSpacing.md), notice()],
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton(
                   key: const ValueKey('home-news-more'),
@@ -91,13 +102,12 @@ class HomeNewsSection extends StatelessWidget {
   }
 }
 
-/// The stories side by side, swiped one card at a time, with the next one
-/// peeking in and a dot per story under them.
+/// The cards side by side, swiped one at a time, with the next one peeking in
+/// and a dot per card under them.
 class HomeNewsCarousel extends StatefulWidget {
-  const HomeNewsCarousel({super.key, required this.items, required this.onOpen});
+  const HomeNewsCarousel({super.key, required this.cards});
 
-  final List<PetNewsItem> items;
-  final ValueChanged<PetNewsItem> onOpen;
+  final List<Widget> cards;
 
   /// Width of a card when the page has room for it.
   static const cardWidth = 280.0;
@@ -150,7 +160,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.items;
+    final items = widget.cards;
     final height = HomeNewsCarousel.heightOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,7 +193,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
                   itemCount: items.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: HomeNewsCarousel.gap),
-                    child: HomeNewsCard(item: items[i], onTap: () => widget.onOpen(items[i])),
+                    child: items[i],
                   ),
                 ),
               ),
@@ -219,7 +229,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
   }
 }
 
-/// One story as a card: the species' colour and figure on top, then whose it
+/// One story as a card: the species' portrait on its colour on top, then whose it
 /// is, the title, and at the bottom always where it comes from (and when).
 class HomeNewsCard extends StatelessWidget {
   const HomeNewsCard({super.key, required this.item, required this.onTap});
@@ -233,7 +243,6 @@ class HomeNewsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final figure = SpeciesFigure.figureFor(item.species);
-    final (:ground, :ink) = SpeciesFigure.colorsOf(figure);
     final source = newsSourceLine(item);
     return MergeSemantics(
       child: Semantics(
@@ -247,18 +256,13 @@ class HomeNewsCard extends StatelessWidget {
               Container(
                 key: const ValueKey('home-news-tint'),
                 height: tintHeight,
-                color: ground,
+                color: AnimalPortraitDisc.groundOf(figure),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Row(
                   children: [
-                    AnimalFigureIcon(
-                      figure,
-                      size: 56,
-                      color: ink,
-                      accent: AppColors.warningStrong,
-                    ),
+                    AnimalPortrait(figure, size: tintHeight),
                     const Spacer(),
-                    Icon(Icons.open_in_new_rounded, size: 20, color: ink),
+                    Icon(Icons.open_in_new_rounded, size: 20, color: AppBandColors.on),
                   ],
                 ),
               ),
@@ -276,7 +280,7 @@ class HomeNewsCard extends StatelessWidget {
                           fontSize: 13,
                           height: 1.3,
                           fontWeight: FontWeight.w700,
-                          color: ink,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),

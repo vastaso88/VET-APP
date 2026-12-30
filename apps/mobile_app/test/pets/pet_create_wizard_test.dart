@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
+import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
@@ -18,7 +20,15 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 /// Opens the creation page on top of a plain route, like the Animali list does.
-Future<void> _openWizard(WidgetTester tester) async {
+/// A server that refuses every weighing.
+class _RefusedWeighings extends WeightMeasurementsRepository {
+  _RefusedWeighings() : super(ownerIdResolver: () => 'owner-1');
+
+  @override
+  Future<bool> add(WeightMeasurement measurement) async => false;
+}
+
+Future<void> _openWizard(WidgetTester tester, {WeightMeasurementsRepository? weighings}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
@@ -32,7 +42,7 @@ Future<void> _openWizard(WidgetTester tester) async {
           body: Center(
             child: ElevatedButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
+                MaterialPageRoute<void>(builder: (_) => PetCreatePage(weighings: weighings)),
               ),
               child: const Text('apri'),
             ),
@@ -140,7 +150,7 @@ void main() {
 
     // 1 - species and breed
     expect(find.text('Che animale è?'), findsOneWidget);
-    expect(find.text('Parlaci del tuo animale'), findsNothing);
+    expect(find.text('Come si chiama?'), findsNothing);
     await tester.tap(find.text('Cane'));
     await tester.pump();
     expect(find.text('Di razza'), findsOneWidget);
@@ -151,7 +161,7 @@ void main() {
     await _tapNext(tester);
 
     // 2 - name, photo, sex
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
     await tester.enterText(_nameField(), 'Thor');
     await tester.tap(find.text('Maschio'));
     await tester.pump();
@@ -211,7 +221,7 @@ void main() {
 
     await _tapNext(tester);
 
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
     expect(find.text('Inserisci il nome del pet.'), findsOneWidget);
   });
 
@@ -231,7 +241,7 @@ void main() {
     await _pickFromSheet(tester, 'Seleziona una razza', 'Boxer');
     await _tapNext(tester);
 
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
   });
 
   testWidgets('"Altra razza (scrivi)" needs the breed written', (tester) async {
@@ -246,7 +256,7 @@ void main() {
     await tester.enterText(
         fieldNamed('Quale razza?'), 'Incrocio di barboncino');
     await _tapNext(tester);
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
   });
 
   testWidgets('a bird has a species, not a breed, and it is mandatory', (tester) async {
@@ -262,7 +272,7 @@ void main() {
 
     await _pickFromSheet(tester, 'Seleziona una specie', 'Cocorita (Melopsittacus undulatus)');
     await _tapNext(tester);
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
   });
 
   testWidgets('a reptile is searched by species, scientific name included', (tester) async {
@@ -300,7 +310,7 @@ void main() {
   testWidgets('the system back button goes to the previous step before leaving', (tester) async {
     await _openWizard(tester);
     await _speciesStepMixed(tester, 'Gatto');
-    expect(find.text('Parlaci del tuo animale'), findsOneWidget);
+    expect(find.text('Come si chiama?'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -322,6 +332,44 @@ void main() {
     expect(find.text('Il microchip ha 15 cifre.'), findsOneWidget);
     expect(find.text('Profilo creato!'), findsNothing);
     expect(PetDemoStore.instance.byName('Micio'), isNull);
+  });
+
+  // Collaudo giro 54: 99999 kg went through, the server refused it, nobody said so.
+  testWidgets('an absurd weight is refused; a weighing the server refuses is said', (tester) async {
+    await _openWizard(tester, weighings: _RefusedWeighings());
+    await _speciesStepMixed(tester, 'Gatto');
+    await _nameStep(tester, 'Pesante');
+    await tester.enterText(fieldNamed('Data di nascita'), '01012021');
+    await tester.enterText(fieldNamed('Peso (facoltativo, kg)'), '99999');
+    await _tapNext(tester);
+    expect(find.text('Il peso massimo è 2000 kg: controlla la cifra.'), findsOneWidget);
+    expect(find.text('Conferma'), findsNothing);
+
+    await tester.enterText(fieldNamed('Peso (facoltativo, kg)'), '4,2');
+    await _tapNext(tester);
+    await tester.tap(find.text('Conferma'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Non sono riuscito a salvare la misurazione: riprova.'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  // Collaudo giro 54: two quick taps on «Conferma» made two animals.
+  testWidgets('two quick taps on «Conferma» create one animal', (tester) async {
+    await _openWizard(tester);
+    await _speciesStepMixed(tester, 'Gatto');
+    await _nameStep(tester, 'Doppio');
+    await tester.enterText(fieldNamed('Data di nascita'), '01012021');
+    await _tapNext(tester);
+
+    // Both before the page has a chance to redraw, as two quick taps do.
+    final confirm = tester.widget<ButtonStyleButton>(find.ancestor(
+        of: find.text('Conferma'), matching: find.bySubtype<ButtonStyleButton>()));
+    confirm.onPressed!();
+    confirm.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(PetDemoStore.instance.list().where((pet) => pet.name == 'Doppio'), hasLength(1));
   });
 
   testWidgets('"Aggiungi un altro animale" restarts from an empty first step', (tester) async {
@@ -349,7 +397,7 @@ void main() {
 
       expect(find.text('Cosa vuoi registrare?'), findsOneWidget);
       expect(find.textContaining('Un solo pesce'), findsOneWidget);
-      expect(find.textContaining('più specie e più esemplari'), findsOneWidget);
+      expect(find.text('Più pesci insieme.'), findsOneWidget);
       expect(find.text('Acquario'), findsOneWidget);
     });
 

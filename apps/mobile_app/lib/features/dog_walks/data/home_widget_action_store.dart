@@ -4,6 +4,7 @@ import 'dart:async';
 enum HomeWidgetActionKind {
   startWalk,
   newReminder,
+  newChat,
 
   /// Open the page of the walk already in progress for the pet.
   openWalk,
@@ -23,7 +24,7 @@ class HomeWidgetAction {
   final HomeWidgetActionKind kind;
   final String petId;
 
-  /// Parses `homewidget://<start_walk|new_reminder|open_walk|pause_walk|resume_walk|finish_walk>?petId=...`
+  /// Parses `homewidget://<start_walk|new_reminder|new_chat|open_walk|pause_walk|resume_walk|finish_walk>?petId=...`
   /// (built in DogWalksWidgetProvider.kt, also used by the walk notification
   /// in WalkTrackingService.kt). Null for anything else.
   static HomeWidgetAction? tryParse(Uri? uri) {
@@ -35,6 +36,8 @@ class HomeWidgetAction {
         return HomeWidgetAction(HomeWidgetActionKind.startWalk, petId);
       case 'new_reminder':
         return HomeWidgetAction(HomeWidgetActionKind.newReminder, petId);
+      case 'new_chat':
+        return HomeWidgetAction(HomeWidgetActionKind.newChat, petId);
       case 'open_walk':
         return HomeWidgetAction(HomeWidgetActionKind.openWalk, petId);
       case 'pause_walk':

@@ -5,6 +5,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/date/calendar_days.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../territory/domain/territory.dart';
@@ -13,6 +14,7 @@ import '../../domain/event_entry.dart';
 import '../../domain/event_regions.dart';
 import '../../domain/event_submission.dart';
 import '../event_labels.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
 
@@ -29,7 +31,7 @@ class SubmitEventPage extends StatefulWidget {
   State<SubmitEventPage> createState() => _SubmitEventPageState();
 }
 
-class _SubmitEventPageState extends State<SubmitEventPage> {
+class _SubmitEventPageState extends State<SubmitEventPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _city = TextEditingController();
@@ -94,6 +96,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     final valid = _formKey.currentState!.validate();
     setState(() => _datesMissing = _dates == null);
     if (!valid || _dates == null) return;
@@ -154,7 +157,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: l10n.eventsSuggestTitle),
-      body: SafeArea(
+      body: PageBody(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(

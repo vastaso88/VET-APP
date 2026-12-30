@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../design_system/atoms/whole_words_text.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_radii.dart';
 import '../../../design_system/tokens/app_spacing.dart';
@@ -197,11 +198,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                 sheetContext.l10n.petsDetailRecordsSendTitle,
                 style: AppTextStyles.title,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                sheetContext.l10n.petsDetailRecordsSendSubtitle,
-                style: AppTextStyles.bodySmall,
-              ),
               const SizedBox(height: AppSpacing.md),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -210,7 +206,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                   color: AppColors.secondaryStrong,
                 ),
                 title: Text(sheetContext.l10n.medHistorySendAll),
-                subtitle: Text(sheetContext.l10n.medHistorySendAllSubtitle),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_exportHistory());
@@ -225,7 +220,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                     color: AppColors.secondaryStrong,
                   ),
                   title: Text(sheetContext.l10n.medHistorySendAllDocs),
-                  subtitle: Text(sheetContext.l10n.medHistorySendAllDocsSubtitle),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     unawaited(_exportHistory(includeDocuments: true));
@@ -273,6 +267,46 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
     );
   }
 
+  /// «Aggiungi» and «Invia» side by side, or one under the other when a word would
+  /// be cut in two.
+  Widget _actions(List<MedicalRecordEntry> records) {
+    final l10n = context.l10n;
+    final send = OutlinedButton.icon(
+      onPressed: () => _showSendSheet(records),
+      icon: const Icon(Icons.ios_share_rounded, size: _actionIcon),
+      label: Text(l10n.petsDetailRecordsSend),
+    );
+    if (_readOnly) return SizedBox(width: double.infinity, child: send);
+    final add = FilledButton.icon(
+      onPressed: _showAddSheet,
+      icon: const Icon(Icons.add_rounded, size: _actionIcon),
+      label: Text(l10n.medAddAction),
+    );
+    return WordsFitBuilder(
+      texts: [
+        (l10n.medAddAction, AppTextStyles.button),
+        (l10n.petsDetailRecordsSend, AppTextStyles.button),
+      ],
+      // Half the line, less the margins of a button, its icon and the gap after it.
+      room: (width) =>
+          (width - AppSpacing.sm) / 2 - 2 * AppSpacing.xl - _actionIcon - AppSpacing.sm,
+      builder: (context, fits) => fits
+          ? Row(
+              children: [
+                Expanded(child: add),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: send),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [add, const SizedBox(height: AppSpacing.sm), send],
+            ),
+    );
+  }
+
+  static const _actionIcon = 18.0;
+
   Widget _buildContent(BuildContext context) {
     final l10n = context.l10n;
     if (_controller.recordsFailed) {
@@ -296,7 +330,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
     int countOf(RecordCategory category) =>
         records.where((record) => record.category == category).length;
     final conditions = _controller.conditions;
-    final tiles = <Widget>[
+    final tiles = <_CategoryTile>[
       // A species that is never vaccinated has no Vaccini tile, unless it
       // already has entries there (nothing saved is ever hidden).
       for (final category in RecordCategory.values)
@@ -318,52 +352,54 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
       ),
     ];
 
-    // One scrollable list: the consent card, the actions and the tiles
-    // scroll together, so nothing can overflow a fixed-height tab body.
+    // The consent card, the actions and the tiles scroll together: with the page of
+    // the animal, or by themselves in a page of a fixed height.
     return ListView(
+      shrinkWrap: true,
+      primary: false,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (!_readOnly) ...[
           MedicalRecordConsentCard(pet: widget.pet),
           const SizedBox(height: AppSpacing.md),
         ],
-        Row(
-          children: [
-            if (!_readOnly) ...[
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _showAddSheet,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.medAddAction),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _showSendSheet(records),
-                icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: Text(l10n.petsDetailRecordsSend),
-              ),
-            ),
-          ],
-        ),
+        _actions(records),
         const SizedBox(height: AppSpacing.md),
-        // Rows sized by their tallest tile (not a fixed ratio), so a
-        // larger text size makes the tiles taller instead of overflowing.
-        for (var i = 0; i < tiles.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.sm),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[i]),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: tiles[i + 1]),
+        // Two by two, or one under the other when a word would be cut in two.
+        WordsFitBuilder(
+          texts: [
+            for (final tile in tiles) ...[
+              (tile.label, _CategoryTile.labelStyle),
+              (tile.countText, AppTextStyles.caption),
+            ],
+          ],
+          room: (width) => (width - AppSpacing.sm) / 2 - _CategoryTile.besideWords,
+          builder: (context, fits) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Rows sized by their tallest tile (not a fixed ratio), so a
+              // larger text size makes the tiles taller instead of overflowing.
+              for (var i = 0; i < tiles.length; i += fits ? 2 : 1) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                if (!fits)
+                  tiles[i]
+                else
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: tiles[i]),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
         const SizedBox(height: AppSpacing.lg),
         PetHistorySection(
           events: buildHistoryEvents(
@@ -379,6 +415,13 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
 }
 
 class _CategoryTile extends StatelessWidget {
+  /// The sign and the margins: what a tile takes before its words.
+  static const besideWords = _sign + AppSpacing.sm + 2 * AppSpacing.md;
+  static const _sign = 40.0;
+
+  static TextStyle get labelStyle =>
+      AppTextStyles.bodySmall.copyWith(color: AppColors.text, fontWeight: FontWeight.w700);
+
   const _CategoryTile({
     required this.icon,
     required this.label,
@@ -399,8 +442,8 @@ class _CategoryTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: _sign,
+            height: _sign,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.secondarySoft,
@@ -418,10 +461,7 @@ class _CategoryTile extends StatelessWidget {
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: labelStyle,
                 ),
                 Text(
                   countText,

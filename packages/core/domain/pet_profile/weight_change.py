@@ -80,10 +80,6 @@ class StatedWeightChange:
     def is_increase(self) -> bool:
         return self.ordered and self.change_kg > 0
 
-    @property
-    def is_decrease(self) -> bool:
-        return self.ordered and self.change_kg < 0
-
 
 def _to_kg(number: str, kg: str | None, grams: str | None) -> float:
     value = float(number.replace(",", "."))

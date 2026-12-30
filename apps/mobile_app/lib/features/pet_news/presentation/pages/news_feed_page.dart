@@ -14,30 +14,58 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../pets/data/pet_demo_store.dart';
+import '../../data/did_you_know_repository.dart';
 import '../../data/pet_news_repository.dart';
+import '../../domain/did_you_know.dart';
+import '../../domain/for_all_animals.dart';
 import '../../domain/pet_news_item.dart';
+import '../widgets/did_you_know_card.dart';
 import '../widgets/pet_news_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 class NewsFeedPage extends StatefulWidget {
-  const NewsFeedPage({super.key});
+  const NewsFeedPage({super.key, this.repository, this.didYouKnow});
+
+  /// Where the stories come from (tests); null: our server.
+  final PetNewsRepository? repository;
+
+  /// The «Lo sapevi?» cards (tests); null: those inside the app.
+  final DidYouKnowRepository? didYouKnow;
 
   @override
   State<NewsFeedPage> createState() => _NewsFeedPageState();
 }
 
 class _NewsFeedPageState extends State<NewsFeedPage> {
-  static const _categories = allPetNewsCategories;
+  /// «Generale» first, right after «Tutti»: it is for every owner (owner, 24/12/2026).
+  static final _categories = [
+    petNewsGeneralCategory,
+    ...allPetNewsCategories.where((category) => category != petNewsGeneralCategory),
+  ];
   static const _cardsPerRefresh = 6;
 
-  final _repository = BackendPetNewsRepository();
+  /// The «Lo sapevi?» cards shown at a time.
+  static const _didYouKnowPerRefresh = 3;
+
+  /// All the answer holds for a category: it is already on the phone.
+  static const _poolPerCategory = 12;
+
+  late final PetNewsRepository _repository = widget.repository ?? BackendPetNewsRepository();
   final _random = Random();
 
   bool _loading = true;
   bool _refreshing = false;
   List<PetNewsItem> _pool = [];
   List<PetNewsItem> _shown = [];
+
+  /// The stories for every animal that follow the few of a species.
+  List<PetNewsItem> _shownGeneral = const [];
+
+  /// The «Lo sapevi?» cards between the two.
+  List<DidYouKnowCard> _shownDidYouKnow = const [];
+  DidYouKnowDeck? _deck;
   Set<String> _lastShownLinks = {};
   String? _selectedCategory;
 
@@ -47,74 +75,75 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
     _loadPool();
   }
 
-  // Reveals cards as soon as the FIRST batch of categories lands (see
-  // fetchManyWithLimitStreaming — batches of 3, well under a second each in
-  // practice) instead of blocking on every one of the 8 fixed categories,
-  // which is what made this page feel slow even after speeding up the
-  // batching itself. Later batches keep enriching `_pool` silently in the
-  // background — visible on the next refresh or category switch, without
-  // reshuffling cards the user is already looking at.
+  /// Every category comes from the one answer the repository keeps: asked together, so a
+  /// story filed under more than one category is known before the first card is drawn.
   Future<void> _loadPool() async {
-    setState(() {
-      _loading = true;
-      _pool = [];
-    });
-
-    var revealed = false;
-    await fetchManyWithLimitStreaming<List<PetNewsItem>>(
-      _categories
-          .map((c) => () => _repository.fetchForSpecies(c, limit: petNewsPoolLimitPerCategory))
-          .toList(),
-      onBatch: (batchResults) {
-        if (!mounted) return;
-        _pool = [..._pool, ...batchResults.expand((items) => items)];
-        if (!revealed) {
-          revealed = true;
-          _pickNext();
-          setState(() => _loading = false);
-        } else {
-          // The "Tutti" view landed its first batch before "Generale"'s —
-          // once that batch shows up, splice a generic card into what's
-          // already on screen instead of waiting for the next refresh (see
-          // pickNewsCards' requireGeneric — this mirrors that guarantee for
-          // a card set that's already shown).
-          _insertLateGenericIfNeeded(batchResults.expand((items) => items));
-        }
-      },
-    );
-  }
-
-  void _insertLateGenericIfNeeded(Iterable<PetNewsItem> newItems) {
-    if (_selectedCategory != null) return;
-    if (_shown.any((item) => item.species == 'Generale')) return;
-    for (final item in newItems) {
-      if (item.species == 'Generale') {
-        setState(() {
-          _shown = [..._shown.take(_cardsPerRefresh - 1), item];
-          _lastShownLinks = _shown.map((i) => i.sourceUrl).toSet();
-        });
-        return;
-      }
-    }
+    final results = await Future.wait([
+      for (final category in _categories)
+        _repository.fetchForSpecies(category, limit: _poolPerCategory),
+    ]);
+    _deck = await (widget.didYouKnow ?? DidYouKnowRepository()).deck();
+    if (!mounted) return;
+    _pool = [for (final items in results) ...items];
+    _pickNext();
+    setState(() => _loading = false);
   }
 
   void _pickNext() {
-    final candidates = _selectedCategory == null
-        ? _pool
-        : _pool.where((item) => item.species == _selectedCategory).toList();
-
+    final selected = _selectedCategory;
     final picked = pickNewsCards(
-      candidates: candidates,
+      candidates: selected == null
+          ? _pool
+          : _pool.where((item) => item.species == selected).toList(),
       count: _cardsPerRefresh,
       random: _random,
       avoidLinks: _lastShownLinks,
-      requireGeneric: _selectedCategory == null,
+      requireGeneric: selected == null,
     );
+    // Few stories on a species, or none: what is always true of it follows, then the stories
+    // for every animal, under their own title.
+    final didYouKnow = _nextDidYouKnow(picked.length);
+    final links = {for (final item in picked) item.sourceUrl};
+    final general = selected == null ||
+            selected == petNewsGeneralCategory ||
+            picked.length >= enoughNewsForASpecies
+        ? const <PetNewsItem>[]
+        : pickNewsCards(
+            candidates: _pool
+                .where((item) =>
+                    item.species == petNewsGeneralCategory && !links.contains(item.sourceUrl))
+                .toList(),
+            count: _cardsPerRefresh - picked.length - didYouKnow.length,
+            random: _random,
+            avoidLinks: _lastShownLinks,
+            requireGeneric: false,
+          );
 
     setState(() {
       _shown = picked;
-      _lastShownLinks = picked.map((item) => item.sourceUrl).toSet();
+      _shownDidYouKnow = didYouKnow;
+      _shownGeneral = general;
+      _lastShownLinks = {
+        for (final item in [...picked, ...general]) item.sourceUrl,
+      };
     });
+  }
+
+  /// The «Lo sapevi?» cards of the chosen species when it has few stories; in «Tutti», those
+  /// of the owner's animals when there is no story at all (no connection, or no news yet for
+  /// the owner's country).
+  List<DidYouKnowCard> _nextDidYouKnow(int stories) {
+    final selected = _selectedCategory;
+    final pets = PetDemoStore.instance.list();
+    final owned = {for (final pet in pets) pet.species};
+    final categories = switch (selected) {
+      null => _pool.isNotEmpty ? const <String>{} : (owned.isEmpty ? _categories.toSet() : owned),
+      petNewsGeneralCategory => const <String>{},
+      _ => stories < enoughNewsForASpecies ? {selected} : const <String>{},
+    };
+    if (categories.isEmpty) return const [];
+    return _deck?.next(categories: categories, pets: pets, count: _didYouKnowPerRefresh) ??
+        const [];
   }
 
   Future<void> _refresh() async {
@@ -134,6 +163,21 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cards = <Widget>[
+      for (final item in _shown) PetNewsCard(item: item),
+      for (final card in _shownDidYouKnow) DidYouKnowTile(key: ValueKey(card.id), card: card),
+      if (_shownGeneral.isNotEmpty) ...[
+        Semantics(
+          header: true,
+          child: Text(
+            context.l10n.petNewsForAllAnimals,
+            key: const ValueKey('news-general-title'),
+            style: AppTextStyles.title,
+          ),
+        ),
+        for (final item in _shownGeneral) PetNewsCard(item: item),
+      ],
+    ];
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
@@ -163,7 +207,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                   ? Center(child: PetLoader(label: context.l10n.petNewsLoading))
                   : RefreshIndicator(
                       onRefresh: _refresh,
-                      child: _shown.isEmpty
+                      child: cards.isEmpty
                           ? ListView(
                               children: [
                                 EmptyState(
@@ -180,9 +224,9 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                                 AppSpacing.lg,
                                 AppSpacing.xxxl,
                               ),
-                              itemCount: _shown.length,
+                              itemCount: cards.length,
                               separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-                              itemBuilder: (_, index) => PetNewsCard(item: _shown[index]),
+                              itemBuilder: (_, index) => cards[index],
                             ),
                     ),
             ),
@@ -271,7 +315,12 @@ class _CategoryChip extends StatelessWidget {
     return MinTapTarget(
       onTap: onTap,
       child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
+      // «Generale» stands out from the species: it is for every owner.
+      color: selected
+          ? AppColors.primary
+          : isGenerale
+              ? AppColors.primarySoft
+              : AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -280,7 +329,9 @@ class _CategoryChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+            border: Border.all(
+              color: selected || isGenerale ? AppColors.primary : AppColors.borderStrong,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -329,13 +380,20 @@ List<PetNewsItem> pickNewsCards({
   bool requireGeneric = true,
 }) {
   // One card per link: the pool holds a story once per category it belongs to (a story on dogs
-  // and cats came twice in «Tutti», collaudo giro 13).
+  // and cats came twice in «Tutti», collaudo giro 13). One that is for every animal counts as
+  // general, whichever of its copies the shuffle puts first.
   final links = <String>{};
+  final general = {
+    for (final item in candidates)
+      if (item.species == petNewsGeneralCategory) item.sourceUrl,
+  };
   // At random, the positive stories first (owner, 13/12/2026).
   final shuffled = positiveFirst(
     // a list first: positiveFirst reads it three times, and links.add must run once per story
     (List<PetNewsItem>.of(candidates)..shuffle(random))
-        .where((item) => links.add(item.sourceUrl))
+        .where((item) =>
+            (item.species == petNewsGeneralCategory || !general.contains(item.sourceUrl)) &&
+            links.add(item.sourceUrl))
         .toList(),
   );
   final fresh = shuffled.where((item) => !avoidLinks.contains(item.sourceUrl)).toList();

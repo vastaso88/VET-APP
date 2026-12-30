@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
@@ -24,7 +26,13 @@ Future<void> openReminderCreate(
         .showSnackBar(SnackBar(content: Text(context.l10n.remindersNeedPetFirst)));
     return;
   }
-  final pet = pets.length == 1 ? pets.single : await showPetPicker(context, pets);
+  final pet = pets.length == 1
+      ? pets.single
+      : await showPetPicker(
+          context,
+          pets,
+          title: context.l10n.remindersChoosePetForNew,
+        );
   if (pet == null || !context.mounted) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
@@ -55,7 +63,7 @@ class ReminderCreatePage extends StatefulWidget {
   State<ReminderCreatePage> createState() => _ReminderCreatePageState();
 }
 
-class _ReminderCreatePageState extends State<ReminderCreatePage> {
+class _ReminderCreatePageState extends State<ReminderCreatePage> with OpenFormState {
   late final RemindersRepository _repository = widget.repository ?? RemindersRepository();
   bool _saving = false;
 
@@ -78,11 +86,10 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: widget.petName.isEmpty
           ? context.l10n.remindersCreateTitle
           : context.l10n.remindersCreateTitleForPet(widget.petName),
-      subtitle: context.l10n.remindersCreateSubtitle,
       petName: widget.petName,
       petId: widget.petId,
       child: ReminderForm(
@@ -91,9 +98,10 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
         initial: null,
         initialDay: widget.initialDay,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }
 
@@ -109,7 +117,7 @@ class ReminderEditPage extends StatefulWidget {
   State<ReminderEditPage> createState() => _ReminderEditPageState();
 }
 
-class _ReminderEditPageState extends State<ReminderEditPage> {
+class _ReminderEditPageState extends State<ReminderEditPage> with OpenFormState {
   late final RemindersRepository _repository = widget.repository ?? RemindersRepository();
   bool _saving = false;
 
@@ -127,17 +135,17 @@ class _ReminderEditPageState extends State<ReminderEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: context.l10n.remindersEditTitle,
-      subtitle: context.l10n.remindersEditSubtitle,
       petName: widget.reminder?.petName,
       petId: widget.reminder?.petId,
       child: ReminderForm(
         petName: widget.reminder?.petName ?? '',
         initial: widget.reminder,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }

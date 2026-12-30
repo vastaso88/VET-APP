@@ -12,6 +12,11 @@ from packages.core.application.services.list_events import ListEventsService
 from packages.core.application.services.list_travel_cards import ListTravelCardsService
 from packages.core.application.services.submit_event import SubmitEventService
 from packages.core.domain.travel.cards import load_travel_cards
+from packages.core.domain.travel.documentation import (
+    CountryDocumentation,
+    load_travel_documentation,
+)
+from packages.infrastructure.events.submission_events import precheck_submission
 from packages.infrastructure.news.feed_reader import HttpPetNewsFeedReader
 from packages.infrastructure.persistence.in_memory_event_catalog import (
     InMemoryEventCatalogRepository,
@@ -20,6 +25,7 @@ from packages.infrastructure.persistence.in_memory_event_submissions import (
     InMemoryEventSubmissionRepository,
 )
 from packages.infrastructure.persistence.in_memory_pet_news import InMemoryPetNewsCacheRepository
+from packages.infrastructure.web.fetch_state import FetchStateStore, InMemoryFetchStateStore
 
 
 class ContentWiring(ContainerState):
@@ -52,7 +58,7 @@ class ContentWiring(ContainerState):
         return InMemoryEventCatalogRepository()
 
     def submit_event_service(self) -> SubmitEventService:
-        return SubmitEventService(self.event_submission_repository())
+        return SubmitEventService(self.event_submission_repository(), precheck_submission)
 
     def event_submission_repository(self) -> EventSubmissionRepository:
         """One per process (the in-memory double must keep its queue)."""
@@ -79,6 +85,10 @@ class ContentWiring(ContainerState):
                 raise
         return InMemoryEventSubmissionRepository()
 
+    def travel_documentation(self) -> list[CountryDocumentation]:
+        """The countries we have documents for, drafts included (admin portal only)."""
+        return load_travel_documentation(load_travel_cards(include_drafts=True))
+
     def travel_cards_service(self) -> ListTravelCardsService:
         """Around the world: the approved travel cards (files in the repository,
         no table: they are general content without personal data)."""
@@ -87,18 +97,19 @@ class ContentWiring(ContainerState):
         )
 
     def pet_news_service(self) -> GetPetNewsService:
-        """One per process: it remembers when the feeds last failed."""
+        """One per process: it remembers when nothing was due for the feeds."""
         if self._pet_news_service is None:
+            ttl = timedelta(minutes=self.settings.news_cache_ttl_minutes)
+            reader = HttpPetNewsFeedReader(
+                self._build_fetch_state_store(),
+                ttl=ttl,
+                disabled_feed_keys=self.settings.disabled_news_feed_keys,
+            )
             self._pet_news_service = GetPetNewsService(
                 self._build_pet_news_cache(),
-                HttpPetNewsFeedReader(
-                    disabled_feed_keys=frozenset(
-                        key.strip()
-                        for key in self.settings.news_disabled_feeds.split(",")
-                        if key.strip()
-                    )
-                ),
-                ttl=timedelta(minutes=self.settings.news_cache_ttl_minutes),
+                reader,
+                housekeeping=reader.prune_register,
+                ttl=ttl,
                 count_tones=self.settings.news_tone_counts,
             )
         return self._pet_news_service
@@ -119,3 +130,21 @@ class ContentWiring(ContainerState):
                     return InMemoryPetNewsCacheRepository()
                 raise
         return InMemoryPetNewsCacheRepository()
+
+    def _build_fetch_state_store(self) -> FetchStateStore:
+        """Where the pauses, robots.txt and blocks of the sites we read are kept."""
+        if self.settings.persistence_backend == "supabase":
+            try:
+                from packages.infrastructure.persistence.supabase.client import (
+                    build_supabase_client,
+                )
+                from packages.infrastructure.persistence.supabase.supabase_fetch_state import (
+                    SupabaseFetchStateStore,
+                )
+
+                return SupabaseFetchStateStore(build_supabase_client(self.settings))
+            except ModuleNotFoundError:
+                if self.settings.environment != "production":
+                    return InMemoryFetchStateStore()
+                raise
+        return InMemoryFetchStateStore()

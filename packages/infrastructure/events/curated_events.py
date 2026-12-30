@@ -25,6 +25,7 @@ from packages.core.domain.events.regions import COUNTRIES, DEFAULT_COUNTRY, regi
 from packages.core.domain.events.rules import (
     BLOCKED_SOURCE_DOMAINS,
     EVENT_TYPES,
+    bridge_expired,
     contains_personal_data,
     is_valid_subdivision,
 )
@@ -59,6 +60,32 @@ SOURCE_KEY = "curated"
 
 class CuratedEventError(ValueError):
     """A curated event that must not be imported, with the reason in clear."""
+
+
+class UnusableSourceError(CuratedEventError):
+    """The link is a social network or an aggregator (`BLOCKED_SOURCE_DOMAINS`), never an
+    organizer's own page. The pre-check of "Segnala un evento" tells the user at once
+    (`precheck_submission`). A bridge host after the bridge is a plain `CuratedEventError`:
+    it may well be the organizer's own site, so the moderator decides, not the user's form."""
+
+
+class BridgeEndedError(CuratedEventError):
+    """The link is on a bridge host and the bridge is over. The message is for the curated
+    files (the event must leave them); `submission_to_curated` says it in its own words."""
+
+
+def is_blocked_source_host(host: str) -> bool:
+    """Whether [host] belongs to a blocked domain, matched on whole labels: `x.com` refuses
+    `x.com` and `www.x.com`, not `box.com`; an entry ending with a dot (`eventbrite.`) is a
+    brand under any top-level domain (`eventbrite.it`, `www.eventbrite.co.uk`)."""
+    host = host.lower().rstrip(".")
+    for blocked in BLOCKED_SOURCE_DOMAINS:
+        if blocked.endswith("."):
+            if host.startswith(blocked) or f".{blocked}" in host:
+                return True
+        elif host == blocked or host.endswith(f".{blocked}"):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -133,8 +160,8 @@ def _validate_source_url(url: str) -> None:
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise CuratedEventError(f"source_url non è un indirizzo http(s) valido: {url!r}")
     host = parsed.hostname.lower()
-    if any(blocked in host for blocked in BLOCKED_SOURCE_DOMAINS):
-        raise CuratedEventError(
+    if is_blocked_source_host(host):
+        raise UnusableSourceError(
             f"source_url punta a {host}: social network e aggregatori non sono fonti ammesse; "
             "serve la pagina ufficiale dell'organizzatore"
         )
@@ -183,6 +210,8 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
         raise CuratedEventError(f"status sconosciuto: {status!r}")
 
     _validate_source_url(source_url)
+    if expired := bridge_expired(source_url, reference_day):
+        raise BridgeEndedError(expired)
 
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.

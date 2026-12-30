@@ -2,6 +2,7 @@
 neither learns the other's phone number, e-mail or account id. The owner chose
 this on 2026-11-07 over a phone field and a masked e-mail."""
 
+import calendar
 from datetime import datetime
 from typing import Literal
 
@@ -22,8 +23,11 @@ ParticipantRole = Literal["buyer", "seller"]
 # because it is under review (owner decision 2026-11-08, legal opinion
 # docs/compliance/10 §2.3): the account id is replaced by the role.
 DELETED_PARTICIPANT_IDS: dict[str, str] = {"buyer": "deleted-buyer", "seller": "deleted-seller"}
-# A kept conversation lasts this long after the team's decision on the report.
-KEPT_AFTER_DECISION_DAYS = 365
+# A kept conversation lasts this long after the team's decision on the report:
+# calendar months, as the deletion job counts them (`review_months` in
+# scripts/setup/marketplace_messages.sql, decision B of 2026-11-23) and as the
+# privacy notice says. The date shown must be the day it really goes.
+KEPT_AFTER_DECISION_MONTHS = 6
 # Report states that keep a conversation after an account deletion: still open,
 # or upheld by the team ("resolved"). A dismissed report keeps nothing.
 KEEPING_REPORT_STATUSES = frozenset({"open", "resolved"})
@@ -37,6 +41,17 @@ ConversationReportStatus = Literal["open", "dismissed", "resolved"]
 # Why the team kept someone out of the Mercatino: a code, so the person reads it
 # in their own language; the team's own words go in the note, never shown to them.
 MarketplaceRestrictionReason = Literal["spam", "scam", "harassment", "prohibited_items", "other"]
+
+
+def kept_after_decision_until(resolved_at: datetime) -> datetime:
+    """The day a kept conversation goes: [KEPT_AFTER_DECISION_MONTHS] calendar
+    months after the decision, the way Postgres adds `make_interval(months => n)`
+    (31 August + 6 months = 28 or 29 February)."""
+    months = resolved_at.month - 1 + KEPT_AFTER_DECISION_MONTHS
+    year = resolved_at.year + months // 12
+    month = months % 12 + 1
+    day = min(resolved_at.day, calendar.monthrange(year, month)[1])
+    return resolved_at.replace(year=year, month=month, day=day)
 
 
 class MarketplaceConversation(BaseModel):

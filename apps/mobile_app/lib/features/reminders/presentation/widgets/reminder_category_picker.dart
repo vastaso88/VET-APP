@@ -90,17 +90,17 @@ class _Choice extends StatelessWidget {
     return ChoiceChip(
       avatar: icon == null
           ? null
-          : Icon(icon, size: 16, color: selected ? AppColors.onPrimary : AppColors.secondaryText),
+          : Icon(icon, size: 16, color: selected ? AppColors.onPrimary : AppColors.text),
       label: Text(label),
       selected: selected,
       onSelected: (_) => onSelected(),
       labelStyle: TextStyle(
-        color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+        color: selected ? AppColors.onPrimary : AppColors.text,
         fontWeight: FontWeight.w700,
       ),
       selectedColor: AppColors.primary,
-      backgroundColor: AppColors.surface,
-      side: BorderSide(color: AppColors.borderStrong),
+      backgroundColor: AppColors.secondarySoft,
+      side: BorderSide.none,
       showCheckmark: false,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
     );

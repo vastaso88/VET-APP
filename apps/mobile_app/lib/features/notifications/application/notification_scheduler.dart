@@ -72,6 +72,11 @@ class NotificationScheduler {
       );
 
   final LocalNotificationsGateway _gateway;
+  LocalNotificationsGateway get gateway => _gateway;
+
+  /// When the next notifications arrive, earliest first; empty while none may.
+  final ValueNotifier<List<DateTime>> arrivals = ValueNotifier(const []);
+
   final Future<List<ReminderEntry>> Function() _loadReminders;
   final Future<List<PetProfile>> Function() _loadPets;
   final bool Function() _isSignedIn;
@@ -220,6 +225,7 @@ class NotificationScheduler {
     }
     if (!await _gateway.canNotify()) {
       await _gateway.cancelPending();
+      arrivals.value = const [];
       return;
     }
 
@@ -243,6 +249,7 @@ class NotificationScheduler {
       photoDatesByPet: await orEmpty(() => _loadPhotoDates(pets)),
       postponedUntilByReminder: await orEmpty(() => _loadPostponements(reminders)),
     );
+    arrivals.value = [for (final notification in plan) notification.at];
     await _gateway.cancelPending();
     lastScheduleFailures = 0;
     final ids = notificationIds(plan);

@@ -1,6 +1,6 @@
 # 18 - "Around the world": viaggiare e spostarsi con un animale
 
-Data: 2026-11-16 (versione 3, dopo il parere della Normativa `docs/compliance/17_nuove_sezioni_around_the_world_e_ricordi.md`, parte A, anche §A.11-A.14: risposte, testi A-I, bozze di richiesta, note sulla privacy). Fase 1 (progetto, nessun codice). **Bozza da approvare**: la fase 2 (costruzione) parte solo dopo il sì del proprietario. Il nome resta «Around the world», come l'ha scritto lui.
+Data: 2026-11-16 (versione 3, dopo il parere della Normativa `docs/compliance/17_nuove_sezioni_around_the_world_e_ricordi.md`, parte A, anche §A.11-A.14: risposte, testi A-I, bozze di richiesta, note sulla privacy). Fase 1 (progetto, nessun codice). **Bozza da approvare**: la fase 2 (costruzione) parte solo dopo il sì del proprietario. Il nome resta «Around the world», come l'ha scritto lui. **Aggiornamento del 28/12/2026: §13** (la sezione si chiama «Stai partendo?», è sempre visibile e dà le indicazioni principali e i siti ufficiali).
 
 Riusa lo schema delle schede salute (`data/manuale/`, `scripts/manuale/check_manuale.py`), il catalogo delle fonti (`docs/product/15_catalogo_fonti_approvate.md`) e il semaforo della Normativa.
 
@@ -165,7 +165,7 @@ Cane, gatto, furetto per tutte le ondate. Quanto va veloce dipende dalla lettura
 3. **Responsabile della manutenzione** delle schede (scadenza a 90 giorni): chi?
 4. **Richieste di permesso** (WOAH, autorità e ministeri): le bozze sono pronte (Normativa A.13); partono solo se servono e dopo l'approvazione della fase 2; il nome e la firma li metti tu fuori dal repository. Le vuoi inviare?
 
-Già deciso (da te o dalla Normativa, non più da chiedere): perimetro (cane, gatto, furetto, non commerciale); cultura locale solo con fonte ufficiale; farmaci senza prodotti né dosi; nessun viaggio salvato; **riga del menu nascosta finché non c'è almeno una scheda approvata** (consiglio condiviso con la Normativa; se vuoi diversamente dimmelo); nome «Around the world» in inglese in tutte le lingue (nome proprio, nessun problema legale); **nessun calcolatore di date nella v1** (serve un parere a parte).
+Già deciso (da te o dalla Normativa, non più da chiedere): perimetro (cane, gatto, furetto, non commerciale); cultura locale solo con fonte ufficiale; farmaci senza prodotti né dosi; nessun viaggio salvato; ~~riga del menu nascosta finché non c'è almeno una scheda approvata; nome «Around the world» in inglese in tutte le lingue~~ (superati dal proprietario il 28/12/2026: §13); **nessun calcolatore di date nella v1** (serve un parere a parte).
 
 ## 10. Per la Normativa
 
@@ -187,3 +187,76 @@ Costruito e provato; **nessuna scheda è approvata**, quindi in produzione la ri
 - **App**: `features/travel_guide/` (pagina con i tre campi, ricerca paese con 195 paesi, animali propri o specie, risultato filtrato per origine UE/fuori UE, scheda mancante, scheda vecchia o nascosta, «Segnala un errore» per e-mail al supporto), una riga in Attività che compare solo se esiste almeno una scheda approvata. Le scelte non si salvano e non partono dal telefono.
 - **Non fatto in questa versione**: l'avviso breve con «Ho capito» alla prima apertura (`compliance/15`, lo decide la Normativa insieme ai consensi); nomi dei paesi in altre lingue; schede in altre lingue (si traducono dopo l'approvazione dell'italiano); la risposta fissa della chat sui viaggi (§3 punto 7, spetta alla sessione Chat).
 - **Testi**: 47 chiavi `aroundWorld*` in `app_it.arb` (testi A-I della Normativa tali e quali) e bozze EN/ES/DE/FR da rivedere (sessione «Revisione traduzioni»).
+
+## 13. «Stai partendo?» (richiesta del proprietario, 28/12/2026)
+
+Parole sue: «parti come "Stai partendo?" selezione degli animali che ti porti, da dove parti (la propria residenza segnalata di default) e dove stai andando (ricerca con introduzione assistita o per elenco delle nazioni). Sotto apre delle indicazioni principali e i siti e link in cui verificare lo stato delle cose. Avvertenza su aggiornamenti non per forza allineati ed esortazione a documentarsi sui siti ufficiali (suggerendo quelli linkati). Sulla dashboard admin segnala la mappa di cui abbiamo la documentazione.» E: Attività in una schermata unica.
+
+**Nell'app**
+- Attività: sette fasce, tutte in una schermata; la fascia si abbassa fino a 58 punti sui telefoni piccoli. Scorre solo con caratteri molto grandi.
+- La riga c'è sempre, anche senza schede approvate.
+- (Superato da §14: ora un viaggio si può salvare, solo sul telefono.) Tre scelte: animali (di chi non ne ha ancora: la specie), partenza (la residenza di Impostazioni → Località, cambiabile per quel viaggio), arrivo (elenco intero, che si accorcia scrivendo, in cinque lingue). La risposta si apre da sola, senza pulsante. Nulla si salva e nulla va al server (`docs/compliance/17` A.14).
+- Se manca una scelta, la pagina dice quale. Animali con regole e senza regole nostre insieme: le indicazioni sono divise per nome. L'orologio segna ciò che si fa mesi prima. La ricerca capisce anche un nome scritto con un errore.
+- La residenza scelta sulla mappa ora salva anche il Paese; a chi l'aveva già scelta così, il Paese si aggiunge da solo alla prima apertura della pagina.
+- Sotto, in ordine: avvertenza, indicazioni per arrivare, indicazioni per tornare, siti ufficiali, testo A della Normativa (invariato). Se un giorno una scheda è approvata, compare sotto con i suoi dettagli.
+
+**Le indicazioni principali** (`travel_briefing.dart`)
+- Scritte con parole nostre, **senza numeri di giorni o settimane** (quelli restano nelle schede da approvare), dai testi letti il 28/12/2026: regolamenti (UE) 2016/429, 2020/688, 2020/692, 2021/620, 2026/131, 2026/636 e GOV.UK.
+- Tre casi con regole nostre: verso un Paese dell'Unione, verso la Gran Bretagna, coppie con regole nazionali (per esempio Italia e San Marino). In tutti gli altri «decide il Paese di arrivo», con il sito.
+- Non si scrive mai che un documento **non** serve: per il test degli anticorpi si dice in quale elenco ufficiale sta il Paese e di ricontrollarlo.
+- Il punto di ingresso per viaggiatori si dice arrivando nell'Unione da fuori e anche rientrando; non per i Paesi dell'allegato I del 2026/636 (Svizzera, Islanda, San Marino e altri: 2026/131, art. 15), e per la Norvegia, che non sta negli elenchi, resta solo il rimando al sito.
+- Chi vive in Irlanda, Finlandia o Malta trova la tenia nel ritorno anche da un altro Paese dell'Unione. Da e verso il Regno Unito si dice che le regole sono quelle della Gran Bretagna e si dà il sito dell'Irlanda del Nord.
+- Dopo 180 giorni dalla lettura le indicazioni si nascondono e restano i siti.
+
+**I siti** (`data/manuale/viaggi/paesi.json`, copiato identico in `apps/mobile_app/assets/travel/countries.json`)
+- L'app mostra solo le pagine aperte da una persona (`checked_on` con la data). Quelle trovate ma non aperte si vedono solo nel pannello admin.
+- I dati stanno dentro l'app: la pagina si apre anche senza rete. Per aggiornarli serve una versione nuova; leggerli dal server è un passo per dopo.
+
+**Pannello admin**: mappa nella pagina Overview e pagina «Viaggi: documenti» (`/data/travel`, `GET /admin/travel/documentation`), con siti controllati, siti da aprire, leggi raccolte e schede.
+
+**Da sapere sulle schede in bozza** (confronto con i testi letti il 28/12/2026; le schede non sono state toccate)
+- Microchip senza codice del Paese: la bozza dice «impiantato prima del 22 aprile 2026»; l'art. 7(2) del regolamento 2026/131 dice prima del 1° gennaio 2028.
+- La Norvegia non è più nell'elenco dei Paesi senza tenia dell'allegato XIX (versione consolidata del 1° novembre 2026) e ha cambiato le sue regole il 17 dicembre 2026.
+
+**Per la Normativa**: la sezione è visibile a chi usa l'app; restano da decidere la clausola dei Termini e l'avviso «Ho capito» alla prima apertura; da rileggere l'avvertenza nuova.
+
+## 14. Pagina corta, viaggi salvati e Paesi fuori dall'Unione (richieste del proprietario, 28/12/2026, sera)
+
+Parole sue: «Ci sono scritte troppe cose, molte sono informazioni di come funziona l'app. Meglio un riassunto […] e una estensione toccando una "i" per sapere di più»; «Ho selezionato Albania e non mi dice nulla di più che il messaggio generico»; «una check list semplice da tenere (con righe da aggiungere) per quello specifico viaggio»; «Dai la possibilità di salvare più viaggi con le check list per ognuna. Ne clicchi una e apri la checklist».
+
+**Pagina corta**
+- Una riga di avviso sempre in vista, con la «i» che apre i testi A, B, D, E, F e H della Normativa (invariati), dove restano i dati e le fonti. La riga corta è un testo nuovo dell'Orchestratore: **proposta, da rileggere dalla Normativa**.
+- Ogni indicazione è un titolo di poche parole; la «i» accanto apre il testo intero, che non è cambiato.
+- «Molti animali» compare solo da quattro animali in su, «Cuccioli» solo se di un animale non si sa che ha più di un anno. Il testo D, dietro la «i», li copre comunque.
+
+**Viaggi salvati** (`travel_trip.dart`, `travel_trips_store.dart`, `travel_trip_page.dart`)
+- «I tuoi viaggi» in cima alla pagina, con quante voci sono fatte; un tocco apre la lista. Nome facoltativo, cambio degli animali, eliminazione con conferma. Al massimo 30 viaggi e 60 righe proprie.
+- La lista è in ordine di tempo: per tempo, prima di partire, per tornare, le tue righe.
+- Si salvano le voci spuntate, **mai i nostri testi**: una regola corretta arriva anche ai viaggi già salvati, una voce nuova è segnata, e dopo 180 giorni senza rilettura le indicazioni spariscono anche lì.
+- Tutto resta sul telefono (memoria privata, senza copia di riserva Android), non passa dal server né dai registri degli errori, e si cancella uscendo dall'account. Nessuna data e nessun calcolo di date (`docs/compliance/17` A.11).
+
+**Paesi fuori dall'Unione: `entry_forms`** (in `paesi.json`)
+- La Slovenia pubblica i certificati per cani e gatti Paese per Paese (gov.si). Sono stati letti uno per uno il 28/12/2026 dal programma del progetto. Il sito non ha divieti né riserve; si usano solo i fatti.
+- Un modulo sloveno **non è la legge del Paese di arrivo**: se ne dicono solo gli argomenti («Quarantena: chiedi se è prevista»), senza numeri di giorni, con il collegamento e l'anno. Vale solo per chi parte dall'Unione e per la specie del modulo.
+- Ciò che un modulo non nomina **non** si dice «non serve». La prima voce resta sempre «Chiedi le regole di ingresso».
+- Non si applicano alla Gran Bretagna, che ha regole nostre.
+
+## 15. Seconda versione: scaletta, liste per animale, a chi chiedere (richiesta del proprietario, 28/12/2026, notte)
+
+Parole sue (sintesi): «I "per tempo" non vogliono dire niente: servono tempi corretti e una scaletta. Il facsimile della Slovenia non va bene: ho chiesto dall'Italia. Le liste separate per ogni animale. "Chiedi le regole d'ingresso" a chi? Dove trovo chi contattare? Con cinque animali i chip sono brutti. La frase sulla residenza non ha senso. Il riassunto "forse non aggiornato" è terribile: frasi validate, che facciano capire che bisogna approfondire.»
+
+**Numeri ammessi (cambia la regola «senza numeri» del §13).** Solo quelli delle due pagine della Commissione europea lette il 28/12/2026 (regolamento (UE) 2026/131), detti sempre come regole dell'Unione europea: animale di almeno 12 settimane al vaccino; vaccino valido dopo almeno 21 giorni; test degli anticorpi con prelievo almeno 30 giorni dopo il vaccino e almeno 90 giorni prima del certificato, risultato di almeno 0,5 UI/ml, laboratorio autorizzato; per il rientro di un animale che vive nell'UE i 90 giorni non si applicano se il test è fatto e documentato sul passaporto prima di lasciare l'UE; certificato sanitario valido 10 giorni dal rilascio fino al controllo all'ingresso (di più in nave); tenia: da 24 a 120 ore prima dell'ingresso, dove è richiesta. **Nessun numero dai moduli sloveni** (alcuni hanno più di dieci anni) e nessun numero per i requisiti di un Paese terzo: lì si dice «chiedi all'autorità». Nessun calcolo di date (compliance 17 A.11): solo tempi relativi. Norvegia: nessuna riga specifica finché i suoi atti non sono verificati (§13). **Proposta delle chat «Recupero info» e Orchestratore, in attesa del sì della Normativa.**
+
+**La scaletta** (`tripPartOf` in `travel_trip.dart`): quattro fasi con titolo proprio al posto di «Per tempo»: «Subito: chiedi e decidi» (visita dal veterinario, regole di ingresso, permessi, quarantena, trasporto e tutto ciò che va chiesto al Paese di arrivo), «Mesi o settimane prima: microchip, vaccino, analisi», «Negli ultimi giorni» (certificato per l'UE, che vale 10 giorni, tenia, controllo finale: i 10 giorni sono una regola dell'UE, quindi stanno nella riga e non nel titolo, che vale per ogni Paese), «Per tornare». Le stesse fasi, nello stesso ordine, si vedono già nella pagina prima di salvare la lista. Sotto il titolo di ogni riga una riga «quando» (`travelPointWhen`, chiavi `aroundWorldWhen*`).
+
+**Liste per animale.** Con un solo animale nulla cambia. Con più animali: «Per tutti, una volta sola» (visita, regole di ingresso, trasporto, punto di ingresso, controllo finale…) e una lista per ciascuno (microchip, vaccino, passaporto, test, tenia per il cane, cuccioli solo per chi può esserlo). **Compatibilità con le liste salvate dalla build 60**: la chiave della riga resta `there:chip`/`back:…`; con più animali diventa `there:chip@<id animale>` (`@species-dog` se non ci sono animali). Una spunta vecchia vale per ciascun animale finché ne cambi una (`TravelTrip.isDone`, `doneAfterTick`); chi resta tiene le sue spunte, chi si aggiunge parte da zero (`doneWhenTravellersChange`); una riga nuova per colpa della divisione non è segnata «nuova» (`wasSeen`). Le righe proprie non cambiano. Provato in `travel_trips_test.dart` («one list for each animal»).
+
+**A chi chiedere** (in alto, sotto l'avviso; le pagine ufficiali restano in fondo): per chi parte dall'Italia il Servizio veterinario della ASL (formula già approvata), per gli altri Paesi l'autorità veterinaria del Paese di partenza; l'autorità veterinaria del Paese di arrivo; l'ambasciata o il consolato nel proprio Paese. Nessun numero di telefono. Le pagine ufficiali entrano solo dopo l'apertura da parte di una persona (`checked_on`): punetejashtme.gov.al resta ferma, salute.gov.it e aphis.usda.gov mai da programma.
+
+**Moduli di un altro Paese**: le righe «form*» dicono «{Paese}: potrebbe servire X (non confermato)» e poi cosa chiedere; il certificato di esempio compare come «Esempio pubblico di certificato … (di un altro Paese dell'UE)», senza bandiera né nome del Paese; la fonte (gov.si) resta nel testo A dietro la «i» e nella riga piccola della scheda.
+
+**Altro**: tolta la frase «È la tua residenza…» (la residenza resta il punto di partenza predefinito); con più di tre animali i chip scorrono di lato e compare «N di M scelti»; nuova riga d'avviso corta (**proposta, da rileggere dalla Normativa**): «Guida di orientamento, non una lista completa: le regole cambiano. Conferma tutto con le autorità.»
+
+**Registro delle richieste di questa seconda versione**: `.local/consegne/viaggio_v2/richieste.log` (tre richieste a food.ec.europa.eu: robots.txt e le due pagine della Commissione, nome «QuokkaTravelReader/0.1», 28/12/2026).
+
+**Due giri di giudici severi (sotto-agenti sull'abbonamento, 29/12/2026)**: giro 1 informazioni 6/10 e UX 6/10; giro 2 informazioni 8/10 (nessun problema grave) e UX 5/10 (a metà su «tempi veri» e «a chi chiedere»). Recepito: numeri sempre detti «regola UE», correzioni su cuccioli, razze vietate GB, certificato (vidimato, dichiarazione), punto di ingresso, elenco senza test, tenia «dove richiesto», contatti in alto, fasi su un solo asse (tempo), testi senza contraddizioni, lettore di schermo per animale. **Non recepito, per scelta**: campo «data di partenza» e scadenze calcolate (compliance 17 A.11); sezioni per animale ripiegabili e raggruppamento «stessi animali» (da valutare con l'uso); un'unica riga per tutte le righe «chiedi se serve» (le righe restano perché sono spuntabili una per una); lo scorrimento laterale dei chip resta (era una delle due scelte del proprietario). Nulla di ciò è verificato su un telefono vero.

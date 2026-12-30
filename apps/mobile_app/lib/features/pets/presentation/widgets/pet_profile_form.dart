@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../monitoring/domain/body_condition.dart';
 import '../../../monitoring/domain/body_condition_guide.dart';
+import '../../../monitoring/domain/weight_units.dart';
 import '../../../monitoring/presentation/widgets/body_condition_picker.dart';
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
@@ -25,6 +26,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -33,6 +35,7 @@ import 'pet_avatar.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 class PetProfileDraft {
@@ -127,7 +130,7 @@ class PetProfileForm extends StatefulWidget {
   State<PetProfileForm> createState() => _PetProfileFormState();
 }
 
-class _PetProfileFormState extends State<PetProfileForm> {
+class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _weightController;
@@ -227,7 +230,36 @@ class _PetProfileFormState extends State<PetProfileForm> {
     );
     _substrateController = TextEditingController(text: habitat?.substrate ?? '');
     _habitatNotesController = TextEditingController(text: habitat?.notes ?? '');
+    _atStart = _written;
   }
+
+  late Object _atStart;
+
+  /// Everything the owner writes or picks, to know whether leaving loses it.
+  Object get _written => (
+        [
+          _nameController,
+          _otherBreedController,
+          _birthDateController,
+          _weightController,
+          _notesController,
+          _microchipController,
+          _coatColorController,
+          _lengthController,
+          _widthController,
+          _heightController,
+          _volumeController,
+          _temperatureController,
+          _substrateController,
+          _habitatNotesController,
+        ].map((field) => field.text.trim()).join('\n'),
+        (_species, _breed, _otherBreed, _isAquarium),
+        (_dogSizeCategory, _sex, _sterilized, _bodyCondition, _activityLevel),
+        (_identityColor, _photoTouched),
+        _aquariumStock
+            .map((stock) => '${stock.species} ${stock.maleCount} ${stock.femaleCount}')
+            .join('\n'),
+      );
 
   UnitSystem get _units => UnitSettingsStore.instance.system;
 
@@ -484,7 +516,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
       child: DropdownButtonFormField<String>(
         isExpanded: true,
         initialValue: _species,
-        decoration: InputDecoration(hintText: context.l10n.petsFormSpeciesHint),
         items: PetDemoStore.speciesOptions
             .map(
               (option) => DropdownMenuItem<String>(
@@ -671,7 +702,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
     if (!speciesHasSize(_species)) return null;
     return PetCodeDropdown(
       label: context.l10n.petsFormDogSizeLabelShort,
-      hint: context.l10n.petsFormDogSizeHint,
       value: _dogSizeCategory,
       codes: PetDemoStore.dogSizeCategories,
       labelOf: localizedDogSizeLabel,
@@ -797,6 +827,10 @@ class _PetProfileFormState extends State<PetProfileForm> {
           if (parsed <= 0) {
             return context.l10n.petsFormWeightPositive;
           }
+          // The same limit as a weighing: the server refuses more.
+          if (isAboveMaxWeight(value!, _units, small: grams)) {
+            return context.l10n.monitoringErrorWeightMax(maxWeightText(_units, small: grams));
+          }
           return null;
         },
       ),
@@ -823,7 +857,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
     if (!speciesHasActivity(_species, breed: _breed)) return null;
     return PetCodeDropdown(
       label: context.l10n.petsFormActivityLabel,
-      hint: context.l10n.petsFormActivityHint,
       value: _activityLevel,
       codes: petActivityLevels,
       labelOf: localizedActivityLevelLabel,
@@ -882,7 +915,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
   Widget build(BuildContext context) {
     if (widget.stepped) return _buildStepped(context);
 
-    return SingleChildScrollView(
+    final page = SingleChildScrollView(
       child: Form(
         key: _formKey,
         // After a save with errors, re-validate as the owner edits, so a message
@@ -932,6 +965,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
         ),
       ),
     );
+    return UnsavedGuard(isDirty: () => _written != _atStart, child: page);
   }
 
   Widget _buildStepped(BuildContext context) {
@@ -944,22 +978,14 @@ class _PetProfileFormState extends State<PetProfileForm> {
       t.petsWizardStep3Title,
       t.petsWizardStep4Title,
     ];
-    final subtitles = [
-      t.petsWizardStep1Subtitle,
-      t.petsWizardStep2Subtitle,
-      t.petsWizardStep3Subtitle,
-      t.petsWizardStep4Subtitle,
-    ];
     final isLast = _step == _kWizardSteps - 1;
 
-    return PopScope(
+    return UnsavedGuard(
+      isDirty: () => _written != _atStart,
       // Back inside the flow goes to the previous step; only from the first
       // step does it leave the page. Everything typed is kept (the controllers
       // live in this State, not in the step widgets).
-      canPop: _step == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goToStep(_step - 1);
-      },
+      onBack: _step == 0 ? null : () => _goToStep(_step - 1),
       child: SingleChildScrollView(
         controller: _scrollController,
         child: Form(
@@ -972,7 +998,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
               const SizedBox(height: AppSpacing.md),
               PetSection(
                 title: titles[_step],
-                subtitle: subtitles[_step],
                 children: [_stepFields(_step)],
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -1254,6 +1279,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
       _done = false;
       _step = 0;
       _showErrors = false;
+      _atStart = _written;
     });
   }
 
@@ -1310,7 +1336,8 @@ class _PetProfileFormState extends State<PetProfileForm> {
   }
 
   void _submit() async {
-    if (!_validateAndReveal()) return;
+    // Two quick taps: the button only looks off at the next frame.
+    if (_submitting || !_validateAndReveal()) return;
 
     if (_isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1579,6 +1606,7 @@ class _FishKindCard extends StatelessWidget {
       selected: selected,
       label: '$title. $body',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: selected ? AppColors.secondarySoft.withValues(alpha: 0.5) : AppColors.surface,
         shape: RoundedRectangleBorder(

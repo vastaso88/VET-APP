@@ -5,6 +5,7 @@ import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 import 'package:vet_app_mobile/shared/widgets/min_tap_target.dart';
+import 'package:vet_app_mobile/shared/widgets/app_field.dart';
 
 import '../support/fields.dart';
 
@@ -151,7 +152,10 @@ void main() {
     await _next(tester);
     await _nameStep(tester, 'Thor');
 
-    await _tapVisible(tester, find.text('Seleziona una taglia'));
+    await _tapVisible(tester, find.descendant(
+          of: find.widgetWithText(AppField, 'Taglia'),
+          matching: find.byType(DropdownButtonFormField<String>),
+        ));
     await tester.tap(find.textContaining('Media').last);
     await tester.pumpAndSettle();
     await tester.enterText(fieldNamed('Peso (facoltativo, kg)'), '23');

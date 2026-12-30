@@ -5,6 +5,7 @@ import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
+import 'package:vet_app_mobile/shared/date/calendar_days.dart';
 
 ReminderEntry _recurring(
   DateTime due, {
@@ -117,22 +118,67 @@ void main() {
       final pets = [_pet('22 dic 2020')];
       final markers = activityMarkersForDay(const [], pets, DateTime(2026, 12, 22));
       expect(markers, hasLength(1));
-      expect(markers.single.initial, 'L');
+      expect(markers.single.petName, 'Lilla');
+      expect(markers.single.kind, isNull, reason: 'a birthday is none of the three kinds');
     });
   });
 
-  test('a course gives its colour to every day it runs (F4)', () {
-    final course = ReminderEntry(
-      id: 'c',
-      petName: 'Lilla',
-      title: 'Antibiotico',
-      kind: EventKind.course,
-      dueAt: DateTime(2026, 12, 21, 8),
-      courseDurationDays: 4,
-    );
-    final pets = [_pet('')];
-    expect(courseBandColorOnDay([course], pets, DateTime(2026, 12, 22)), isNotNull);
-    expect(courseBandColorOnDay([course], pets, DateTime(2026, 12, 24)), isNotNull);
-    expect(courseBandColorOnDay([course], pets, DateTime(2026, 12, 25)), isNull);
+  group('the bars of the courses in a week', () {
+    final monday = DateTime(2026, 12, 21);
+    final week = [for (var i = 0; i < 7; i++) addCalendarDays(monday, i)];
+    ReminderEntry course(String id, DateTime from, int days) => ReminderEntry(
+          id: id,
+          petName: 'Lilla',
+          title: id,
+          kind: EventKind.course,
+          dueAt: from,
+          courseDurationDays: days,
+        );
+
+    /// One line per place: `(` begins, `)` ends, `=` goes on, `o` both, `.` none.
+    List<String> drawn(List<CalendarDay> days) => [
+          for (var place = 0; place < days.first.courses.length; place++)
+            [
+              for (final day in days)
+                switch (day.courses[place]) {
+                  null => '.',
+                  CourseSpan(starts: true, ends: true) => 'o',
+                  CourseSpan(starts: true) => '(',
+                  CourseSpan(ends: true) => ')',
+                  _ => '=',
+                },
+            ].join(),
+        ];
+
+    test('it is on every day it runs, round only where it begins and ends', () {
+      final days = calendarWeek([course('a', DateTime(2026, 12, 21, 8), 4)], const [], week);
+      expect(drawn(days), ['(==)...']);
+      expect([for (final day in days) day.markers.length], [1, 1, 1, 1, 0, 0, 0]);
+    });
+
+    test('over two weeks it goes on to the edge and starts again from it', () {
+      final reminders = [course('a', DateTime(2026, 12, 25), 6)];
+      expect(drawn(calendarWeek(reminders, const [], week)), ['....(==']);
+      final next = [for (final day in week) addCalendarDays(day, 7)];
+      expect(drawn(calendarWeek(reminders, const [], next)), ['==)....']);
+    });
+
+    test('two at once keep their own place; one after the other share it', () {
+      final days = calendarWeek([
+        course('a', DateTime(2026, 12, 21), 3),
+        course('b', DateTime(2026, 12, 22), 5),
+        course('c', DateTime(2026, 12, 25), 1),
+      ], const [], week);
+      expect(drawn(days), ['(=).o..', '.(===).']);
+    });
+
+    test('a third one at the same time is counted, not lost', () {
+      final days = calendarWeek([
+        for (final id in ['a', 'b', 'c']) course(id, monday, 2),
+      ], const [], week);
+      expect(days.first.courses, hasLength(2));
+      expect(days.first.coursesLeftOut, 1);
+      expect(days.first.markers, hasLength(3));
+    });
   });
 }

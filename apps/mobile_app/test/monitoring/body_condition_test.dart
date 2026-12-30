@@ -156,7 +156,7 @@ void main() {
       expect(
           await repository.recordProfileEdit(
               before: same, after: same, newWeightKg: 12),
-          isFalse);
+          isNull);
 
       final noWeight = await newPet();
       final noWeightAfter = await PetDemoStore.instance
@@ -164,14 +164,14 @@ void main() {
       expect(
           await repository.recordProfileEdit(
               before: noWeight, after: noWeightAfter),
-          isFalse);
+          isNull);
       expect(PetDemoStore.instance.byId(noWeight.id)!.bodyCondition, 'thin');
 
       final fish = await newPet(species: 'Pesce', weightKg: 1);
       final fishAfter = await PetDemoStore.instance
           .upsert(fish.copyWith(bodyCondition: 'thin'));
       expect(await repository.recordProfileEdit(before: fish, after: fishAfter),
-          isFalse);
+          isNull);
       expect(await repository.load(fish.id), isEmpty);
     });
   });

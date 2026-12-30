@@ -108,7 +108,7 @@ def test_reads_robots_first_then_page_and_logs_every_request(tmp_path: Path) -> 
         ),
     }
     fetcher, opener, _ = make(tmp_path, table)
-    page = fetcher.get("https://a.example.org/p")
+    page = fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert [u for u, _ in opener.seen] == [
         "https://a.example.org/robots.txt",
         "https://a.example.org/p",
@@ -127,7 +127,7 @@ def test_robots_disallow_blocks_without_fetching_page(tmp_path: Path) -> None:
     table = {"https://a.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain")}
     fetcher, opener, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/private/x")
+        fetcher.get("https://a.example.org/private/x", purpose="fonte_verde")
     assert [u for u, _ in opener.seen] == ["https://a.example.org/robots.txt"]
 
 
@@ -137,7 +137,7 @@ def test_named_rule_for_our_robot_is_respected(tmp_path: Path) -> None:
         tmp_path, {"https://a.example.org/robots.txt": (200, robots, "text/plain")}
     )
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
 
 
 def test_content_signal_ai_input_no_blocks(tmp_path: Path) -> None:
@@ -146,7 +146,7 @@ def test_content_signal_ai_input_no_blocks(tmp_path: Path) -> None:
         tmp_path, {"https://a.example.org/robots.txt": (200, robots, "text/plain")}
     )
     with pytest.raises(F.Blocked, match="ai-input"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
 
 
 def test_ai_train_no_is_reported_but_does_not_block_reading(tmp_path: Path) -> None:
@@ -156,7 +156,7 @@ def test_ai_train_no_is_reported_but_does_not_block_reading(tmp_path: Path) -> N
         "https://a.example.org/p": (200, "<p>ok</p>"),
     }
     fetcher, _, _ = make(tmp_path, table)
-    fetcher.get("https://a.example.org/p")
+    fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert fetcher.robots("a.example.org").ai_train_no is True
 
 
@@ -167,21 +167,21 @@ def test_403_stops_the_host_for_good_no_retry(tmp_path: Path) -> None:
     }
     fetcher, opener, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     n = len(opener.seen)
     with pytest.raises(F.Blocked, match="host fermato"):
-        fetcher.get("https://a.example.org/other")
+        fetcher.get("https://a.example.org/other", purpose="fonte_verde")
     assert len(opener.seen) == n  # nessuna nuova richiesta all'host
     again, opener2, _ = make(tmp_path, table)  # il fermo resta anche al giro dopo
     with pytest.raises(F.Blocked, match="host fermato"):
-        again.get("https://a.example.org/p")
+        again.get("https://a.example.org/p", purpose="fonte_verde")
     assert opener2.seen == []
 
 
 def test_429_and_robots_403_stop_the_host(tmp_path: Path) -> None:
     fetcher, _, _ = make(tmp_path, {"https://b.example.org/robots.txt": (403, "no")})
     with pytest.raises(F.Blocked):
-        fetcher.get("https://b.example.org/p")
+        fetcher.get("https://b.example.org/p", purpose="fonte_verde")
     assert fetcher.is_stopped("b.example.org")
 
 
@@ -192,7 +192,7 @@ def test_challenge_page_stops_the_host(tmp_path: Path) -> None:
     }
     fetcher, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked, match="verifica"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert fetcher.is_stopped("a.example.org")
 
 
@@ -205,7 +205,7 @@ def test_firewall_page_in_place_of_robots_stops_the_host(tmp_path: Path) -> None
     table = {"https://a.example.org/robots.txt": (200, block, "text/html")}
     fetcher, opener, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked, match="blocco"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert [u for u, _ in opener.seen] == ["https://a.example.org/robots.txt"]
     assert fetcher.is_stopped("a.example.org")
 
@@ -214,7 +214,7 @@ def test_plain_text_block_page_in_place_of_robots_stops_the_host(tmp_path: Path)
     table = {"https://a.example.org/robots.txt": (200, "Request Rejected", "text/plain")}
     fetcher, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert fetcher.is_stopped("a.example.org")
 
 
@@ -225,7 +225,7 @@ def test_real_robots_naming_a_captcha_folder_is_not_a_block(tmp_path: Path) -> N
         "https://a.example.org/p": (200, "<p>ok</p>"),
     }
     fetcher, _, _ = make(tmp_path, table)
-    fetcher.get("https://a.example.org/p")
+    fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert not fetcher.is_stopped("a.example.org")
 
 
@@ -236,7 +236,7 @@ def test_firewall_page_as_content_stops_the_host(tmp_path: Path) -> None:
     }
     fetcher, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked, match="verifica"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
 
 
 def test_tdmrep_json_reservation_blocks_the_page(tmp_path: Path) -> None:
@@ -249,9 +249,9 @@ def test_tdmrep_json_reservation_blocks_the_page(tmp_path: Path) -> None:
     fetcher, opener, _ = make(tmp_path, table)
     fetcher.check_tdmrep = True
     with pytest.raises(F.Blocked, match="tdmrep"):
-        fetcher.get("https://a.example.org/riservato/x")
+        fetcher.get("https://a.example.org/riservato/x", purpose="fonte_verde")
     assert "https://a.example.org/riservato/x" not in [u for u, _ in opener.seen]
-    assert fetcher.get("https://a.example.org/aperto").text.strip() == "ok"
+    assert fetcher.get("https://a.example.org/aperto", purpose="fonte_verde").text.strip() == "ok"
     seen = [u for u, _ in opener.seen]
     assert seen.count("https://a.example.org/.well-known/tdmrep.json") == 1  # letto una volta
 
@@ -266,7 +266,7 @@ def test_tdm_reservation_header_or_noai_meta_is_an_express_ban(tmp_path: Path) -
     }
     fetcher, _, clock = make(tmp_path, table)
     with pytest.raises(F.Blocked, match="noai"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     clock.t = time.time() + 400 * 86400
     reason = fetcher.is_stopped("a.example.org")
     assert reason and F.FINAL_MARK in reason  # divieto espresso: nessuna riprova
@@ -289,7 +289,7 @@ def test_403_on_a_missing_tdmrep_file_does_not_stop_the_host(tmp_path: Path) -> 
     }
     fetcher, _, _ = make(tmp_path, table)
     fetcher.check_tdmrep = True
-    assert fetcher.get("https://a.example.org/p").text.strip() == "ok"
+    assert fetcher.get("https://a.example.org/p", purpose="fonte_verde").text.strip() == "ok"
     assert fetcher.is_stopped("a.example.org") is None
 
 
@@ -300,7 +300,7 @@ def test_block_page_saying_programs_are_not_allowed_is_final(tmp_path: Path) -> 
     }
     fetcher, _, clock = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     clock.t = time.time() + 400 * 86400
     reason = fetcher.is_stopped("a.example.org")
     assert reason and F.FINAL_MARK in reason
@@ -343,8 +343,8 @@ def test_pause_of_thirty_seconds_between_requests_to_the_same_host(tmp_path: Pat
         "https://a.example.org/2": (200, "<p>due</p>"),
     }
     fetcher, _, clock = make(tmp_path, table)
-    fetcher.get("https://a.example.org/1")
-    fetcher.get("https://a.example.org/2")
+    fetcher.get("https://a.example.org/1", purpose="fonte_verde")
+    fetcher.get("https://a.example.org/2", purpose="fonte_verde")
     assert clock.slept and all(s >= 29.99 for s in clock.slept)
     assert len(clock.slept) == 2  # robots->1 e 1->2
 
@@ -355,7 +355,7 @@ def test_crawl_delay_longer_than_ten_is_honoured(tmp_path: Path) -> None:
         "https://a.example.org/1": (200, "<p>uno</p>"),
     }
     fetcher, _, clock = make(tmp_path, table)
-    fetcher.get("https://a.example.org/1")
+    fetcher.get("https://a.example.org/1", purpose="fonte_verde")
     assert max(clock.slept) >= 29.99
 
 
@@ -367,7 +367,7 @@ def test_redirect_to_a_new_host_goes_through_its_robots(tmp_path: Path) -> None:
     }
     fetcher, opener, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get("https://a.example.org/old")
+        fetcher.get("https://a.example.org/old", purpose="fonte_verde")
     assert ("https://c.example.org/new") not in [u for u, _ in opener.seen]
 
 
@@ -378,7 +378,7 @@ def test_request_cap_is_enforced(tmp_path: Path) -> None:
     }
     fetcher, _, _ = make(tmp_path, table, cap=1)
     with pytest.raises(F.CapReached):
-        fetcher.get("https://a.example.org/1")
+        fetcher.get("https://a.example.org/1", purpose="fonte_verde")
 
 
 def test_fingerprint_ignores_case_spacing_and_punctuation() -> None:
@@ -523,10 +523,10 @@ def test_pause_holds_across_two_commands(tmp_path: Path) -> None:
         "https://a.example.org/2": (200, "<p>due</p>"),
     }
     first, _, clock1 = make(tmp_path, table)
-    first.get("https://a.example.org/1")
+    first.get("https://a.example.org/1", purpose="fonte_verde")
     second, _, clock2 = make(tmp_path, table)
     clock2.t = clock1.t + 1  # un secondo dopo, in un altro comando
-    second.get("https://a.example.org/2")
+    second.get("https://a.example.org/2", purpose="fonte_verde")
     assert clock2.slept and clock2.slept[0] >= 8.99
 
 
@@ -578,7 +578,7 @@ def test_pdf_is_read_as_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
         "https://a.example.org/guida.pdf": (200, "%PDF-1.4", "application/pdf"),
     }
     fetcher, _, _ = make(tmp_path, table)
-    page = fetcher.get("https://a.example.org/guida.pdf")
+    page = fetcher.get("https://a.example.org/guida.pdf", purpose="fonte_verde")
     assert page.text.startswith("Codice di benessere per i cani.") and page.fingerprint
 
 
@@ -662,12 +662,14 @@ def test_one_403_stops_that_host_for_everyone_but_not_its_domain(tmp_path: Path)
     }
     first, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        first.get("https://www.a.example.org/p")
+        first.get("https://www.a.example.org/p", purpose="fonte_verde")
     other, opener, _ = make(tmp_path, {})  # un altro comando, avviato dopo
     with pytest.raises(F.Blocked, match="host fermato"):
-        other.get("https://www.a.example.org/x")
+        other.get("https://www.a.example.org/x", purpose="fonte_verde")
     with pytest.raises(F.Blocked, match="host fermato"):
-        other.get("https://a.example.org/x")  # «www.x» e «x» sono lo stesso server
+        other.get(
+            "https://a.example.org/x", purpose="fonte_verde"
+        )  # «www.x» e «x» sono lo stesso server
     assert opener.seen == []
     assert other.is_stopped("sub.a.example.org") is None
 
@@ -679,14 +681,14 @@ def test_a_blocked_host_gets_one_retry_after_thirty_days_then_stays_out(tmp_path
     }
     first, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        first.get("https://a.example.org/p")
+        first.get("https://a.example.org/p", purpose="fonte_verde")
     later, opener, clock = make(tmp_path, table)
     clock.t = time.time() + 29 * 86400
     assert later.is_stopped("a.example.org")  # 29 giorni: ancora fuori
     clock.t = time.time() + 31 * 86400
     assert later.is_stopped("a.example.org") is None  # 31 giorni: una riprova
     with pytest.raises(F.Blocked):
-        later.get("https://a.example.org/p")
+        later.get("https://a.example.org/p", purpose="fonte_verde")
     assert opener.seen  # la riprova è partita
     reason = later.is_stopped("a.example.org")
     assert reason and F.FINAL_MARK in reason
@@ -701,12 +703,12 @@ def test_stop_file_is_read_before_every_request_not_only_at_start(tmp_path: Path
         "https://a.example.org/2": (200, "<p>due</p>"),
     }
     runner, opener, _ = make(tmp_path, table)
-    runner.get("https://a.example.org/1")
+    runner.get("https://a.example.org/1", purpose="fonte_verde")
     (tmp_path / "host_fermati.json").write_text(
         '{"a.example.org": "fermato da un altro lavoratore"}'
     )
     with pytest.raises(F.Blocked, match="fermato da un altro lavoratore"):
-        runner.get("https://a.example.org/2")
+        runner.get("https://a.example.org/2", purpose="fonte_verde")
     assert all("/2" not in u for u, _ in opener.seen)
 
 
@@ -749,9 +751,9 @@ def test_www_and_bare_host_share_one_turn_and_log_holds_the_start_time(tmp_path:
         "https://www.x.example.org/b": (200, "<p>b</p>"),
     }
     fetcher, _, clock = make(tmp_path, table)
-    fetcher.get("https://x.example.org/a")
+    fetcher.get("https://x.example.org/a", purpose="fonte_verde")
     before = len(clock.slept)
-    fetcher.get("https://www.x.example.org/b")
+    fetcher.get("https://www.x.example.org/b", purpose="fonte_verde")
     assert len(clock.slept) > before  # stesso server: aspetta il suo turno
     rows = [
         json.loads(x)
@@ -804,7 +806,7 @@ def _blocked_fetcher(tmp_path: Path, host: str) -> F.Fetcher:
     table = {f"https://{host}/robots.txt": (404, ""), f"https://{host}/p": (403, "no")}
     fetcher, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        fetcher.get(f"https://{host}/p")
+        fetcher.get(f"https://{host}/p", purpose="fonte_verde")
     return fetcher
 
 
@@ -907,3 +909,156 @@ def test_independent_sources_count_families_not_copies(tmp_path: Path) -> None:
     assert info["fonti"] == 4 and info["indipendenti"] == 3
     fam2 = I.families(store, pages, manual={"legge-austriaca": "codice-inghilterra"})
     assert I.topic_independence(store, fam2)["ARG-S01-T01-001"]["indipendenti"] == 2
+
+
+def test_three_server_errors_in_a_row_keep_the_host_out_for_the_rest_of_the_round(
+    tmp_path: Path,
+) -> None:
+    base = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC{}/fullTextXML"
+    table: dict[str, tuple[Any, ...]] = {
+        "https://www.ebi.ac.uk/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        **{base.format(n): (500, "Internal Server Error") for n in range(1, 9)},
+        "https://other.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        "https://other.example.org/p": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    for n in (1, 2, 3):
+        assert fetcher.get(base.format(n), purpose="fonte_verde").status == 500
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get(base.format(4), purpose="fonte_verde")
+    sent = [url for url, _ in opener.seen if "fullTextXML" in url]
+    assert sent == [base.format(n) for n in (1, 2, 3)]  # la quarta non parte
+    rows = [json.loads(x) for x in fetcher.log_path.read_text("utf-8").splitlines()]
+    assert "resto del giro" in rows[-1].get("nota", "") and rows[-1]["esito"] == 500
+    assert not fetcher.is_stopped("www.ebi.ac.uk")  # nessun fermo di 30 giorni
+    assert (
+        fetcher.get("https://other.example.org/p", purpose="fonte_verde").status == 200
+    )  # gli altri host no
+    # il giro dopo (un Fetcher nuovo) riparte da zero
+    again, opener2, _ = make(tmp_path, table)
+    assert again.get(base.format(5), purpose="fonte_verde").status == 500
+    assert any("PMC5" in url for url, _ in opener2.seen)
+
+
+def test_a_good_answer_resets_the_count_of_server_errors(tmp_path: Path) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        "https://a.example.org/e1": (503, ""),
+        "https://a.example.org/e2": (502, ""),
+        "https://a.example.org/ok": (200, "<html><body>ok</body></html>"),
+        "https://a.example.org/e3": (500, ""),
+        "https://a.example.org/e4": (500, ""),
+        "https://a.example.org/after": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    for path in ("e1", "e2", "ok", "e3", "e4"):
+        fetcher.get(f"https://a.example.org/{path}", purpose="fonte_verde")
+    assert fetcher.get("https://a.example.org/after", purpose="fonte_verde").status == 200
+
+
+def test_a_server_error_on_robots_keeps_the_host_out_for_this_round_only(
+    tmp_path: Path,
+) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (503, "Service Unavailable", "text/plain"),
+        "https://a.example.org/p": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
+    assert [url for url, _ in opener.seen] == ["https://a.example.org/robots.txt"]
+    rows = [json.loads(x) for x in fetcher.log_path.read_text("utf-8").splitlines()]
+    assert rows[-1]["esito"] == 503 and "RFC 9309" in rows[-1]["nota"]
+    assert not fetcher.is_stopped("a.example.org")  # nessun fermo di 30 giorni
+    table["https://a.example.org/robots.txt"] = (200, ROBOTS_OPEN, "text/plain")
+    again, _, _ = make(tmp_path, table)  # il giro dopo riparte da zero
+    assert again.get("https://a.example.org/p", purpose="fonte_verde").status == 200
+
+
+def test_a_server_error_on_robots_with_a_challenge_page_still_stops_the_host(
+    tmp_path: Path,
+) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (503, "<html><title>Just a moment...</title></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="sfida"):
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
+    assert fetcher.is_stopped("a.example.org")
+
+
+def test_other_programs_still_follow_a_redirect_to_another_host(tmp_path: Path) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://doi.example.org/robots.txt": (404, ""),
+        "https://doi.example.org/10.1/x": (302, "", "text/html", "https://pub.example.com/x"),
+        "https://pub.example.com/robots.txt": (404, ""),
+        "https://pub.example.com/x": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    assert (
+        fetcher.get("https://doi.example.org/10.1/x", purpose="fonte_verde").url
+        == "https://pub.example.com/x"
+    )
+    with pytest.raises(F.Blocked, match="altro host"):
+        fetcher.get("https://doi.example.org/10.1/x", same_host=True, purpose="fonte_verde")
+
+
+def test_a_hand_run_probe_stops_at_a_redirect_to_another_host(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from scripts.sources import cli as C  # noqa: PLC0415
+
+    calls: list[dict[str, Any]] = []
+
+    class Stub:
+        def __init__(self, *_: object) -> None: ...
+
+        def get(self, url: str, **kwargs: Any) -> None:
+            calls.append(kwargs)
+            raise F.Blocked("pub.example.com", "reindirizzato su un altro host: non ammesso")
+
+    monkeypatch.setattr(C, "Fetcher", Stub)
+    C.probe(["https://doi.example.org/terms"], save=False, purpose="termini")
+    assert calls == [{"same_host": True, "purpose": "termini"}]
+    assert "altro host" in capsys.readouterr().out
+
+
+def test_probe_writes_the_whole_text_only_outside_the_repository(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from scripts.sources import cli as C  # noqa: PLC0415
+
+    long_text = "Termini. " * 200
+    page = SimpleNamespace(
+        url="https://legal.example.org/terms",
+        status=200,
+        content_type="text/html",
+        title="Termini",
+        text=long_text,
+        full_text=long_text,
+        fingerprint="x",
+    )
+
+    class Stub:
+        def __init__(self, *_: object) -> None: ...
+
+        def get(self, url: str, **kwargs: Any) -> Any:
+            return page
+
+    monkeypatch.setattr(C, "Fetcher", Stub)
+    out_dir = tmp_path / "testi"
+    C.probe([page.url], save=False, purpose="termini", text_dir=out_dir)
+    row = json.loads(capsys.readouterr().out)
+    assert Path(row["testo"]).read_text("utf-8") == long_text
+    with pytest.raises(SystemExit, match="fuori dal repository"):
+        C.text_dir_outside_repo(str(Path(C.__file__).resolve().parents[2] / "tmp_testi"))
+    # Another working copy: its `.git` is a file, not a folder.
+    copy = tmp_path / "copia"
+    copy.mkdir()
+    (copy / ".git").write_text("gitdir: altrove", "utf-8")
+    with pytest.raises(SystemExit, match="fuori dal repository"):
+        C.text_dir_outside_repo(str(copy / "a" / "testi"))

@@ -771,7 +771,7 @@ def test_the_database_is_asked_only_for_active_renewing_rows_of_the_window_in_pa
         auto_renew=True,
     ).model_dump(mode="json")
     client, calls = _database([row])
-    start, end = renewal_notice.renewal_day(NOW)
+    start, end = renewal_notice.renewal_window(NOW, renewal_notice.YEARLY_7)
     found = SupabaseRenewalNoticeLog(client).renewing_page(
         BillingPeriod.YEARLY, start, end, 2000, 1000
     )

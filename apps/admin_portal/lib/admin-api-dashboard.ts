@@ -1,4 +1,4 @@
-import { AdminApiError, authenticatedAdminRequest, requireAdminSession } from "./admin-api-core";
+import { authenticatedAdminRequest, isAdminApiUnavailable, requireAdminSession } from "./admin-api-core";
 
 export type DataSourceSummary = {
   source: string;
@@ -162,7 +162,7 @@ export async function getAdminLlmUsage(): Promise<AdminLlmUsage | null> {
   } catch (error) {
     // A failed API answer or a network failure: the page says it. Anything
     // else (a redirect to the sign-in page) must go through.
-    if (error instanceof AdminApiError || error instanceof TypeError) return null;
+    if (isAdminApiUnavailable(error)) return null;
     throw error;
   }
 }

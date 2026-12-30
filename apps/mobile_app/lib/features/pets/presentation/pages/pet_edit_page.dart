@@ -12,6 +12,7 @@ import '../../data/pet_photo_repository.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
 import '../memorial_restore_message.dart';
+import '../widgets/not_saved_snack.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pet_profile_form.dart';
 import '../widgets/pets_scaffold.dart';
@@ -51,14 +52,12 @@ class _EditForm extends StatelessWidget {
       footerActions: pet.isMemorial ? null : _PetLifecycleActions(pet: pet),
       onSubmit: (draft) async {
         final raw = draft.photoBytes;
-        final String? newPhotoPath;
-        if (!draft.photoTouched) {
-          newPhotoPath = pet.photoPath;
-        } else if (raw == null) {
-          newPhotoPath = null;
-        } else {
-          newPhotoPath = await saveProfilePhoto(petId: pet.id, raw: raw);
-        }
+        final photo = draft.photoTouched && raw != null
+            ? await saveProfilePhoto(petId: pet.id, raw: raw)
+            : null;
+        // A new photo that was not saved leaves the one there was.
+        final photoFailed = photo?.failed ?? false;
+        final photoChanged = draft.photoTouched && !photoFailed;
 
         final updated = pet.copyWith(
           name: draft.name,
@@ -69,8 +68,8 @@ class _EditForm extends StatelessWidget {
           weightLabel: draft.weightKg == null ? '' : formatPetWeight(draft.weightKg!),
           medicalNote: draft.medicalNote,
           identityColor: draft.identityColor,
-          photoBytes: draft.photoTouched ? raw : pet.photoBytes,
-          photoPath: newPhotoPath,
+          photoBytes: photoChanged ? raw : pet.photoBytes,
+          photoPath: photoChanged ? photo?.path : pet.photoPath,
           clearPhoto: draft.photoTouched && raw == null,
           aquariumStock: draft.aquariumStock,
           habitat: draft.habitat,
@@ -90,17 +89,17 @@ class _EditForm extends StatelessWidget {
         await PetDemoStore.instance.upsert(updated);
         // A weight or corporatura typed into the profile is a new weighing,
         // today (one weighing when both changed).
-        await WeightMeasurementsRepository().recordProfileEdit(
+        final weighed = await WeightMeasurementsRepository().recordProfileEdit(
           before: pet,
           after: updated,
           newWeightKg: draft.weightKg,
         );
         if (!context.mounted) return;
-        if (PetDemoStore.instance.isUnsynced(updated.id)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.petsEditUnsyncedSnack)),
-          );
-        }
+        showNotSaved(context, [
+          if (PetDemoStore.instance.isUnsynced(updated.id)) context.l10n.petsEditUnsyncedSnack,
+          if (weighed == false) context.l10n.monitoringSaveFailed,
+          if (photoFailed) context.l10n.petsPhotoNotSaved,
+        ]);
         Navigator.of(context).pop(updated);
       },
     );
