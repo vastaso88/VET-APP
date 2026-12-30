@@ -33,8 +33,9 @@ class PetCollapsingHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// The animal in its ring: scaled to the room it has at every moment.
-  final Widget animal;
+  /// The animal, for how much the header is folded (0 open, 1 only the bar): scaled to
+  /// the room it has at every moment.
+  final Widget Function(double folded) animal;
   final bool large;
   final VoidCallback onBack;
   final VoidCallback onAnimal;
@@ -278,7 +279,7 @@ class PetCollapsingHeader extends StatelessWidget {
                   onTap: onAnimal,
                   child: Padding(
                     padding: const EdgeInsets.all((_command - _small) / 2),
-                    child: FittedBox(child: animal),
+                    child: FittedBox(child: animal(large ? folded : 1)),
                   ),
                 ),
               ),

@@ -171,16 +171,41 @@ class AvatarNode {
     canvas.restore();
   }
 
+  /// Every filled shape again as a thick line of [color], to go under the drawing: what
+  /// is left of it is a border all around. What is cut by a mask is inside already.
+  void paintBorder(Canvas canvas, Color color, double width) {
+    if (!visible || opacity <= 0 || clip != null) return;
+    canvas.save();
+    if (!identical(at, AvatarMatrix.identity)) canvas.transform(at.storage);
+    if (shape != null && fill != null) {
+      canvas.drawPath(
+        shape!.path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = color
+          ..strokeWidth = width
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    for (final child in children) {
+      child.paintBorder(canvas, color, width);
+    }
+    canvas.restore();
+  }
+
   static Color _faded(Color color, double alpha) =>
       alpha >= 1 ? color : color.withValues(alpha: color.a * alpha);
 }
 
 /// A drawing and the part of its plane to show.
 class AvatarDrawing {
-  const AvatarDrawing(this.root, this.box);
+  const AvatarDrawing(this.root, this.box, {this.stage});
 
   final AvatarNode root;
   final Rect box;
+
+  /// Of a whole animal: null for a face.
+  final AvatarStage? stage;
 
   /// The whole [box], as large as [size] allows, in its middle.
   void paint(Canvas canvas, Size size) {
@@ -196,4 +221,35 @@ class AvatarDrawing {
     root.paint(canvas);
     canvas.restore();
   }
+
+  /// The animal alone, about as wide as [size], with its feet on the lower edge. Ears, tail
+  /// and leaps go beyond it. [border]: around it, where the ground is as dark as its coat.
+  void paintStanding(Canvas canvas, Size size, {Color? border}) {
+    final AvatarStage(:tracks, :body, :feet) = stage!;
+    final scale = size.width / _standingWidth;
+    tracks.visible = false;
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height)
+      ..scale(scale)
+      ..translate(-feet.dx, -feet.dy);
+    if (border != null) body.paintBorder(canvas, border, 5 / scale);
+    root.paint(canvas);
+    canvas.restore();
+    tracks.visible = true;
+  }
+
+  static const _standingWidth = 390.0;
+}
+
+/// The parts of the drawing of a whole animal that a page can treat apart.
+class AvatarStage {
+  const AvatarStage({required this.tracks, required this.body, required this.feet});
+
+  /// The ground that runs under a walking animal.
+  final AvatarNode tracks;
+  final AvatarNode body;
+
+  /// The middle of the animal, on the floor.
+  final Offset feet;
 }

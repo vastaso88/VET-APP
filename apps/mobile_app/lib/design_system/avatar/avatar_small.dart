@@ -415,6 +415,7 @@ class SmallAvatarFigure implements AvatarFigure {
         _body,
       ]),
       Rect.fromLTWH(-pad / 2, -pad, 512 + pad, 512 + pad),
+      stage: AvatarStage(tracks: _tracks, body: _body, feet: Offset(x, y)),
     );
     pose(AvatarPose());
   }

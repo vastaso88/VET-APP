@@ -40,7 +40,31 @@ enum AvatarTemperament { tranquil, curious, lively }
 
 /// Chooses what comes next: never something just done, never two exertions in a row.
 class AvatarDirector {
-  AvatarDirector([math.Random? random]) : _random = random ?? math.Random();
+  AvatarDirector([math.Random? random, this.among]) : _random = random ?? math.Random();
+
+  /// The only actions it may choose; null = all. At least five, or it runs out of them.
+  final Set<AvatarAction>? among;
+
+  /// For an animal that stands in a page, with words beside it: it goes nowhere, and no
+  /// ball comes rolling in.
+  static const inPlace = {
+    AvatarAction.watch,
+    AvatarAction.jump,
+    AvatarAction.groom,
+    AvatarAction.stretch,
+    AvatarAction.roll,
+    AvatarAction.cuddle,
+    AvatarAction.rest,
+  };
+
+  /// For a party.
+  static const cheerful = {
+    AvatarAction.watch,
+    AvatarAction.jump,
+    AvatarAction.stretch,
+    AvatarAction.roll,
+    AvatarAction.cuddle,
+  };
 
   final math.Random _random;
   final _recent = <AvatarAction>[];
@@ -65,7 +89,8 @@ class AvatarDirector {
     };
     final choices = {
       for (final action in AvatarAction.values)
-        if (!_recent.contains(action) &&
+        if ((among?.contains(action) ?? true) &&
+            !_recent.contains(action) &&
             !(action.isIntense && (_recent.lastOrNull?.isIntense ?? false)) &&
             (_recent.isNotEmpty || _openings.contains(action)))
           action: action.weight(temperament) * (action == favourite ? 1.5 : 1),

@@ -17,7 +17,7 @@ import '../../../dog_walks/data/walk_home_widget.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_models.dart';
 import '../../domain/pet_value_labels.dart';
-import '../widgets/pet_avatar.dart';
+import '../widgets/pet_presence.dart';
 import '../../../reminders/presentation/widgets/reminder_page_parts.dart';
 import '../pet_create_refused_message.dart';
 import 'pet_detail_page.dart';
@@ -217,7 +217,11 @@ class _PetsListContent extends StatelessWidget {
               trailing: NoticeMarked(
                 count: (notices) => notices.ofPet(pet.id),
                 offset: Offset(pets.length <= 3 ? -10 : -4, pets.length <= 3 ? 6 : 2),
-                child: PetRingAvatar(pet: pet, size: pets.length <= 3 ? 108 : 76),
+                child: PetPresence(
+                  pet: pet,
+                  size: pets.length <= 3 ? 108 : 76,
+                  moving: pets.length <= 3,
+                ),
               ),
             ),
           Padding(

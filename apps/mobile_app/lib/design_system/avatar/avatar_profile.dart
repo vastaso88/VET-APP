@@ -487,6 +487,7 @@ class ProfileAvatarFigure implements AvatarFigure {
         _body,
       ]),
       Rect.fromLTWH(-44, -26 - extra, 600, 510 + extra),
+      stage: AvatarStage(tracks: _trail, body: _body, feet: const Offset(265, _ground)),
     );
     pose(AvatarPose());
   }

@@ -74,7 +74,7 @@ class _AvatarStillState extends State<AvatarStill> {
 /// one thing after the other. It fills the box it is given.
 ///
 /// While [moving] is false it stays as it is, with no clock running; the same when it
-/// is scrolled out of sight, on a page covered by another one or with the app closed.
+/// is scrolled out of sight, in a tab behind another one, on a page covered by another one or with the app closed.
 class AvatarRunner extends StatefulWidget {
   const AvatarRunner(
     this.spec, {
@@ -82,14 +82,23 @@ class AvatarRunner extends StatefulWidget {
     required this.moving,
     this.temperament = AvatarTemperament.curious,
     this.director,
+    this.standing = false,
+    this.border,
   });
 
   final AvatarSpec spec;
   final bool moving;
   final AvatarTemperament temperament;
 
-  /// For the tests: what it does is otherwise left to chance.
+  /// What it chooses among; otherwise everything, left to chance.
   final AvatarDirector? director;
+
+  /// With its feet on the lower edge of the box and as wide as it, without the ground: for
+  /// an animal that lives in the drawing of a page ([AvatarDrawing.paintStanding]).
+  final bool standing;
+
+  /// Around a [standing] animal.
+  final Color? border;
 
   @override
   State<AvatarRunner> createState() => _AvatarRunnerState();
@@ -101,6 +110,9 @@ class _AvatarRunnerState extends State<AvatarRunner> with SingleTickerProviderSt
   final _frame = _Frame();
   late AvatarFigure _figure = AvatarFigure(widget.spec);
   ScrollPosition? _scroll;
+
+  /// Not in a tab of the shell that is kept behind another one.
+  bool _onStage = true;
   Duration? _last;
 
   AvatarAction? _action;
@@ -119,6 +131,7 @@ class _AvatarRunnerState extends State<AvatarRunner> with SingleTickerProviderSt
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _onStage = Visibility.of(context);
     final scroll = Scrollable.maybeOf(context)?.position;
     if (scroll != _scroll) {
       _scroll?.removeListener(_sync);
@@ -161,7 +174,7 @@ class _AvatarRunnerState extends State<AvatarRunner> with SingleTickerProviderSt
 
   void _sync() {
     if (!mounted) return;
-    final run = widget.moving && _inSight;
+    final run = widget.moving && _onStage && _inSight;
     if (run == _ticker.isActive) return;
     _last = null;
     run ? _ticker.start() : _ticker.stop();
@@ -206,7 +219,12 @@ class _AvatarRunnerState extends State<AvatarRunner> with SingleTickerProviderSt
         child: RepaintBoundary(
           child: CustomPaint(
             size: Size.infinite,
-            painter: _DrawingPainter(_figure.drawing, repaint: _frame),
+            painter: _DrawingPainter(
+              _figure.drawing,
+              standing: widget.standing,
+              border: widget.border,
+              repaint: _frame,
+            ),
           ),
         ),
       );
@@ -217,17 +235,21 @@ class _Frame extends ChangeNotifier {
 }
 
 class _DrawingPainter extends CustomPainter {
-  const _DrawingPainter(this.drawing, {super.repaint});
+  const _DrawingPainter(this.drawing, {this.standing = false, this.border, super.repaint});
 
   final AvatarDrawing drawing;
+  final bool standing;
+  final Color? border;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (standing) return drawing.paintStanding(canvas, size, border: border);
     // The tracks on the ground go on beyond the frame.
     canvas.clipRect(Offset.zero & size);
     drawing.paint(canvas, size);
   }
 
   @override
-  bool shouldRepaint(_DrawingPainter old) => old.drawing != drawing;
+  bool shouldRepaint(_DrawingPainter old) =>
+      old.drawing != drawing || old.standing != standing || old.border != border;
 }

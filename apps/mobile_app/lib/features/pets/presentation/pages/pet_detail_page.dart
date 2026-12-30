@@ -51,6 +51,7 @@ import '../../../chat/presentation/widgets/chat_conversation_menu.dart';
 import '../../../../app/launch/route_restoration.dart';
 import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../widgets/pet_avatar.dart';
+import '../widgets/pet_presence.dart';
 import '../widgets/pet_collapsing_header.dart';
 import '../widgets/pet_tab_bar.dart';
 import '../widgets/pets_scaffold.dart';
@@ -168,7 +169,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
     return PetCollapsingHeader(
       title: pet.name,
       subtitle: petHeaderSubtitle(pet),
-      animal: PetRingAvatar(pet: pet, size: PetCollapsingHeader.animalSize),
+      animal: (folded) =>
+          PetPresence(pet: pet, size: PetCollapsingHeader.animalSize, folded: folded),
       // On a small phone, or with large text, the room is for the cards below.
       large: screen.height >= 740 &&
           screen.width >= 340 &&

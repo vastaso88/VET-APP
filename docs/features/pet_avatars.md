@@ -19,6 +19,7 @@ Origine: laboratorio `apps/avatar_lab` e dossier `docs/design/avatars/` sul ramo
 | Archivio (telefono e server) | `lib/features/pets/data/pet_avatar_store.dart`, `pet_avatar_remote.dart` |
 | Tabella | `scripts/setup/pet_avatars.sql` (anche in `supabase_schema.sql`) |
 | Legame con il profilo | `lib/features/pets/domain/pet_avatar_rules.dart` |
+| L'animale intero dentro una pagina | `pet_presence.dart` |
 | Editor e scheda | `pet_avatar_editor_page.dart`, `pet_avatar_card.dart` |
 
 Il motore è il laboratorio riscritto in Dart, senza file SVG né nuove dipendenze: i tracciati SVG sono letti da
@@ -35,8 +36,11 @@ disegni del laboratorio nel browser; il test fallisce se l'app disegna qualcosa 
   salvata.
 - **Specie cambiata nel profilo**: torna la foto; l'avatar è conservato finché non se ne salva un altro.
 - **Versione futura o dato rovinato**: non si disegna e non si riscrive.
-- **Movimento**: si ferma con il pulsante (la scelta resta), quando esce dalla vista, sotto un'altra pagina e con l'app
+- **Movimento**: si ferma con il pulsante (la scelta resta), quando esce dalla vista, in un'altra scheda, sotto un'altra pagina e con l'app
   chiusa. Con «riduci movimento» del telefono parte fermo. I ritratti piccoli e i Ricordi sono sempre fermi.
+- **Dove vive** (`PetPresence`): intestazione della scheda (scorrendo torna il volto nell'anello), lista Animali e festa di
+  compleanno. Nella lista si muovono fino a tre animali; da quattro in su stanno fermi. Qui non cammina e non arriva la pallina,
+  che passerebbe sulle scritte. Senza avatar resta l'anello con la foto. Di notte ha un bordo chiaro.
 - **Dati**: tabella `pet_avatars`, una riga per animale collegata a `pet_profiles`. La raggiunge solo il proprietario;
   sparisce con l'animale e con l'account ed è nell'esportazione. Valgono le regole delle altre tabelle dell'animale:
   piano, Ricordi in sola lettura, account in chiusura.
