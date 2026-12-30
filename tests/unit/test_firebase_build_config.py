@@ -32,7 +32,8 @@ class FirebaseBuildConfigTest(unittest.TestCase):
             "ANDROID_KEY_PASSWORD": "test-key-password",
             "ANDROID_BUILD_NUMBER": "31",
             "GITHUB_SHA": "abcdef",
-            "GITHUB_REF_NAME": "MULTILANG",
+            "GITHUB_REF_NAME": "roberto",
+            "ANDROID_FLAVOR": "roberto",
             "TEST_RELEASE_NOTES": 'Test IT/EN/ES; "quotes" and $shell text',
         }
 
@@ -46,7 +47,13 @@ class FirebaseBuildConfigTest(unittest.TestCase):
         self.assertNotIn("private_key", json.dumps(defines))
         self.assertEqual((self.directory / "signing.jks").read_bytes(), b"test-keystore")
         notes = (self.directory / "release-notes.txt").read_text()
-        for text in ("MULTILANG", "abcdef", "31", self.env["TEST_RELEASE_NOTES"]):
+        for text in (
+            "Branch: roberto",
+            "Flavor: roberto",
+            "abcdef",
+            "31",
+            self.env["TEST_RELEASE_NOTES"],
+        ):
             self.assertIn(text, notes)
 
     def test_accepts_legacy_anon_but_rejects_privileged_keys(self) -> None:

@@ -1,5 +1,25 @@
 # 05 — User Flows e Core Loop
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Flussi di accettazione per la release candidata
+
+Il core loop precedente resta valido. L'orientamento è divulgativo, non clinico-prescrittivo; mostrare il valore della relazione e della gestione quotidiana, non solo il caso di urgenza.
+
+Aggiungere alla matrice di test:
+- Onboarding: condizioni applicabili, consensi prima dei trattamenti che li richiedono, account, recupero, primo profilo e primo valore.
+- Uso ricorrente: domanda nelle cinque aree, fonti e limiti, storico, reminder, passaggio tra animali, offline/rete lenta e sessione scaduta.
+- Dati personali: consenso e revoca, export/cancellazione, separazione fra utenti, gestione degli allegati.
+- Moduli condizionati: per ogni funzione ammessa, happy path, errore, permessi, copertura territoriale e accesso ai canali di segnalazione pertinenti.
+- Se commerciale: trial, scelta piano, acquisto/restore, modifica, rinnovo/scadenza, rimborso/revoca e accesso ai dati; nessun diritto pagato senza verifica dello store.
+- Supporto: segnalazione di risposta IA e problema, accesso alle informazioni legali e ai contatti.
+
+Per ogni scenario indicare piattaforma, lingua, commit/build, prerequisiti, risultato atteso, osservato e prova. Usare il [metodo di collaudo](../collaudo/00_metodo.md), senza test attivi su produzione. I casi su utenti reali richiedono ambiente e procedura approvati separatamente.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Core loop principale
 Profilo pet → domanda → risposta utile → memoria → reminder → ritorno
 

@@ -110,15 +110,6 @@ void main() {
       expect(formatMicrochip('380260000123456'), '380 2600 0012 3456');
       expect(formatMicrochip('123'), '123');
     });
-
-    test('only dogs without one are flagged, never fish or pets in Ricordi', () {
-      expect(isMicrochipMissingForDog(_pet()), isTrue);
-      expect(isMicrochipMissingForDog(_pet(microchip: '')), isTrue);
-      expect(isMicrochipMissingForDog(_pet(microchip: '380260000123456')), isFalse);
-      expect(isMicrochipMissingForDog(_pet(species: 'Gatto')), isFalse);
-      expect(isMicrochipMissingForDog(_pet(species: 'Pesce')), isFalse);
-      expect(isMicrochipMissingForDog(_pet(memorial: true)), isFalse);
-    });
   });
 
   group('which details a species gets', () {

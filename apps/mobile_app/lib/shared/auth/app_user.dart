@@ -26,32 +26,6 @@ class AppUser {
   /// Storage path of the profile photo in the private `pet-photos` bucket.
   final String? avatarPath;
 
-  /// Same user with every profile field replaced exactly (a null clears it,
-  /// unlike [copyWith]).
-  AppUser withProfile({
-    String? firstName,
-    String? lastName,
-    String? phone,
-    String? avatarPath,
-  }) {
-    final name = [firstName, lastName]
-        .whereType<String>()
-        .map((part) => part.trim())
-        .where((part) => part.isNotEmpty)
-        .join(' ');
-    return AppUser(
-      id: id,
-      email: email,
-      displayName: name.isEmpty ? displayName : name,
-      createdAt: createdAt,
-      onboardingCompleted: onboardingCompleted,
-      firstName: firstName,
-      lastName: lastName,
-      phone: phone,
-      avatarPath: avatarPath,
-    );
-  }
-
   AppUser copyWith({
     String? id,
     String? email,

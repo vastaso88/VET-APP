@@ -10,7 +10,6 @@ from packages.core.domain.pet_profile.body_condition import (
     BODY_CONDITIONS,
     body_condition_code,
     body_condition_prompt_label,
-    body_condition_score,
 )
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import PetProfile
@@ -22,7 +21,6 @@ def test_codes_and_levels_round_trip() -> None:
     assert len(BODY_CONDITIONS) == 5
     for score, code in enumerate(BODY_CONDITIONS, start=1):
         assert body_condition_code(score) == code
-        assert body_condition_score(code) == score
         assert body_condition_prompt_label(code)
 
 
@@ -32,8 +30,7 @@ def test_levels_outside_one_to_five_have_no_code(score: int | None) -> None:
 
 
 @pytest.mark.parametrize("code", [None, "", "chubby"])
-def test_unknown_codes_have_no_level_or_wording(code: str | None) -> None:
-    assert body_condition_score(code) is None
+def test_unknown_codes_have_no_wording(code: str | None) -> None:
     assert body_condition_prompt_label(code) is None
 
 

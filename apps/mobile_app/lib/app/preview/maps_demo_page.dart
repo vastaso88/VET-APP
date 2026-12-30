@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/maps/map_attribution.dart';
+import '../../shared/maps/map_tiles.dart';
 import '../../shared/widgets/pet_loader.dart';
 
 import 'package:flutter_map/flutter_map.dart';
@@ -65,20 +67,15 @@ class _MapsDemoPageState extends State<MapsDemoPage> {
                 child: FlutterMap(
                   options: const MapOptions(initialCenter: _milanCenter, initialZoom: 12.5),
                   children: [
-                    TileLayer(
+                    quokkaTileLayer(
                       urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.vetapp.mobile_app',
                     ),
                     PolylineLayer(polylines: _walkPolylines(data.walks)),
                     MarkerLayer(markers: [
                       ..._activityMarkers(data.activities),
                       ..._listingMarkers(data.listings),
                     ]),
-                    const RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors'),
-                      ],
-                    ),
+                    const QuokkaMapAttribution(),
                   ],
                 ),
               ),
@@ -118,7 +115,7 @@ class _MapsDemoPageState extends State<MapsDemoPage> {
               message: activity.title,
               child: Icon(
                 activity.kind == LocalActivityKind.event ? Icons.event : Icons.medical_services,
-                color: AppColors.info,
+                color: AppColors.map.info,
               ),
             ),
           ),
@@ -135,7 +132,7 @@ class _MapsDemoPageState extends State<MapsDemoPage> {
             height: 36,
             child: Tooltip(
               message: '${listing.title} (posizione approssimata)',
-              child: const Icon(Icons.storefront, color: AppColors.warning),
+              child: Icon(Icons.storefront, color: AppColors.map.warning),
             ),
           ),
         )

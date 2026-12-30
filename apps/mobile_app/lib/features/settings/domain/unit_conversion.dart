@@ -46,29 +46,10 @@ String formatKilometersIn(double kilometers, UnitSystem system) {
   return '${formatDecimal(kilometers * 1000 / _metersPerMile, digits: kilometers < 10 ? 1 : 0)} mi';
 }
 
-/// Average speed from a distance and a duration: "5,2 km/h" or "3,2 mph".
-String formatSpeedIn(double meters, int seconds, UnitSystem system) {
-  if (seconds <= 0) return system.usesMiles ? '0 mph' : '0 km/h';
-  final metersPerHour = meters / seconds * 3600;
-  if (!system.usesMiles) return '${formatDecimal(metersPerHour / 1000)} km/h';
-  return '${formatDecimal(metersPerHour / _metersPerMile)} mph';
-}
-
 double kgToDisplay(double kg, UnitSystem system) => system.usesPounds ? kg / _kgPerPound : kg;
 
 double displayToKg(double value, UnitSystem system) =>
     system.usesPounds ? value * _kgPerPound : value;
-
-/// "17,8 kg" or "39,2 lb".
-String formatWeightIn(double kg, UnitSystem system) =>
-    '${formatDecimal(kgToDisplay(kg, system))} ${system.usesPounds ? 'lb' : 'kg'}';
-
-/// Re-renders a stored weight label ("17,8 kg") in the chosen system.
-/// Unreadable labels are returned untouched.
-String weightLabelIn(String storedLabel, UnitSystem system) {
-  final kg = parseWeightLabelKg(storedLabel);
-  return kg == null ? storedLabel : formatWeightIn(kg, system);
-}
 
 /// The kilograms inside a stored label such as "17,8 kg" (or "420 g", which
 /// is 0,42 kg).
@@ -125,8 +106,6 @@ String formatVolumeIn(int liters, UnitSystem system) {
   if (!system.usesUsGallons) return appL10n.settingsVolumeLiters(liters);
   return '${formatDecimal(litersToDisplay(liters.toDouble(), system))} US gal';
 }
-
-String volumeUnitName(UnitSystem system) => system.usesUsGallons ? 'US gal' : appL10n.settingsUnitLitersName;
 
 double cmToDisplay(int cm, UnitSystem system) =>
     system.usesInches ? cm / _cmPerInch : cm.toDouble();

@@ -151,6 +151,9 @@ def test_conditions_that_cannot_be_read_do_not_break_the_entries() -> None:
         def list_by_pet(self, pet_id: str) -> list[PetCondition]:
             raise RuntimeError('relation "pet_conditions" does not exist')
 
+        def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+            raise RuntimeError('relation "pet_conditions" does not exist')
+
     repo = InMemoryClinicalEventRepository(seed=[_event("pet-1", "Referto", days_ago=1)])
     retriever = MedicalRecordContextRetriever(repo, condition_repository=Broken())
 

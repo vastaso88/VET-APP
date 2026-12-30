@@ -19,6 +19,9 @@ abstract interface class AuthRepository {
 
   Future<Result<void>> resetPasswordForEmail(String email);
 
+  /// Sends the sign-up confirmation e-mail again.
+  Future<Result<void>> resendConfirmation(String email);
+
   Future<Result<void>> updatePassword({String? email, required String newPassword});
 
   /// Saves the profile and refreshes the signed-in user everywhere.
@@ -35,7 +38,7 @@ abstract interface class AuthRepository {
 
   /// Deletes the account after checking [password]; on success the stored
   /// session is gone too.
-  Future<Result<AuthContext>> deleteAccount({required String password});
+  Future<Result<AuthContext>> deleteAccount({required String password, bool immediate = false});
 
   Future<Result<AuthContext>> signOut();
 }

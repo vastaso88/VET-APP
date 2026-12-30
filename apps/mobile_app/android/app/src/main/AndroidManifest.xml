@@ -7,11 +7,22 @@
          lib/features/first_run/presentation/pages/notification_permission_page.dart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Lets flutter_local_notifications put the scheduled reminder/medicine/
-         birthday notifications back after a reboot (lib/features/notifications/).
-         Deliberately NO SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM: inexact alarms
-         may arrive a few minutes late in Doze, which is fine for these, and
-         exact ones need a Google Play declaration reserved to alarm/calendar apps. -->
+         birthday notifications back after a reboot (lib/features/notifications/). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Reminders and medicine doses ring exactly at the hour the owner chose
+         (owner, 2026-11-25); inexact alarms were measured up to an hour late.
+         From Android 14 the owner gives the access in a system screen
+         (lib/features/notifications/presentation/exact_alarm_permission.dart);
+         without it the alarms stay inexact. Deliberately NOT USE_EXACT_ALARM:
+         Google Play reserves it to alarm-clock and calendar apps.
+         See docs/compliance/05_permessi_dispositivo_os.md. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Dictation in the chat (lib/features/chat/data/system_dictation.dart): the
+         phone's own speech recognition listens, Quokka gets only the text. Until
+         2026-11-25 the plugin of the voice recorder declared it. The speech
+         plugin's Bluetooth permissions are not declared nor asked.
+         See docs/compliance/05_permessi_dispositivo_os.md. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Foreground-only location — Località in Impostazioni, passeggiate, attività locali.
          See docs/compliance/05_permessi_dispositivo_os.md. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -68,7 +79,7 @@
               android:resource="@style/NormalTheme"
               />
             <!-- The home-screen widget's buttons start this Activity with a
-                 `homewidget://new_reminder|start_walk?petId=...` data URI.
+                 `homewidget://new_chat|new_reminder|start_walk?petId=...` data URI.
                  By default Flutter (3.27+) treats any intent data as a
                  deep-link ROUTE: cold start makes it the initial route and a
                  running app gets a pushRouteInformation, which
@@ -82,11 +93,13 @@
               android:name="flutter_deeplinking_enabled"
               android:value="false"
               />
+            <!-- LAUNCHER, except in the francesco flavor (build.gradle.kts): there the
+                 icon belongs to the aliases of src/francesco/AndroidManifest.xml. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="${mainActivityCategory}"/>
             </intent-filter>
-            <!-- Delivers the "Passeggiate" home-screen widget's tap-a-pet click
+            <!-- Delivers the "I miei Pet" home-screen widget's tap-a-pet click
                  to this Activity instead of a fresh one (see walk_home_widget.dart
                  and DogWalksWidgetProvider.kt) - singleTop above means a running
                  instance gets it via onNewIntent rather than being recreated. -->
@@ -103,12 +116,13 @@
                 <data android:scheme="vetapp" android:host="auth-callback" />
             </intent-filter>
         </activity>
-        <!-- "Passeggiate" home-screen widget: shows the owner's pets, tapping
-             one opens the app straight into a new walk for that pet (owner
-             request, 2026-09-29). See DogWalksWidgetProvider.kt and
+        <!-- "I miei Pet" home-screen widget: all the owner's pets, each with a new
+             chat, a new reminder and, for dogs, a walk (owner requests, 2026-09-29
+             and 2026-12-28). See DogWalksWidgetProvider.kt and
              res/xml/dog_walks_widget_info.xml. -->
         <receiver
             android:name=".DogWalksWidgetProvider"
+            android:label="@string/dog_walks_widget_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -116,6 +130,35 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/dog_walks_widget_info" />
+        </receiver>
+        <!-- "Oggi" home-screen widget: what there is to do, by the arc of the day.
+             See TodayWidgetProvider.kt and res/xml/today_widget_info.xml. -->
+        <receiver
+            android:name=".TodayWidgetProvider"
+            android:label="@string/today_widget_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget_info" />
+        </receiver>
+        <!-- The rows of the two widgets before Android 12 (WidgetRows.kt): only the
+             system can bind to it. -->
+        <service
+            android:name=".WidgetRowsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- Redraws the widgets when the day changes: an inexact alarm that never
+             wakes the phone, no permission (IslandRefresh.kt). -->
+        <receiver
+            android:name=".IslandRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
         <!-- flutter_local_notifications: shows the scheduled notifications and
              reschedules them after a reboot or an app update. -->
@@ -155,6 +198,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Dictation in the chat: without it Android 11+ hides the phone's
+             speech recognition from the app. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>

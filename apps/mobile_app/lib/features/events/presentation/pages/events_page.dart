@@ -7,12 +7,23 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/date/calendar_days.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../settings/data/unit_settings_store.dart';
+import '../../../settings/domain/unit_conversion.dart';
+import '../../../territory/domain/territory.dart';
 import '../../data/events_repository.dart';
 import '../../domain/event_entry.dart';
 import '../../domain/event_filter.dart';
 import '../event_labels.dart';
+import '../widgets/official_calendars_card.dart';
 import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/regional_defaults.dart' show appCountryName;
+import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/info_button.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 
 typedef EventLinkLauncher = Future<void> Function(Uri url);
 
@@ -20,7 +31,14 @@ Future<void> _launchExternal(Uri url) async {
   await launchUrl(url, webOnlyWindowName: '_blank');
 }
 
-/// Sezione "Eventi": elenco nazionale di eventi per animali, senza mappa.
+/// The clubs' calendars open in the browser, outside the app: the app never
+/// loads those sites itself.
+Future<void> _launchOutsideTheApp(Uri url) async {
+  await launchUrl(url, mode: LaunchMode.externalApplication, webOnlyWindowName: '_blank');
+}
+
+/// Sezione "Eventi": elenco di eventi per animali, senza mappa: quelli del
+/// paese, gli internazionali e quelli appena oltre confine.
 /// Si apre sulla finestra "prossimi 30 giorni"; date, regione e tipo sono
 /// filtri dell'utente. Toccare una card apre il sito ufficiale dell'evento (se
 /// c'è un link: altrimenti la card non fa nulla). Date e link sono verificati
@@ -31,12 +49,16 @@ class EventsPage extends StatefulWidget {
     super.key,
     this.repository,
     this.launcher = _launchExternal,
+    this.calendarLauncher = _launchOutsideTheApp,
     this.now = DateTime.now,
   });
 
   /// Iniettabili per i test (nessun backend, nessun browser, data fissa).
   final EventsRepository? repository;
   final EventLinkLauncher launcher;
+
+  /// Opens a club's calendar of «Dove trovare gli eventi».
+  final EventLinkLauncher calendarLauncher;
   final DateTime Function() now;
 
   @override
@@ -48,9 +70,23 @@ class _EventsPageState extends State<EventsPage> {
   late EventFilter _filter = EventFilter.defaultWindow(widget.now());
   late Future<EventsLoadResult> _future = _load();
 
+  /// Only the dates picked in the calendar stay where they are. The others follow
+  /// the calendar, so a page kept alive from yesterday (or a pull-to-refresh)
+  /// never shows events that already ended.
+  EventPeriod _period = EventPeriod.next30Days;
+
+  /// Moves the window along when the day changed since it was set.
+  bool _followToday(DateTime today) {
+    final days = eventPeriodDays(_period, today);
+    if (days == null || (_filter.from == days.from && _filter.to == days.to)) return false;
+    _filter = _filter.copyWith(from: days.from, to: days.to);
+    return true;
+  }
+
   Future<EventsLoadResult> _load() => _repository.loadEvents(from: _filter.from, to: _filter.to);
 
   void _reload() {
+    _followToday(dayOnly(widget.now()));
     setState(() {
       _future = _load();
     });
@@ -65,7 +101,30 @@ class _EventsPageState extends State<EventsPage> {
   bool get _isDefaultView => _filter.isDefaultWindow(widget.now()) && !_filter.hasExtraFilters;
 
   void _resetFilters() {
+    _period = EventPeriod.next30Days;
     _filter = EventFilter.defaultWindow(widget.now());
+    _reload();
+  }
+
+  String _periodLabel(EventPeriod period) => switch (period) {
+        EventPeriod.next30Days => context.l10n.eventsWindowDefault(defaultEventWindowDays),
+        EventPeriod.today => context.l10n.eventsPeriodToday,
+        EventPeriod.weekend => context.l10n.eventsPeriodWeekend,
+        EventPeriod.month => context.l10n.eventsPeriodMonth,
+        EventPeriod.custom => context.l10n.eventsPeriodCustom,
+      };
+
+  Future<void> _pickPeriod() async {
+    final chosen = await _pickOne<EventPeriod>(
+      title: context.l10n.eventsPickDatesHelp,
+      options: EventPeriod.values,
+      labelOf: _periodLabel,
+      selected: _period,
+    );
+    final period = chosen?.value;
+    if (period == null || !mounted) return;
+    if (period == EventPeriod.custom) return _pickDates();
+    _period = period;
     _reload();
   }
 
@@ -84,6 +143,7 @@ class _EventsPageState extends State<EventsPage> {
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null || !mounted) return;
+    _period = EventPeriod.custom;
     _filter = _filter.copyWith(from: dayOnly(picked.start), to: dayOnly(picked.end));
     _reload();
   }
@@ -120,7 +180,7 @@ class _EventsPageState extends State<EventsPage> {
 
   Future<_Choice<T>?> _pickOne<T>({
     required String title,
-    required String allLabel,
+    String? allLabel,
     required List<T> options,
     required String Function(T) labelOf,
     required T? selected,
@@ -140,15 +200,15 @@ class _EventsPageState extends State<EventsPage> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
                 child: Text(title, style: AppTextStyles.title),
               ),
-              ListTile(
+              if (allLabel != null) ListTile(
                 title: Text(allLabel),
-                trailing: selected == null ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: selected == null ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () => Navigator.of(sheetContext).pop(_Choice<T>.all()),
               ),
               for (final option in options)
                 ListTile(
                   title: Text(labelOf(option)),
-                  trailing: option == selected ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                  trailing: option == selected ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                   onTap: () => Navigator.of(sheetContext).pop(_Choice<T>.value(option)),
                 ),
             ],
@@ -161,17 +221,15 @@ class _EventsPageState extends State<EventsPage> {
   @override
   Widget build(BuildContext context) {
     final today = dayOnly(widget.now());
+    if (_followToday(today)) _future = _load();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(context.l10n.eventsTitle, style: AppTextStyles.title),
+      appBar: PageHeader(
+        title: context.l10n.eventsTitle,
         actions: [
-          IconButton(
+          OutlineIconButton(
             tooltip: context.l10n.eventsSuggestAction,
-            icon: const Icon(Icons.add_circle_outline_rounded),
+            icon: Icons.add_rounded,
             onPressed: _openSuggest,
           ),
         ],
@@ -184,9 +242,28 @@ class _EventsPageState extends State<EventsPage> {
               return Center(child: PetLoader(label: context.l10n.eventsSearching));
             }
 
-            final result = snapshot.data ?? const EventsLoadResult(events: [], failed: true);
+            final result = snapshot.data ??
+                const EventsLoadResult(events: [], failed: true);
+            if (result.needsPlan) {
+              return CenteredPageState(
+                child: EmptyState.icon(
+                  key: const ValueKey('events-needs-plan'),
+                  icon: Icons.lock_outline_rounded,
+                  text: context.l10n.eventsNeedsPlan,
+                ),
+              );
+            }
             if (result.failed) {
-              return _ErrorState(onRetry: _reload);
+              return CenteredPageState(
+                child: EmptyState.icon(
+                  icon: Icons.cloud_off_outlined,
+                  text: context.l10n.eventsLoadError,
+                  action: FilledButton(
+                    onPressed: _reload,
+                    child: Text(context.l10n.commonRetry),
+                  ),
+                ),
+              );
             }
 
             final inWindow = filterEventsByWindow(result.events, _filter);
@@ -199,14 +276,16 @@ class _EventsPageState extends State<EventsPage> {
               },
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                  AppSpacing.page,
                   AppSpacing.xxxl,
                 ),
                 children: [
                   _FilterBar(
-                    dateLabel: eventWindowChipLabel(_filter, today),
+                    dateLabel: _period == EventPeriod.custom
+                        ? eventWindowChipLabel(_filter, today)
+                        : _periodLabel(_period),
                     regionLabel: _filter.region ?? context.l10n.eventsAllRegions,
                     typeLabel: _filter.eventType == null
                         ? context.l10n.eventsAllTypes
@@ -214,18 +293,24 @@ class _EventsPageState extends State<EventsPage> {
                     regionActive: _filter.region != null,
                     typeActive: _filter.eventType != null,
                     datesActive: !_filter.isDefaultWindow(today),
-                    onPickDates: _pickDates,
+                    onPickDates: _pickPeriod,
                     onPickRegion: () => _pickRegion(availableRegions(inWindow)),
                     onPickType: () => _pickType(availableEventTypes(inWindow)),
                     onReset: _isDefaultView ? null : _resetFilters,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   if (visible.isEmpty) ...[
-                    _EmptyState(message: eventsEmptyMessage(_filter, today)),
-                    Text(
-                      context.l10n.eventsCountryOnlyNote,
-                      style: AppTextStyles.caption,
-                      textAlign: TextAlign.center,
+                    EmptyState(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                      text: result.countryHasEvents
+                          ? eventsEmptyMessage(_filter, today)
+                          : context.l10n.eventsNoneInCountry,
+                    ),
+                    Center(
+                      child: InfoButton(
+                        about: context.l10n.eventsTitle,
+                        text: _scopeNote(context, result.abroadRadiusKm),
+                      ),
                     ),
                   ] else
                     for (final event in visible) ...[
@@ -233,19 +318,19 @@ class _EventsPageState extends State<EventsPage> {
                       const SizedBox(height: AppSpacing.md),
                     ],
                   const SizedBox(height: AppSpacing.sm),
+                  // An empty page is one centred block; under a list it stays on the left.
                   Text(
                     context.l10n.eventsDisclaimer,
                     style: AppTextStyles.caption,
+                    textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _openSuggest,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                      label: Text(context.l10n.eventsSuggestAction),
-                    ),
-                  ),
+                  if (visible.isEmpty)
+                    Align(child: _SuggestButton(onPressed: _openSuggest))
+                  else
+                    _InviteCard(onSuggest: _openSuggest),
+                  const SizedBox(height: AppSpacing.lg),
+                  OfficialCalendarsCard(onOpen: widget.calendarLauncher, today: today),
                 ],
               ),
             );
@@ -254,6 +339,54 @@ class _EventsPageState extends State<EventsPage> {
       ),
     );
   }
+}
+
+class _SuggestButton extends StatelessWidget {
+  const _SuggestButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add_circle_outline_rounded),
+      label: Text(context.l10n.eventsSuggestAction),
+    );
+  }
+}
+
+/// Under the list: «Manca un evento?», one sentence and the button, for owners
+/// and organisers alike. What the form needs is said in the form.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({required this.onSuggest});
+
+  final VoidCallback onSuggest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('events-invite'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.eventsInviteTitle, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.eventsInviteBody, style: AppTextStyles.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          _SuggestButton(onPressed: onSuggest),
+        ],
+      ),
+    );
+  }
+}
+
+/// Which events the list is made of, for an owner who finds it empty.
+String _scopeNote(BuildContext context, double? abroadRadiusKm) {
+  if (abroadRadiusKm == null) return context.l10n.eventsCountryOnlyNote;
+  return context.l10n
+      .eventsScopeNote(formatKilometersIn(abroadRadiusKm, UnitSettingsStore.instance.system));
 }
 
 /// Esito di una scelta in un foglio di selezione: "tutti" oppure un valore.
@@ -296,8 +429,8 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
+      // The pills' own 48 px to touch already keep the rows apart.
       spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _FilterChip(icon: Icons.event_outlined, label: dateLabel, active: datesActive, onTap: onPickDates),
@@ -321,30 +454,36 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = active ? AppColors.onPrimary : AppColors.text;
-    return Material(
-      color: active ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
+    return MinTapTarget(
+      onTap: onTap,
+      child: Material(
+        color: active ? AppColors.primary : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: active ? AppColors.primary : AppColors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: foreground),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTextStyles.bodySmall.copyWith(color: foreground, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(width: 2),
-              Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
-            ],
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              border: Border.all(color: active ? AppColors.primary : AppColors.borderStrong),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: foreground),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTextStyles.bodySmall
+                        .copyWith(color: foreground, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
+              ],
+            ),
           ),
         ),
       ),
@@ -364,112 +503,104 @@ class _EventCard extends StatelessWidget {
     final cancelled = event.status == EventStatus.cancelled;
     final postponed = event.status == EventStatus.postponed;
     final place = event.placeLabel;
-    final showRegion = event.city != null && (event.region?.isNotEmpty ?? false);
+    final around = [
+      if (event.city != null && (event.region?.isNotEmpty ?? false)) event.region!,
+      if (event.country != currentTerritory().countryCode)
+        appCountryName(event.country) ?? event.country,
+    ];
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.large),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        // Nessun link verificato: nessuna azione (e nessun effetto di tocco).
-        onTap: url == null ? null : () => launcher(url),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.large),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      onTap: url == null ? null : () => launcher(url),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      eventDateRangeLabel(event.startsOn, event.endsOn),
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.primary,
+              Expanded(
+                child: Text(
+                  eventDateRangeLabel(event.startsOn, event.endsOn),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (cancelled || postponed) _Pill(
+                  label: cancelled
+                      ? context.l10n.eventsStatusCancelled
+                      : context.l10n.eventsStatusPostponed,
+                  danger: true,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            event.title,
+            style: AppTextStyles.title.copyWith(
+              decoration: cancelled ? TextDecoration.lineThrough : null,
+            ),
+          ),
+          if (place.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.place_rounded, size: 18, color: AppColors.secondaryStrong),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: place,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.text,
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                  ),
-                  if (cancelled || postponed) _Pill(
-                      label: cancelled
-                          ? context.l10n.eventsStatusCancelled
-                          : context.l10n.eventsStatusPostponed,
-                      danger: true,
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                event.title,
-                style: AppTextStyles.title.copyWith(
-                  decoration: cancelled ? TextDecoration.lineThrough : null,
-                ),
-              ),
-              if (place.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.place_rounded, size: 18, color: AppColors.secondaryStrong),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          text: place,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.text,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          children: [
-                            if (showRegion)
-                              TextSpan(
-                                text: ' · ${event.region}',
-                                style: AppTextStyles.bodySmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-              if (event.venueName != null) ...[
-                const SizedBox(height: 2),
-                Padding(
-                  padding: const EdgeInsets.only(left: 22),
-                  child: Text(event.venueName!, style: AppTextStyles.bodySmall),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
                       children: [
-                        _Pill(label: eventTypeLabel(event.eventType)),
-                        _Pill(label: event.level.label, emphasized: true),
+                        for (final name in around)
+                          TextSpan(
+                            text: ' · $name',
+                            style: AppTextStyles.bodySmall,
+                          ),
                       ],
                     ),
                   ),
-                  if (url != null)
-                    const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
-                ],
-              ),
-              if (event.organizerName != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  context.l10n.eventsOrganizedBy(event.organizerName!),
-                  style: AppTextStyles.caption,
                 ),
               ],
+            ),
+          ],
+          if (event.venueName != null) ...[
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.only(left: 22),
+              child: Text(event.venueName!, style: AppTextStyles.bodySmall),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    _Pill(label: eventTypeLabel(event.eventType)),
+                    _Pill(label: event.level.label, emphasized: true),
+                  ],
+                ),
+              ),
+              if (url != null)
+                Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
             ],
           ),
-        ),
+          if (event.organizerName != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              context.l10n.eventsOrganizedBy(event.organizerName!),
+              style: AppTextStyles.caption,
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -491,7 +622,7 @@ class _Pill extends StatelessWidget {
       foreground = AppColors.danger;
     } else if (emphasized) {
       background = AppColors.secondarySoft;
-      foreground = AppColors.primaryStrong;
+      foreground = AppColors.primary;
     } else {
       background = AppColors.background;
       foreground = AppColors.secondaryText;
@@ -502,55 +633,6 @@ class _Pill extends StatelessWidget {
       child: Text(
         label,
         style: AppTextStyles.caption.copyWith(color: foreground, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
-      child: Column(
-        children: [
-          const Icon(Icons.event_busy_outlined, size: 40, color: AppColors.mutedText),
-          const SizedBox(height: AppSpacing.md),
-          Text(message, textAlign: TextAlign.center, style: AppTextStyles.body),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_outlined, size: 40, color: AppColors.mutedText),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              context.l10n.eventsLoadError,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
-          ],
-        ),
       ),
     );
   }

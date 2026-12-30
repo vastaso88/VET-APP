@@ -4,6 +4,26 @@ import 'event_entry.dart';
 /// Finestra predefinita della sezione: da oggi ai prossimi 30 giorni.
 const int defaultEventWindowDays = 30;
 
+/// The periods offered at one tap, and the dates picked in the calendar.
+enum EventPeriod { next30Days, today, weekend, month, custom }
+
+/// First and last day (included) of [period] seen from [today]; null for the
+/// dates picked by hand. The weekend is the one under way on Saturday and
+/// Sunday, the coming one on the other days; the month goes to its last day.
+({DateTime from, DateTime to})? eventPeriodDays(EventPeriod period, DateTime today) {
+  final day = dayOnly(today);
+  DateTime plus(int days) => DateTime(day.year, day.month, day.day + days);
+  return switch (period) {
+    EventPeriod.next30Days => (from: day, to: plus(defaultEventWindowDays)),
+    EventPeriod.today => (from: day, to: day),
+    EventPeriod.weekend => day.weekday == DateTime.sunday
+        ? (from: day, to: day)
+        : (from: plus(DateTime.saturday - day.weekday), to: plus(DateTime.sunday - day.weekday)),
+    EventPeriod.month => (from: day, to: DateTime(day.year, day.month + 1, 0)),
+    EventPeriod.custom => null,
+  };
+}
+
 /// Filtri scelti dall'utente. `from`/`to` sono giorni inclusi. Regione e tipo
 /// sono opzionali (null = tutti).
 class EventFilter {
@@ -52,12 +72,18 @@ class EventFilter {
   }
 }
 
-/// Solo gli eventi di [country] (ISO alpha-2). Un evento di un altro paese non
-/// si mostra mai, nemmeno quando il proprio paese non ne ha: l'elenco resta
-/// vuoto e lo dice.
+/// The events the owner of [country] (ISO alpha-2) may see: those of the
+/// country and, of the others, the international ones and those the server
+/// marked as just over the border. Nothing else, not even when the own country
+/// has none: the list stays empty and says so.
 List<EventEntry> filterEventsByCountry(List<EventEntry> events, String country) {
   final code = country.toUpperCase();
-  return events.where((event) => event.country.toUpperCase() == code).toList();
+  return events
+      .where((event) =>
+          event.country.toUpperCase() == code ||
+          event.level == EventLevel.international ||
+          event.nearBorder)
+      .toList();
 }
 
 /// Un evento cade nella finestra se i due intervalli di giorni si

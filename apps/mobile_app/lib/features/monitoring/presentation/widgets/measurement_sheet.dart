@@ -1,3 +1,4 @@
+import '../../../settings/domain/unit_conversion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,8 +7,11 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
+import '../../../pets/domain/pet_details.dart';
 import '../../../pets/domain/pet_format.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../settings/domain/unit_system.dart';
@@ -16,6 +20,7 @@ import '../../domain/body_condition_guide.dart';
 import '../../domain/weight_measurement.dart';
 import '../../domain/weight_units.dart';
 import 'body_condition_picker.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// What the owner entered in the "Nuova misurazione" sheet.
 class MeasurementDraft {
@@ -74,7 +79,7 @@ class MeasurementSheet extends StatefulWidget {
   State<MeasurementSheet> createState() => _MeasurementSheetState();
 }
 
-class _MeasurementSheetState extends State<MeasurementSheet> {
+class _MeasurementSheetState extends State<MeasurementSheet> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _dateController;
   late final TextEditingController _weightController;
@@ -89,6 +94,18 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
   /// The body condition is asked only for species with a published guide.
   BodyConditionGuideKind? get _guide => bodyConditionGuideFor(widget.pet);
 
+  /// The weight the animal is known to have, in kilos (0 when it has none).
+  double get _knownKg =>
+      widget.initial?.weightKg ?? parseWeightLabelKg(widget.pet.weightLabel) ?? 0;
+
+  /// The weight is typed in the unit it is shown in: grams (or ounces) for a light animal, so
+  /// "385" is never 385 kg. With no weight yet, the species decides, as in the profile.
+  late final bool _small = _knownKg > 0
+      ? isShownInSmallUnit(_knownKg, widget.system, alwaysKg: _alwaysKg)
+      : !widget.system.usesPounds && isWeighedInGrams(widget.pet.species, widget.pet.breed);
+
+  bool get _alwaysKg => isAlwaysWeighedInKg(widget.pet.species, widget.pet.breed);
+
   /// The birth date, only when it is a full date (day, month, year).
   DateTime? get _birthDate => parsePetBirthdayLabel(widget.pet.birthDateLabel);
 
@@ -102,7 +119,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
     _weightController = TextEditingController(
       text: initial == null
           ? ''
-          : weightInputText(initial.weightKg, widget.system),
+          : weightInputText(initial.weightKg, widget.system, small: _small),
     );
     _noteController = TextEditingController(text: initial?.note ?? '');
     _bodyCondition = initial?.bodyCondition;
@@ -142,48 +159,62 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
     return null;
   }
 
-  String? _validateWeight(String? value) =>
-      parseWeightInput(value ?? '', widget.system) == null
-          ? context.l10n.monitoringErrorWeight
-          : null;
+  String? _validateWeight(String? value) {
+    final typed = value ?? '';
+    if (isAboveMaxWeight(typed, widget.system, small: _small)) {
+      return context.l10n
+          .monitoringErrorWeightMax(maxWeightText(widget.system, small: _small));
+    }
+    return parseWeightInput(typed, widget.system, small: _small) == null
+        ? context.l10n.monitoringErrorWeight
+        : null;
+  }
 
-  void _save() {
+  /// Twenty times more (or less) than the known weight is almost always a slip of the unit.
+  Future<bool> _confirmJump(double typedKg) async {
+    final l10n = context.l10n;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(l10n.monitoringWeightJump(
+          formatMeasuredWeight(typedKg, widget.system, alwaysKg: _alwaysKg),
+          formatMeasuredWeight(_knownKg, widget.system, alwaysKg: _alwaysKg),
+        )),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonEdit),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    return sure ?? false;
+  }
+
+  Future<void> _save() async {
+    // The second of two quick taps: the sheet is already closing, or asking.
+    if (!isTopRoute(context)) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final weightKg = parseWeightInput(_weightController.text, widget.system, small: _small)!;
+    if (isWeightJump(weightKg, _knownKg) && !await _confirmJump(weightKg)) return;
+    if (!mounted) return;
     Navigator.of(context).pop(
       MeasurementDraft(
         measuredOn: parseStrictDate(_dateController.text)!,
-        weightKg: parseWeightInput(_weightController.text, widget.system)!,
+        weightKg: weightKg,
         bodyCondition: _guide == null ? null : _bodyCondition,
         note: _noteController.text.trim(),
       ),
     );
   }
 
-  InputDecoration _decoration(String label, {String? hint, Widget? suffix}) =>
-      InputDecoration(
-        labelText: label,
-        hintText: hint,
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: AppColors.surfaceElevated,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pounds = widget.system.usesPounds;
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -212,35 +243,40 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              TypedDateField(
-                controller: _dateController,
-                validator: _validateDate,
-                onPick: _pickDate,
-                pickIcon: const Icon(Icons.calendar_today_outlined,
-                    size: 18, color: AppColors.primary),
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                decoration: _decoration(
-                  l10n.monitoringFieldDate,
-                  hint: l10n.remindersDatePlaceholder,
+              AppField(
+                label: l10n.monitoringFieldDate,
+                child: TypedDateField(
+                  controller: _dateController,
+                  validator: _validateDate,
+                  onPick: _pickDate,
+                  pickIcon: Icon(Icons.calendar_today_outlined,
+                      size: 18, color: AppColors.primary),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                  decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              AppField(
                 key: const ValueKey('measurement-weight'),
-                controller: _weightController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))
-                ],
-                validator: _validateWeight,
-                decoration: _decoration(
-                  pounds
-                      ? l10n.monitoringFieldWeightLb
-                      : l10n.monitoringFieldWeightKg,
-                  hint: pounds
-                      ? l10n.monitoringFieldWeightHintLb
-                      : l10n.monitoringFieldWeightHintKg,
+                label: switch (weightEntryUnit(widget.system, small: _small)) {
+                    WeightUnit.kg => l10n.monitoringFieldWeightKg,
+                    WeightUnit.lb => l10n.monitoringFieldWeightLb,
+                    WeightUnit.g => l10n.monitoringFieldWeightG,
+                    WeightUnit.oz => l10n.monitoringFieldWeightOz,
+                  },
+                child: TextFormField(
+                  controller: _weightController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))
+                  ],
+                  validator: _validateWeight,
+                  decoration: InputDecoration(hintText: switch (weightEntryUnit(widget.system, small: _small)) {
+                      WeightUnit.kg => l10n.monitoringFieldWeightHintKg,
+                      WeightUnit.lb => l10n.monitoringFieldWeightHintLb,
+                      WeightUnit.g || WeightUnit.oz => l10n.petsFormWeightHintG,
+                    }),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -253,13 +289,16 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              TextFormField(
+              AppField(
                 key: const ValueKey('measurement-note'),
-                controller: _noteController,
-                maxLength: 500,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _decoration(l10n.monitoringFieldNote),
+                label: l10n.monitoringFieldNote,
+                child: TextFormField(
+                  controller: _noteController,
+                  maxLength: 500,
+                  maxLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               SizedBox(

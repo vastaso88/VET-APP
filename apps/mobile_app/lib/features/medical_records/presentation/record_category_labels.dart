@@ -47,14 +47,6 @@ extension RecordCategoryLabels on RecordCategory {
     RecordCategory.document => l10n.medEmptyDocumentBody(petName),
   };
 
-  String emptyAction(AppLocalizations l10n) => switch (this) {
-    RecordCategory.visit => l10n.medEmptyVisitAction,
-    RecordCategory.exam => l10n.medEmptyExamAction,
-    RecordCategory.vaccine => l10n.medEmptyVaccineAction,
-    RecordCategory.therapy => l10n.medEmptyTherapyAction,
-    RecordCategory.document => l10n.medEmptyDocumentAction,
-  };
-
   IconData get icon => switch (this) {
     RecordCategory.visit => Icons.medical_services_outlined,
     RecordCategory.exam => Icons.science_outlined,

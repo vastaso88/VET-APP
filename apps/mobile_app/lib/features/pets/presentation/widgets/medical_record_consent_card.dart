@@ -1,5 +1,7 @@
+import '../../../account_consents/presentation/widgets/consent_activation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -9,21 +11,28 @@ import '../../../../shared/widgets/pet_loader.dart';
 import '../../data/medical_record_consent_remote_data_source.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_models.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// Per-pet switch for letting the chat read this pet's clinical records.
 /// Off means the chat sees neither titles nor contents. Read from the pet row
 /// on open, written with PUT, and applied locally at once on success.
 class MedicalRecordConsentCard extends StatefulWidget {
-  const MedicalRecordConsentCard({required this.pet, super.key});
+  const MedicalRecordConsentCard({required this.pet, this.remote, this.readConsent, super.key});
 
   final PetProfile pet;
+
+  /// Overridable for tests.
+  final MedicalRecordConsentRemoteDataSource? remote;
+
+  /// Overridable for tests: how the stored decision is read.
+  final Future<({bool reachable, bool? granted})> Function(String petId)? readConsent;
 
   @override
   State<MedicalRecordConsentCard> createState() => _MedicalRecordConsentCardState();
 }
 
 class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
-  final _remote = MedicalRecordConsentRemoteDataSource();
+  late final _remote = widget.remote ?? MedicalRecordConsentRemoteDataSource();
 
   late bool? _granted = widget.pet.medicalRecordConsentGranted;
   bool _saving = false;
@@ -46,11 +55,16 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
   }
 
   Future<void> _refreshFromServer() async {
-    final remote = await PetDemoStore.instance.fetchMedicalRecordConsent(widget.pet.id);
+    final read = await (widget.readConsent ?? PetDemoStore.instance.readMedicalRecordConsent)(
+      widget.pet.id,
+    );
     if (!mounted) return;
+    final remote = read.granted;
     setState(() {
-      if (remote == null && _granted == null) _status = _CardStatus.readError;
-      if (remote != null) {
+      // Only a read that did not reach the server is a connection problem; an
+      // answer without a decision just means the owner has not decided yet.
+      if (!read.reachable && _granted == null) _status = _CardStatus.readError;
+      if (read.reachable) {
         _granted = remote;
         _status = _CardStatus.none;
       }
@@ -61,6 +75,10 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
   }
 
   Future<void> _toggle(bool value) async {
+    // Turning it on: what it is, where the data goes, how to take it back, and
+    // only then the decision. Turning it off is one tap, no question.
+    if (value && !await askToActivateClinicalConsent(context, widget.pet.name)) return;
+    if (!mounted) return;
     final previous = _granted;
     setState(() {
       _granted = value;
@@ -107,6 +125,7 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
                 ? context.l10n.petsConsentSemanticsExpanded(name)
                 : context.l10n.petsConsentSemanticsCollapsed(name),
             excludeSemantics: true,
+            onTap: () => setState(() => _expanded = !_expanded),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadii.small),
               onTap: () => setState(() => _expanded = !_expanded),
@@ -118,10 +137,10 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          // On as many lines as it takes: whose records they are is
+                          // part of what is agreed to.
+                          WholeWordsText(
                             context.l10n.petsConsentCardTitle(name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.text,
                               fontWeight: FontWeight.w700,
@@ -159,13 +178,8 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
       ],
     );
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-        border: Border.all(color: AppColors.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -198,3 +212,17 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
 }
 
 enum _CardStatus { none, saveError, readError }
+
+/// The question before «Attiva» for the clinical-record consent of one pet: the
+/// short text (what, to whom, how to turn it off), the line that nothing is
+/// lost without it, and the way to read the whole text. Same words wherever the
+/// switch appears (card, chat, new document, a new pet). True only for «Attiva».
+Future<bool> askToActivateClinicalConsent(BuildContext context, String petName) {
+  final l10n = context.l10n;
+  return askToActivateConsent(
+    context,
+    title: l10n.petsConsentCardTitle(petName),
+    summary: '${l10n.petsConsentShort(petName)}\n\n${l10n.petsConsentWithoutConsent}',
+    fullText: l10n.petsConsentFullText,
+  );
+}

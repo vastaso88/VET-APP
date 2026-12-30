@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -8,31 +9,12 @@ import '../../../../l10n/l10n.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_details.dart';
 import '../../domain/pet_value_labels.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
+import 'species_figure.dart';
 
 /// Shared by the single-page profile form and the step-by-step creation flow:
 /// the fields that exist in both.
-
-/// The look of every text/dropdown field of the pet forms.
-InputDecoration petFieldDecoration(String label, String hint) {
-  return InputDecoration(
-    labelText: label,
-    hintText: hint,
-    filled: true,
-    fillColor: AppColors.surfaceElevated,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.border),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.border),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
-    ),
-  );
-}
 
 /// Maschio / Femmina / Non so. Neutering is a separate switch, not a sex value.
 /// Leaving it unselected is the same as "Non so".
@@ -53,14 +35,12 @@ class PetSexField extends FormField<String> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.l10n.petsFormSexLabel,
-                  style: AppTextStyles.caption,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
+                FieldLabel(context.l10n.petsFormSexLabel),
+                _WholeWordsSegments(
+                  labels: labels.values,
+                  builder: (direction, style) => SegmentedButton<String>(
+                    direction: direction,
+                    style: style,
                     emptySelectionAllowed: true,
                     showSelectedIcon: false,
                     segments: [
@@ -83,13 +63,6 @@ class PetSexField extends FormField<String> {
                       state.didChange(selection.first);
                       onChanged(selection.first);
                     },
-                    style: ButtonStyle(
-                      textStyle: WidgetStatePropertyAll(
-                        AppTextStyles.bodySmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -98,8 +71,42 @@ class PetSexField extends FormField<String> {
         );
 }
 
-/// One chip per species, each with its emoji (the same one the pet's avatar
-/// falls back to).
+/// The choices of a segmented control side by side, or one under the other when a
+/// word would be cut in two (large text, a narrow phone, a longer language).
+class _WholeWordsSegments extends StatelessWidget {
+  const _WholeWordsSegments({required this.labels, required this.builder});
+
+  final Iterable<String> labels;
+  final Widget Function(Axis direction, ButtonStyle? style) builder;
+
+  /// What a segment leaves on the two sides of its name (Material's own).
+  static const _margins = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700);
+    return SizedBox(
+      width: double.infinity,
+      child: WordsFitBuilder(
+        texts: [for (final label in labels) (label, style)],
+        room: (width) => width / labels.length - _margins,
+        builder: (context, fits) => fits
+            ? builder(Axis.horizontal, null)
+            : builder(
+                Axis.vertical,
+                SegmentedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.large),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// One chip per species, each with its figure (the one the pet's avatar falls
+/// back to).
 class PetSpeciesChips extends FormField<String> {
   PetSpeciesChips({
     required String? value,
@@ -115,11 +122,11 @@ class PetSpeciesChips extends FormField<String> {
               children: [
                 Wrap(
                   spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  // The area to touch of each already leaves room between the rows.
                   children: [
                     for (final option in PetDemoStore.speciesOptions)
                       _SpeciesChoiceChip(
-                        emoji: option.avatarEmoji,
+                        species: option.label,
                         label: localizedSpeciesLabel(option.label),
                         selected: state.value == option.label,
                         onTap: () {
@@ -129,19 +136,19 @@ class PetSpeciesChips extends FormField<String> {
                       ),
                   ],
                 ),
-                if (state.hasError)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.xs,
-                      left: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      state.errorText!,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.danger,
-                      ),
+                // The place of the error is kept: nothing jumps when it comes.
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.xs,
+                    left: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    state.errorText ?? ' ',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.danger,
                     ),
                   ),
+                ),
               ],
             );
           },
@@ -150,13 +157,13 @@ class PetSpeciesChips extends FormField<String> {
 
 class _SpeciesChoiceChip extends StatelessWidget {
   const _SpeciesChoiceChip({
-    required this.emoji,
+    required this.species,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final String emoji;
+  final String species;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -168,42 +175,50 @@ class _SpeciesChoiceChip extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primaryStrong : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(
-                color: selected ? AppColors.primaryStrong : AppColors.border,
+      onTap: onTap,
+      child: MinTapTarget(
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(emoji, style: const TextStyle(fontSize: 16)),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: selected
-                          ? AppColors.onPrimary
-                          : AppColors.secondaryText,
-                      fontWeight: FontWeight.w700,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(
+                  color: selected ? AppColors.primary : AppColors.borderStrong,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SpeciesFigure.glyph(
+                    species: species,
+                    size: 20,
+                    color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: selected
+                            ? AppColors.onPrimary
+                            : AppColors.secondaryText,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -229,9 +244,11 @@ class PetTwoWayToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<bool>(
+    return _WholeWordsSegments(
+      labels: [firstLabel, secondLabel],
+      builder: (direction, style) => SegmentedButton<bool>(
+        direction: direction,
+        style: style,
         showSelectedIcon: false,
         segments: [
           ButtonSegment(value: false, label: Text(firstLabel)),
@@ -239,11 +256,6 @@ class PetTwoWayToggle extends StatelessWidget {
         ],
         selected: {secondSelected},
         onSelectionChanged: (selection) => onChanged(selection.first),
-        style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(
-            AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
       ),
     );
   }
@@ -267,10 +279,10 @@ class PetSwitchTile extends StatelessWidget {
     // A Material (not a decorated Container): the tile paints its ink on the
     // nearest Material, which a coloured box in between would hide.
     return Material(
-      color: AppColors.onMedia,
+      color: AppColors.surfaceElevated,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadii.medium),
+        side: BorderSide(color: AppColors.borderStrong, width: 1.5),
       ),
       child: SwitchListTile(
         value: value,
@@ -280,7 +292,9 @@ class PetSwitchTile extends StatelessWidget {
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+        ),
       ),
     );
   }
@@ -290,7 +304,6 @@ class PetSwitchTile extends StatelessWidget {
 class PetCodeDropdown extends StatelessWidget {
   const PetCodeDropdown({
     required this.label,
-    required this.hint,
     required this.value,
     required this.codes,
     required this.labelOf,
@@ -299,7 +312,6 @@ class PetCodeDropdown extends StatelessWidget {
   });
 
   final String label;
-  final String hint;
   final String? value;
   final List<String> codes;
   final String Function(String code) labelOf;
@@ -307,15 +319,17 @@ class PetCodeDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: codes.contains(value) ? value : null,
-      isExpanded: true,
-      decoration: petFieldDecoration(label, hint),
-      items: [
-        for (final code in codes)
-          DropdownMenuItem<String>(value: code, child: Text(labelOf(code))),
-      ],
-      onChanged: onChanged,
+    return AppField(
+      label: label,
+      child: DropdownButtonFormField<String>(
+        initialValue: codes.contains(value) ? value : null,
+        isExpanded: true,
+        items: [
+          for (final code in codes)
+            DropdownMenuItem<String>(value: code, child: Text(labelOf(code))),
+        ],
+        onChanged: onChanged,
+      ),
     );
   }
 }

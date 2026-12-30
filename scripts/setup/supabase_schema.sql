@@ -1,3 +1,19 @@
+-- Shared trigger function, defined FIRST (QK-30, 2026-11-22): trg_admin_ingestion_schedules_
+-- set_updated_at below uses it, and until now it was created only by
+-- supabase_llm_sources_schema.sql, which runs after this script: on an empty database this
+-- script stopped there. Same definition as in that script (`create or replace`, so having it
+-- in both places is harmless).
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, extensions
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
+
 create table if not exists public.pet_profiles (
     id text primary key,
     owner_id text not null,
@@ -32,6 +48,11 @@ alter table public.pet_profiles add column if not exists identity_color_value bi
 alter table public.pet_profiles add column if not exists dog_size_category text;
 alter table public.pet_profiles add column if not exists is_memorial boolean not null default false;
 alter table public.pet_profiles add column if not exists memorial_date_label text;
+-- Ricordi (2026-11-16, scripts/setup/ricordi_animali.sql): memory reminders
+-- the owner chose for a pet moved to Ricordi, all off by default.
+alter table public.pet_profiles add column if not exists memorial_birthday_reminder boolean not null default false;
+alter table public.pet_profiles add column if not exists memorial_walks_reminder boolean not null default false;
+alter table public.pet_profiles add column if not exists memorial_photos_reminder boolean not null default false;
 -- Medical-record access consent (spec v3 §18) — persisted per pet, not per
 -- conversation, so it's asked once and revocable later. Nullable:
 -- {granted: bool, version: text, decided_at: timestamptz}.
@@ -55,6 +76,16 @@ alter table public.pet_profiles add column if not exists microchip_number text;
 alter table public.pet_profiles add column if not exists coat_color text;
 alter table public.pet_profiles add column if not exists body_condition text;
 alter table public.pet_profiles add column if not exists activity_level text;
+
+-- QK-07b (2026-11-22): three columns that already exist in production (read from the
+-- real database) but were defined in no script. The real default of is_active is FALSE
+-- and neither the app nor the backend ever writes any of the three.
+-- non usate dal codice, vedi QK-07d: the admin panel derives "active" (not in Ricordi),
+-- "exotic" and the species group from `species` and `is_memorial` instead
+-- (packages/core/domain/pet_profile/directory_traits.py). They stay in the database.
+alter table public.pet_profiles add column if not exists is_active boolean not null default false;
+alter table public.pet_profiles add column if not exists is_exotic boolean;
+alter table public.pet_profiles add column if not exists species_group text;
 
 alter table public.pet_profiles drop constraint if exists pet_profiles_microchip_number_check;
 alter table public.pet_profiles add constraint pet_profiles_microchip_number_check
@@ -113,23 +144,31 @@ alter table public.conversations
 alter table public.conversations
     add column if not exists awaiting_safety_clarification boolean not null default false;
 alter table public.conversations add column if not exists safety_clarification_category text;
+-- Chat plan "fratello maggiore" and free anamnesis replies (2026-11-10): both
+-- are saved on every conversation; without them every chat reply fails.
+alter table public.conversations
+    add column if not exists escalate_next_health boolean not null default false;
+alter table public.conversations
+    add column if not exists awaiting_anamnesis boolean not null default false;
 
 -- VetGPT Milestone 2: summaries of a pet's clinical documents, consulted by
 -- the chat only after explicit owner consent (see ChatOrchestrator). This
 -- table is also where the Flutter medical_records feature already writes
 -- (as `clinical_events`); pet_id is nullable/additive so existing rows
 -- written without it keep working, but the chat integration only reads
--- rows that do have a pet_id set.
+-- rows that do have a pet_id set. (2026-11-23: the live table has pet_id NOT NULL,
+-- like the other three columns the app always writes: see the alignment block
+-- below.)
 create table if not exists public.clinical_events (
     id text primary key,
-    pet_id text references public.pet_profiles(id) on delete cascade,
+    pet_id text not null references public.pet_profiles(id) on delete cascade,
     pet_name text not null,
     title text not null,
     subtitle text,
     meta text,
     badge text,
     detail_source text,
-    created_at text not null default now()::text
+    created_at timestamptz not null default now()
 );
 
 -- Links an uploaded referto (medical_records feature) to its real file,
@@ -187,6 +226,61 @@ update public.clinical_events
 alter table public.clinical_events alter column category set default 'document';
 alter table public.clinical_events alter column category set not null;
 
+-- Allineamento alla produzione (2026-11-23, confronto con information_schema.columns di ywbuz).
+-- In produzione clinical_events ha owner_id, pet_id, event_type ed event_date NOT NULL e
+-- created_at di tipo timestamptz (default now()). Gli script qui sopra le lasciavano
+-- facoltative e created_at era text: un database costruito dagli script (il gemello di
+-- collaudo) accettava righe che la produzione rifiuta. Ogni percorso che scrive la tabella
+-- (medical_records_repository.dart: saveRecord, updateRecordDetails) valorizza tutti e
+-- quattro i campi; il backend Python la legge soltanto. Idempotente e senza perdere righe:
+-- prima si converte e si riempie, poi si impone NOT NULL.
+create or replace function pg_temp.try_timestamptz(text_value text)
+returns timestamptz language plpgsql as $$
+begin
+    return text_value::timestamptz;
+exception when others then
+    return null;
+end;
+$$;
+do $$
+begin
+    if exists (
+        select 1 from information_schema.columns
+         where table_schema = 'public' and table_name = 'clinical_events'
+           and column_name = 'created_at' and data_type = 'text'
+    ) then
+        -- Il default text (now()::text) non si converte da solo: via e poi di nuovo.
+        alter table public.clinical_events alter column created_at drop default;
+        alter table public.clinical_events alter column created_at type timestamptz
+            using coalesce(pg_temp.try_timestamptz(created_at), now());
+    end if;
+end;
+$$;
+alter table public.clinical_events alter column created_at set default now();
+alter table public.clinical_events alter column created_at set not null;
+-- Righe scritte prima che i campi fossero obbligatori: si ricavano, non si cancellano.
+update public.clinical_events e
+    set owner_id = p.owner_id
+    from public.pet_profiles p
+    where e.owner_id is null and e.pet_id = p.id;
+update public.clinical_events set event_type = 'document' where event_type is null;
+update public.clinical_events set event_date = created_at::date where event_date is null;
+do $$
+declare
+    missing bigint;
+begin
+    select count(*) into missing from public.clinical_events
+     where owner_id is null or pet_id is null;
+    if missing > 0 then
+        raise exception 'clinical_events: % rows have no owner or no pet (the live table does not allow them): fix or remove them by hand, then run this script again', missing;
+    end if;
+end;
+$$;
+alter table public.clinical_events alter column owner_id set not null;
+alter table public.clinical_events alter column pet_id set not null;
+alter table public.clinical_events alter column event_type set not null;
+alter table public.clinical_events alter column event_date set not null;
+
 -- Patologie (2026-10-14): one row per illness of a pet. `status` is
 -- 'ongoing' or 'resolved'; `ended_on` only when resolved. An optional file
 -- goes through the same chat-attachments upload as the referti.
@@ -219,7 +313,13 @@ create table if not exists public.reminders (
 -- column if not exists" pattern as 9d6522f, found missing 2026-09-29 when
 -- saveReminder's upsert was failing silently against this table.
 alter table public.reminders add column if not exists pet_name text;
-alter table public.reminders add column if not exists kind text;
+-- kind is NOT NULL with default 'custom' on the live table (2026-11-23): a row saved without
+-- it gets 'custom'. An explicit null is refused, so writers leave the key out when they have
+-- no value (SupabaseReminderRepository.save); the Flutter app always sends one.
+alter table public.reminders add column if not exists kind text not null default 'custom';
+update public.reminders set kind = 'custom' where kind is null;
+alter table public.reminders alter column kind set default 'custom';
+alter table public.reminders alter column kind set not null;
 alter table public.reminders add column if not exists due_at timestamptz;
 alter table public.reminders add column if not exists interval_unit text;
 alter table public.reminders add column if not exists interval_value integer;
@@ -231,6 +331,24 @@ alter table public.reminders add column if not exists is_done boolean not null d
 -- Daily dose times ("08:00", "20:00") of a medicine course, one phone
 -- notification each per day (apps/mobile_app/lib/features/notifications/).
 alter table public.reminders add column if not exists dose_times text[];
+-- No time chosen («Tutto il giorno»): due_at is then midnight. Null = saved before this
+-- column (scripts/setup/reminder_all_day.sql).
+alter table public.reminders add column if not exists all_day boolean;
+-- Monthly series started on the 29th-31st: that day, so a short month does not
+-- move the series for good (scripts/setup/reminder_anchor_day.sql).
+alter table public.reminders add column if not exists interval_anchor_day smallint;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminders_interval_anchor_day_range'
+      and conrelid = 'public.reminders'::regclass
+  ) then
+    alter table public.reminders
+      add constraint reminders_interval_anchor_day_range
+      check (interval_anchor_day is null or interval_anchor_day between 1 and 31);
+  end if;
+end $$;
 
 -- Categoria dei promemoria (2026-10-21): the same keys as the cartella clinica
 -- (visit / exam / vaccine / therapy) plus grooming and other, and the finer
@@ -249,14 +367,160 @@ create table if not exists public.account_consents (
     consents jsonb not null default '{}'::jsonb
 );
 
+-- Declared date of birth (docs/compliance/10_pareri_dal_2026_11_06.md §3).
+-- Written only by the backend (service role), never from user_metadata;
+-- never shown to anyone and erased with the account. Same SQL as
+-- .local/account_age.sql.
+create table if not exists public.account_age (
+    owner_id text primary key,
+    birth_date date not null,
+    declared_at timestamptz not null default now(),
+    -- Quando un minorenne (14-17) ha confermato di avere l'autorizzazione
+    -- di un genitore per un piano a pagamento.
+    guardian_ok_at timestamptz,
+    -- Set by the team when the owner wrote to say the date was a mistake: while
+    -- it is set, a closed account is not erased from the portal.
+    correction_requested_at timestamptz
+);
+alter table public.account_age add column if not exists correction_requested_at timestamptz;
+
+alter table public.account_age enable row level security;
+
+drop policy if exists account_age_select_own on public.account_age;
+create policy account_age_select_own
+on public.account_age
+for select
+using (owner_id = auth.uid()::text);
+
+revoke insert, update, delete on public.account_age from anon, authenticated;
+
+-- Deletion with a period to change one's mind: the account is deactivated at
+-- once and erased for good at purge_after. Written only by the backend. Same
+-- SQL as scripts/setup/account_deletion_requests.sql.
+create table if not exists public.account_deletion_requests (
+    owner_id text primary key,
+    requested_at timestamptz not null default now(),
+    purge_after timestamptz not null
+);
+
+create index if not exists idx_account_deletion_requests_purge_after
+    on public.account_deletion_requests (purge_after);
+
+alter table public.account_deletion_requests enable row level security;
+
+drop policy if exists account_deletion_requests_select_own on public.account_deletion_requests;
+create policy account_deletion_requests_select_own
+on public.account_deletion_requests
+for select
+using (owner_id = auth.uid()::text);
+
+revoke insert, update, delete on public.account_deletion_requests from anon, authenticated;
+
+-- Last e-mail notice sent for a deletion request (docs/compliance/18 §5). Same SQL as
+-- scripts/setup/account_deletion_notices.sql.
+alter table public.account_deletion_requests add column if not exists last_notice text;
+alter table public.account_deletion_requests add column if not exists last_notice_at timestamptz;
+
+-- Register of account deletions: pseudonymised data kept AFTER the deletion
+-- (see RETAINED_AFTER_DELETION in the eraser). Same SQL as
+-- scripts/setup/account_deletion_log.sql.
+create table if not exists public.account_deletion_log (
+    id bigint generated always as identity primary key,
+    -- SHA-256 hex of "vetapp-deletion-log-v1:" + id dell'account. Nessuna chiave.
+    owner_hash text not null unique,
+    deleted_at timestamptz not null default now(),
+    reason text not null check (reason in (
+        'user_now', 'user_period_end', 'closed_by_age_user',
+        'closed_by_age_team', 'support_request', 'no_plan_expired',
+        'notice_not_sent'
+    )),
+    -- Vuoto finche' la cancellazione e' in corso: una riga incompleta viene
+    -- rifatta come le altre.
+    completed_at timestamptz
+);
+
+create index if not exists idx_account_deletion_log_deleted_at
+    on public.account_deletion_log (deleted_at);
+
+-- Servizio soltanto: RLS accesa e NESSUNA policy. La chiave service_role del
+-- backend la salta; anon e authenticated non vedono nulla.
+alter table public.account_deletion_log enable row level security;
+revoke all on public.account_deletion_log from anon, authenticated;
+
+-- Copia fuori dal database: un oggetto per cancellazione in un bucket PRIVATO
+-- senza policy di storage (solo service_role). Un ripristino del database non la
+-- tocca.
+insert into storage.buckets (id, name, public)
+values ('deletion-log', 'deletion-log', false)
+on conflict (id) do update set public = false;
+
 -- Subscriptions: single-row-per-owner, same shape as account_consents.
--- Starts the 10-day free trial (no card) on first lookup; `plan` stays
+-- Starts the 14-day free trial (no card) on first lookup; `plan` stays
 -- null while on trial, then holds the chosen plan key permanently.
 create table if not exists public.subscriptions (
     owner_id text primary key,
     trial_ends_at timestamptz not null,
     plan text,
     created_at timestamptz not null default now()
+);
+-- The day the account was first seen without access: the start of the four
+-- months its data is kept (packages/core/domain/subscription/retention.py).
+-- Written only by the backend; nothing is sent or erased from it yet.
+alter table public.subscriptions add column if not exists access_lost_at timestamptz;
+
+-- Store subscriptions (Apple/Google), their notifications and the pseudonymous
+-- purchase token: written only by the backend. Full script with RLS:
+-- supabase/migrations/20261121180000_store_billing.sql.
+create table if not exists public.store_subscriptions (
+    id uuid primary key default gen_random_uuid(),
+    owner_id text not null,
+    store text not null,
+    store_subscription_id text not null,
+    latest_transaction_id text,
+    product_id text not null,
+    plan text not null,
+    period text not null,
+    state text not null,
+    expires_at timestamptz,
+    auto_renew boolean not null default false,
+    grace_expires_at timestamptz,
+    revoked_at timestamptz,
+    environment text not null default 'production',
+    last_event_at timestamptz not null default now(),
+    last_verified_at timestamptz not null default now(),
+    verification_error_at timestamptz,
+    anomaly text,
+    created_at timestamptz not null default now(),
+    unique (store, store_subscription_id)
+);
+create table if not exists public.store_events (
+    store text not null,
+    event_id text not null,
+    notification_type text not null,
+    owner_id text,
+    store_subscription_id text,
+    signed_at timestamptz not null,
+    received_at timestamptz not null default now(),
+    outcome text not null,
+    primary key (store, event_id)
+);
+create table if not exists public.store_account_tokens (
+    owner_id text primary key,
+    account_token text not null unique,
+    created_at timestamptz not null default now()
+);
+
+-- Devices signed in to an account, to hold the plan's limit on simultaneous
+-- devices (docs/marketing/03_prezzi_per_paese.md, plan limits). `device_id` is
+-- a random id the app makes at sign-in; nothing else about the phone is
+-- stored. Written only by the backend; the owner can read their own rows.
+create table if not exists public.user_devices (
+    owner_id text not null,
+    device_id text not null,
+    first_seen_at timestamptz not null default now(),
+    last_seen_at timestamptz not null default now(),
+    revoked_at timestamptz,
+    primary key (owner_id, device_id)
 );
 
 create index if not exists idx_pet_profiles_owner_id on public.pet_profiles(owner_id);
@@ -275,6 +539,10 @@ alter table public.pet_conditions enable row level security;
 alter table public.reminders enable row level security;
 alter table public.account_consents enable row level security;
 alter table public.subscriptions enable row level security;
+alter table public.user_devices enable row level security;
+alter table public.store_subscriptions enable row level security;
+alter table public.store_events enable row level security;
+alter table public.store_account_tokens enable row level security;
 
 drop policy if exists pet_profiles_select_own on public.pet_profiles;
 create policy pet_profiles_select_own
@@ -520,18 +788,18 @@ on public.subscriptions
 for select
 using (owner_id = auth.uid()::text);
 
+-- Subscriptions are written only by the backend (service role). A client-side
+-- insert/update would let an owner extend the trial or pick a plan without
+-- paying: see scripts/setup/subscriptions_lock_writes.sql.
 drop policy if exists subscriptions_insert_own on public.subscriptions;
-create policy subscriptions_insert_own
-on public.subscriptions
-for insert
-with check (owner_id = auth.uid()::text);
-
 drop policy if exists subscriptions_update_own on public.subscriptions;
-create policy subscriptions_update_own
-on public.subscriptions
-for update
-using (owner_id = auth.uid()::text)
-with check (owner_id = auth.uid()::text);
+
+-- Devices: the owner reads their own rows; only the backend writes them.
+drop policy if exists user_devices_select_own on public.user_devices;
+create policy user_devices_select_own
+on public.user_devices
+for select
+using (owner_id = auth.uid()::text);
 
 -- Maps management (docs/maps/): shared location primitive, one row per
 -- owner, same shape as account_consents. Plain lat/lng columns rather than
@@ -1043,6 +1311,21 @@ on conflict (id) do nothing;
 -- anything that bypasses it. Photos are ~0.3-0.6 MB.
 update storage.buckets set file_size_limit = 20000000 where id = 'pet-photos';
 
+-- Types the bucket accepts (collaudo F34: a text file named .jpg was stored). These are
+-- exactly the Content-Types the app and the maintenance scripts send: photos and thumbnails
+-- are always compressed to image/jpeg (png and webp: the metadata clean-up of old objects),
+-- videos are video/mp4 or video/quicktime (pet_video_rules.dart: mp4, m4v, mov).
+-- WHAT THIS DOES NOT DO: Supabase Storage compares the Content-Type the client DECLARES, it
+-- never reads the file. A text file uploaded as image/jpeg still passes, so the real check of
+-- the bytes (the file signature) cannot happen at this door while the app writes straight to
+-- Storage; it needs the upload to go through the backend (like chat attachments, which check
+-- the signature in upload_chat_attachment.py) or a periodic server-side audit of the bucket.
+update storage.buckets
+set allowed_mime_types = array[
+    'image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime'
+]
+where id = 'pet-photos';
+
 drop policy if exists pet_photos_objects_select_own on storage.objects;
 create policy pet_photos_objects_select_own on storage.objects
 for select using (bucket_id = 'pet-photos' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -1247,6 +1530,34 @@ alter table public.radar_place_overrides add column if not exists longitude doub
 alter table public.radar_user_reports enable row level security;
 alter table public.radar_report_votes enable row level security;
 alter table public.radar_place_ratings enable row level security;
+
+-- "Dichiarano di trattare animali esotici": segnalazioni di competenza confermate a mano.
+-- Stesso blocco di scripts/setup/radar_exotic_competences.sql.
+create table if not exists public.radar_competence_claims (
+    id text primary key,
+    target_source text not null check (char_length(target_source) <= 60),
+    target_source_id text not null check (char_length(target_source_id) <= 120),
+    place_name text not null check (char_length(place_name) <= 120),
+    latitude double precision not null,
+    longitude double precision not null,
+    groups jsonb not null default '[]'::jsonb,
+    evidence_kind text not null check (evidence_kind in ('website', 'sign', 'other')),
+    status text not null default 'pending'
+        check (status in ('pending', 'confirmed', 'rejected')),
+    reporter_pseudonym text not null,
+    created_at timestamptz not null default now(),
+    resolved_at timestamptz,
+    evidence_url text check (evidence_url is null or char_length(evidence_url) <= 500),
+    resolution_note text check (resolution_note is null or char_length(resolution_note) <= 300)
+);
+
+create index if not exists radar_competence_claims_position_idx
+    on public.radar_competence_claims (status, latitude, longitude);
+create index if not exists radar_competence_claims_reporter_idx
+    on public.radar_competence_claims (reporter_pseudonym, created_at);
+
+alter table public.radar_competence_claims enable row level security;
+revoke all on table public.radar_competence_claims from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Eventi (sezione "Eventi" in Attività, docs/features/events_engine.md, Fase A
@@ -1553,16 +1864,14 @@ for delete using (
 
 -- ---------------------------------------------------------------------------
 -- Model usage ledger and daily budget (build 32, 2026-10-14).
--- Groq's free tier counts tokens per day and per model for the whole
--- organization. The backend records every model call (counts only: never
+-- The backend records every model call (counts only: never
 -- the owner's words), keeps the day's totals per model so every serverless
--- instance sees the same figures, counts each owner's messages per day, and
--- caches answers to general curiosities. Retention: llm_usage rows have no
+-- instance sees the same figures and counts each owner's messages per day.
+-- Retention: llm_usage rows have no
 -- personal data (keep 90 days for analysis); chat_user_daily_usage links an
--- owner id to a count only (keep 30 days). Cleanup, to run periodically:
+-- owner id to a count only (keep 35 days). Cleanup, to run periodically:
 --   delete from public.llm_usage where day < current_date - 90;
---   delete from public.chat_user_daily_usage where day < current_date - 30;
---   delete from public.chat_answer_cache where expires_at < now();
+--   delete from public.chat_user_daily_usage where day < current_date - 35;
 create table if not exists public.llm_usage (
     id text primary key,
     occurred_at timestamptz not null default now(),
@@ -1592,6 +1901,10 @@ create table if not exists public.llm_usage_daily (
     exhausted_until timestamptz,
     primary key (day, model)
 );
+-- Tokens written to the provider's prompt cache (priced above plain input in
+-- the euro spending cap); see scripts/setup/llm_usage_cache_writes.sql.
+alter table public.llm_usage_daily
+    add column if not exists cache_write_tokens integer not null default 0;
 alter table public.llm_usage_daily enable row level security;
 
 -- Atomic add: concurrent instances never lose each other's tokens.
@@ -1623,6 +1936,25 @@ as $$
         total_tokens = public.llm_usage_daily.total_tokens + excluded.total_tokens;
 $$;
 
+-- The cache writes of a call, added to the day's total on their own so that a
+-- database without this function still counts every call.
+create or replace function public.llm_usage_add_cache_writes(
+    p_day date,
+    p_model text,
+    p_tokens integer
+)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+    insert into public.llm_usage_daily (day, model, cache_write_tokens)
+    values (p_day, p_model, greatest(p_tokens, 0))
+    on conflict (day, model) do update set
+        cache_write_tokens =
+            public.llm_usage_daily.cache_write_tokens + excluded.cache_write_tokens;
+$$;
+
 create table if not exists public.chat_user_daily_usage (
     owner_id text not null,
     day date not null,
@@ -1645,33 +1977,9 @@ as $$
     returning messages;
 $$;
 
--- Answers to general questions about a kind of animal, shared for a day.
--- `question` is the normalized question (no names, no personal case: the
--- backend only caches questions that pass answer_cache.py's rules).
-create table if not exists public.chat_answer_cache (
-    key text primary key,
-    species text not null,
-    language text not null default 'it',
-    question text not null,
-    answer text not null,
-    provider text not null,
-    model text not null,
-    sources jsonb not null default '[]'::jsonb,
-    created_at timestamptz not null default now(),
-    expires_at timestamptz not null,
-    hits integer not null default 0
-);
-create index if not exists idx_chat_answer_cache_expires_at on public.chat_answer_cache(expires_at);
-alter table public.chat_answer_cache enable row level security;
-
-create or replace function public.chat_answer_cache_hit(p_key text)
-returns void
-language sql
-security definer
-set search_path = public
-as $$
-    update public.chat_answer_cache set hits = hits + 1 where key = p_key;
-$$;
+-- The shared answer cache was removed on 8 Dec 2026 (owner's decision: no stored questions).
+drop function if exists public.chat_answer_cache_hit(text);
+drop table if exists public.chat_answer_cache;
 
 -- These three functions run as their owner (security definer) and are the
 -- only way the backend moves the shared counters. They must not be callable
@@ -1683,21 +1991,19 @@ revoke all on function public.llm_usage_add(date, text, integer, integer, intege
     from public, anon, authenticated;
 grant execute on function public.llm_usage_add(date, text, integer, integer, integer, integer)
     to service_role;
+revoke all on function public.llm_usage_add_cache_writes(date, text, integer)
+    from public, anon, authenticated;
+grant execute on function public.llm_usage_add_cache_writes(date, text, integer)
+    to service_role;
 
 revoke all on function public.chat_user_daily_usage_add(text, date)
     from public, anon, authenticated;
 grant execute on function public.chat_user_daily_usage_add(text, date)
     to service_role;
 
-revoke all on function public.chat_answer_cache_hit(text)
-    from public, anon, authenticated;
-grant execute on function public.chat_answer_cache_hit(text)
-    to service_role;
-
--- Retention for the usage ledger and the answer cache (build 33). One
--- function deletes what has aged out: llm_usage rows after 90 days,
--- chat_user_daily_usage after 30 days, expired chat_answer_cache rows; the
--- per-day totals in llm_usage_daily stay (a few rows a day, no personal
+-- Retention for the usage ledger (build 33). One function deletes what has
+-- aged out: llm_usage rows after 90 days, chat_user_daily_usage after 30
+-- days; the per-day totals in llm_usage_daily stay (a few rows a day, no personal
 -- data). Two ways to run it, either is enough:
 --   * pg_cron (enable the extension once in the Supabase dashboard,
 --     Database > Extensions > pg_cron): the block below then schedules it
@@ -1713,18 +2019,14 @@ as $$
 declare
     usage_rows integer;
     user_rows integer;
-    cache_rows integer;
 begin
     delete from public.llm_usage where day < current_date - 90;
     get diagnostics usage_rows = row_count;
-    delete from public.chat_user_daily_usage where day < current_date - 30;
+    delete from public.chat_user_daily_usage where day < current_date - 35;
     get diagnostics user_rows = row_count;
-    delete from public.chat_answer_cache where expires_at < now();
-    get diagnostics cache_rows = row_count;
     return jsonb_build_object(
         'llm_usage', usage_rows,
-        'chat_user_daily_usage', user_rows,
-        'chat_answer_cache', cache_rows
+        'chat_user_daily_usage', user_rows
     );
 end;
 $$;
@@ -1917,6 +2219,12 @@ alter table public.chat_user_daily_usage add column if not exists vision integer
 alter table public.chat_user_daily_usage
     add column if not exists dictation integer not null default 0;
 alter table public.chat_user_daily_usage add column if not exists summary integer not null default 0;
+-- Plan "fratello maggiore" (2026-11-10): Sonnet answers and messages that
+-- continue a topic; see scripts/setup/chat_usage_sonnet_followups.sql.
+alter table public.chat_user_daily_usage
+    add column if not exists sonnet integer not null default 0;
+alter table public.chat_user_daily_usage
+    add column if not exists followup integer not null default 0;
 
 create or replace function public.chat_user_daily_usage_add_kind(
     p_owner_id text, p_day date, p_kind text
@@ -1929,24 +2237,31 @@ as $$
 declare
     total integer;
 begin
-    if p_kind not in ('messages', 'vision', 'dictation', 'summary') then
+    if p_kind not in ('messages', 'vision', 'dictation', 'summary', 'sonnet', 'followup') then
         raise exception 'unknown usage kind: %', p_kind;
     end if;
-    insert into public.chat_user_daily_usage (owner_id, day, messages, vision, dictation, summary)
+    insert into public.chat_user_daily_usage (
+        owner_id, day, messages, vision, dictation, summary, sonnet, followup
+    )
     values (
         p_owner_id, p_day,
         (p_kind = 'messages')::integer, (p_kind = 'vision')::integer,
-        (p_kind = 'dictation')::integer, (p_kind = 'summary')::integer
+        (p_kind = 'dictation')::integer, (p_kind = 'summary')::integer,
+        (p_kind = 'sonnet')::integer, (p_kind = 'followup')::integer
     )
     on conflict (owner_id, day) do update set
         messages = public.chat_user_daily_usage.messages + (p_kind = 'messages')::integer,
         vision = public.chat_user_daily_usage.vision + (p_kind = 'vision')::integer,
         dictation = public.chat_user_daily_usage.dictation + (p_kind = 'dictation')::integer,
-        summary = public.chat_user_daily_usage.summary + (p_kind = 'summary')::integer
+        summary = public.chat_user_daily_usage.summary + (p_kind = 'summary')::integer,
+        sonnet = public.chat_user_daily_usage.sonnet + (p_kind = 'sonnet')::integer,
+        followup = public.chat_user_daily_usage.followup + (p_kind = 'followup')::integer
     returning case p_kind
         when 'messages' then messages
         when 'vision' then vision
         when 'dictation' then dictation
+        when 'sonnet' then sonnet
+        when 'followup' then followup
         else summary
     end into total;
     return total;
@@ -2024,3 +2339,1050 @@ begin
     end if;
 end
 $$;
+
+-- Mercatino: messaggi dentro l'app (decisione del proprietario, 2026-11-07) e
+-- blocco di una persona dal Mercatino da parte del team di moderazione.
+-- Un compratore scrive al venditore di un annuncio e nessuno dei due conosce il
+-- numero, l'e-mail o l'id dell'altro. Idempotente. Lo stesso blocco sta in
+-- supabase_schema.sql (un test controlla che i due restino allineati).
+--
+-- Si scrive e si legge SOLO dal backend (chiave service_role, che non passa da
+-- RLS): lì stanno le regole (partecipazione, abbonamento, blocchi, limite
+-- giornaliero, annuncio chiuso). Per questo a anon e authenticated è tolto ogni
+-- privilegio: leggere direttamente una conversazione mostrerebbe l'id dell'altra
+-- persona. RLS e policy *_own restano come seconda difesa, nel caso i privilegi
+-- venissero ridati per errore; nessuna policy permette di scrivere.
+
+create table if not exists public.marketplace_conversations (
+    id text primary key,
+    -- Null quando l'annuncio viene cancellato: la conversazione resta leggibile.
+    listing_id text references public.marketplace_listings(id) on delete set null,
+    listing_title text not null check (char_length(listing_title) <= 200),
+    buyer_id text not null,
+    seller_id text not null,
+    buyer_unread integer not null default 0 check (buyer_unread >= 0),
+    seller_unread integer not null default 0 check (seller_unread >= 0),
+    moderation_closed_at timestamptz,
+    erased_participant_at timestamptz,
+    created_at timestamptz not null default now(),
+    last_message_at timestamptz not null default now(),
+    check (buyer_id <> seller_id)
+);
+
+create table if not exists public.marketplace_messages (
+    id text primary key,
+    conversation_id text not null
+        references public.marketplace_conversations(id) on delete cascade,
+    sender_id text not null,
+    body text not null check (char_length(body) between 1 and 1000),
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.marketplace_user_blocks (
+    blocker_id text not null,
+    blocked_id text not null,
+    created_at timestamptz not null default now(),
+    primary key (blocker_id, blocked_id)
+);
+
+create table if not exists public.marketplace_conversation_reports (
+    id text primary key,
+    conversation_id text not null
+        references public.marketplace_conversations(id) on delete cascade,
+    reporter_id text not null,
+    reason text not null
+        check (reason in ('spam', 'scam', 'harassment', 'inappropriate', 'other')),
+    status text not null default 'open' check (status in ('open', 'dismissed', 'resolved')),
+    resolution_action text,
+    resolution_note text check (resolution_note is null or char_length(resolution_note) <= 1000),
+    resolved_at timestamptz,
+    resolved_by_admin_id text,
+    created_at timestamptz not null default now(),
+    unique (conversation_id, reporter_id)
+);
+
+create table if not exists public.marketplace_user_restrictions (
+    -- Una riga per persona: il team la tiene fuori dal Mercatino (niente annunci
+    -- nuovi, niente modifiche, niente messaggi). Annullare il blocco riempie
+    -- lifted_at e lascia la riga, con chi e quando.
+    owner_id text primary key,
+    reason text not null
+        check (reason in ('spam', 'scam', 'harassment', 'prohibited_items', 'other')),
+    note text check (note is null or char_length(note) <= 1000),
+    created_at timestamptz not null default now(),
+    created_by_admin_id text,
+    lifted_at timestamptz,
+    lifted_by_admin_id text
+);
+-- Scadenza del blocco (2026-11-21): vuota = senza scadenza. Prima della funzione che la legge.
+alter table public.marketplace_user_restrictions
+    add column if not exists expires_at timestamptz;
+
+-- Conversazione tenuta dopo la cancellazione di un account perché segnalata
+-- (decisione del proprietario 2026-11-08, parere docs/compliance/10 §2.3).
+alter table public.marketplace_conversations
+    add column if not exists erased_participant_at timestamptz;
+
+-- Traccia di chi del team ha letto o deciso una conversazione segnalata. Solo
+-- backend: nessuna policy per gli utenti, privilegi tolti ad anon e authenticated.
+create table if not exists public.marketplace_moderation_access_log (
+    id text primary key,
+    admin_id text not null,
+    report_id text not null,
+    conversation_id text not null,
+    action text not null
+        check (action in ('read', 'close_conversation', 'dismiss_report', 'reopen_report')),
+    accessed_at timestamptz not null default now()
+);
+create index if not exists idx_marketplace_moderation_access_log_report
+    on public.marketplace_moderation_access_log(report_id, accessed_at desc);
+alter table public.marketplace_moderation_access_log enable row level security;
+revoke all on table public.marketplace_moderation_access_log from anon, authenticated;
+
+-- Una sola conversazione per annuncio e compratore. I NULL (annuncio cancellato)
+-- non collidono tra loro.
+create unique index if not exists idx_marketplace_conversations_listing_buyer
+    on public.marketplace_conversations(listing_id, buyer_id);
+create index if not exists idx_marketplace_conversations_buyer
+    on public.marketplace_conversations(buyer_id, last_message_at desc);
+create index if not exists idx_marketplace_conversations_seller
+    on public.marketplace_conversations(seller_id, last_message_at desc);
+create index if not exists idx_marketplace_messages_conversation
+    on public.marketplace_messages(conversation_id, created_at desc);
+create index if not exists idx_marketplace_messages_sender
+    on public.marketplace_messages(sender_id);
+create index if not exists idx_marketplace_user_blocks_blocked
+    on public.marketplace_user_blocks(blocked_id);
+create index if not exists idx_marketplace_conversation_reports_reporter
+    on public.marketplace_conversation_reports(reporter_id);
+create index if not exists idx_marketplace_conversation_reports_status
+    on public.marketplace_conversation_reports(status, created_at desc);
+
+alter table public.marketplace_conversations enable row level security;
+alter table public.marketplace_messages enable row level security;
+alter table public.marketplace_user_blocks enable row level security;
+alter table public.marketplace_conversation_reports enable row level security;
+alter table public.marketplace_user_restrictions enable row level security;
+
+drop policy if exists marketplace_conversations_select_own on public.marketplace_conversations;
+create policy marketplace_conversations_select_own
+on public.marketplace_conversations
+for select
+using (buyer_id = auth.uid()::text or seller_id = auth.uid()::text);
+
+drop policy if exists marketplace_messages_select_own on public.marketplace_messages;
+create policy marketplace_messages_select_own
+on public.marketplace_messages
+for select
+using (sender_id = auth.uid()::text);
+
+drop policy if exists marketplace_user_blocks_select_own on public.marketplace_user_blocks;
+create policy marketplace_user_blocks_select_own
+on public.marketplace_user_blocks
+for select
+using (blocker_id = auth.uid()::text);
+
+drop policy if exists marketplace_conversation_reports_select_own
+    on public.marketplace_conversation_reports;
+create policy marketplace_conversation_reports_select_own
+on public.marketplace_conversation_reports
+for select
+using (reporter_id = auth.uid()::text);
+
+revoke all on table public.marketplace_conversations from anon, authenticated;
+revoke all on table public.marketplace_messages from anon, authenticated;
+revoke all on table public.marketplace_user_blocks from anon, authenticated;
+revoke all on table public.marketplace_conversation_reports from anon, authenticated;
+revoke all on table public.marketplace_user_restrictions from anon, authenticated;
+
+drop policy if exists marketplace_user_restrictions_select_own
+    on public.marketplace_user_restrictions;
+create policy marketplace_user_restrictions_select_own
+on public.marketplace_user_restrictions
+for select
+using (owner_id = auth.uid()::text);
+
+-- Chi è bloccato non pubblica né modifica annunci nemmeno scrivendo direttamente
+-- nella tabella con la propria sessione (finché le policy insert/update esistono:
+-- marketplace_lock_writes.sql le toglie). La funzione guarda solo chi chiama, così
+-- nessuno può chiedere se un'altra persona è bloccata.
+-- Stesso testo della migrazione 20261121165154: un blocco scaduto non vale più.
+create or replace function public.marketplace_caller_is_restricted()
+returns boolean language sql stable security definer set search_path = '' as $$
+    select exists (
+        select 1 from public.marketplace_user_restrictions r
+        where r.owner_id = auth.uid()::text and r.lifted_at is null
+          and (r.expires_at is null or r.expires_at > now())
+    );
+$$;
+revoke all on function public.marketplace_caller_is_restricted()
+    from public, anon, authenticated;
+grant execute on function public.marketplace_caller_is_restricted()
+    to authenticated;
+
+drop policy if exists marketplace_listings_insert_not_restricted on public.marketplace_listings;
+create policy marketplace_listings_insert_not_restricted
+on public.marketplace_listings
+as restrictive
+for insert
+to authenticated
+with check (not public.marketplace_caller_is_restricted());
+
+drop policy if exists marketplace_listings_update_not_restricted on public.marketplace_listings;
+create policy marketplace_listings_update_not_restricted
+on public.marketplace_listings
+as restrictive
+for update
+to authenticated
+using (not public.marketplace_caller_is_restricted())
+with check (not public.marketplace_caller_is_restricted());
+
+-- Conservazione. Decisioni del proprietario, riferite dall'Orchestratore: 2026-11-07,
+-- confermata il 2026-11-23 («come promettono i testi»); 2026-11-23 sera, B e C.
+-- * La conversazione si cancella 6 mesi dopo l'ultimo messaggio se l'annuncio è chiuso
+--   (venduto o cancellato), 12 mesi dopo l'ultimo messaggio comunque.
+-- * Mai finché ha una segnalazione aperta, né nei 6 mesi dopo che una segnalazione è
+--   stata decisa (accolta o respinta): serve a un riesame, anche oltre i 6 e i 12 mesi.
+-- * Un annuncio tolto (dal team, o in attesa del team per le segnalazioni) si può
+--   ripristinare: non conta come chiuso finché non viene cancellato. I 12 mesi valgono
+--   anche per lui.
+-- * La chiusura della conversazione da parte del team NON conta: i testi parlano solo
+--   dell'annuncio. (Dall'8 novembre 2026 fino a questa versione i 6 mesi si contavano
+--   anche dalla chiusura: non corrispondeva ai testi.)
+-- * Le conversazioni mai segnalate di un annuncio che il team ha tolto si cancellano
+--   insieme all'annuncio (dal sistema dopo 6 mesi, o prima se lo cancella chi vende): lo fa
+--   un automatismo sull'annuncio, qui sotto.
+-- * Con un account eliminato resta solo una conversazione con una segnalazione aperta o
+--   accolta: fino a 6 mesi dopo la decisione; respinta, si cancella subito.
+-- Messaggi e segnalazioni seguono la conversazione (on delete cascade). I blocchi tra
+-- utenti restano finché esiste l'account; un blocco del team si cancella 12 mesi dopo
+-- che è finito (annullato o scaduto), uno in vigore resta.
+create or replace function public.marketplace_messages_cleanup()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    -- Mesi in cui una conversazione con una segnalazione DECISA resta dopo la decisione:
+    -- accolta o respinta con i due account, solo accolta se un account è stato eliminato.
+    -- Anche oltre i 6 e i 12 mesi. Lo dicono anche i testi: si cambia solo insieme a loro.
+    review_months constant integer := 6;
+    conversation_rows integer;
+    restriction_rows integer;
+begin
+    delete from public.marketplace_conversations c
+    where c.erased_participant_at is null
+      and not exists (
+            select 1 from public.marketplace_conversation_reports r
+            where r.conversation_id = c.id
+              and (r.status = 'open'
+                   or r.resolved_at > now() - make_interval(months => review_months))
+        )
+        and (
+            c.last_message_at < now() - interval '12 months'
+            or (
+                c.last_message_at < now() - interval '6 months'
+                and (
+                    c.listing_id is null
+                    or exists (
+                        select 1 from public.marketplace_listings l
+                        where l.id = c.listing_id
+                          and l.status = 'sold'
+                    )
+                )
+            )
+        );
+    get diagnostics conversation_rows = row_count;
+    -- Tenute dopo una cancellazione: via appena la segnalazione è respinta, o
+    -- review_months dopo la decisione; mai finché è aperta.
+    delete from public.marketplace_conversations c
+    where c.erased_participant_at is not null
+      and not exists (
+            select 1 from public.marketplace_conversation_reports r
+            where r.conversation_id = c.id
+              and (r.status = 'open'
+                   or (r.status = 'resolved'
+                       and r.resolved_at > now() - make_interval(months => review_months)))
+        );
+    delete from public.marketplace_moderation_access_log
+    where accessed_at < now() - interval '24 months';
+    -- La prima delle due date; least() ignora quella che manca. Senza nessuna delle due
+    -- il blocco è in vigore, e una scadenza futura non è ancora passata.
+    delete from public.marketplace_user_restrictions
+    where least(lifted_at, expires_at) < now() - interval '12 months';
+    get diagnostics restriction_rows = row_count;
+    return jsonb_build_object(
+        'marketplace_conversations', conversation_rows,
+        'marketplace_user_restrictions', restriction_rows
+    );
+end;
+$$;
+revoke all on function public.marketplace_messages_cleanup()
+    from public, anon, authenticated;
+grant execute on function public.marketplace_messages_cleanup()
+    to service_role;
+
+-- Quando si cancella un annuncio che il team ha tolto ('removed_policy'), le sue conversazioni
+-- mai segnalate vanno con lui. Quelle segnalate restano e seguono i tempi qui sopra. Un annuncio
+-- venduto, attivo o nascosto in automatico ('removed') non è «tolto dal team»: tempi normali.
+create or replace function public.marketplace_drop_conversations_of_removed_ad()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if old.status = 'removed_policy' then
+        delete from public.marketplace_conversations c
+        where c.listing_id = old.id
+          and c.erased_participant_at is null
+          and not exists (
+                select 1 from public.marketplace_conversation_reports r
+                where r.conversation_id = c.id
+            );
+    end if;
+    return old;
+end;
+$$;
+revoke all on function public.marketplace_drop_conversations_of_removed_ad()
+    from public, anon, authenticated;
+drop trigger if exists marketplace_listing_10_drop_conversations on public.marketplace_listings;
+create trigger marketplace_listing_10_drop_conversations
+before delete on public.marketplace_listings
+for each row execute function public.marketplace_drop_conversations_of_removed_ad();
+
+-- La riga per la pulizia automatica, ogni notte alle 03:30 UTC. Serve pg_cron
+-- (Supabase: Database > Extensions); senza, questo blocco non fa nulla.
+do $$
+begin
+    if exists (select 1 from pg_extension where extname = 'pg_cron') then
+        perform cron.unschedule(jobid)
+            from cron.job where jobname = 'vetapp-marketplace-messages-cleanup';
+        perform cron.schedule(
+            'vetapp-marketplace-messages-cleanup',
+            '30 3 * * *',
+            'select public.marketplace_messages_cleanup()'
+        );
+    end if;
+end
+$$;
+
+-- Mercatino solo per privati (decisione del proprietario, 2026-11-09). Chi
+-- pubblica o modifica un annuncio dichiara di vendere come privato, non come
+-- attività commerciale; il backend rifiuta senza la dichiarazione e ne salva la
+-- data qui. Gli annunci più vecchi restano con null. Idempotente.
+alter table public.marketplace_listings
+    add column if not exists private_seller_declared_at timestamptz;
+-- Quale testo della dichiarazione è stato spuntato (es. '2026-11-09').
+alter table public.marketplace_listings
+    add column if not exists private_seller_declaration_version text
+    check (
+        private_seller_declaration_version is null
+        or char_length(private_seller_declaration_version) <= 32
+    );
+
+-- Anche scrivendo direttamente nella tabella con la propria sessione (finché le
+-- policy insert/update esistono: marketplace_lock_writes.sql le toglie), un
+-- annuncio nuovo o modificato deve portare la dichiarazione. Policy restrittive:
+-- tolgono un diritto, non ne danno. Il backend usa la service role e non passa
+-- da qui (la regola lì è nella rotta).
+drop policy if exists marketplace_listings_insert_private_seller on public.marketplace_listings;
+create policy marketplace_listings_insert_private_seller
+on public.marketplace_listings
+as restrictive
+for insert
+to authenticated
+with check (private_seller_declared_at is not null);
+
+drop policy if exists marketplace_listings_update_private_seller on public.marketplace_listings;
+create policy marketplace_listings_update_private_seller
+on public.marketplace_listings
+as restrictive
+for update
+to authenticated
+with check (private_seller_declared_at is not null);
+-- Backend-only support data. No IPs, access tokens, chat text or coordinates.
+create table if not exists public.user_login_events (
+    id uuid primary key default gen_random_uuid(),
+    owner_id uuid not null references auth.users(id) on delete cascade,
+    occurred_at timestamptz not null,
+    unique (owner_id, occurred_at)
+);
+create index if not exists user_login_events_owner_time
+    on public.user_login_events(owner_id, occurred_at desc);
+create index if not exists user_login_events_time on public.user_login_events(occurred_at);
+alter table public.user_login_events enable row level security;
+revoke all on public.user_login_events from public, anon, authenticated;
+grant select, insert, delete on public.user_login_events to service_role;
+
+-- Captures successful real Auth sign-ins, including clients that bypass /auth/login.
+-- No backfill: last_sign_in_at remains explicitly labelled as a single legacy value.
+create schema if not exists vet_admin_private;
+revoke all on schema vet_admin_private from public, anon, authenticated;
+create or replace function vet_admin_private.capture_login()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    if new.last_sign_in_at is not null
+       and (tg_op = 'INSERT' or new.last_sign_in_at is distinct from old.last_sign_in_at) then
+        insert into public.user_login_events(owner_id, occurred_at)
+        values (new.id, new.last_sign_in_at) on conflict do nothing;
+        delete from public.user_login_events where occurred_at < now() - interval '90 days';
+    end if;
+  exception when others then
+    -- Observability must not prevent a legitimate sign-in.
+    null;
+  end;
+    return new;
+end;
+$$;
+revoke all on function vet_admin_private.capture_login() from public, anon, authenticated;
+drop trigger if exists vet_admin_capture_login on auth.users;
+create trigger vet_admin_capture_login after insert or update of last_sign_in_at on auth.users
+    for each row execute function vet_admin_private.capture_login();
+
+alter table public.user_locations add column if not exists home_country_code text
+    check (home_country_code is null or home_country_code ~ '^[A-Z]{2}$');
+alter table public.user_locations add column if not exists home_city text;
+alter table public.user_locations add column if not exists home_saved_at timestamptz;
+
+alter table public.marketplace_user_restrictions add column if not exists expires_at timestamptz;
+create or replace function public.marketplace_caller_is_restricted()
+returns boolean language sql stable security definer set search_path = '' as $$
+    select exists (
+        select 1 from public.marketplace_user_restrictions r
+        where r.owner_id = auth.uid()::text and r.lifted_at is null
+          and (r.expires_at is null or r.expires_at > now())
+    );
+$$;
+revoke all on function public.marketplace_caller_is_restricted() from public, anon, authenticated;
+grant execute on function public.marketplace_caller_is_restricted() to authenticated;
+
+create table if not exists public.admin_user_actions (
+    id uuid primary key default gen_random_uuid(),
+    request_id uuid not null,
+    owner_id uuid not null references auth.users(id) on delete cascade,
+    admin_id text not null,
+    action text not null check (action in ('restrict_marketplace', 'lift_marketplace', 'revoke_devices')),
+    reason text not null check (reason in ('spam', 'scam', 'harassment', 'prohibited_items', 'other')),
+    note text not null check (char_length(note) between 3 and 1000),
+    case_queue text check (case_queue in ('marketplace', 'marketplace_messages')),
+    case_id text,
+    expires_at timestamptz,
+    changed boolean not null,
+    created_at timestamptz not null default now(),
+    unique (request_id, owner_id)
+);
+create index if not exists admin_user_actions_owner_time
+    on public.admin_user_actions(owner_id, created_at desc);
+create index if not exists admin_user_actions_time on public.admin_user_actions(created_at);
+alter table public.admin_user_actions enable row level security;
+-- Team-only evidence, not a public/user-editable audit trail. Owner erasure removes it;
+-- export strips team-only notes and admin ids. Records are immutable to API roles.
+revoke all on public.admin_user_actions from public, anon, authenticated;
+grant select, insert, delete on public.admin_user_actions to service_role;
+revoke update on public.admin_user_actions from service_role;
+
+create or replace function public.admin_apply_user_action(
+    p_request_id uuid, p_owner_id text, p_admin_id text, p_action text,
+    p_reason text, p_note text, p_duration_days integer default null,
+    p_case_queue text default null, p_case_id text default null,
+    p_expected_restriction jsonb default null
+) returns jsonb language plpgsql security invoker set search_path = '' as $$
+declare
+    previous public.admin_user_actions;
+    restriction public.marketplace_user_restrictions;
+    changed boolean := false;
+    deadline timestamptz;
+    affected integer;
+begin
+    if current_user <> 'service_role' then raise insufficient_privilege; end if;
+    if p_action not in ('restrict_marketplace', 'lift_marketplace', 'revoke_devices')
+       or p_note is null or char_length(trim(p_note)) not between 3 and 1000
+       or p_owner_id = p_admin_id then
+        raise exception 'Invalid action';
+    end if;
+    -- Serialises all interventions for one account, including simultaneous retries.
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_owner_id, 0));
+    select * into previous from public.admin_user_actions
+        where request_id = p_request_id and owner_id = p_owner_id::uuid;
+    if found then
+        if previous.admin_id <> p_admin_id or previous.action <> p_action then
+            raise exception 'Request id already used';
+        end if;
+        return jsonb_build_object('status', 'already_applied', 'changed', previous.changed);
+    end if;
+    select * into restriction from public.marketplace_user_restrictions where owner_id = p_owner_id;
+    if p_action <> 'revoke_devices' and p_expected_restriction is not null then
+        if restriction.created_at is distinct from (p_expected_restriction->>'created_at')::timestamptz
+           or restriction.lifted_at is distinct from (p_expected_restriction->>'lifted_at')::timestamptz
+           or restriction.expires_at is distinct from (p_expected_restriction->>'expires_at')::timestamptz then
+            return jsonb_build_object('status', 'conflict', 'changed', false);
+        end if;
+    end if;
+    -- Account existence and protected-admin checks are performed with Auth Admin
+    -- by the backend immediately before this service-role-only call.
+    if p_action = 'restrict_marketplace' then
+        if p_duration_days is null or p_duration_days not between 1 and 90 then
+            raise exception 'Invalid duration';
+        end if;
+        deadline := now() + pg_catalog.make_interval(days => p_duration_days);
+        select * into restriction from public.marketplace_user_restrictions where owner_id = p_owner_id;
+        -- A bulk retry never extends or silently replaces an existing active decision.
+        if not found or restriction.lifted_at is not null
+           or (restriction.expires_at is not null and restriction.expires_at <= now()) then
+            insert into public.marketplace_user_restrictions
+                (owner_id, reason, note, created_at, created_by_admin_id, expires_at)
+            values (p_owner_id, p_reason, trim(p_note), now(), p_admin_id, deadline)
+            on conflict (owner_id) do update set
+                reason = excluded.reason, note = excluded.note, created_at = excluded.created_at,
+                created_by_admin_id = excluded.created_by_admin_id, expires_at = excluded.expires_at,
+                lifted_at = null, lifted_by_admin_id = null;
+            changed := true;
+        end if;
+    elsif p_action = 'lift_marketplace' then
+        update public.marketplace_user_restrictions set lifted_at = now(), lifted_by_admin_id = p_admin_id
+            where owner_id = p_owner_id and lifted_at is null
+              and (expires_at is null or expires_at > now());
+        get diagnostics affected = row_count;
+        changed := affected > 0;
+    else
+        update public.user_devices set revoked_at = now()
+            where owner_id = p_owner_id and revoked_at is null;
+        get diagnostics affected = row_count;
+        changed := affected > 0;
+    end if;
+    insert into public.admin_user_actions
+        (request_id, owner_id, admin_id, action, reason, note, case_queue, case_id, expires_at, changed)
+    values (p_request_id, p_owner_id::uuid, p_admin_id, p_action, p_reason, trim(p_note),
+        p_case_queue, p_case_id, case when changed then deadline else null end, changed);
+    delete from public.admin_user_actions where created_at < now() - interval '365 days';
+    return jsonb_build_object('status', 'applied', 'changed', changed);
+end;
+$$;
+revoke all on function public.admin_apply_user_action(uuid,text,text,text,text,text,integer,text,text,jsonb)
+    from public, anon, authenticated;
+grant execute on function public.admin_apply_user_action(uuid,text,text,text,text,text,integer,text,text,jsonb)
+    to service_role;
+
+create or replace function public.admin_user_usage(p_owner_id text)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+    select jsonb_build_object(
+        'pets', (select count(*) from public.pet_profiles where owner_id = p_owner_id),
+        'conversations', (select count(*) from public.conversations where owner_id = p_owner_id),
+        'messages', (select count(*) from public.conversations c cross join lateral
+            jsonb_array_elements(case when jsonb_typeof(c.messages) = 'array' then c.messages else '[]'::jsonb end) m
+            where c.owner_id = p_owner_id and m->>'role' = 'user'),
+        'listings', (select count(*) from public.marketplace_listings where owner_id = p_owner_id),
+        'last_device_activity_at', (select max(last_seen_at) from public.user_devices where owner_id = p_owner_id),
+        'quota_days_7d', (select count(*) from public.chat_user_daily_usage
+            where owner_id = p_owner_id and day between current_date - 6 and current_date
+              and messages + vision + dictation + summary + sonnet + followup > 0),
+        'quota_days_30d', (select count(*) from public.chat_user_daily_usage
+            where owner_id = p_owner_id and day between current_date - 29 and current_date
+              and messages + vision + dictation + summary + sonnet + followup > 0),
+        'daily', coalesce((select jsonb_agg(jsonb_build_object('day', day, 'messages', messages,
+            'vision', vision, 'dictation', dictation, 'summary', summary, 'sonnet', sonnet, 'followup', followup)
+            order by day desc) from public.chat_user_daily_usage
+            where owner_id = p_owner_id and day between current_date - 29 and current_date), '[]'::jsonb)
+    );
+$$;
+revoke all on function public.admin_user_usage(text) from public, anon, authenticated;
+grant execute on function public.admin_user_usage(text) to service_role;
+
+create or replace function public.admin_user_operations_cleanup()
+returns void language plpgsql security invoker set search_path = '' as $$
+begin
+    delete from public.user_login_events where occurred_at < now() - interval '90 days';
+    delete from public.admin_user_actions where created_at < now() - interval '365 days';
+end;
+$$;
+revoke all on function public.admin_user_operations_cleanup() from public, anon, authenticated;
+grant execute on function public.admin_user_operations_cleanup() to service_role;
+do $$
+begin
+    if exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron') then
+        perform cron.schedule('admin-user-support-retention', '35 3 * * *',
+            'select public.admin_user_operations_cleanup()');
+    end if;
+end;
+$$;
+
+-- Audit of plan changes made by the team (POST /admin/users/{id}/plan). Full
+-- script with the function and the policy:
+-- supabase/migrations/20261121210000_admin_plan_changes.sql. owner_id is TEXT like
+-- every other owner_id (QK-07c): the policy compares it with auth.uid()::text.
+create table if not exists public.admin_plan_changes (
+  id bigint generated always as identity primary key,
+  owner_id text not null,
+  admin_id uuid not null,
+  old_plan text,
+  new_plan text,
+  changed_at timestamptz not null default now()
+);
+create index if not exists admin_plan_changes_owner_time
+  on public.admin_plan_changes(owner_id, changed_at desc);
+alter table public.admin_plan_changes enable row level security;
+revoke all on public.admin_plan_changes from public, anon, authenticated;
+grant select, insert, delete on public.admin_plan_changes to service_role;
+
+-- No grant to authenticated: the policy below reads nothing today. It is the
+-- "own rows only" rule every table carries, should a read ever be granted.
+drop policy if exists admin_plan_changes_select_own on public.admin_plan_changes;
+-- A table created by the first version of the script has a uuid column: convert it
+-- (the policy is dropped above because a column used by a policy cannot change type).
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'public' and table_name = 'admin_plan_changes'
+       and column_name = 'owner_id' and data_type = 'uuid'
+  ) then
+    alter table public.admin_plan_changes alter column owner_id type text using owner_id::text;
+  end if;
+end $$;
+create policy admin_plan_changes_select_own on public.admin_plan_changes
+  for select to authenticated
+  using (owner_id = (select auth.uid())::text);
+
+-- ---------------------------------------------------------------------------
+-- QK-03b (22/11/2026): one answer per chat message across serverless instances.
+-- Same text as supabase/migrations/20261122120000_chat_message_keys.sql.
+-- ---------------------------------------------------------------------------
+-- QK-03b: one answer per chat message, even when two serverless instances receive the same
+-- message at the same moment.
+--
+-- The app gives every message its own id (client_message_id) and sends it again on a retry.
+-- Before the model is called, the backend reserves (owner_id, client_message_id) here with an
+-- insert ... on conflict do nothing: the instance that inserts it answers; a duplicate finds
+-- the key, waits, and then finds the answer already stored in conversations. The table is a
+-- LOCK only: whether a message was answered is always read from conversations, never from here.
+--
+-- Only ids and dates are stored: no message text, no e-mail, no name. Keys older than 30 days
+-- are removed by the hourly job (POST /admin/lifecycle/prune-chat-message-keys); the account
+-- deletion and the data export read it like the other owner tables.
+--
+-- Backend only: the backend talks to Supabase with the service_role key. RLS is on and the
+-- "own rows only" policy is written for completeness; authenticated and anon get no grant.
+-- Idempotent: safe to run more than once. Until it is run, the backend works with the lock
+-- inside each process (and says so in its log, once every few minutes).
+create table if not exists public.chat_message_keys (
+    owner_id text not null,
+    client_message_id text not null,
+    conversation_id text not null,
+    claimed_at timestamptz not null default now(),
+    answered_reply_id text,
+    primary key (owner_id, client_message_id)
+);
+create index if not exists idx_chat_message_keys_claimed_at
+    on public.chat_message_keys(claimed_at);
+
+alter table public.chat_message_keys enable row level security;
+revoke all on public.chat_message_keys from public, anon, authenticated;
+grant select, insert, update, delete on public.chat_message_keys to service_role;
+
+drop policy if exists chat_message_keys_own on public.chat_message_keys;
+create policy chat_message_keys_own on public.chat_message_keys
+    for select to authenticated
+    using (owner_id = (select auth.uid())::text);
+
+-- Mercatino: conferma di chi vende e controllo del team (decisioni del proprietario,
+-- 2026-11-23; docs/compliance/24). Idempotente. Lo stesso blocco sta in
+-- supabase_schema.sql (un test controlla che i due restino allineati).
+--
+-- Un annuncio il cui testo nomina cibo, integratori o una parola ambigua
+-- ("antipulci", "shampoo") si pubblica subito dopo una conferma; il team lo controlla
+-- dopo e puo' toglierlo. Se nessuno interviene, resta.
+--
+-- marketplace_listing_reviews: la conferma (data e versione del testo spuntato), cio'
+-- che e' stato confermato e la decisione del team. Si cancella con l'annuncio o con
+-- l'account. Si legge e si scrive SOLO dal backend (service_role): la riga contiene
+-- la nota e l'id dell'amministratore, che chi vende non deve vedere. Per questo a
+-- anon e authenticated e' tolto ogni privilegio; RLS e policy *_own restano come
+-- seconda difesa.
+
+create table if not exists public.marketplace_listing_reviews (
+    id text primary key,
+    listing_id text not null
+        references public.marketplace_listings(id) on delete cascade,
+    owner_id text not null,
+    status text not null default 'open'
+        check (status in ('open', 'checked', 'removed', 'superseded')),
+    title text not null check (char_length(title) <= 200),
+    description text check (description is null or char_length(description) <= 4000),
+    category text not null,
+    photo_urls jsonb not null default '[]'::jsonb,
+    terms jsonb not null default '[]'::jsonb,
+    notices jsonb not null default '[]'::jsonb,
+    confirmed_at timestamptz not null default now(),
+    confirmation_version text not null check (char_length(confirmation_version) <= 32),
+    decided_at timestamptz,
+    decided_by_admin_id text,
+    removal_reason text
+        check (removal_reason is null
+               or removal_reason in ('food', 'supplement', 'medicine', 'other')),
+    note text check (note is null or char_length(note) <= 1000)
+);
+
+create index if not exists idx_marketplace_listing_reviews_listing
+    on public.marketplace_listing_reviews(listing_id, confirmed_at desc);
+create index if not exists idx_marketplace_listing_reviews_owner
+    on public.marketplace_listing_reviews(owner_id);
+create index if not exists idx_marketplace_listing_reviews_status
+    on public.marketplace_listing_reviews(status, confirmed_at);
+create index if not exists idx_marketplace_listings_owner
+    on public.marketplace_listings(owner_id, created_at desc);
+
+alter table public.marketplace_listing_reviews enable row level security;
+
+drop policy if exists marketplace_listing_reviews_select_own
+    on public.marketplace_listing_reviews;
+create policy marketplace_listing_reviews_select_own
+on public.marketplace_listing_reviews
+for select
+using (owner_id = auth.uid()::text);
+
+revoke all on table public.marketplace_listing_reviews from anon, authenticated;
+
+-- Registro delle decisioni del team: senza il testo e senza l'id di chi vende, quindi
+-- resta dopo la cancellazione dell'annuncio e dell'account (24 mesi). Solo backend:
+-- nessuna policy per gli utenti (RLS attiva = nessuno legge), privilegi tolti.
+create table if not exists public.marketplace_listing_decision_log (
+    id text primary key,
+    listing_id text not null,
+    outcome text not null check (outcome in ('checked', 'removed', 'restored')),
+    reason text check (reason is null or reason in ('food', 'supplement', 'medicine', 'other')),
+    admin_id text not null,
+    decided_at timestamptz not null default now()
+);
+
+create index if not exists idx_marketplace_listing_decision_log_date
+    on public.marketplace_listing_decision_log(decided_at);
+
+alter table public.marketplace_listing_decision_log enable row level security;
+revoke all on table public.marketplace_listing_decision_log from anon, authenticated;
+
+-- Foto degli annunci tolti dal team: fuori dal bucket pubblico, in questo privato
+-- (nessuna policy: ci arriva solo il service_role), finche' il riesame e' possibile.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('marketplace-photos-held', 'marketplace-photos-held', false, 5000000, array['image/jpeg'])
+on conflict (id) do update
+set public = false,
+    file_size_limit = 5000000,
+    allowed_mime_types = array['image/jpeg'];
+
+-- Tempi decisi dal proprietario (2026-11-23): un annuncio tolto dal team si cancella, con
+-- le foto, 6 mesi dopo la decisione (chi vende puo' cancellarlo prima); il registro dopo
+-- 24 mesi. Lo fa il backend ogni ora (POST /admin/lifecycle/prune-removed-listings),
+-- perche' da SQL non si cancellano i file.
+
+-- Mercatino: annunci nascosti o tolti dopo le segnalazioni (2026-11-23; docs/compliance/24,
+-- punto 6: «Ti diciamo il motivo e la data»). Idempotente; va dopo
+-- marketplace_content_review.sql. Lo stesso blocco sta in supabase_schema.sql (un test
+-- controlla che i due restino allineati).
+
+-- Una rimozione decisa dalla coda delle segnalazioni si registra come quella dalla coda
+-- dei controlli, con i motivi di una segnalazione.
+alter table public.marketplace_listing_reviews
+    add column if not exists origin text not null default 'confirmation';
+alter table public.marketplace_listing_reviews
+    drop constraint if exists marketplace_listing_reviews_origin_check;
+alter table public.marketplace_listing_reviews
+    add constraint marketplace_listing_reviews_origin_check
+    check (origin in ('confirmation', 'report'));
+
+alter table public.marketplace_listing_reviews
+    drop constraint if exists marketplace_listing_reviews_removal_reason_check;
+alter table public.marketplace_listing_reviews
+    add constraint marketplace_listing_reviews_removal_reason_check
+    check (removal_reason is null
+           or removal_reason in ('food', 'supplement', 'medicine', 'spam', 'scam',
+                                 'prohibited_item', 'inappropriate', 'sells_animals', 'other'));
+
+alter table public.marketplace_listing_decision_log
+    drop constraint if exists marketplace_listing_decision_log_reason_check;
+alter table public.marketplace_listing_decision_log
+    add constraint marketplace_listing_decision_log_reason_check
+    check (reason is null
+           or reason in ('food', 'supplement', 'medicine', 'spam', 'scam',
+                         'prohibited_item', 'inappropriate', 'sells_animals', 'other'));
+
+-- Tre segnalazioni aperte di persone diverse nascondono un annuncio VISIBILE. Un annuncio
+-- gia' tolto dal team ('removed_policy') non cambia stato: perderebbe motivo e scadenza.
+create or replace function public.handle_marketplace_listing_report()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    distinct_reporters integer;
+begin
+    select count(distinct reporter_owner_id)
+    into distinct_reporters
+    from public.marketplace_listing_reports
+    where listing_id = new.listing_id
+      and status = 'open';
+
+    update public.marketplace_listings
+    set report_count = distinct_reporters,
+        status = case
+            when distinct_reporters >= 3 and status in ('active', 'reserved') then 'removed'
+            else status
+        end,
+        updated_at = now()
+    where id = new.listing_id;
+
+    return new;
+end;
+$$;
+
+revoke all on function public.handle_marketplace_listing_report()
+from public, anon, authenticated;
+grant execute on function public.handle_marketplace_listing_report()
+to service_role;
+
+create index if not exists idx_marketplace_listings_hidden
+    on public.marketplace_listings(updated_at)
+    where status in ('removed', 'removed_policy');
+
+-- Mercatino (2026-11-23): nella cartella published/ di marketplace-photos e nel contenitore
+-- privato scrive solo il backend (service_role). Policy restrittive. Idempotente. Stesso
+-- blocco in supabase_schema.sql.
+
+drop policy if exists marketplace_photos_published_insert on storage.objects;
+create policy marketplace_photos_published_insert on storage.objects
+as restrictive for insert to anon, authenticated
+with check (
+    (bucket_id is distinct from 'marketplace-photos'
+     or (storage.foldername(name))[1] is distinct from 'published')
+    and bucket_id is distinct from 'marketplace-photos-held'
+);
+
+drop policy if exists marketplace_photos_published_update on storage.objects;
+create policy marketplace_photos_published_update on storage.objects
+as restrictive for update to anon, authenticated
+using (
+    (bucket_id is distinct from 'marketplace-photos'
+     or (storage.foldername(name))[1] is distinct from 'published')
+    and bucket_id is distinct from 'marketplace-photos-held'
+)
+with check (
+    (bucket_id is distinct from 'marketplace-photos'
+     or (storage.foldername(name))[1] is distinct from 'published')
+    and bucket_id is distinct from 'marketplace-photos-held'
+);
+
+drop policy if exists marketplace_photos_published_delete on storage.objects;
+create policy marketplace_photos_published_delete on storage.objects
+as restrictive for delete to anon, authenticated
+using (
+    (bucket_id is distinct from 'marketplace-photos'
+     or (storage.foldername(name))[1] is distinct from 'published')
+    and bucket_id is distinct from 'marketplace-photos-held'
+);
+
+-- Who of the team looked at which account, and when (fingerprint of the id only, 24 months).
+-- Same SQL as scripts/setup/admin_access_log.sql.
+create table if not exists public.admin_access_log (
+    id bigint generated always as identity primary key,
+    admin_id text not null,
+    action text not null check (action in (
+        'users_list', 'user_detail', 'billing_detail', 'pets_list', 'moderation_item',
+        'user_actions_preview', 'user_actions_execute', 'support_erase_search',
+        'support_erase'
+    )),
+    owner_hash text check (owner_hash is null or owner_hash ~ '^[0-9a-f]{64}$'),
+    request_received_on date,
+    accessed_at timestamptz not null default now()
+);
+
+create index if not exists idx_admin_access_log_owner
+    on public.admin_access_log (owner_hash, accessed_at desc);
+create index if not exists idx_admin_access_log_accessed_at
+    on public.admin_access_log (accessed_at);
+
+alter table public.admin_access_log enable row level security;
+revoke all on table public.admin_access_log from anon, authenticated;
+
+create or replace function public.admin_access_log_prune()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    removed integer;
+begin
+    delete from public.admin_access_log where accessed_at < now() - interval '24 months';
+    get diagnostics removed = row_count;
+    return removed;
+end;
+$$;
+
+revoke all on function public.admin_access_log_prune() from public, anon, authenticated;
+grant execute on function public.admin_access_log_prune() to service_role;
+
+-- La pulizia ogni notte alle 03:40 UTC. Serve pg_cron (Supabase: Database > Extensions);
+-- senza, questo blocco non fa nulla.
+do $$
+begin
+    if exists (select 1 from pg_extension where extname = 'pg_cron') then
+        perform cron.unschedule(jobid)
+            from cron.job where jobname = 'vetapp-admin-access-log-prune';
+        perform cron.schedule(
+            'vetapp-admin-access-log-prune',
+            '40 3 * * *',
+            'select public.admin_access_log_prune()'
+        );
+    end if;
+end
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Letture dai siti esterni (feed delle notizie): tabelle INTERNE del backend, senza dati
+-- di utenti. Solo service_role. `external_fetch_state` tiene pause, robots.txt del giorno e
+-- blocchi (403/429) perché reggano ai riavvii e a più istanze; `external_request_log` è il
+-- registro delle richieste (data, host, percorso, esito, nome usato: mai contenuti).
+-- ---------------------------------------------------------------------------
+create table if not exists public.external_fetch_state (
+    key text primary key,
+    next_at timestamptz,
+    holder text,
+    data jsonb not null default '{}'::jsonb
+);
+alter table public.external_fetch_state enable row level security;
+drop policy if exists external_fetch_state_service on public.external_fetch_state;
+create policy external_fetch_state_service on public.external_fetch_state
+    for all to service_role using (true) with check (true);
+revoke all on public.external_fetch_state from public, anon, authenticated;
+grant select, insert, update on public.external_fetch_state to service_role;
+
+create table if not exists public.external_request_log (
+    id bigint generated always as identity primary key,
+    at timestamptz not null default now(),
+    host text not null,
+    path text not null,
+    outcome text not null,
+    agent text not null
+);
+alter table public.external_request_log enable row level security;
+drop policy if exists external_request_log_service on public.external_request_log;
+create policy external_request_log_service on public.external_request_log
+    for all to service_role using (true) with check (true);
+revoke all on public.external_request_log from public, anon, authenticated;
+grant select, insert on public.external_request_log to service_role;
+
+-- Prenota l'unico passo in corso: vero solo se nessun altro è in volo e sono passate sia la
+-- pausa del sito sia quella tra due richieste qualsiasi. Gli orari si scrivono PRIMA della
+-- richiesta: se l'istanza muore, le pause valgono lo stesso.
+create or replace function public.external_fetch_claim(
+    p_host text, p_token text,
+    p_lease_seconds double precision, p_host_gap_seconds double precision
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+    perform pg_advisory_xact_lock(hashtext('external_fetch'));
+    insert into public.external_fetch_state (key) values ('global'), ('host:' || p_host)
+    on conflict (key) do nothing;
+    if exists (
+        select 1 from public.external_fetch_state
+        where key in ('global', 'host:' || p_host) and next_at > clock_timestamp()
+    ) then
+        return false;
+    end if;
+    update public.external_fetch_state
+    set holder = p_token,
+        next_at = clock_timestamp() + make_interval(secs => p_lease_seconds
+            + case when key = 'global' then 0 else p_host_gap_seconds end)
+    where key in ('global', 'host:' || p_host);
+    return true;
+end;
+$$;
+
+-- A richiesta finita le pause contano da adesso.
+create or replace function public.external_fetch_release(
+    p_host text, p_token text,
+    p_host_gap_seconds double precision, p_global_gap_seconds double precision
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+    perform pg_advisory_xact_lock(hashtext('external_fetch'));
+    update public.external_fetch_state
+    set holder = null,
+        next_at = clock_timestamp() + make_interval(secs =>
+            case when key = 'global' then p_global_gap_seconds else p_host_gap_seconds end)
+    where key in ('global', 'host:' || p_host) and holder = p_token;
+    return found;
+end;
+$$;
+
+revoke all on function public.external_fetch_claim(text, text, double precision, double precision)
+    from public, anon, authenticated;
+grant execute on function public.external_fetch_claim(text, text, double precision, double precision)
+    to service_role;
+revoke all on function public.external_fetch_release(text, text, double precision, double precision)
+    from public, anon, authenticated;
+grant execute on function public.external_fetch_release(text, text, double precision, double precision)
+    to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Il registro delle richieste si conserva 90 giorni (23 dicembre 2026). La pulizia la fa il
+-- backend, al massimo una volta al giorno (niente pg_cron): prima prenota il giorno, poi
+-- cancella un blocco di righe. Due chiamate, così se la cancellazione fallisce il giorno
+-- resta segnato e si riprova domani.
+-- ---------------------------------------------------------------------------
+create index if not exists external_request_log_at_idx on public.external_request_log (at);
+grant delete on public.external_request_log to service_role;
+
+create or replace function public.external_request_log_prune_claim()
+returns boolean
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+    perform pg_advisory_xact_lock(hashtext('external_fetch_prune'));
+    insert into public.external_fetch_state (key) values ('prune') on conflict (key) do nothing;
+    update public.external_fetch_state
+    set next_at = clock_timestamp() + interval '1 day',
+        data = jsonb_build_object('last_prune', clock_timestamp())
+    where key = 'prune' and (next_at is null or next_at <= clock_timestamp());
+    return found;
+end;
+$$;
+
+create or replace function public.external_request_log_prune(p_max_rows integer)
+returns integer
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+    v_deleted integer;
+begin
+    delete from public.external_request_log
+    where id in (
+        select id from public.external_request_log
+        where at < clock_timestamp() - interval '90 days'
+        order by at
+        limit least(greatest(p_max_rows, 0), 5000)
+    );
+    get diagnostics v_deleted = row_count;
+    return v_deleted;
+end;
+$$;
+
+revoke all on function public.external_request_log_prune_claim() from public, anon, authenticated;
+grant execute on function public.external_request_log_prune_claim() to service_role;
+revoke all on function public.external_request_log_prune(integer) from public, anon, authenticated;
+grant execute on function public.external_request_log_prune(integer) to service_role;

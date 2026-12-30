@@ -14,11 +14,19 @@ class PetNewsCacheRepository(Protocol):
 
 
 class PetNewsFeedReader(Protocol):
-    """Reads every enabled feed for an audience and returns their entries.
-    Raises `PetNewsUnavailableError` when not a single feed could be read."""
+    """Reads the feeds of a country (ISO 3166-1 alpha-2) one external request at a time."""
 
-    def read_all(self, key: str) -> list[RawNewsEntry]: ...
+    def has_feeds(self, country: str) -> bool:
+        """Whether there is a feed for that country at all (a disabled one counts)."""
+        ...
 
+    def read_next(self, country: str) -> list[RawNewsEntry]:
+        """At most one external request, if one is due and allowed now. The entries of
+        the feed it read, or nothing. The feed counts as read only after `mark_saved`:
+        without it, it is read again some minutes later."""
+        ...
 
-class PetNewsUnavailableError(RuntimeError):
-    """No feed answered."""
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        """What was worth keeping of these entries, just returned by `read_next`, is in
+        the shared copy."""
+        ...

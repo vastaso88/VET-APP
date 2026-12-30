@@ -84,5 +84,22 @@ void main() {
 
       expect(picked.any((i) => avoid.contains(i.sourceUrl)), isFalse);
     });
+
+    test('a story in two categories is shown once (collaudo giro 13)', () {
+      const link = 'https://example.com/adrano';
+      final candidates = [
+        const PetNewsItem(species: 'Cane', title: 'Adrano', extract: 'Fonte', sourceUrl: link),
+        const PetNewsItem(species: 'Gatto', title: 'Adrano', extract: 'Fonte', sourceUrl: link),
+        const PetNewsItem(species: 'Generale', title: 'Adrano', extract: 'Fonte', sourceUrl: link),
+        _item('Cane', 'Cane 1'),
+        _item('Gatto', 'Gatto 1'),
+      ];
+      for (var seed = 0; seed < 20; seed++) {
+        final picked = pickNewsCards(candidates: candidates, count: 6, random: Random(seed));
+        final links = picked.map((i) => i.sourceUrl).toList();
+        expect(links.toSet().length, links.length, reason: 'seed $seed');
+        expect(links.where((l) => l == link).length, 1, reason: 'seed $seed');
+      }
+    });
   });
 }

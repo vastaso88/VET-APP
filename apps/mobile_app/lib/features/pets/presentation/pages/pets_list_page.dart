@@ -2,32 +2,32 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../../design_system/island/island_band.dart';
+import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/pill_row.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
 import '../../data/pet_demo_store.dart';
-import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
 import '../../domain/pet_value_labels.dart';
 import '../widgets/pet_avatar.dart';
-import '../widgets/pets_scaffold.dart';
-import '../widgets/pets_state_views.dart';
-import 'pet_create_page.dart';
+import '../../../reminders/presentation/widgets/reminder_page_parts.dart';
+import '../pet_create_refused_message.dart';
 import 'pet_detail_page.dart';
 import 'pet_memories_page.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../widgets/species_figure.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 class PetsListPage extends StatefulWidget {
-  const PetsListPage({
-    super.key,
-    this.state = PetsScreenStatus.success,
-    this.errorMessage,
-  });
-
-  final PetsScreenStatus state;
-  final String? errorMessage;
+  const PetsListPage({super.key});
 
   @override
   State<PetsListPage> createState() => _PetsListPageState();
@@ -68,61 +68,51 @@ class _PetsListPageState extends State<PetsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-
-    return PetsScaffold(
-      title: context.l10n.petsListTitle,
-      subtitle: petProfilesCountLabel(PetDemoStore.instance.list().length),
-      actions: [
-        if (PetDemoStore.instance.memorialPets().isNotEmpty)
-          IconButton(
-            onPressed: () => _openMemories(context),
-            icon: const Icon(Icons.auto_awesome_outlined),
-            color: AppColors.onPrimary,
-            style: IconButton.styleFrom(backgroundColor: AppColors.secondary),
-            tooltip: context.l10n.petsListMemoriesTooltip,
+    final all = PetDemoStore.instance.list();
+    return IslandPage(
+      header: PageHeader(
+        title: context.l10n.petsListTitle,
+        root: true,
+        showBack: false,
+        actions: [
+          // Ricordi is NOT up here on purpose: it sits quietly at the bottom of
+          // the list (docs/product/17_ricordi_animali.md §2).
+          OutlineIconButton(
+            tooltip: context.l10n.petsListEmptyOnlyMemoriesAction,
+            onPressed: () => _openCreate(context),
+            icon: Icons.add_rounded,
           ),
-        IconButton(
-          onPressed: () => _openCreate(context),
-          icon: const Icon(Icons.add_rounded),
-          color: AppColors.onPrimary,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primaryStrong),
-        ),
-      ],
-      body: switch (state) {
-        PetsScreenStatus.loading =>
-          PetsLoadingView(label: context.l10n.petsListLoading),
-        PetsScreenStatus.error => PetsErrorView(
-            title: context.l10n.petsListErrorTitle,
-            subtitle: widget.errorMessage ?? context.l10n.petsListErrorDefault,
-            actionLabel: context.l10n.commonBack,
-            onRetry: () => Navigator.of(context).maybePop(),
-          ),
-        PetsScreenStatus.empty => PetsEmptyView(
-            title: context.l10n.petsListEmptyTitle,
-            subtitle: context.l10n.petsListEmptySubtitle,
-            actionLabel: context.l10n.petsListEmptyAction,
-            onAction: () => _openCreate(context),
-          ),
-        PetsScreenStatus.success => _PetsListContent(
-            pets: _pets,
-            selectedSpecies: _selectedSpecies,
-            onSpeciesChanged: (species) {
-              setState(() {
-                _selectedSpecies = species;
-                _pets = PetDemoStore.instance.list(species: _selectedSpecies);
-              });
-            },
-            onOpenPet: (pet) => _openDetail(context, pet),
-          ),
-      },
+        ],
+        // The first animal's band starts under the header, when no filter is between.
+        waveColor: _pets.isEmpty || _showsFilter(all)
+            ? null
+            : AppBandColors.shown(AppBandColors.animals.first),
+      ),
+      padding: EdgeInsets.zero,
+      child: _PetsListContent(
+        pets: _pets,
+        showsFilter: _showsFilter(all),
+        selectedSpecies: _selectedSpecies,
+        onSpeciesChanged: (species) {
+          setState(() {
+            _selectedSpecies = species;
+            _pets = PetDemoStore.instance.list(species: _selectedSpecies);
+          });
+        },
+        onOpenPet: (pet) => _openDetail(context, pet),
+        memorialCount: PetDemoStore.instance.memorialPets().length,
+        onOpenMemories: () => _openMemories(context),
+        onCreate: () => _openCreate(context),
+      ),
     );
   }
 
+  /// Nothing to filter with animals of one species only.
+  bool _showsFilter(List<PetProfile> all) =>
+      _selectedSpecies != 'Tutti' || all.map((pet) => pet.species).toSet().length > 1;
+
   Future<void> _openCreate(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
-    );
+    await openPetCreateChecked(context);
     if (!mounted) return;
     _reload();
   }
@@ -147,131 +137,149 @@ class _PetsListPageState extends State<PetsListPage> {
 class _PetsListContent extends StatelessWidget {
   const _PetsListContent({
     required this.pets,
+    required this.showsFilter,
     required this.selectedSpecies,
     required this.onSpeciesChanged,
     required this.onOpenPet,
+    required this.memorialCount,
+    required this.onOpenMemories,
+    required this.onCreate,
   });
 
   final List<PetProfile> pets;
+  final bool showsFilter;
   final String selectedSpecies;
   final ValueChanged<String> onSpeciesChanged;
   final ValueChanged<PetProfile> onOpenPet;
 
+  /// Pets in Ricordi: when there is at least one, a quiet row closes the list.
+  final int memorialCount;
+  final VoidCallback onOpenMemories;
+  final VoidCallback onCreate;
+
   @override
   Widget build(BuildContext context) {
+    final memories = memorialCount == 0
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.md, AppSpacing.page, 0),
+            child: MemoriesListRow(count: memorialCount, onTap: onOpenMemories),
+          );
+    Color band(int index) =>
+        AppBandColors.shown(AppBandColors.animals[index % AppBandColors.animals.length]);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _SpeciesChip(
-                label: localizedSpeciesLabel('Tutti'),
-                selected: selectedSpecies == 'Tutti',
-                onTap: () => onSpeciesChanged('Tutti'),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              ...PetDemoStore.speciesOptions.map(
-                (option) => Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: _SpeciesChip(
+        if (showsFilter)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 0),
+            child: PillRow(
+              bleeds: true,
+              children: [
+                ReminderChoicePill(
+                  label: localizedSpeciesLabel('Tutti'),
+                  selected: selectedSpecies == 'Tutti',
+                  onTap: () => onSpeciesChanged('Tutti'),
+                ),
+                for (final option in PetDemoStore.speciesOptions) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  ReminderChoicePill(
                     label: localizedSpeciesLabel(option.label),
                     selected: selectedSpecies == option.label,
                     onTap: () => onSpeciesChanged(option.label),
                   ),
-                ),
-              ),
-            ],
+                ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Expanded(
-          child: pets.isEmpty
-              ? Center(
-                  child: Text(
-                    context.l10n.petsListFilterEmpty,
-                    style: AppTextStyles.body,
-                  ),
-                )
-              : ListView.separated(
-                  itemCount: pets.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
-                  itemBuilder: (context, index) {
-                    final pet = pets[index];
-                    return _PetRow(pet: pet, onTap: () => onOpenPet(pet));
-                  },
-                ),
-        ),
+        if (pets.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.xxxl, AppSpacing.page, AppSpacing.lg),
+            child: _empty(context),
+          )
+        else ...[
+          if (showsFilter) IslandWave(color: band(0), height: IslandBand.fullWave),
+          for (final (index, pet) in pets.indexed)
+            IslandBand(
+              key: ValueKey('pets-band-${pet.id}'),
+              color: band(index),
+              on: AppBandColors.on,
+              next: index + 1 < pets.length ? band(index + 1) : AppColors.background,
+              waveSecond: index.isOdd,
+              // Few animals, more room for each.
+              minHeight: pets.length <= 3 ? 168 : 128,
+              titleSize: 32,
+              title: pet.name,
+              subtitle: '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
+              onTap: () => onOpenPet(pet),
+              trailing: NoticeMarked(
+                count: (notices) => notices.ofPet(pet.id),
+                offset: Offset(pets.length <= 3 ? -10 : -4, pets.length <= 3 ? 6 : 2),
+                child: PetRingAvatar(pet: pet, size: pets.length <= 3 ? 108 : 76),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
+            child: ContentWidth(
+              child: FilledButton.icon(
+                onPressed: onCreate,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.l10n.commonAdd),
+              ),
+            ),
+          ),
+        ],
+        if (memories != null) memories,
+        const SizedBox(height: AppSpacing.xxl),
       ],
     );
   }
-}
 
-class _PetRow extends StatelessWidget {
-  const _PetRow({required this.pet, required this.onTap});
-
-  final PetProfile pet;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Row(
-            children: [
-              PetAvatar(
-                label: pet.avatarEmoji,
-                backgroundColor: pet.accentColor,
-                photoBytes: pet.photoBytes,
-                photoPath: pet.photoPath,
-                identityColor: pet.identityColor,
-                size: 52,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pet.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.title.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-            ],
-          ),
+  Widget _empty(BuildContext context) {
+    final l10n = context.l10n;
+    if (selectedSpecies != 'Tutti') {
+      return EmptyState.figure(
+        figure: SpeciesFigure(species: selectedSpecies, size: EmptyState.figureSize),
+        title: l10n.petsListFilterEmpty,
+        padding: EmptyState.insidePage,
+        action: FilledButton(
+          onPressed: onCreate,
+          child: Text(l10n.petsListEmptyOnlyMemoriesAction),
         ),
-      ),
+      );
+    }
+    if (memorialCount > 0) {
+      // No active pet left, only memories: no mascot and no push, a new profile
+      // is offered softly, for whenever the owner wants it.
+      return EmptyState.icon(
+        icon: Icons.auto_awesome_outlined,
+        title: l10n.petsListEmptyOnlyMemoriesTitle,
+        text: l10n.petsListEmptyOnlyMemoriesSubtitle,
+        padding: EmptyState.insidePage,
+        action: TextButton(
+          onPressed: onCreate,
+          child: Text(l10n.petsListEmptyOnlyMemoriesAction),
+        ),
+      );
+    }
+    return EmptyState(
+      title: l10n.petsListEmptyTitle,
+      text: l10n.petsListEmptySubtitle,
+      padding: EmptyState.insidePage,
+      action: FilledButton(onPressed: onCreate, child: Text(l10n.petsListEmptyAction)),
     );
   }
 }
 
-class _SpeciesChip extends StatelessWidget {
-  const _SpeciesChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+/// The entry to Ricordi at the very bottom of Animali: muted colours, the count in
+/// plain grey (doc 17 §2); a small dot only while a memory of today is unopened.
+class MemoriesListRow extends StatelessWidget {
+  const MemoriesListRow({super.key, required this.count, required this.onTap});
 
-  final String label;
-  final bool selected;
+  final int count;
   final VoidCallback onTap;
 
   @override
@@ -279,20 +287,33 @@ class _SpeciesChip extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+        key: const ValueKey('memories-row'),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryStrong : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primaryStrong : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: selected ? AppColors.onPrimary : AppColors.secondaryText,
-            ),
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
+          child: Row(
+            children: [
+              NoticeMarked(
+                count: (notices) => [
+                  for (final pet in PetDemoStore.instance.memorialPets()) notices.ofPet(pet.id),
+                ].fold(0, (sum, count) => sum + count),
+                dot: true,
+                child: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  context.l10n.petsMemoriesTitle,
+                  style: AppTextStyles.body.copyWith(color: AppColors.secondaryText),
+                ),
+              ),
+              Text(
+                '$count',
+                style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
+              ),
+              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+            ],
           ),
         ),
       ),

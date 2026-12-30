@@ -24,12 +24,14 @@ Cosa fa il glossario:
 | Storico | History | Historial | Verlauf | Historique | Calendario di tutto ciò che è successo all'animale nella cartella clinica. |
 | Corporatura | Body condition | Condición corporal | Körperbau | Corpulence | Scala a 9 punti (BCS). Le guide sono testi nostri parafrasati: nelle altre lingue si traduce il nostro testo italiano, mai il testo originale delle fonti. |
 | Vicino a me | Near me | Cerca de mí | In meiner Nähe | Près de chez moi | Servizi per animali, eventi e attività nei dintorni. |
+| Dichiarano di trattare animali esotici | Say they treat exotic pets | Declaran tratar animales exóticos | Geben an, exotische Tiere zu behandeln | Déclarent soigner les NAC | Nome confermato dal proprietario il 2026-11-08 (parere Normativa: non promettere competenze verificate). Filtro di Vicino a me: veterinari che dichiarano di curare animali esotici (rettili, uccelli, piccoli mammiferi, pesci). In francese NAC = nouveaux animaux de compagnie, il termine corrente. |
 | Promemoria | Reminders | Recordatorios | Erinnerungen | Rappels | Scadenze di vaccini, terapie, visite e cure. La domanda 'Fatto?' è remindersDoneTitle. |
 | Fatto? | Done? | ¿Hecho? | Erledigt? | Fait ? | Il francese usa lo spazio insecabile prima del punto interrogativo. |
 | Passeggiate | Walks | Paseos | Spaziergänge | Promenades |  |
 | Segnala un evento | Suggest an event | Sugerir un evento | Veranstaltung melden | Signaler un événement |  |
 | Eventi | Events | Eventos | Veranstaltungen | Événements | Nei filtri dei promemoria (remindersFilterEvents) il tedesco usa 'Termine': sono appuntamenti, non manifestazioni. |
 | Mercatino dell'usato | Second-hand marketplace | Mercadillo de segunda mano | Gebrauchtmarkt | Marché de l'occasion | Solo oggetti per animali: gli annunci di animali sono rifiutati in tutti i paesi (regola condivisa backend/app/SQL, packages/core/domain/marketplace/animal_policy.py). Termini per paese in docs/compliance/<lingua>/03_*. |
+| Messaggi del Mercatino | Marketplace messages | Mensajes del mercadillo | Nachrichten im Gebrauchtmarkt | Messages du marché de l'occasion | Solo testo, tra compratore e venditore di un annuncio, senza mostrare a nessuno dei due i contatti dell'altro. Il tedesco evita 'Verkäufer' nei testi brevi (forma neutra: 'anbietende Person'). |
 | Notizie | News | Noticias | News | Actualités |  |
 | cartella clinica | medical record | historial clínico | Krankenakte | dossier médical | Concetto legale: è l'oggetto del consenso. Stesso termine nell'app, nei testi del backend e nei consensi. |
 | referto | report | informe | Befund | compte rendu |  |

@@ -1,66 +1,38 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../monitoring/data/weight_measurements_repository.dart';
+import '../../application/memorial_service.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_photo_repository.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
+import '../memorial_restore_message.dart';
+import '../widgets/not_saved_snack.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pet_profile_form.dart';
 import '../widgets/pets_scaffold.dart';
-import '../widgets/pets_state_views.dart';
+import 'memorial_move_page.dart';
 
 class PetEditPage extends StatelessWidget {
   const PetEditPage({
     required this.pet,
     super.key,
-    this.state = PetsScreenStatus.success,
-    this.errorMessage,
   });
 
   final PetProfile pet;
-  final PetsScreenStatus state;
-  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
     return PetsScaffold(
       title: context.l10n.petsEditTitle(pet.name),
       onBack: () => Navigator.of(context).maybePop(),
-      badge: PetAvatar(
-        label: pet.avatarEmoji,
-        backgroundColor: pet.accentColor,
-        photoBytes: pet.photoBytes,
-        photoPath: pet.photoPath,
-        identityColor: pet.identityColor,
-        size: 36,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primaryStrong,
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          child: Text(context.l10n.commonClose),
-        ),
-      ],
-      body: switch (state) {
-        PetsScreenStatus.loading =>
-          PetsLoadingView(label: context.l10n.petsEditLoading),
-        PetsScreenStatus.error => PetsErrorView(
-            title: context.l10n.petsEditErrorTitle,
-            subtitle: errorMessage ?? context.l10n.petsEditErrorDefault,
-            actionLabel: context.l10n.commonClose,
-            onRetry: () => Navigator.of(context).maybePop(),
-          ),
-        PetsScreenStatus.empty => _EditForm(pet: pet),
-        PetsScreenStatus.success => _EditForm(pet: pet),
-      },
+      badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+      body: _EditForm(pet: pet),
     );
   }
 }
@@ -76,17 +48,16 @@ class _EditForm extends StatelessWidget {
       title: context.l10n.petsEditFormTitle,
       initialPet: pet,
       submitLabel: context.l10n.petsEditSubmit,
-      footerActions: _PetLifecycleActions(pet: pet),
+      // A pet in Ricordi is restored or deleted from its memorial page.
+      footerActions: pet.isMemorial ? null : _PetLifecycleActions(pet: pet),
       onSubmit: (draft) async {
         final raw = draft.photoBytes;
-        final String? newPhotoPath;
-        if (!draft.photoTouched) {
-          newPhotoPath = pet.photoPath;
-        } else if (raw == null) {
-          newPhotoPath = null;
-        } else {
-          newPhotoPath = await saveProfilePhoto(petId: pet.id, raw: raw);
-        }
+        final photo = draft.photoTouched && raw != null
+            ? await saveProfilePhoto(petId: pet.id, raw: raw)
+            : null;
+        // A new photo that was not saved leaves the one there was.
+        final photoFailed = photo?.failed ?? false;
+        final photoChanged = draft.photoTouched && !photoFailed;
 
         final updated = pet.copyWith(
           name: draft.name,
@@ -97,8 +68,8 @@ class _EditForm extends StatelessWidget {
           weightLabel: draft.weightKg == null ? '' : formatPetWeight(draft.weightKg!),
           medicalNote: draft.medicalNote,
           identityColor: draft.identityColor,
-          photoBytes: draft.photoTouched ? raw : pet.photoBytes,
-          photoPath: newPhotoPath,
+          photoBytes: photoChanged ? raw : pet.photoBytes,
+          photoPath: photoChanged ? photo?.path : pet.photoPath,
           clearPhoto: draft.photoTouched && raw == null,
           aquariumStock: draft.aquariumStock,
           habitat: draft.habitat,
@@ -118,17 +89,17 @@ class _EditForm extends StatelessWidget {
         await PetDemoStore.instance.upsert(updated);
         // A weight or corporatura typed into the profile is a new weighing,
         // today (one weighing when both changed).
-        await WeightMeasurementsRepository().recordProfileEdit(
+        final weighed = await WeightMeasurementsRepository().recordProfileEdit(
           before: pet,
           after: updated,
           newWeightKg: draft.weightKg,
         );
         if (!context.mounted) return;
-        if (PetDemoStore.instance.isUnsynced(updated.id)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.petsEditUnsyncedSnack)),
-          );
-        }
+        showNotSaved(context, [
+          if (PetDemoStore.instance.isUnsynced(updated.id)) context.l10n.petsEditUnsyncedSnack,
+          if (weighed == false) context.l10n.monitoringSaveFailed,
+          if (photoFailed) context.l10n.petsPhotoNotSaved,
+        ]);
         Navigator.of(context).pop(updated);
       },
     );
@@ -176,31 +147,52 @@ class _PetLifecycleActions extends StatelessWidget {
       ..pop();
   }
 
+  /// The two-step flow (memorial_move_page.dart); then back to the Animali
+  /// list with "Annulla" for 8 seconds, for the mistaken tap.
   Future<void> _moveToMemories(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
-        title: Text(context.l10n.petsEditMemorialTitle),
-        content: Text(context.l10n.petsEditMemorialMessage(pet.name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(context.l10n.commonCancel)),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.l10n.petsEditMemorialConfirm),
-          ),
-        ],
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      // Before the farewell flow opens: nobody fills in a date for a move that
+      // cannot happen because Ricordi is full.
+      MemorialService().ensureRoomInMemories();
+    } on MemoriesFullBlocksMove catch (blocked) {
+      await showMemorialMoveBlocked(context, pet.name, blocked);
+      return;
+    }
+    if (!context.mounted) return;
+    final moved = await navigator.push<PetProfile>(
+      MaterialPageRoute(builder: (_) => MemorialMovePage(pet: pet)),
+    );
+    if (moved == null || !context.mounted) return;
+    final l10n = context.l10n;
+    // Back to the list, whatever the way in (detail → edit, or detail → profile
+    // → edit): no page of the living pet stays open, editable, behind.
+    navigator.popUntil((route) => route.isFirst);
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 8),
+        // With an action a SnackBar stays until touched (Flutter's default):
+        // «Annulla» is offered for these 8 seconds, then the note goes.
+        persist: false,
+        content: Text(l10n.memorialMoveDone(moved.name)),
+        action: SnackBarAction(
+          label: l10n.memorialUndo,
+          onPressed: () async {
+            try {
+              await MemorialService().restore(moved);
+            } on PetLimitBlocksRestore catch (blocked) {
+              // A place was taken since the move: the pet stays in Ricordi. The page
+              // is gone by now, so the dialog opens on the app's navigator.
+              final host = AppRouter.navigatorKey.currentContext;
+              if (host != null && host.mounted) {
+                await showMemorialRestoreBlocked(host, moved.name, blocked);
+              }
+            } catch (_) {}
+          },
+        ),
       ),
     );
-    if (confirmed != true) return;
-
-    final updated = pet.copyWith(isMemorial: true, memorialDate: DateTime.now());
-    await PetDemoStore.instance.upsert(updated);
-    if (!context.mounted) return;
-    Navigator.of(context)
-      ..pop()
-      ..pop();
   }
 
   @override
@@ -222,8 +214,8 @@ class _PetLifecycleActions extends StatelessWidget {
           width: double.infinity,
           child: TextButton.icon(
             onPressed: () => _delete(context),
-            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
-            label: Text(context.l10n.petsEditDeleteAction, style: const TextStyle(color: AppColors.danger)),
+            icon: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
+            label: Text(context.l10n.petsEditDeleteAction, style: TextStyle(color: AppColors.danger)),
           ),
         ),
       ],

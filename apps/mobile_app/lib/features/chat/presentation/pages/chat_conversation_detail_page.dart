@@ -1,26 +1,41 @@
+import '../../../pets/presentation/widgets/medical_record_consent_card.dart';
+import '../../../../shared/config/app_runtime_config_loader.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:intl/intl.dart';
 
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
 
+import '../../../../design_system/app_text_scaler.dart';
+import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../account_consents/application/chat_notice.dart';
+import '../../../pets/data/pet_demo_store.dart';
+import '../../../pets/domain/pet_models.dart';
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../data/chat_demo_store.dart';
+import '../../../billing/presentation/widgets/usage_meter_card.dart';
 import '../../data/chat_seed_data.dart';
 import '../../domain/chat_models.dart';
-import '../widgets/chat_ai_notice.dart';
+import '../example_questions.dart';
+import '../widgets/chat_fixed_line.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_conversation_menu.dart';
-import '../widgets/chat_empty_state.dart';
-import '../widgets/chat_error_state.dart';
-import '../widgets/chat_loading_state.dart';
+import '../widgets/chat_compact_scope.dart';
 import '../widgets/chat_message_bubble.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../../design_system/atoms/whole_words_text.dart';
 
 class ChatConversationDetailPage extends StatefulWidget {
   const ChatConversationDetailPage({
@@ -29,6 +44,8 @@ class ChatConversationDetailPage extends StatefulWidget {
     this.initialConversation,
     this.state = ChatScreenState.success,
     this.onRetry,
+    this.serverConfigured,
+    this.noticeGate = ChatNotice.ensure,
   });
 
   final String conversationId;
@@ -36,17 +53,58 @@ class ChatConversationDetailPage extends StatefulWidget {
   final ChatScreenState state;
   final VoidCallback? onRetry;
 
+  /// Whether a server is configured; by default read from the app's config. With one,
+  /// a conversation that does not exist is "not found"; without one (the demo) the
+  /// sample conversation stands in. Overridable for tests.
+  final bool? serverConfigured;
+
+  /// The one screen of the first chat (the AI provider, the emergencies); overridable for tests.
+  final Future<bool> Function(BuildContext context) noticeGate;
+
   @override
   State<ChatConversationDetailPage> createState() =>
       _ChatConversationDetailPageState();
+}
+
+/// The limit line above the field: with a weekly or monthly notice it names when the count
+/// starts over. The field itself stays open (the server refuses while the cap holds).
+@visibleForTesting
+String limitClosedText(BuildContext context, DateTime? until) {
+  if (until == null) return context.l10n.chatLimitComposerClosed;
+  final local = until.toLocal();
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  final day = DateFormat.MMMMEEEEd(appIntlLocale).format(local);
+  return context.l10n.chatLimitComposerClosedUntil(day, _limitTime(local));
+}
+
+/// Same shapes as the «Si azzera» texts: «6:00 am», «6 h», «6:00» (the German text adds «Uhr»).
+String _limitTime(DateTime t) {
+  final lang = AppLocaleHolder.current.languageCode;
+  if (lang == 'en') return appDateFormat('h:mm a').format(t).toLowerCase();
+  if (lang == 'fr') return t.minute == 0 ? '${t.hour} h' : appDateFormat("H 'h' mm").format(t);
+  return appDateFormat('H:mm').format(t);
 }
 
 class _ChatConversationDetailPageState extends State<ChatConversationDetailPage> {
   final ChatDemoStore _store = ChatDemoStore.instance;
   final ScrollController _scrollController = ScrollController();
 
+  /// What is in the writing field: an example question is written here too.
+  final TextEditingController _composerController = TextEditingController();
+
   bool _isSending = false;
+
+  /// False until the notice has been accepted (at once when it already was): nothing of the
+  /// chat can be used before. With no server (the demo) there is nothing to ask.
+  late bool _noticeAccepted = !_serverConfigured;
   int _lastRenderedMessageCount = 0;
+
+  bool get _serverConfigured =>
+      widget.serverConfigured ?? const AppRuntimeConfigLoader().load().hasApiBaseUrl;
+
+  /// The conversation this page is about, or null when there is none to show.
+  ChatConversationDetail? get _known =>
+      _store.conversationById(widget.conversationId) ?? widget.initialConversation;
 
   /// The reply that just arrived: the list keeps its start in view (at a
   /// third from the top) instead of jumping to its end, until the owner
@@ -57,22 +115,52 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
   /// The owner's message being edited (its text is in the composer).
   ChatMessage? _editingMessage;
 
+  /// True while the list shows its last message: when the keyboard opens and the list gets
+  /// shorter, it goes on showing it (owner's phone, 13/12: the reply was there, out of view).
+  bool _atEnd = true;
+  double? _listHeight;
+
+  void _onListScroll() {
+    final position = _scrollController.position;
+    _atEnd = position.pixels >= position.maxScrollExtent - 24;
+  }
+
+  /// Called while the list lays out, with the height it has.
+  void _listHeightIs(double height) {
+    final before = _listHeight;
+    _listHeight = height;
+    if (before != null && height < before && _atEnd) _scrollToBottom();
+  }
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onListScroll);
     // Deferred to after this frame: marking the conversation as opened
     // notifies ChatDemoStore listeners, which must not happen while this
     // page itself is still being built during a route transition.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _store.openConversation(widget.conversationId, fallback: widget.initialConversation);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_open()));
+  }
+
+  Future<void> _open() async {
+    // With a server, an id nobody knows is "not found": nothing is invented in the
+    // store and the first-use notice has no chat to belong to.
+    if (!mounted || (_known == null && _serverConfigured)) return;
+    final accepted = await widget.noticeGate(context);
+    if (!mounted) return;
+    if (!accepted) {
+      // Not accepted: only the chat closes, the rest of the app stays available.
+      await Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() => _noticeAccepted = true);
+    _store.openConversation(widget.conversationId, fallback: widget.initialConversation);
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _composerController.dispose();
     super.dispose();
   }
 
@@ -92,54 +180,86 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
   }
 
   Widget _buildPage(BuildContext context) {
+    // The chat has its own text size (Layout): the phone's one stops earlier here.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxChatTextScale,
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: AnimatedBuilder(
           animation: _store,
           builder: (context, _) {
-            final conversation = _store.conversationById(widget.conversationId) ??
-                widget.initialConversation ??
-                ChatSeedData.detail;
+            final known = _known;
+            if (known == null && _serverConfigured) return const _ConversationNotFound();
+            if (!_noticeAccepted) return const Center(child: PetLoader.small());
+            final conversation = known ?? ChatSeedData.detail;
 
-            return Column(
+            return ChatCompactScope(
+              child: Builder(builder: (context) => Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                  ),
-                  child: _Header(conversation: conversation),
+                // Keyboard open: every pixel counts for the list.
+                _Header(
+                  conversation: conversation,
+                  pet: _petOfConversation(conversation),
+                  compact: ChatCompactScope.of(context),
                 ),
-                // Always visible, whatever the state below (AI Act, art. 50).
-                const ChatAiNotice(),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
                     child: switch (widget.state) {
-                      ChatScreenState.loading => ChatLoadingState(
+                      ChatScreenState.loading => CenteredPageState(
                           key: const ValueKey('loading'),
-                          title: context.l10n.chatLoadingTitle,
-                          subtitle: context.l10n.chatLoadingSubtitle,
-                        ),
-                      ChatScreenState.empty => ChatEmptyState(
-                          key: const ValueKey('empty'),
-                          title: context.l10n.chatEmptyTitle,
-                          subtitle: context.l10n.chatEmptySubtitle,
-                          actionLabel: context.l10n.chatEmptyAction,
-                          onAction: () => _sendMessage(
-                            context.l10n.chatEmptyGreeting(conversation.petName),
+                          child: EmptyState.figure(
+                            figure: const PetLoader(),
+                            title: context.l10n.chatLoadingTitle,
+                            text: context.l10n.chatLoadingSubtitle,
                           ),
                         ),
-                      ChatScreenState.error => ChatErrorState(
+                      ChatScreenState.empty => Column(
+                          key: const ValueKey('empty'),
+                          children: [
+                            Expanded(
+                              child: CenteredPageState(
+                                child: EmptyState.icon(
+                                  icon: Icons.forum_outlined,
+                                  title: context.l10n.chatEmptyTitle,
+                                  text: context.l10n.chatEmptySubtitle,
+                                  action: FilledButton(
+                                    onPressed: () => _sendMessage(
+                                      context.l10n.chatEmptyGreeting(conversation.petName),
+                                    ),
+                                    child: Text(context.l10n.chatEmptyAction),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // The clinical-record switch of this pet, where the owner is
+                            // about to ask: same decision as on the pet's page.
+                            if (_petOfConversation(conversation) case final pet?)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+                                child: MedicalRecordConsentCard(pet: pet),
+                              ),
+                          ],
+                        ),
+                      ChatScreenState.error => CenteredPageState(
                           key: const ValueKey('error'),
-                          title: context.l10n.chatErrorTitle,
-                          subtitle: context.l10n.chatErrorSubtitle,
-                          actionLabel: context.l10n.chatErrorAction,
-                          onAction:
-                              widget.onRetry ?? () => Navigator.of(context).maybePop(),
+                          child: EmptyState.icon(
+                            icon: Icons.cloud_off_outlined,
+                            title: context.l10n.chatErrorTitle,
+                            text: context.l10n.chatErrorSubtitle,
+                            action: OutlinedButton(
+                              onPressed:
+                                  widget.onRetry ?? () => Navigator.of(context).maybePop(),
+                              child: Text(context.l10n.chatErrorAction),
+                            ),
+                          ),
                         ),
                       ChatScreenState.success => _SuccessConversationView(
                           key: const ValueKey('success'),
@@ -147,14 +267,18 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
                           isSending: _isSending,
                           onSendMessage: _onComposerSend,
                           scrollController: _scrollController,
+                          composerController: _composerController,
                           editingMessage: _editingMessage,
                           onRequestEdit: _showMessageActions,
+                          onNotHelpful: (message) =>
+                              _store.reportNotHelpful(widget.conversationId, message),
                           onCancelEditing: () => setState(() => _editingMessage = null),
                         ),
                     },
                   ),
                 ),
               ],
+            )),
             );
           },
         ),
@@ -177,7 +301,10 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
       _isSending = true;
       // The owner's own message and the typing indicator go to the bottom.
       _anchoredReplyId = null;
+      // From here the list follows its end, also while the keyboard settles.
+      _atEnd = true;
     });
+    _scrollToBottom();
 
     final result = await _store.sendMessage(
       widget.conversationId,
@@ -207,6 +334,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final failed = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: isLimitReached
                 ? null
@@ -289,6 +419,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final edited = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: canRetry
                 ? SnackBarAction(
@@ -350,23 +483,53 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
 class _Header extends StatelessWidget {
   const _Header({
     required this.conversation,
+    required this.pet,
+    required this.compact,
   });
 
   final ChatConversationDetail conversation;
+  final PetProfile? pet;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Stack(
+        children: [
+          Positioned.fill(child: ColoredBox(color: AppColors.sky)),
+          if (!compact)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IslandWave(color: AppColors.background, height: 22),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              compact ? 0 : AppSpacing.xs,
+              AppSpacing.sm,
+              compact ? 0 : 22,
+            ),
+            child: _content(context),
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     // Capped at 2 lines total (title + pet name) — this header doesn't
     // scroll away, so every extra line here is a line the message list
     // below permanently loses.
     return Row(
       children: [
-        IconButton(
+        OutlineIconButton(
+          tooltip: context.l10n.commonBack,
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-          visualDensity: VisualDensity.compact,
+          icon: Icons.arrow_back_rounded,
         ),
         const SizedBox(width: AppSpacing.xs),
+        if (pet case final pet?) ...[
+          PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,23 +538,14 @@ class _Header extends StatelessWidget {
                 _headerTitle(context, conversation),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.text,
-                  fontSize: 15,
-                  height: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.bodySmall.copyWith(height: 1.2, color: AppColors.onSky),
               ),
-              Text(
+              // Smaller before it is cut: whose chat it is must be read.
+              WholeWordsText(
                 conversation.petName,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
-                  fontSize: 12,
-                  height: 1.3,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: AppTextStyles.title
+                    .copyWith(fontSize: 20, height: 1.15, color: AppColors.onSky),
               ),
             ],
           ),
@@ -413,8 +567,10 @@ class _SuccessConversationView extends StatelessWidget {
     required this.isSending,
     required this.onSendMessage,
     required this.scrollController,
+    required this.composerController,
     required this.editingMessage,
     required this.onRequestEdit,
+    required this.onNotHelpful,
     required this.onCancelEditing,
   });
 
@@ -423,8 +579,12 @@ class _SuccessConversationView extends StatelessWidget {
   final void Function(String text, {String? attachmentId, Uint8List? attachmentImageBytes})
       onSendMessage;
   final ScrollController scrollController;
+  final TextEditingController composerController;
   final ChatMessage? editingMessage;
   final void Function(ChatMessage message) onRequestEdit;
+
+  /// «Non mi ha aiutato» on a health answer; true when the backend got it.
+  final Future<bool> Function(ChatMessage message) onNotHelpful;
   final VoidCallback onCancelEditing;
 
   @override
@@ -432,6 +592,14 @@ class _SuccessConversationView extends StatelessWidget {
     return Builder(
       builder: (context) {
         final totalItems = conversation.messages.length + (isSending ? 1 : 0);
+        // A pet in Ricordi: its past chats stay to reread, nothing new is
+        // written (the backend refuses it too: pet_in_memories).
+        final pet = _petOfConversation(conversation);
+        final inMemories = pet?.isMemorial ?? false;
+        // The server said the daily questions are used up (its notice is the
+        // last message, from today): this chat cannot send again today. The
+        // other chats are not touched.
+        final closedByLimit = !inMemories && conversation.sendingClosedByLimit(DateTime.now());
         final state = context
             .findAncestorStateOfType<_ChatConversationDetailPageState>();
         state?._scheduleScrollIfNeeded(totalItems);
@@ -439,9 +607,33 @@ class _SuccessConversationView extends StatelessWidget {
         return Column(
           children: [
             Expanded(
-              child: totalItems == 0
-                  ? _NewConversationPlaceholder(petName: conversation.petName)
-                  : ListView.separated(
+              child: !conversation.messagesLoaded && conversation.messages.isEmpty
+                  // A chat known only from the list: its messages are being fetched (QK-12).
+                  ? (ChatDemoStore.instance.messagesLoadFailed(conversation.id)
+                      ? CenteredPageState(
+                          child: EmptyState.icon(
+                            icon: Icons.cloud_off_outlined,
+                            title: context.l10n.chatErrorListChats,
+                            text: context.l10n.chatErrorGeneric,
+                            action: OutlinedButton(
+                              onPressed: () => unawaited(
+                                ChatDemoStore.instance.ensureMessagesLoaded(conversation.id),
+                              ),
+                              child: Text(context.l10n.commonRetry),
+                            ),
+                          ),
+                        )
+                      : const Center(child: PetLoader()))
+                  : totalItems == 0
+                  ? _NewConversationPlaceholder(
+                      petName: conversation.petName,
+                      pet: pet,
+                      // In Ricordi there is no field to write in.
+                      field: inMemories ? null : composerController,
+                    )
+                  : LayoutBuilder(builder: (context, box) {
+                      state?._listHeightIs(box.maxHeight);
+                      return ListView.separated(
                       controller: scrollController,
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
@@ -462,14 +654,23 @@ class _SuccessConversationView extends StatelessWidget {
                           if (state != null && message.id == state._anchoredReplyId) {
                             return KeyedSubtree(
                               key: state._anchoredReplyKey,
-                              child: ChatMessageBubble(message: message),
+                              child: ChatMessageBubble(
+                                message: message,
+                                onNotHelpful: message.canReportNotHelpful
+                                    ? () => onNotHelpful(message)
+                                    : null,
+                              ),
                             );
                           }
-                          final editable =
-                              message.author == ChatMessageAuthor.user && !isSending;
+                          final editable = message.author == ChatMessageAuthor.user &&
+                              !isSending &&
+                              !inMemories &&
+                              !closedByLimit;
                           return ChatMessageBubble(
                             message: message,
                             onLongPress: editable ? () => onRequestEdit(message) : null,
+                            onNotHelpful:
+                                message.canReportNotHelpful ? () => onNotHelpful(message) : null,
                           );
                         }
 
@@ -477,25 +678,52 @@ class _SuccessConversationView extends StatelessWidget {
                       },
                       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                       itemCount: totalItems,
-                    ),
+                    );
+                    }),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              // The line under the field closes the block: a small bottom margin keeps
+              // the whole thing in view on short screens and large text.
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 0,
                 AppSpacing.lg,
-                AppSpacing.lg,
+                inMemories ? AppSpacing.lg : AppSpacing.xs,
               ),
-              child: ChatComposer(
-                hintText: context.l10n.chatComposerHint(conversation.petName),
-                petName: conversation.petName,
-                onSend: onSendMessage,
-                draftKey: conversation.backendConversationId ?? conversation.id,
-                editingText: editingMessage?.text,
-                onCancelEditing: onCancelEditing,
-                // An edited message keeps its photo; the text may go.
-                allowEmptySend: editingMessage?.attachmentImageBytes != null,
-              ),
+              child: inMemories
+                  ? Text(
+                      context.l10n.memorialChatReadOnly(conversation.petName),
+                      key: const ValueKey('chat-memorial-read-only'),
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // At the cap the limit notice already sits in the conversation (the last
+                        // message, with the date the count starts again and the plan above): a
+                        // second line here would say the same twice, in another date format. The
+                        // field stays open: the server refuses while the cap holds and accepts
+                        // after an upgrade or the reset.
+                        if (!closedByLimit) UsageNudge(refreshKey: conversation.messages.length),
+                        ChatComposer(
+                          // Once there is something to read, the reading gets the room.
+                          oneRow: conversation.messages.isNotEmpty,
+                          hintText: context.l10n.chatComposerHint(conversation.petName),
+                          petName: conversation.petName,
+                          petId: conversation.petId,
+                          onSend: onSendMessage,
+                          draftKey: conversation.backendConversationId ?? conversation.id,
+                          controller: composerController,
+                          editingText: editingMessage?.text,
+                          onCancelEditing: onCancelEditing,
+                          // An edited message keeps its photo; the text may go.
+                          allowEmptySend: editingMessage?.attachmentImageBytes != null,
+                        ),
+                        // Under the writing field, always (docs/compliance/22 §2).
+                        const ChatFixedLine(),
+                      ],
+                    ),
             ),
           ],
         );
@@ -504,37 +732,52 @@ class _SuccessConversationView extends StatelessWidget {
   }
 }
 
+/// The empty chat: whose it is and three questions to start from. A tap writes
+/// the question in the field; the owner reads it again and sends it.
 class _NewConversationPlaceholder extends StatelessWidget {
-  const _NewConversationPlaceholder({required this.petName});
+  const _NewConversationPlaceholder({required this.petName, this.pet, this.field});
 
   final String petName;
+  final PetProfile? pet;
+
+  /// Where a question is written; null when nothing can be written.
+  final TextEditingController? field;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+    final pet = this.pet;
+    final field = this.field;
+    return LayoutBuilder(builder: (context, box) {
+      // A low phone: a smaller picture, so that the first question is whole over the field.
+      final low = box.maxHeight < 260;
+      return Center(
+      // Scrolls when the keyboard or a large text leaves little room.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.secondarySoft,
-                borderRadius: BorderRadius.circular(18),
+            if (pet != null)
+              PetRingAvatar(pet: pet, size: low ? 40 : 72)
+            else
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.secondarySoft,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: AppColors.primary,
+                  size: 26,
+                ),
               ),
-              child: const Icon(
-                Icons.chat_bubble_outline_rounded,
-                color: AppColors.primary,
-                size: 26,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: low ? AppSpacing.sm : AppSpacing.md),
             Text(
               context.l10n.chatNewConversationOnPet(petName),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -544,13 +787,102 @@ class _NewConversationPlaceholder extends StatelessWidget {
             Text(
               context.l10n.chatNewConversationPrompt,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.secondaryText,
-                fontSize: 13,
+                fontSize: 14,
                 height: 1.4,
               ),
             ),
+            if (field != null) ...[
+              SizedBox(height: low ? AppSpacing.xs : AppSpacing.md),
+              _ExampleQuestions(
+                questions: exampleQuestionsFor(context.l10n, petName: petName, pet: pet),
+                field: field,
+              ),
+            ],
           ],
+        ),
+      ),
+      );
+    });
+  }
+}
+
+/// Out of the way as soon as the owner writes something of their own.
+class _ExampleQuestions extends StatelessWidget {
+  const _ExampleQuestions({required this.questions, required this.field});
+
+  final List<String> questions;
+  final TextEditingController field;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: field,
+      builder: (context, value, _) {
+        final text = value.text.trim();
+        if (text.isNotEmpty && !questions.contains(text)) return const SizedBox.shrink();
+        return Column(
+          children: [
+            for (final question in questions)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: _ExampleQuestion(
+                  question: question,
+                  onTap: () => field.value = TextEditingValue(
+                    text: question,
+                    selection: TextSelection.collapsed(offset: question.length),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ExampleQuestion extends StatelessWidget {
+  const _ExampleQuestion({required this.question, required this.onTap});
+
+  final String question;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadii.medium),
+      side: BorderSide(color: AppColors.secondary),
+    );
+    return Semantics(
+      button: true,
+      child: Material(
+        color: AppColors.surfaceElevated,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      question,
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(Icons.north_west_rounded, size: 18, color: AppColors.primary),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -600,9 +932,8 @@ class _ChatTypingBubbleState extends State<ChatTypingBubble> {
           vertical: AppSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColors.secondarySoft,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -612,9 +943,9 @@ class _ChatTypingBubbleState extends State<ChatTypingBubble> {
             Flexible(
               child: Text(
                 _slow ? context.l10n.chatTypingSlowText : context.l10n.chatTypingText,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.secondaryText,
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -647,4 +978,36 @@ String _headerTitle(BuildContext context, ChatConversationDetail conversation) {
     return context.l10n.chatDefaultTitle(conversation.petName);
   }
   return conversation.title;
+}
+
+/// A conversation that does not exist (a link to a deleted chat): said plainly,
+/// with the way back to the list. Never a sample conversation in its place.
+class _ConversationNotFound extends StatelessWidget {
+  const _ConversationNotFound();
+
+  @override
+  Widget build(BuildContext context) {
+    return CenteredPageState(
+      child: EmptyState.icon(
+        key: const ValueKey('chat-conversation-not-found'),
+        icon: Icons.chat_bubble_outline_rounded,
+        title: context.l10n.chatConversationNotFound,
+        action: OutlinedButton.icon(
+          key: const ValueKey('chat-conversation-not-found-back'),
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+          label: Text(context.l10n.commonBack),
+        ),
+      ),
+    );
+  }
+}
+
+/// The pet a chat is about: by its id when it has one (two pets can share a name),
+/// by name only for a chat without one.
+PetProfile? _petOfConversation(ChatConversationDetail conversation) {
+  final petId = conversation.petId;
+  return petId != null
+      ? PetDemoStore.instance.byId(petId)
+      : PetDemoStore.instance.byName(conversation.petName);
 }

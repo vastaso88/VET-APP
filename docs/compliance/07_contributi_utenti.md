@@ -168,13 +168,15 @@ Dataset ammessi, con licenza esplicita, verificata e versionata: **IODL 2.0**, *
 | Comune | Dataset | Licenza verificata | Note |
 |---|---|---|---|
 | Milano | [Territorio: localizzazione delle aree cani](https://dati.comune.milano.it/en/dataset/ds52_infogeo_aree_cani_localizzazione) | CC BY 4.0 nei metadati; ultimo aggiornamento 2026-05-08. 297 aree, 423 perimetri (dato di Mappe interattive) | La pagina dichiara che "aree tematiche e icone (rielaborate)" vengono da dati.gov.it sotto CC-BY 3.0, senza dire a quale risorsa corrispondano. Le risorse sono CSV, JSON e GeoJSON delle aree cani. Per prudenza si mantiene la frase CC BY 3.0 nell'attribuzione. Icone escluse. Note legali del Comune: pagina non raggiungibile (403), da verificare a mano |
-| Torino | [Aree Cani, AperTO](https://aperto.comune.torino.it/) | CC BY 4.0 (versione 4.0) | Ultima modifica del dataset: 2019-06-05. Dati potenzialmente obsoleti: importare con avviso di data o escludere |
+| Torino | [Aree Cani, AperTO](https://aperto.comune.torino.it/) | CC BY 4.0 (versione 4.0) | Ultima modifica del dataset: 2019-06-05. Dati potenzialmente obsoleti: importare con avviso di data o escludere. **Condizioni del portale lette il 23/12/2026** (sessione Mappe): CC BY 4.0 «per qualsiasi scopo consentito dalla legge», anche commerciale; nessun divieto di lettura automatica, di uso per l'IA o di estrazione di dati; attribuzione richiesta nella forma «Città di Torino - www.comune.torino.it» |
 | Bologna | [Aree sgambatura cani in manutenzione](https://opendata.comune.bologna.it/explore/dataset/sgambatura_cani/) (identificativo `sgambatura_cani`) | CC BY 4.0 dai metadati dell'API del portale; 33 record; ultimo aggiornamento 2026-09-14. La pagina HTML letta non mostra la licenza nell'estratto | Una fonte aggregatrice indicava CC0: non attendibile |
 
 **Testi di attribuzione:**
 - **Milano:** "Fonte: Comune di Milano, Territorio: localizzazione delle aree cani (dati.comune.milano.it), licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Contiene elaborazioni di dati CC BY 3.0 da dati.gov.it, se mantenute."
-- **Torino:** "Fonte: Comune di Torino, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+- **Torino** (dal 23 dicembre 2026, nella forma che chiede la pagina «Condizioni d'uso e privacy» del portale): "Fonte: Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dati del 2019."
 - **Bologna:** "Fonte: Comune di Bologna, Aree sgambatura cani (opendata.comune.bologna.it), licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+**Indicazione delle modifiche e testo della licenza** (nell'app dal 23 dicembre 2026, commit 6ae9a343; *aggiornamento parziale*: il resto di questo paragrafo segue la decisione del proprietario sui parchi comunali). La licenza CC BY 4.0 chiede, a ricordo (art. 3(a)(1)), di dire se il materiale è stato modificato e di dare il testo della licenza o un collegamento. Nella pagina «Fonti dati» c'è la frase «I dati dei Comuni sono elaborati da Quokka: ogni area è mostrata con un punto e, se c'è anche su OpenStreetMap, le due schede sono unite.»; in ogni scheda di fonte comunale e nella scheda del luogo compare «Dati elaborati da Quokka» e un pulsante «Testo della licenza» verso il testo della licenza (aggiunto anche per ODbL e CDLA), nelle cinque lingue dell'app.
 
 ## Condizioni tecniche
 

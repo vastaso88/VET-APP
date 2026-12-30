@@ -1,186 +1,188 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../../../app/launch/restorable_pages.dart';
+import '../../../../design_system/island/island_band.dart';
+import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/coming_soon_page.dart';
-import '../../../../app/launch/restorable_pages.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../travel_guide/data/travel_cards_repository.dart';
+import '../../../travel_guide/presentation/pages/travel_guide_page.dart';
 
+/// The "Pet friend" entry is frozen: set to true to bring it back.
+const _petFriendEnabled = false;
+
+/// What there is to do outside the animals' pages: one band of colour each, all of them
+/// on one screen (owner, 2026-12-28). Only very large text, or a very small phone,
+/// makes the page scroll.
 class ActivitiesPage extends StatelessWidget {
-  const ActivitiesPage({super.key});
+  const ActivitiesPage({super.key, this.travelCardsRepository});
+
+  /// Tests pass a fake; the app reads the real backend.
+  final TravelCardsRepository? travelCardsRepository;
+
+  /// A band is never lower than this, nor higher.
+  static const _lowest = 58.0;
+  static const _highest = 124.0;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.xxxl,
-          ),
-          children: [
-            Text(context.l10n.activitiesTitle, style: AppTextStyles.display.copyWith(fontSize: 28)),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.activitiesSubtitle,
-              style: AppTextStyles.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _ActivityRow(
-              icon: Icons.newspaper_outlined,
-              iconTone: AppColors.primary,
-              title: context.l10n.petNewsTitle,
-              subtitle: context.l10n.activitiesNewsSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('news_feed')),
-            ),
-            _ActivityRow(
-              icon: Icons.map_outlined,
-              iconTone: AppColors.info,
-              title: context.l10n.activitiesNearbyTitle,
-              subtitle: context.l10n.activitiesNearbySubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('local_events')),
-            ),
-            _ActivityRow(
-              icon: Icons.event_outlined,
-              iconTone: AppColors.secondaryStrong,
-              title: context.l10n.activitiesEventsTitle,
-              subtitle: context.l10n.activitiesEventsSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('events')),
-            ),
-            _ActivityRow(
-              icon: Icons.photo_library_outlined,
-              iconTone: AppColors.info,
-              title: context.l10n.activitiesGalleryTitle,
-              subtitle: context.l10n.activitiesGallerySubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('gallery_folders')),
-            ),
-            _ActivityRow(
-              icon: Icons.storefront_outlined,
-              iconTone: AppColors.warning,
-              title: context.l10n.activitiesMarketplaceTitle,
-              subtitle: context.l10n.activitiesMarketplaceSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('marketplace')),
-            ),
-            _ActivityRow(
-              icon: Icons.favorite_outline,
-              iconTone: AppColors.secondaryStrong,
-              title: context.l10n.activitiesPetFriendTitle,
-              subtitle: context.l10n.activitiesPetFriendSubtitle,
-              badge: context.l10n.activitiesComingSoonBadge,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ComingSoonPage(
-                    title: context.l10n.activitiesPetFriendTitle,
-                    icon: Icons.favorite_outline,
-                    description: context.l10n.activitiesPetFriendDescription,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+    void open(String name) => Navigator.of(context).push(restorableRoute<void>(name));
+    void push(Widget page) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+    final l10n = context.l10n;
+    final entries = <_Entry>[
+      _Entry(
+        color: AppBandColors.shown(AppBandColors.coral),
+        icon: Icons.calendar_month_outlined,
+        title: l10n.calendarTitle,
+        onTap: () => open('calendar'),
+        face: true,
       ),
+      _Entry(
+        color: AppBandColors.shown(AppBandColors.lagoon),
+        icon: Icons.place_outlined,
+        title: l10n.activitiesNearbyTitle,
+        onTap: () => open('local_events'),
+      ),
+      _Entry(
+        color: AppBandColors.shown(AppBandColors.sunny),
+        icon: Icons.event_outlined,
+        title: l10n.activitiesEventsTitle,
+        onTap: () => open('events'),
+      ),
+      _Entry(
+        color: AppColors.background,
+        on: AppColors.text,
+        disc: AppColors.secondarySoft,
+        onDisc: AppColors.text,
+        icon: Icons.newspaper_outlined,
+        title: l10n.petNewsTitle,
+        onTap: () => open('news_feed'),
+      ),
+      _Entry(
+        color: AppBandColors.shown(AppBandColors.leaf),
+        icon: Icons.photo_library_outlined,
+        title: l10n.activitiesGalleryTitle,
+        onTap: () => open('gallery_folders'),
+      ),
+      _Entry(
+        color: AppBandColors.shown(AppBandColors.coral),
+        icon: Icons.storefront_outlined,
+        title: l10n.activitiesMarketplaceTitle,
+        onTap: () => open('marketplace'),
+      ),
+      _Entry(
+        color: AppColors.brandBand,
+        on: AppColors.onInk,
+        disc: AppBandColors.sunny,
+        icon: Icons.public,
+        title: l10n.aroundWorldTitle,
+        onTap: () => push(TravelGuidePage(repository: travelCardsRepository)),
+      ),
+      // Frozen (owner, 2026-11-16): the code stays, nothing reaches it.
+      if (_petFriendEnabled)
+        _Entry(
+          color: AppColors.background,
+          on: AppColors.text,
+          icon: Icons.favorite_outline,
+          title: l10n.activitiesPetFriendTitle,
+          subtitle: l10n.activitiesComingSoonBadge,
+          onTap: () => push(ComingSoonPage(
+            title: l10n.activitiesPetFriendTitle,
+            icon: Icons.favorite_outline,
+            description: l10n.activitiesPetFriendDescription,
+          )),
+        ),
+    ];
+    return IslandPage.sliver(
+      header: PageHeader(
+        title: l10n.activitiesTitle,
+        root: true,
+        showBack: false,
+        waveColor: entries.first.color,
+      ),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.viewportMainAxisExtent -
+              constraints.precedingScrollExtent -
+              MediaQuery.paddingOf(context).bottom;
+          // Whole pixels, or seven roundings make a page that scrolls by a hair.
+          final height = (room / entries.length).floorToDouble().clamp(_lowest, _highest);
+          // A long title («Mercadillo de segunda mano») stays on one line, or its band grows
+          // and the page scrolls. Not with very large text: it would undo the enlargement.
+          final lines = MediaQuery.textScalerOf(context).scale(10) > 15 ? 2 : 1;
+          return SliverToBoxAdapter(child: _bands(entries, height, lines));
+        },
+      ),
+    );
+  }
+
+  static Widget _bands(List<_Entry> entries, double height, int titleLines) {
+    // 0 on the smallest phone, 1 where there is room for the full measures.
+    final roomy = ((height - _lowest) / (107 - _lowest)).clamp(0.0, 1.0);
+    double between(double low, double high) => low + (high - low) * roomy;
+    final wave = between(14, 26);
+    final radius = math.min(28.0, (height - wave - 10) / 2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, entry) in entries.indexed)
+          IslandBand(
+            color: entry.color,
+            on: entry.on ?? AppBandColors.on,
+            next: index + 1 < entries.length ? entries[index + 1].color : AppColors.background,
+            waveSecond: index.isEven,
+            wave: wave,
+            minHeight: height,
+            titleSize: between(20, 26),
+            titleLines: titleLines,
+            title: entry.title,
+            subtitle: entry.subtitle,
+            onTap: entry.onTap,
+            // Very large text needs its room.
+            face: entry.face && titleLines == 1
+                ? QuokkaFace(
+                    mood: QuokkaMood.curious,
+                    hat: QuokkaHat.of(AppColors.scene.scene),
+                    width: between(40, 58),
+                  )
+                : null,
+            trailing: CircleAvatar(
+              radius: radius,
+              backgroundColor: entry.disc ?? AppColors.onInk,
+              child: Icon(entry.icon, size: radius * 0.96, color: entry.onDisc ?? AppColors.ink),
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _ActivityRow extends StatelessWidget {
-  const _ActivityRow({
+class _Entry {
+  const _Entry({
+    required this.color,
     required this.icon,
-    required this.iconTone,
     required this.title,
-    required this.subtitle,
     required this.onTap,
-    this.badge,
+    this.subtitle,
+    this.on,
+    this.disc,
+    this.onDisc,
+    this.face = false,
   });
 
+  final Color color;
+  final Color? on;
+  final Color? disc;
+  final Color? onDisc;
   final IconData icon;
-  final Color iconTone;
   final String title;
-  final String subtitle;
-  final String? badge;
+  final String? subtitle;
+  final bool face;
   final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: iconTone.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.medium),
-                ),
-                child: Icon(icon, color: iconTone, size: 22),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.text,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (badge != null) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.secondarySoft,
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
-                            ),
-                            child: Text(
-                              badge!,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.primaryStrong,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: AppTextStyles.bodySmall),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -6,23 +6,33 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../features/billing/data/subscription_gate.dart';
+import '../../../../app/splash/splash_page.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../data/auth_repository_factory.dart';
 import '../../domain/auth_error_messages.dart';
+import '../../domain/auth_link_notice.dart';
+import '../../domain/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
+import '../widgets/resend_confirmation_button.dart';
 import 'register_page.dart';
 import 'reset_password_page.dart';
 
+/// How long «Sto verificando le credenziali» stands alone before the page says the service is slow.
+const loginSlowAfter = Duration(seconds: 6);
+
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.repository});
+
+  /// Defaults to the app's own.
+  final AuthRepository? repository;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _authRepository = const AuthRepositoryFactory().create();
+  late final AuthRepository _authRepository =
+      widget.repository ?? const AuthRepositoryFactory().create();
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -33,6 +43,19 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   bool _rememberMe = true;
   bool _hasValidated = false;
+  bool _offerResend = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A link from an e-mail that did not work (used, expired, opened elsewhere): say so once.
+    final linkProblem = AuthLinkNotice.instance.take();
+    if (linkProblem != null) {
+      _status = AuthBannerStatus.error;
+      _title = (l10n) => l10n.authLoginFailureTitle;
+      _message = (_) => localizedAuthMessage(linkProblem);
+    }
+  }
 
   @override
   void dispose() {
@@ -55,11 +78,17 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() {
       _isLoading = true;
+      _offerResend = false;
       _status = AuthBannerStatus.loading;
       _title = (l10n) => l10n.authLoginLoadingTitle;
       _message = (l10n) => l10n.authLoginLoadingMessage;
     });
 
+    // A slow server is said, not left to be guessed from a message that stands still.
+    final slow = Timer(loginSlowAfter, () {
+      if (!mounted || !_isLoading) return;
+      setState(() => _message = (l10n) => l10n.authLoginSlowMessage);
+    });
     final result = await _authRepository.signInWithPassword(
       AuthEmailPasswordCredentials(
         email: _emailController.text.trim(),
@@ -67,16 +96,11 @@ class _LoginPageState extends State<LoginPage> {
       ),
       rememberMe: _rememberMe,
     );
+    slow.cancel();
 
     if (!mounted) return;
     final success = result.fold(
       onSuccess: (_) {
-        setState(() {
-          _isLoading = false;
-          _status = AuthBannerStatus.success;
-          _title = (l10n) => l10n.authLoginSuccessTitle;
-          _message = (l10n) => l10n.authLoginSuccessMessage;
-        });
         return true;
       },
       onFailure: (error) {
@@ -85,28 +109,19 @@ class _LoginPageState extends State<LoginPage> {
           _status = AuthBannerStatus.error;
           _title = (l10n) => l10n.authLoginFailureTitle;
           _message = (_) => localizedAuthMessage(error);
+          _offerResend = isEmailNotConfirmed(error);
         });
         return false;
       },
     );
 
-    if (success) {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-      if (!mounted) return;
-      final destination = await const SubscriptionGate().resolveDestination();
-      if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        destination,
-        (route) => false,
-      );
-    }
+    if (success) SplashPage.openAfterSignIn(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
       title: context.l10n.authLoginTitle,
-      subtitle: context.l10n.authLoginSubtitle,
       child: Form(
         key: _formKey,
         autovalidateMode:
@@ -119,10 +134,15 @@ class _LoginPageState extends State<LoginPage> {
                   status: _status!,
                   title: _title(context.l10n),
                   message: _message(context.l10n)),
+            if (_offerResend)
+              ResendConfirmationButton(
+                email: _emailController.text.trim(),
+                resend: _authRepository.resendConfirmation,
+                startWaiting: false,
+              ),
             AuthInputField(
               controller: _emailController,
               label: context.l10n.authEmailLabel,
-              hintText: context.l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: (value) {
@@ -136,7 +156,6 @@ class _LoginPageState extends State<LoginPage> {
             AuthInputField(
               controller: _passwordController,
               label: context.l10n.authPasswordLabel,
-              hintText: context.l10n.authPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               validator: (value) {

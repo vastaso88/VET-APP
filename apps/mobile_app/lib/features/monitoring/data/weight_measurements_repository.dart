@@ -188,23 +188,23 @@ class WeightMeasurementsRepository {
   /// sets is what the app shows and the chat reads. A weighing needs a
   /// weight: when only the corporatura changed, the weight already in the
   /// profile is used; with none, nothing is recorded (the profile alone is
-  /// updated). Fish and aquariums have no weighings. Returns whether one was
-  /// recorded.
-  Future<bool> recordProfileEdit({
+  /// updated). Fish and aquariums have no weighings. Null when there was nothing
+  /// to record; false when the server refused the weighing.
+  Future<bool?> recordProfileEdit({
     required PetProfile before,
     required PetProfile after,
     double? newWeightKg,
   }) async {
-    if (!supportsWeightMonitoring(after)) return false;
+    if (!supportsWeightMonitoring(after)) return null;
     final weightChanged = newWeightKg != null &&
         parseWeightLabelKg(formatPetWeight(newWeightKg)) !=
             parseWeightLabelKg(before.weightLabel);
     final condition = BodyCondition.fromCode(after.bodyCondition);
     final conditionChanged =
         condition != null && after.bodyCondition != before.bodyCondition;
-    if (!weightChanged && !conditionChanged) return false;
+    if (!weightChanged && !conditionChanged) return null;
     final weightKg = newWeightKg ?? parseWeightLabelKg(after.weightLabel);
-    if (weightKg == null) return false;
+    if (weightKg == null) return null;
     return add(create(
       petId: after.id,
       measuredOn: DateTime.now(),

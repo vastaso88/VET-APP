@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pet_medical_records_tab.dart';
 import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring_tab.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_edit_page.dart';
 import 'package:vet_app_mobile/features/settings/data/unit_settings_store.dart';
 
 PetProfile _pet(String species, {List<FishStock> stock = const []}) =>
@@ -30,7 +31,6 @@ PetProfile _pet(String species, {List<FishStock> stock = const []}) =>
 
 void main() {
   setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     return initializeDateFormatting('it');
   });
 
@@ -69,6 +69,20 @@ void main() {
     expect(find.byType(MonitoringTab), findsOneWidget);
     expect(find.byKey(const ValueKey('monitoring-add')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Modifica starts from the weight of a weighing done with the page open',
+      (tester) async {
+    final pet = _pet('Cane').copyWith(weightLabel: '4 kg');
+    await PetDemoStore.instance.upsert(pet);
+    addTearDown(() => PetDemoStore.instance.delete(pet.id));
+    await open(tester, pet);
+    await PetDemoStore.instance.upsert(pet.copyWith(weightLabel: '4,6 kg'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PetEditPage>(find.byType(PetEditPage)).pet.weightLabel, '4,6 kg');
   });
 
   testWidgets('a dog has five tabs, the bar scrolls on a small phone',

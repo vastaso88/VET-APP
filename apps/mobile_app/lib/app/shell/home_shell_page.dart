@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
+import '../../shared/widgets/page_header.dart';
+import '../../shared/widgets/unsaved_guard.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
+import '../../features/age/presentation/age_flow.dart';
+import '../../features/billing/data/billing_demo_store.dart';
 import '../../features/billing/data/subscription_remote_data_source.dart';
 import '../../features/billing/presentation/trial_countdown_dialog.dart';
 import '../../features/dog_walks/data/active_walk_controller.dart';
@@ -18,14 +22,21 @@ import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
+import '../../features/pets/presentation/pages/pet_memorial_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/l10n.dart';
 import '../../features/notifications/application/notification_taps.dart';
 import '../../features/notifications/presentation/reminder_notification_permission.dart';
 import '../../features/reminders/data/reminders_repository.dart';
+import '../../features/reminders/domain/reminder_completion.dart';
 import '../../features/reminders/presentation/reminder_completion_prompter.dart';
+import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
+import '../../features/account/application/account_session_guard.dart';
+import '../../features/account_consents/application/consent_gate.dart';
+import '../router/app_router.dart';
 import '../launch/route_restoration.dart';
-import '../launch/warm_start_store.dart';
+import '../../features/notifications/presentation/notice_mark.dart';
+import 'shell_bottom_bar.dart';
 
 class HomeShellPage extends StatefulWidget {
   const HomeShellPage({super.key, this.initialIndex = 0});
@@ -37,6 +48,9 @@ class HomeShellPage extends StatefulWidget {
 }
 
 class _HomeShellPageState extends State<HomeShellPage> {
+  /// From here up the sections are in a rail at the side, not in the bar below.
+  static const _railWidth = 900.0;
+
   late int _currentIndex = widget.initialIndex;
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
@@ -46,7 +60,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   late final List<_ShellTabNavigator> _pages = [
     _ShellTabNavigator(
-        tab: 0, navigatorKey: _navigatorKeys[0], rootPage: const HomeDashboardPage()),
+      tab: 0,
+      navigatorKey: _navigatorKeys[0],
+      rootPage: const HomeDashboardPage(),
+    ),
     _ShellTabNavigator(
         tab: 1, navigatorKey: _navigatorKeys[1], rootPage: const PetsListPage()),
     _ShellTabNavigator(
@@ -60,9 +77,16 @@ class _HomeShellPageState extends State<HomeShellPage> {
     super.initState();
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
+    NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
+      if (_ready) unawaited(_checkSessionOnResume());
+      // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
+      // it again (at most one call: a read of the last 10 s is reused).
+      if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreOpenPages());
@@ -73,11 +97,19 @@ class _HomeShellPageState extends State<HomeShellPage> {
         if (!mounted) return;
         HomeWidgetActionStore.instance.shellReady();
         unawaited(_maybeShowTrialCountdown());
+        unawaited(_checkAccountAfterSignIn());
         _ready = true;
         // A notification tap that launched the app, then the reminders that
-        // fell due while it was closed.
-        _askAboutTappedReminder();
-        unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        // fell due while it was closed. The tap is read by the notifications
+        // plugin on its own time: waited for, so it is asked first.
+        unawaited(NotificationTaps.instance.launchRead.then((_) {
+          if (!mounted) return;
+          _postponeTappedReminder();
+          _askAboutTappedReminder();
+          _openTappedMemory();
+          _openTappedCourse();
+          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        }));
       });
     });
   }
@@ -89,8 +121,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   /// a sign-in on another phone): ask, once or twice, so they can ring.
   Future<void> _askNotificationPermission() async {
     if (!mounted) return;
-    final reminders = await RemindersRepository().loadReminders();
-    if (!mounted || reminders.every((reminder) => reminder.isDone)) return;
+    final reminders = await RemindersRepository().loadActiveReminders();
+    if (!mounted || !reminders.any(isOpenReminder)) return;
     await maybeAskReminderNotificationPermission(context);
   }
 
@@ -101,18 +133,63 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (id != null) unawaited(ReminderCompletionPrompter.instance.promptFor(id));
   }
 
+  /// The owner tapped «Tra 1 ora» in a reminder's notification.
+  void _postponeTappedReminder() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takePostpone();
+    if (id != null) unawaited(ReminderCompletionPrompter.instance.postponeOneHour(id));
+  }
+
+  /// The owner tapped a memory notification (Ricordi): that pet's memorial
+  /// page, opened on what the memory was about.
+  void _openTappedMemory() {
+    if (!_ready || !mounted) return;
+    final memory = NotificationTaps.instance.takeMemory();
+    if (memory == null) return;
+    unawaited(() async {
+      await PetDemoStore.instance.ensureHydrated();
+      final pet = PetDemoStore.instance.byId(memory.petId);
+      if (pet == null || !pet.isMemorial || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PetMemorialPage(pet: pet, focus: memory)),
+      );
+    }());
+  }
+
+  /// The owner tapped a medicine dose's notification: the course's page, where
+  /// its days and «Fatto» are (no question per dose).
+  void _openTappedCourse() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takeCourse();
+    if (id == null) return;
+    unawaited(() async {
+      final reminders = await RemindersRepository().loadActiveReminders();
+      final matches = reminders.where((r) => r.id == id);
+      if (matches.isEmpty || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: matches.first)),
+      );
+    }());
+  }
+
   @override
   void dispose() {
     HomeShellNavigation._requests.removeListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.removeListener(_postponeTappedReminder);
+    NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
 
-  /// After the app was killed in the background: opens again the pages that
-  /// were open inside the tabs (pet, chat, records...), then starts saving the
-  /// stack again. Once per run.
+  /// After the app was killed (even in the background) it opens on Home: the
+  /// pages that were open inside the tabs are NOT opened again (owner,
+  /// 2026-11-16). Coming back to the app without it having been killed needs
+  /// nothing here, the process still holds where the owner was. The one thing
+  /// kept is the walk that was interrupted: its page waits for the owner's
+  /// answer to the "resume the walk?" dialog. Once per run.
   Future<void> _restoreOpenPages() async {
     final restoration = RouteRestoration.instance;
     if (restoration.planConsumed) {
@@ -127,7 +204,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
       // The walk page waits until the interrupted walk has been resumed (the
       // owner answers a dialog first); see _checkForInterruptedWalk.
       _deferredWalkPages = [for (final entry in plan) if (entry.kind == 'active_walk') entry];
-      await _replay([for (final entry in plan) if (entry.kind != 'active_walk') entry]);
     } finally {
       _restoreDone.complete();
       restoration.enablePersistence();
@@ -144,6 +220,55 @@ class _HomeShellPageState extends State<HomeShellPage> {
           tab >= 0 && tab < _navigatorKeys.length ? _navigatorKeys[tab].currentState : null,
       isAlive: () => mounted,
     );
+  }
+
+  /// A deactivated account (waiting to be erased) is offered the cancellation
+  /// and nothing else; otherwise the declared age is checked.
+  Future<void> _checkAccountAfterSignIn() async {
+    // Put in deletion from another device: nothing of it may run here.
+    await checkAccountSession(context);
+    if (!mounted) return;
+    if (await checkPendingDeletionAfterSignIn(context)) return;
+    if (!mounted) return;
+    // The Terms and the Privacy Policy at the current version: until accepted the
+    // backend refuses the protected routes (`consent_required`), so the shell is
+    // rebuilt after the owner accepts to load everything again.
+    if (await ensureMandatoryConsents(context)) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true)
+          .pushNamedAndRemoveUntil(AppRouter.homeShell, (route) => false);
+      return;
+    }
+    if (!mounted) return;
+    await checkAgeAfterSignIn(context);
+    if (!mounted) return;
+  }
+
+  DateTime? _lastSessionCheck;
+
+  /// Back from the background: an account put in deletion elsewhere
+  /// meanwhile is found out here (at most once a minute).
+  Future<void> _checkSessionOnResume() async {
+    final now = DateTime.now();
+    final last = _lastSessionCheck;
+    if (last != null && now.difference(last) < const Duration(minutes: 1)) return;
+    _lastSessionCheck = now;
+    if (!mounted) return;
+    final outcome = await checkAccountSession(context);
+    if (!mounted) return;
+    // A newer device may have taken this phone's place while the app stayed open.
+    if (outcome == SessionOutcome.ok && await checkDeviceStillActive(context)) return;
+    if (!mounted) return;
+    if (outcome == SessionOutcome.deactivated) {
+      await checkPendingDeletionAfterSignIn(context);
+      return;
+    }
+    // A new version of the Terms or the Privacy Policy while the app was away.
+    if (await ensureMandatoryConsents(context)) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true)
+          .pushNamedAndRemoveUntil(AppRouter.homeShell, (route) => false);
+    }
   }
 
   Future<void> _maybeShowTrialCountdown() async {
@@ -220,24 +345,47 @@ class _HomeShellPageState extends State<HomeShellPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              const _ActiveWalkBanner(),
-              Expanded(child: _buildTabsArea(context)),
-            ],
-          ),
+        body: Column(
+          children: [
+            // The room of the phone's status bar, painted by the shell: the
+            // pages below get the same space as with a SafeArea, and carry
+            // their sky up to the top edge.
+            const _StatusBarStrip(),
+            Expanded(
+              // The shell's own Scaffold already shrinks this body above the keyboard, but
+              // this MediaQuery is read from the context ABOVE that Scaffold: the keyboard's
+              // inset is removed here too, or each page's Scaffold shrank a second time and
+              // the chat lost its messages behind an empty band (owner's phone, 13 Dec;
+              // reproduced by Collaudo, 14 Dec).
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    // The room of the phone's own bar (gestures or buttons) is already in
+                    // ours below: left here, the pages lost it twice, an empty band above
+                    // the bar. On a wide window there is no bar below, and it stays.
+                    .removePadding(
+                        removeTop: true,
+                        removeBottom: MediaQuery.sizeOf(context).width < _railWidth)
+                    .removeViewInsets(removeBottom: true),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      const _ActiveWalkBanner(),
+                      Expanded(child: _buildTabsArea(context)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
+            if (constraints.maxWidth >= _railWidth) {
               return const SizedBox.shrink();
             }
 
-            return NavigationBar(
-              height: 76,
-              backgroundColor: AppColors.surfaceElevated,
-              indicatorColor: AppColors.secondarySoft,
+            return ShellBottomBar(
+              width: constraints.maxWidth,
               selectedIndex: _currentIndex,
               onDestinationSelected: _handleDestinationSelected,
               destinations: _bottomDestinations,
@@ -251,7 +399,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Widget _buildTabsArea(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 900;
+        final isCompact = constraints.maxWidth < _railWidth;
         final isExtendedRail = constraints.maxWidth >= 1240;
 
         if (isCompact) {
@@ -269,7 +417,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border.all(color: AppColors.border),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
                     color: AppColors.shadowSoft,
                     blurRadius: 28,
@@ -289,20 +437,16 @@ class _HomeShellPageState extends State<HomeShellPage> {
                     labelType: isExtendedRail
                         ? NavigationRailLabelType.none
                         : NavigationRailLabelType.selected,
-                    selectedLabelTextStyle: const TextStyle(
+                    selectedLabelTextStyle: TextStyle(
                       color: AppColors.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
-                    unselectedLabelTextStyle: const TextStyle(
+                    unselectedLabelTextStyle: TextStyle(
                       color: AppColors.secondarySoft,
                     ),
                     leading: Padding(
                       padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
                       child: _ShellBrand(extended: isExtendedRail),
-                    ),
-                    trailing: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-                      child: _RailFooter(extended: isExtendedRail),
                     ),
                     destinations: _destinations,
                   ),
@@ -325,10 +469,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   Future<void> _handleSystemBack() async {
     final activeNavigator = _navigatorKeys[_currentIndex].currentState;
-    if (activeNavigator != null && activeNavigator.canPop()) {
-      activeNavigator.pop();
-      return;
-    }
+    // maybePop and not pop: a page with something written asks first, and one may have a step
+    // of its own to go back to (the new animal, moving to Ricordi).
+    if (activeNavigator != null && await activeNavigator.maybePop()) return;
+    if (!mounted) return;
 
     if (_currentIndex != 0) {
       _handleDestinationSelected(0);
@@ -361,18 +505,28 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _handleDestinationSelected(request.tab);
   }
 
-  void _handleDestinationSelected(int value) {
+  Future<void> _handleDestinationSelected(int value) async {
     // Always reset the tapped tab's own navigation stack to its root page,
     // whether it's already selected (re-tap resets it) or we're switching
     // into it from elsewhere (so stale nested navigation, e.g. a pet detail
     // page left open, never lingers behind the bottom nav / rail button).
-    _navigatorKeys[value].currentState?.popUntil((route) => route.isFirst);
+    // Not over something written and not saved: coming back finds it as it
+    // was, and a re-tap asks first (col-est-navigazione, 24 Dec).
+    final navigator = _navigatorKeys[value].currentState;
+    if (!UnsavedGuard.dirtyIn(navigator)) {
+      navigator?.popUntil((route) => route.isFirst);
+    } else if (value == _currentIndex) {
+      if (!await UnsavedGuard.confirmIn(navigator) || !mounted) return;
+      navigator?.popUntil((route) => route.isFirst);
+    }
     setState(() {
       _currentIndex = value;
     });
-    // So the next launch can reopen this tab (see WarmStartStore).
-    unawaited(const WarmStartStore().saveTab(value));
   }
+
+  /// With how many things wait, as on the app's own icon.
+  static Widget _petsIcon(IconData icon) =>
+      NoticeMarked(count: (notices) => notices.ofPets, child: Icon(icon));
 
   List<NavigationRailDestination> get _destinations => [
         NavigationRailDestination(
@@ -381,8 +535,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: Text(context.l10n.shellTabHome),
         ),
         NavigationRailDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: Text(context.l10n.shellTabPets),
         ),
         NavigationRailDestination(
@@ -404,8 +558,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: context.l10n.shellTabHome,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: context.l10n.shellTabPets,
         ),
         NavigationDestination(
@@ -419,6 +573,28 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: context.l10n.shellTabSettings,
         ),
       ];
+}
+
+/// The strip behind the phone's status bar: the sky of the headers on a phone, the
+/// page's own ground on a wide screen (Home sits in a framed card there, away from
+/// the top edge). Its icons are set to stand out from it.
+class _StatusBarStrip extends StatelessWidget {
+  const _StatusBarStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.paddingOf(context).top;
+    if (height <= 0) return const SizedBox.shrink();
+    final onSky = MediaQuery.sizeOf(context).width < 900;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: onSky ? PageHeader.overlay : PageHeader.overlayOn(AppColors.background),
+      child: ColoredBox(
+        key: const ValueKey('shell-status-bar'),
+        color: onSky ? AppColors.sky : AppColors.background,
+        child: SizedBox(height: height, width: double.infinity),
+      ),
+    );
+  }
 }
 
 class _ShellTabNavigator extends StatelessWidget {
@@ -467,7 +643,7 @@ class _ShellBrand extends StatelessWidget {
             color: AppColors.secondarySoft.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.pets_rounded,
             color: AppColors.onPrimary,
           ),
@@ -480,7 +656,7 @@ class _ShellBrand extends StatelessWidget {
               context.l10n.appTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.onPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -489,29 +665,6 @@ class _ShellBrand extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _RailFooter extends StatelessWidget {
-  const _RailFooter({required this.extended});
-
-  final bool extended;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!extended) {
-      return const SizedBox.shrink();
-    }
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        context.l10n.shellRailFooter,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.secondaryMid,
-            ),
-      ),
     );
   }
 }
@@ -593,13 +746,13 @@ class _ActiveWalkBannerState extends State<_ActiveWalkBanner> {
                   Expanded(
                     child: Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.onPrimary,
                           fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
+                  Icon(Icons.chevron_right_rounded,
                       color: AppColors.onPrimary),
                 ],
               ),
@@ -627,27 +780,6 @@ class HomeShellNavigation {
   /// Switches to [tab] and shows its root page. A new request object each
   /// time, so asking for the same tab twice still notifies.
   static void goToTab(int tab) => _requests.value = _TabRequest(tab);
-
-  static bool _pendingLocationScroll = false;
-  static final ValueNotifier<int> _locationScrollRequests = ValueNotifier<int>(0);
-
-  /// Opens the Impostazioni tab already scrolled to the Località section.
-  static void showSettingsLocation() {
-    _pendingLocationScroll = true;
-    _locationScrollRequests.value++;
-    goToTab(settingsTab);
-  }
-
-  /// True once per [showSettingsLocation] request, for a Settings page built
-  /// after the request was made.
-  static bool consumeLocationScroll() {
-    final pending = _pendingLocationScroll;
-    _pendingLocationScroll = false;
-    return pending;
-  }
-
-  /// Fires on each [showSettingsLocation], for a Settings page already built.
-  static ValueListenable<int> get locationScrollRequests => _locationScrollRequests;
 }
 
 class _TabRequest {

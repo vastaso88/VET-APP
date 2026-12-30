@@ -32,7 +32,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    expect(find.text('Prossime attività'), findsOneWidget);
+    // No animal yet: the invitation, then the news.
+    expect(find.byKey(const ValueKey('home-add-pet')), findsOneWidget);
     expect(find.text('Curiosità per i tuoi animali'), findsOneWidget);
     expect(find.textContaining('Verifica sessione'), findsNothing);
     expect(find.textContaining('Bentornato.'), findsNothing);

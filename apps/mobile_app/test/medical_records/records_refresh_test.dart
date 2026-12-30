@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/data/pet_conditions_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/pet_condition.dart';
@@ -43,7 +42,6 @@ class _ManualRepository extends MedicalRecordsRepository {
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
   final moka = samplePets.firstWhere((pet) => pet.name == 'Moka');
   final addedRecordIds = <String>[];
   final addedConditionIds = <String>[];

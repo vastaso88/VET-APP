@@ -12,6 +12,9 @@ abstract interface class AuthRemoteDataSource {
 
   Future<Result<void>> resetPasswordForEmail(String email);
 
+  /// Sends the sign-up confirmation e-mail again to an address that has not confirmed it.
+  Future<Result<void>> resendConfirmation(String email);
+
   /// Sets a new password. [email] is only used by data sources that have no
   /// notion of "current session" (the fake/offline one) — the Supabase
   /// implementation ignores it and updates whichever session Supabase
@@ -33,7 +36,10 @@ abstract interface class AuthRemoteDataSource {
   Future<Result<void>> verifyPassword({required String email, required String password});
 
   /// Deletes the signed-in account and all its data (right to erasure).
-  Future<Result<void>> deleteAccount({String? email});
+  /// With [immediate] the account is erased at once, with no period to change
+  /// one's mind ("Elimina subito"); otherwise it is deactivated and erased when
+  /// the period ends.
+  Future<Result<void>> deleteAccount({String? email, bool immediate = false});
 
   Future<Result<void>> signOut();
 }

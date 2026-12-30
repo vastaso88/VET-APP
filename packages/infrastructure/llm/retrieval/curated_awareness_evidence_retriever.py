@@ -10,8 +10,8 @@ tangential.
 Access depth "D" and tier "D", like the husbandry notes: written from the
 positions of the bodies named in each note (ESVCE, AVSAB, ISFM/iCatCare,
 RWAF/RSPCA, FVE/FECAVA, WSAVA), not from a specific paper we can cite
-precisely, and marked "pending veterinary review" until the owner (a vet)
-has read them: then they become level B. Family level, not breed or
+precisely. Nobody reviews them (owner's rule: no vet review, ever): what
+anchors a note is the published position it names. Family level, not breed or
 species level: a budgerigar and a grey parrot share the bird note.
 """
 
@@ -19,9 +19,11 @@ from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
     EvidenceRetriever,
 )
+from packages.core.domain.conversation.request_kind import is_duty_question
+from packages.core.domain.knowledge.duty_notes import DUTY_CATALOG
 from packages.core.domain.knowledge.models import EvidenceSource
 
-_PREFIX = "Curated awareness note (pending vet review): "
+_PREFIX = "Curated awareness note: "
 
 AWARENESS_CATALOG: list[EvidenceSource] = [
     EvidenceSource(
@@ -38,11 +40,13 @@ AWARENESS_CATALOG: list[EvidenceSource] = [
             "a quiet resting place, predictable routines, things to chew. Stress signs: "
             "yawning out of context, lip licking, turning the head away, whale eye, "
             "panting at rest, a tucked tail, freezing, displacement scratching. Common "
-            "mistakes: punishing growling (it removes the warning, not the emotion), "
+            "mistakes: punishing a growl instead of removing what upsets the dog, "
             "hugging and face-to-face contact many dogs only tolerate, leaving a puppy "
-            "alone for hours without gradual practice, skipping socialisation between "
-            "3 and 12-14 weeks, using choke, prong or shock tools (AVSAB humane training "
-            "position, 2021: reward-based methods only)."
+            "alone for hours without gradual practice, skipping socialisation in the "
+            "first three months or forcing a frightened puppy (AVSAB puppy socialization, "
+            "2008: gradual, never to excessive fear, and it goes on after), using choke, "
+            "prong or shock tools (AVSAB humane training position, 2021: reward-based "
+            "methods only; aversive methods are linked to more fear-related aggression)."
         ),
     ),
     EvidenceSource(
@@ -174,6 +178,17 @@ AWARENESS_CATALOG: list[EvidenceSource] = [
     ),
 ]
 
+AWARENESS_CATALOG += DUTY_CATALOG
+
+
+def awareness_sources_for(query: str) -> list[EvidenceSource]:
+    """The notes a question may draw on: the duty notes only when the
+    question is about a duty (third round, 10: "il gatto deve stare fuori?"
+    got the crime of abandonment and the microchip in the answer)."""
+    if is_duty_question(query):
+        return AWARENESS_CATALOG
+    return [source for source in AWARENESS_CATALOG if source not in DUTY_CATALOG]
+
 
 class CuratedAwarenessEvidenceRetriever(EvidenceRetriever):
     """Serves the curated awareness notes for behaviour, relationship and
@@ -183,6 +198,7 @@ class CuratedAwarenessEvidenceRetriever(EvidenceRetriever):
     the species is filtered; the "other" note is a last resort."""
 
     def retrieve(self, request: EvidenceRetrievalRequest) -> list[EvidenceSource]:
-        exact = [source for source in AWARENESS_CATALOG if source.species == request.species]
-        fallback = [source for source in AWARENESS_CATALOG if source.species == "other"]
+        catalog = awareness_sources_for(request.query)
+        exact = [source for source in catalog if source.species == request.species]
+        fallback = [source for source in catalog if source.species == "other"]
         return (exact or fallback)[: request.max_results]

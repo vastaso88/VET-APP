@@ -106,7 +106,8 @@ def prepare(env: dict[str, str], directory: Path) -> None:
     # running with the fake sign-in.
     defines["ENVIRONMENT"] = "production"
     notes = (
-        f"Branch: {env.get('GITHUB_REF_NAME', 'MULTILANG')}\n"
+        f"Branch: {env.get('GITHUB_REF_NAME', 'local')}\n"
+        f"Flavor: {env.get('ANDROID_FLAVOR', 'unknown')}\n"
         f"Commit: {env.get('GITHUB_SHA', 'local')}\n"
         f"Android version code: {number}\n"
         f"{env.get('TEST_RELEASE_NOTES', '')}\n"

@@ -1,7 +1,6 @@
 import json
 import urllib.parse
-from collections.abc import Callable
-from urllib import error, request
+from urllib import error
 
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
@@ -9,6 +8,8 @@ from packages.core.application.ports.evidence_retriever import (
 )
 from packages.core.application.services.evidence_query_planner import EvidenceQueryPlanner
 from packages.core.domain.knowledge.models import EvidenceSource
+from packages.infrastructure.llm.retrieval.intent_domain import domain_from_intent
+from packages.infrastructure.llm.retrieval.json_fetch import FetchFn, fetch_json_bytes
 
 BASE_URL = "https://api.crossref.org/works"
 
@@ -28,8 +29,6 @@ SPECIES_TERMS: dict[str, str] = {
 HIGH_TIER_TITLE_MARKERS = ("systematic review", "meta-analysis", "clinical guideline", "consensus")
 MID_TIER_TITLE_MARKERS = ("randomized controlled trial", "randomised controlled trial", "review")
 
-FetchFn = Callable[[str], bytes]
-
 
 def _tier_from_title(title: str) -> str:
     lowered = title.lower()
@@ -40,22 +39,6 @@ def _tier_from_title(title: str) -> str:
     if any(marker in lowered for marker in MID_TIER_TITLE_MARKERS):
         return "B"
     return "C"
-
-
-def _domain_from_intent(intent: str) -> str:
-    return {
-        "clinical_question": "clinical",
-        "nutrition_question": "nutrition",
-        "behavior_question": "behavior",
-        "preventive_care": "preventive",
-    }.get(intent, "general")
-
-
-def _default_fetcher(url: str, *, timeout_seconds: int) -> bytes:
-    http_request = request.Request(url, headers={"Accept": "application/json"})
-    with request.urlopen(http_request, timeout=timeout_seconds) as response:
-        body: bytes = response.read()
-        return body
 
 
 class CrossrefEvidenceRetriever(EvidenceRetriever):
@@ -79,7 +62,7 @@ class CrossrefEvidenceRetriever(EvidenceRetriever):
     ) -> None:
         self._timeout_seconds = timeout_seconds
         self._fetcher = fetcher or (
-            lambda url: _default_fetcher(url, timeout_seconds=timeout_seconds)
+            lambda url: fetch_json_bytes(url, timeout_seconds=timeout_seconds)
         )
         self._query_planner = query_planner or EvidenceQueryPlanner()
 
@@ -147,7 +130,7 @@ class CrossrefEvidenceRetriever(EvidenceRetriever):
             pmid=None,
             tier=tier,
             access_depth="A" if has_open_license else ("B" if tier in ("A", "B") else "C"),
-            clinical_domain=_domain_from_intent(request_data.intent),
+            clinical_domain=domain_from_intent(request_data.intent),
             species=request_data.species,
             snippet=None,
             source_url=item.get("URL"),

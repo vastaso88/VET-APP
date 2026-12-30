@@ -1,5 +1,50 @@
 * { box-sizing: border-box; }
 
+.users-table-scroll { overflow-x: auto; }
+.users-panel { min-width: 0; }
+.users-shell .topbar h1 { overflow-wrap: anywhere; }
+.users-selection { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 14px 0; font-size: 13px; }
+.users-selection label { display: flex; gap: 8px; align-items: center; }
+.moderation-case-selection { display: grid; gap: 12px; max-height: 320px; overflow: auto; padding: 8px 0; }
+.moderation-case-selection label { font-size: 13px; overflow-wrap: anywhere; }
+.users-table td:nth-child(2) { overflow-wrap: anywhere; max-width: 260px; }
+.users-table.user-compact-table { min-width: 650px; }
+.users-shell .content > .panel { min-width: 0; }
+.user-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px; margin: 24px 0; }
+.user-facts dt { color: var(--muted); font-size: 12px; }
+.user-facts dd { margin: 8px 0 0; overflow-wrap: anywhere; font-size: 14px; }
+.user-actions { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.support-action-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
+.support-action-form label { display: grid; gap: 8px; font-size: 13px; }
+.support-action-form input, .support-action-form select, .support-action-form textarea { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: white; }
+.support-note { grid-column: 1 / -1; }
+.support-action-form textarea { min-height: 80px; font: inherit; }
+.action-preview { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.action-preview ul { max-height: 260px; overflow: auto; overflow-wrap: anywhere; }
+.user-timeline { list-style: none; padding: 0; }
+.user-timeline li { padding: 18px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; font-size: 14px; }
+.user-timeline small, .user-timeline strong { display: block; margin-bottom: 8px; }
+.user-timeline small { color: var(--muted); }
+.metric-grid.users-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.job-filters.users-search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; }
+.users-panel .panel-heading { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .admin-shell.users-shell { grid-template-columns: minmax(0, 1fr); }
+  .users-shell .sidebar { position: static; height: auto; }
+  .users-shell .sidebar-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .users-shell .topbar { flex-wrap: wrap; gap: 14px; }
+  .users-shell .admin-account { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .users-shell .content { padding: 18px 14px; }
+  .users-shell .users-search { grid-template-columns: minmax(0, 1fr); }
+}
+.users-table { width: 100%; min-width: 1100px; border-collapse: collapse; text-align: left; font-size: 13px; }
+.users-table th, .users-table td { padding: 14px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.users-table th { color: var(--muted); font-size: 12px; }
+.users-table td:first-child { max-width: 280px; overflow-wrap: anywhere; }
+.users-table small { display: block; color: var(--muted); margin-top: 6px; }
+.users-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 :root {
   color-scheme: light;
   --bg: #f4f6f8;
@@ -79,6 +124,13 @@ button, input, select { font: inherit; }
 .sidebar-nav a:hover {
   background: #1c2630;
   color: #fff;
+}
+
+.sidebar-nav a[aria-current] {
+  background: #18372f;
+  box-shadow: inset 0 0 0 1px #437e70;
+  color: #fff;
+  font-weight: 600;
 }
 
 .sidebar-foot {
@@ -911,3 +963,192 @@ button, input, select { font: inherit; }
     height: 500px;
   }
 }
+
+/* Viaggi: documenti (components/travel-documentation-*.tsx) */
+.travel-documentation-map {
+  height: 460px;
+}
+
+.travel-documentation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.travel-documentation-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.travel-documentation-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.travel-documentation-dot.is-ring {
+  border-color: #0b3c49;
+  background: white;
+}
+
+.travel-documentation-table .table-row {
+  grid-template-columns: 1fr 2.4fr 1fr 1fr;
+}
+
+/* Consumi IA (app/ai-usage/page.tsx) */
+.usage-table .table-row {
+  grid-template-columns: 1.5fr repeat(6, minmax(0, 1fr));
+}
+
+.usage-state {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #b8d8cc;
+  background: var(--accent-soft);
+  color: #1b5b49;
+  white-space: nowrap;
+}
+
+.usage-state-reserve {
+  border-color: #ecd49a;
+  background: #fbf3dc;
+  color: #7a5a0b;
+}
+
+.usage-state-exhausted {
+  border-color: #efb4af;
+  background: #fbe7e5;
+  color: #8f1d15;
+}
+
+.usage-meter {
+  height: 12px;
+  border-radius: 999px;
+  background: #edf0f2;
+  overflow: hidden;
+}
+
+.usage-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.usage-meter-reserve > span { background: #c98a12; }
+.usage-meter-exhausted > span { background: #b3261e; }
+
+.usage-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.usage-bar { fill: var(--accent); }
+.usage-bar-over { fill: #b3261e; }
+.usage-axis-line { stroke: var(--border); stroke-width: 1; }
+.usage-cap-line { stroke: #b3261e; stroke-width: 1; stroke-dasharray: 4 3; }
+.usage-axis { fill: var(--muted); font-size: 10px; }
+
+@media (max-width: 1050px) {
+  .usage-table .table-row { grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr)); font-size: 12px; }
+}
+
+
+/* Overview drill-down links and the administrative pet directory. */
+.overview-link { display: block; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.overview-link:hover, .overview-kpi-link:hover {
+  border-color: #8dbbad;
+  box-shadow: 0 3px 12px rgba(31,111,92,.08);
+}
+.overview-link:hover { transform: translateY(-1px); }
+.overview-link:focus-visible, .overview-kpi-link:focus-visible,
+.overview-table-link:focus-visible, .operation-list a:focus-visible,
+.overview-panel-link h2 a:focus-visible {
+  outline: 3px solid #4d9b83;
+  outline-offset: 2px;
+}
+.mini-kpi-grid > .overview-kpi-link {
+  display: block; border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px; background: #fafbfc;
+}
+.overview-kpi-link span, .overview-kpi-link strong { display: block; }
+.overview-kpi-link span { color: var(--muted); font-size: 11px; font-weight: 700; }
+.overview-kpi-link strong { margin-top: 6px; font-size: 20px; }
+.overview-table-link:hover { background: var(--accent-soft); }
+.operation-list a { display: block; padding: 14px 0; border-top: 1px solid #edf0f2; }
+.operation-list a:hover { color: var(--accent); background: #f8fbf9; }
+.pets-table-scroll { width: 100%; overflow-x: auto; }
+.pets-table-scroll .users-table { min-width: 900px; }
+
+/* Filters live in the Pets table header, not in a separate search panel. */
+.pets-filter-actions { display: flex; gap: 10px; justify-content: flex-end; margin: 10px 0 14px; }
+.pets-table-scroll .users-table { min-width: 1180px; }
+.pets-table-scroll thead th { vertical-align: top; white-space: nowrap; }
+.pets-table-scroll thead input, .pets-table-scroll thead select {
+  display: block; width: 100%; min-width: 100px; max-width: 180px;
+  margin-top: 8px; padding: 7px; font-size: 12px;
+}
+
+
+/* Admin PRICING */
+.pricing-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.pricing-tabs button { border:1px solid var(--border); background:white; padding:11px 16px; border-radius:8px; cursor:pointer; }
+.pricing-tabs button.active { background:var(--accent); color:white; border-color:var(--accent); }
+.pricing-scroll { max-width:100%; overflow-x:auto; margin-top:18px; }
+.pricing-table { border-collapse:collapse; width:100%; min-width:740px; font-size:13px; }
+.pricing-table th,.pricing-table td { padding:12px; text-align:left; border-bottom:1px solid var(--border); vertical-align:middle; }
+.pricing-table th { color:var(--muted); font-weight:650; }
+.pricing-table tbody th { min-width:180px; color:var(--text); }
+.pricing-table tbody th strong,.pricing-table tbody th small { display:block; }
+.pricing-table tbody th small { margin-top:4px; font-weight:400; }
+.pricing-table input,.pricing-table select,.pricing-add input,.pricing-add select,.pricing-code input,.pricing-filter input,.pricing-enrollment input {
+  border:1px solid var(--border); border-radius:7px; padding:9px; background:#fff; color:var(--text); max-width:100%; min-width:0;
+}
+.pricing-table input[type="text"] { width:95px; }
+.pricing-table button { border:1px solid var(--border); background:#fff; border-radius:7px; padding:8px 10px; cursor:pointer; }
+.pricing-table button:disabled { opacity:.45; cursor:default; }
+.pricing-actions { white-space:nowrap; }
+.pricing-actions button { margin-right:6px; }
+.pricing-feature-cell { min-width:135px; display:grid; gap:8px; }
+.pricing-feature-cell label { display:flex; align-items:center; gap:7px; font-size:12px; }
+.pricing-feature-cell input[type="number"] { width:70px; }
+.pricing-feature-cell input[type="checkbox"] { width:16px; height:16px; }
+.pricing-code,.pricing-filter label,.pricing-add label { display:grid; gap:7px; font-size:13px; }
+.pricing-code { max-width:230px; }
+.pricing-add { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:14px; margin-top:18px; align-items:end; }
+.pricing-filter { display:flex; gap:18px; align-items:end; justify-content:space-between; margin-top:18px; }
+.pricing-filter label { max-width:180px; }
+.pricing-enrollment { display:grid; gap:12px; justify-items:start; }
+.pricing-message { font-weight:650; }
+
+
+/* A plan's MFA setup is a dedicated vertical form, not the 4-column user filters. */
+.plan-totp-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 740px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f8fafb;
+}
+.plan-totp-control h3 { margin: 0; font-size: 16px; color: var(--text); }
+.plan-totp-control p { margin: 0; overflow-wrap: anywhere; }
+.plan-totp-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; min-width: 0; }
+.plan-totp-fields label { display: grid; gap: 6px; width: 100%; max-width: 360px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.plan-totp-fields input, .plan-totp-fields select { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--text); }
+.plan-totp-fields button { max-width: 100%; white-space: normal; }
+.plan-totp-fields code { overflow-wrap: anywhere; }
+.plan-totp-feedback { font-weight: 600; }

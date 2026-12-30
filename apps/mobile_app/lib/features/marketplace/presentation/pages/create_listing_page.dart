@@ -8,6 +8,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/device_location_service.dart';
@@ -18,10 +19,18 @@ import '../../data/area_label_geocoder.dart';
 import '../../data/listing_photo_store.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/animal_policy.dart';
+import '../../domain/content_policy.dart';
+import '../../domain/listing_content.dart';
 import '../../domain/listing_location.dart';
 import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
+import '../widgets/listing_content_dialog.dart';
 import '../widgets/listing_photo.dart';
+import '../../../../shared/widgets/content_width.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/reveal_error.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 
 /// Where the listing's (approximated) position comes from.
 enum _LocationChoice { keep, current, home }
@@ -63,8 +72,10 @@ class CreateListingPage extends StatefulWidget {
   State<CreateListingPage> createState() => _CreateListingPageState();
 }
 
-class _CreateListingPageState extends State<CreateListingPage> {
+class _CreateListingPageState extends State<CreateListingPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
+  final _locationKey = GlobalKey();
+  final _submitErrorKey = GlobalKey();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
@@ -92,9 +103,23 @@ class _CreateListingPageState extends State<CreateListingPage> {
   String? _locationError;
 
   bool _submitting = false;
+  // Asked at every publication and every edit, never remembered.
+  bool _privateSeller = false;
   String? _submitError;
 
   bool get _isEditing => widget.existing != null;
+
+  late final Object _atStart;
+
+  /// What the owner writes or picks (the zone fills in by itself).
+  Object get _written => (
+        _titleController.text.trim(),
+        _descriptionController.text.trim(),
+        _priceController.text.trim(),
+        (_category, _condition, _isGift),
+        _species.map((species) => species.name).join(','),
+        _photos.map(identityHashCode).join(','),
+      );
 
   @override
   void initState() {
@@ -113,6 +138,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
       _species.addAll(existing.species);
       _photos.addAll(existing.photoUrls.map(_DraftPhoto.existing));
     }
+    _atStart = _written;
     _initLocation();
   }
 
@@ -272,16 +298,40 @@ class _CreateListingPageState extends State<CreateListingPage> {
     return titleIsTheCause == onTitle ? context.l10n.marketplaceNoAnimalsMessage : null;
   }
 
+  /// The ad is public: no phone numbers, e-mails, websites or handles in it.
+  String? _contactDetailsError(String? value) =>
+      containsContactDetails(value) ? context.l10n.marketplaceNoContactsMessage : null;
+
+  /// Set at the first tap, before any wait: two quick taps published two ads.
+  bool _publishing = false;
+
   Future<void> _submit() async {
+    if (_publishing) return;
+    _publishing = true;
+    try {
+      await _publish();
+    } finally {
+      _publishing = false;
+    }
+  }
+
+  Future<void> _publish() async {
     setState(() => _submitError = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) return;
+    if (!_privateSeller) {
+      setState(() => _submitError = context.l10n.marketplacePrivateSellerRequired);
+      revealAfterFrame(() => _submitErrorKey.currentContext);
+      return;
+    }
 
     if (_approxLocation == null) {
       if (_locationChoice != null && !_resolvingLocation) {
         await _selectLocation(_locationChoice!);
       }
       if (_approxLocation == null) {
+        if (!mounted) return;
         setState(() => _locationError ??= context.l10n.marketplaceZoneWait);
+        revealAfterFrame(() => _locationKey.currentContext);
         return;
       }
     }
@@ -317,41 +367,59 @@ class _CreateListingPageState extends State<CreateListingPage> {
           : (double.parse(_priceController.text.trim().replaceAll(',', '.')) * 100).round();
       final species = ListingSpecies.values.where(_species.contains).toList();
 
-      if (existing == null) {
-        await _repository.createListing(
-          MarketplaceListing(
-            id: id,
-            ownerId: ownerId,
-            title: _titleController.text.trim(),
-            description: description.isEmpty ? null : description,
-            category: _category!,
-            condition: _condition,
-            priceCents: priceCents,
-            photoUrls: photoUrls,
-            species: species,
-            location: _approxLocation!,
-            cityLabel: zone.isEmpty ? null : zone,
-            country: currentTerritory().countryCode,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-      } else {
-        await _repository.updateListing(
-          existing.copyWith(
-            title: _titleController.text.trim(),
-            description: () => description.isEmpty ? null : description,
-            category: _category,
-            condition: _condition,
-            priceCents: () => priceCents,
-            photoUrls: photoUrls,
-            species: species,
-            location: _approxLocation,
-            cityLabel: () => zone.isEmpty ? null : zone,
-            updatedAt: now,
-          ),
-          requesterId: requesterId,
-        );
+      Future<void> write(List<ListingContentNotice> confirmations) => existing == null
+          ? _repository.createListing(
+              MarketplaceListing(
+                id: id,
+                ownerId: ownerId,
+                title: _titleController.text.trim(),
+                description: description.isEmpty ? null : description,
+                category: _category!,
+                condition: _condition,
+                priceCents: priceCents,
+                photoUrls: photoUrls,
+                species: species,
+                location: _approxLocation!,
+                cityLabel: zone.isEmpty ? null : zone,
+                country: currentTerritory().countryCode,
+                createdAt: now,
+                updatedAt: now,
+              ),
+              privateSellerDeclared: _privateSeller,
+              confirmations: confirmations,
+            )
+          : _repository.updateListing(
+              existing.copyWith(
+                title: _titleController.text.trim(),
+                description: () => description.isEmpty ? null : description,
+                category: _category,
+                condition: _condition,
+                priceCents: () => priceCents,
+                photoUrls: photoUrls,
+                species: species,
+                location: _approxLocation,
+                cityLabel: () => zone.isEmpty ? null : zone,
+                updatedAt: now,
+              ),
+              requesterId: requesterId,
+              privateSellerDeclared: _privateSeller,
+              confirmations: confirmations,
+            );
+
+      try {
+        await write(const []);
+      } on ListingConfirmationRequiredException catch (required) {
+        // The backend found words that need the seller's word: asked at every
+        // publication and edit, never remembered.
+        final confirmed = mounted && await confirmListingContent(context, required);
+        if (!confirmed) {
+          await _repository.photoStore.remove(uploaded);
+          if (mounted) setState(() => _submitting = false);
+          return;
+        }
+        await write(required.notices);
+      }
+      if (existing != null) {
         // Only once the listing no longer points at them.
         await _repository.photoStore.remove(
           existing.photoUrls.where((url) => !photoUrls.contains(url)).toList(),
@@ -389,176 +457,203 @@ class _CreateListingPageState extends State<CreateListingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(
-          _isEditing ? context.l10n.marketplaceEditListing : context.l10n.marketplaceNewListing,
-          style: AppTextStyles.title,
-        ),
+      appBar: PageHeader(
+        title: _isEditing ? context.l10n.marketplaceEditListing : context.l10n.marketplaceNewListing,
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
+              AppSpacing.page,
+              0,
+              AppSpacing.page,
               AppSpacing.xxxl,
             ),
-            children: [
-              _PhotosSection(
-                photos: _photos,
-                processing: _processingPhotos,
-                onAddFromCamera: () => _pickPhotos(ImageSource.camera),
-                onAddFromGallery: () => _pickPhotos(ImageSource.gallery),
-                onRemove: (index) => setState(() => _photos.removeAt(index)),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              TextFormField(
-                controller: _titleController,
-                decoration: InputDecoration(labelText: context.l10n.marketplaceFieldTitle),
-                maxLength: 80,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return context.l10n.marketplaceTitleRequired;
-                  }
-                  return _animalOfferError(value, _descriptionController.text, onTitle: true);
-                },
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: InputDecoration(labelText: context.l10n.marketplaceFieldDescription),
-                maxLines: 3,
-                maxLength: 1000,
-                validator: (value) =>
-                    _animalOfferError(_titleController.text, value, onTitle: false),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<ListingCategory>(
-                initialValue: _category,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: context.l10n.marketplaceFieldCategory),
-                items: ListingCategory.values
-                    .map(
-                      (category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(listingCategoryLabel(category)),
+            // Not a lazy list: the fields out of view must be validated too.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _PhotosSection(
+                  photos: _photos,
+                  processing: _processingPhotos,
+                  onAddFromCamera: () => _pickPhotos(ImageSource.camera),
+                  onAddFromGallery: () => _pickPhotos(ImageSource.gallery),
+                  onRemove: (index) => setState(() => _photos.removeAt(index)),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                AppField(
+                  label: context.l10n.marketplaceFieldTitle,
+                  child: TextFormField(
+                    controller: _titleController,
+                    maxLength: 80,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return context.l10n.marketplaceTitleRequired;
+                      }
+                      return _contactDetailsError(value) ??
+                          _animalOfferError(value, _descriptionController.text, onTitle: true);
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  label: context.l10n.marketplaceFieldDescription,
+                  child: TextFormField(
+                    controller: _descriptionController,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    validator: (value) =>
+                        _contactDetailsError(value) ??
+                        _animalOfferError(_titleController.text, value, onTitle: false),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  label: context.l10n.marketplaceFieldCategory,
+                  child: DropdownButtonFormField<ListingCategory>(
+                    initialValue: _category,
+                    isExpanded: true,
+                    items: ListingCategory.values
+                        .map(
+                          (category) => DropdownMenuItem(
+                            value: category,
+                            child: Text(listingCategoryLabel(category)),
+                          ),
+                        )
+                        .toList(),
+                    validator: (value) => value == null ? context.l10n.marketplaceCategoryRequired : null,
+                    onChanged: (value) => setState(() => _category = value),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                FieldLabel(context.l10n.marketplaceConditionLabel),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: ListingCondition.values
+                      .map(
+                        (condition) => ChoiceChip(
+                          label: Text(listingConditionLabel(condition)),
+                          selected: _condition == condition,
+                          onSelected: (_) => setState(() => _condition = condition),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                FieldLabel(context.l10n.marketplaceSpeciesLabel),
+                FormField<Set<ListingSpecies>>(
+                  validator: (_) =>
+                      _species.isEmpty ? context.l10n.marketplaceSpeciesRequired : null,
+                  builder: (field) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: ListingSpecies.values
+                            .map(
+                              (species) => FilterChip(
+                                label: Text(listingSpeciesLabel(species)),
+                                selected: _species.contains(species),
+                                onSelected: (selected) {
+                                  setState(() => _toggleSpecies(species, selected));
+                                  field.didChange(_species);
+                                },
+                              ),
+                            )
+                            .toList(),
                       ),
-                    )
-                    .toList(),
-                validator: (value) => value == null ? context.l10n.marketplaceCategoryRequired : null,
-                onChanged: (value) => setState(() => _category = value),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(context.l10n.marketplaceConditionLabel, style: AppTextStyles.bodySmall),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: ListingCondition.values
-                    .map(
-                      (condition) => ChoiceChip(
-                        label: Text(listingConditionLabel(condition)),
-                        selected: _condition == condition,
-                        onSelected: (_) => setState(() => _condition = condition),
-                      ),
-                    )
-                    .toList(),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(context.l10n.marketplaceSpeciesLabel, style: AppTextStyles.bodySmall),
-              const SizedBox(height: AppSpacing.sm),
-              FormField<Set<ListingSpecies>>(
-                validator: (_) =>
-                    _species.isEmpty ? context.l10n.marketplaceSpeciesRequired : null,
-                builder: (field) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: ListingSpecies.values
-                          .map(
-                            (species) => FilterChip(
-                              label: Text(listingSpeciesLabel(species)),
-                              selected: _species.contains(species),
-                              onSelected: (selected) {
-                                setState(() => _toggleSpecies(species, selected));
-                                field.didChange(_species);
-                              },
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    if (field.hasError) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        field.errorText!,
-                        style: AppTextStyles.caption.copyWith(color: AppColors.danger),
-                      ),
+                      if (field.hasError) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          field.errorText!,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.marketplacePriceGift),
-                subtitle: Text(context.l10n.marketplaceGiftSubtitle),
-                value: _isGift,
-                onChanged: (value) => setState(() => _isGift = value),
-              ),
-              if (!_isGift)
-                TextFormField(
-                  controller: _priceController,
-                  decoration: InputDecoration(labelText: listingPriceFieldLabel()),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  validator: _validatePrice,
-                ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                context.l10n.marketplaceRules,
-                key: const ValueKey('marketplace-rules'),
-                style: AppTextStyles.caption,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              _LocationSection(
-                choice: _locationChoice,
-                isEditing: _isEditing,
-                hasHome: _homeLocation != null,
-                resolving: _resolvingLocation,
-                hasLocation: _approxLocation != null,
-                error: _locationError,
-                zoneController: _zoneController,
-                onZoneEdited: () => _zoneEditedByUser = true,
-                onChoice: _selectLocation,
-              ),
-              if (_submitError != null) ...[
                 const SizedBox(height: AppSpacing.lg),
-                Text(_submitError!,
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.marketplacePriceGift),
+                  value: _isGift,
+                  onChanged: (value) => setState(() => _isGift = value),
+                ),
+                if (!_isGift)
+                  AppField(
+                    label: listingPriceFieldLabel(),
+                    child: TextFormField(
+                      controller: _priceController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: _validatePrice,
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  context.l10n.marketplaceRules,
+                  key: const ValueKey('marketplace-rules'),
+                  style: AppTextStyles.caption,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _LocationSection(
+                  key: _locationKey,
+                  choice: _locationChoice,
+                  isEditing: _isEditing,
+                  hasHome: _homeLocation != null,
+                  resolving: _resolvingLocation,
+                  hasLocation: _approxLocation != null,
+                  error: _locationError,
+                  zoneController: _zoneController,
+                  onZoneEdited: () => _zoneEditedByUser = true,
+                  onChoice: _selectLocation,
+                ),
+                if (_submitError != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(_submitError!, key: _submitErrorKey,
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                CheckboxListTile(
+                  key: const ValueKey('marketplace-private-seller'),
+                  value: _privateSeller,
+                  onChanged: (value) => setState(() => _privateSeller = value ?? false),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    context.l10n.marketplacePrivateSellerDeclaration,
+                    style: AppTextStyles.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (!_isEditing) ...[
+                  Text(
+                    context.l10n.marketplacePublishDisclaimer,
+                    key: const ValueKey('marketplace-publish-disclaimer'),
+                    style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                DashboardActionButton(
+                  label: _submitting
+                      ? context.l10n.marketplaceSaving
+                      : _isEditing
+                          ? context.l10n.marketplaceSaveChanges
+                          : context.l10n.marketplacePublish,
+                  icon: _isEditing ? Icons.check_rounded : Icons.storefront_outlined,
+                  onPressed: _submitting || _processingPhotos ? null : _submit,
+                ),
               ],
-              const SizedBox(height: AppSpacing.xl),
-              DashboardActionButton(
-                label: _submitting
-                    ? context.l10n.marketplaceSaving
-                    : _isEditing
-                        ? context.l10n.marketplaceSaveChanges
-                        : context.l10n.marketplacePublish,
-                icon: _isEditing ? Icons.check_rounded : Icons.storefront_outlined,
-                onPressed: _submitting || _processingPhotos ? null : _submit,
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
+    return UnsavedGuard(isDirty: () => _written != _atStart, child: page);
   }
 }
 
@@ -661,6 +756,7 @@ class _PhotosSection extends StatelessWidget {
 
 class _LocationSection extends StatelessWidget {
   const _LocationSection({
+    super.key,
     required this.choice,
     required this.isEditing,
     required this.hasHome,
@@ -693,7 +789,7 @@ class _LocationSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.marketplaceLocationTitle, style: AppTextStyles.bodySmall),
+        FieldLabel(context.l10n.marketplaceLocationTitle),
         const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: AppSpacing.sm,
@@ -726,14 +822,16 @@ class _LocationSection extends StatelessWidget {
           ),
         if (error != null)
           Text(error!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
-        TextFormField(
-          controller: zoneController,
-          decoration: InputDecoration(
-            labelText: context.l10n.marketplaceZoneLabel,
-            helperText: context.l10n.marketplaceZoneHelper,
+        AppField(
+          label: context.l10n.marketplaceZoneLabel,
+          child: TextFormField(
+            controller: zoneController,
+            decoration: InputDecoration(
+              helperText: context.l10n.marketplaceZoneHelper,
+            ),
+            maxLength: 80,
+            onChanged: (_) => onZoneEdited(),
           ),
-          maxLength: 80,
-          onChanged: (_) => onZoneEdited(),
         ),
         const SizedBox(height: AppSpacing.sm),
         Container(
@@ -745,7 +843,7 @@ class _LocationSection extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.shield_outlined, color: AppColors.secondaryStrong, size: 18),
+              Icon(Icons.shield_outlined, color: AppColors.secondaryStrong, size: 18),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

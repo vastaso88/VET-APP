@@ -1,5 +1,41 @@
 # 03 — Scope MVP v1
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## 1. Scope candidato per la prima release pubblica
+
+**MVP di valore** e **release commerciale** non sono sinonimi. Il primo verifica che il proprietario capisca l'animale e torni a usare Quokka; la seconda richiede inoltre distribuzione, conformità, operazioni e, se a pagamento, fatturazione reale. L'approvazione dello scope non è implicita in questa PR.
+
+Il nucleo già definito resta: account → profilo minimo → domanda → risposta utile e contestualizzata → memoria/storico → reminder → ritorno. Le risposte devono essere coerenti con le cinque aree del documento 11, trasparenti sui limiti, e rinviare al professionista nei casi appropriati.
+
+| Area | Classificazione candidata | Evidenza e criterio |
+|---|---|---|
+| Account, onboarding, consensi, recupero, profilo animali | Core P0 | Moduli presenti; percorso completo, accessibilità, autorizzazioni ed errori da collaudare |
+| Chat divulgativa, fonti, storico e reminder | Core P0 | Moduli presenti; qualità, sicurezza, continuità e test per specie/lingua da accettare |
+| Gestione dei dati, export, cancellazione e supporto | Requisito P0 | Completare il percorso utente e le prove di pubblicazione/compliance |
+| Home e navigazione | Core P0 | Accesso chiaro al primo valore e all'uso ricorrente, su dispositivi supportati |
+| Cartella clinica, allegati, monitoraggio, attività, notifiche e impostazioni | Moduli esistenti, scope da confermare | Verificare flussi, consensi, costi e compatibilità; mantenere solo quelli accettati nel candidato |
+| Radar, passeggiate, eventi, news, Mercatino, travel guide | Moduli esistenti, ammissione condizionata | Verificare dipendenze, licenze, moderazione, copertura locale e collaudo; esclusione dalla release se necessaria, senza cancellare codice automaticamente |
+| Piani e billing nativo | P0 se commerciale | Verifica diritti lato server, prodotti, sandbox e copy coerenti; beta senza incassi solo se approvata |
+| Android e iOS | Scope distribuzione da approvare | PR #64/#66 ancora da riconciliare; build firmate e test store da provare |
+| Web e multilingua | Scope distribuzione da approvare | Distinguere lingue tecnicamente presenti da paesi effettivamente validati |
+
+**Evidenza limitata:** i nomi dei moduli osservati in `apps/mobile_app/lib/features/` attestano la presenza di superfici nel repository, non il completamento funzionale. La baseline è la main riconciliata del 16/12/2026 (PR #81); ulteriori prove vanno raccolte sul commit candidato.
+
+## 2. Scope freeze e decisioni
+
+Prima di fissare la release, i maintainer approvano: territori/lingue, piattaforme, beta o commerciale, moduli inclusi/esclusi, modello di accesso e criteri di collaudo. Nessun piano gratuito permanente, modifica dei limiti o nuova disponibilità di mercato viene introdotto da questo documento. Un modulo condizionato può essere escluso solo con decisione, meccanismo verificato di disabilitazione e comunicazione coerente; non si assume che esista già un feature flag per ogni modulo.
+
+Restano fuori nuovi servizi clinici professionali, diagnosi/prescrizioni, corsi con attestati, assicurazioni, integrazioni gestionali e nuove macrofunzioni non necessarie.
+
+## 3. Accettazione
+
+Per essere accettato, l'MVP deve completare il core loop senza assistenza del team, rispettare la [DoD prodotto](22_definition_of_done.md) e avere evidenze di collaudo. Per dichiarare la release pubblicabile occorre anche il gate [Release](../launch/README.md). Non si può inferire il secondo dal primo.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Obiettivo della v1
 Validare il primo loop di valore consumer con una versione semplice, usabile e focalizzata.
 

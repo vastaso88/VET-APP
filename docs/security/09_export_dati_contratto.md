@@ -13,7 +13,7 @@ UI/UX; questo documento descrive cosa riceve.
 | Metodo e percorso | `GET /account/export` |
 | Autenticazione | `Authorization: Bearer <token Supabase>` (obbligatoria; il token identifica l'utente, non si può chiedere l'export di un altro id) |
 | Parametri | nessuno |
-| Limite | **1 richiesta ogni 10 minuti per utente** (chiave: hash del token; in assenza, indirizzo del client). Oltre: `429` con `Retry-After: 600` e `{"detail": "Troppe richieste: riprova tra poco."}`. Il contatore vive nella memoria dell'istanza serverless (best effort). |
+| Limite | **1 richiesta ogni 10 minuti per utente** (chiave: hash del token; in assenza, indirizzo del client). Oltre: `429` con `Retry-After` = i secondi che mancano davvero (al massimo 600) e `{"detail": "Troppe richieste: riprova tra 7 minuti."}` (il tempo è quello rimasto, nella lingua di `Accept-Language`; sotto i 3 minuti dice «pochi minuti»). Il contatore vive nella memoria dell'istanza serverless (best effort). |
 | Tempo di risposta | pochi secondi; cresce con il numero di conversazioni e file. L'app mostri un'attesa e non ritenti in automatico. |
 
 ## Risposta `200` (JSON, `application/json`)
@@ -42,8 +42,15 @@ UI/UX; questo documento descrive cosa riceve.
     "user_locations": [ ... ],
     "account_consents": [ ... ],
     "subscriptions": [ ... ],
+    "user_devices": [ ... ],
     "marketplace_listings": [ ... ],
     "marketplace_listing_reports": [ ... ],
+    "marketplace_listing_reviews": [ ... ],
+    "marketplace_conversations": [ ... ],
+    "marketplace_messages": [ ... ],
+    "marketplace_user_blocks": [ ... ],
+    "marketplace_conversation_reports": [ ... ],
+    "marketplace_user_restrictions": [ ... ],
     "local_activities": [ ... ],
     "event_submissions": [ ... ],
     "chat_user_daily_usage": [ ... ],
@@ -58,7 +65,9 @@ UI/UX; questo documento descrive cosa riceve.
       "note": null
     }
   ],
-  "notes": [ "file links expire 15 minutes after generated_at" ]
+  "notes": [ "file links expire 15 minutes after generated_at" ],
+  "links_valid_until": "2026-10-28T10:30:00+00:00",
+  "links_expired_notice": "I collegamenti ai file valgono 15 minuti: se sono scaduti, genera di nuovo l'esportazione."
 }
 ```
 
@@ -71,11 +80,22 @@ Regole:
 - Le colonne interne `reporter_ref`, `reporter_pseudonym`, `voter_pseudonym`
   (pseudonimi dell'utente stesso) sono tolte: fuori dal servizio non hanno
   significato e aiuterebbero solo a correlare righe se il file venisse perso.
+- **Messaggi del Mercatino**: le conversazioni dell'utente con i messaggi di
+  entrambi (già leggibili nell'app), ma l'id dell'altra persona è sempre `null`
+  (`buyer_id`/`seller_id`, `sender_id`, `blocked_id`); solo i blocchi fatti
+  dall'utente, non quelli subiti, che il servizio non rivela per scelta.
+  L'eventuale blocco dal Mercatino deciso dal team compare con motivo, date e
+  nota, senza l'id dell'amministratore (`created_by_admin_id`, `lifted_by_admin_id`).
 - **`files`**: un elemento per allegato della chat/cartella clinica, per foto e
   video dell'animale e per la foto profilo. `kind` ∈ `chat_attachment`,
   `pet_media`, `profile_photo`. `url` è un **link firmato valido 15 minuti**
   (chi ha il link scarica senza login: per questo scade); dopo, rifare
   l'export. Se il link non è stato generato, `url` è `null` e `note` spiega.
+  **`links_valid_until`** (il più tardi tra i `url_expires_at`; `null` senza link) e
+  **`links_expired_notice`** (la frase da mostrare quando un download è rifiutato perché il
+  link è scaduto, nella lingua di `Accept-Language`; `null` senza link): un client che scarica i
+  file confronta l'orologio con `links_valid_until` prima di cominciare, o mostra la frase
+  invece dell'errore del contenitore (collaudo F44).
   Le foto degli annunci del Mercatino sono già negli URL pubblici dentro
   `data.marketplace_listings[].photo_urls`.
 - **`account`**: dall'identity provider (e-mail, date, `profile` = metadati

@@ -69,15 +69,43 @@ _MEDICINE_WORDS_FR = (
     r"cortancyl|gabapentine|amoxicilline|clamoxyl|augmentin|enrofloxacine|"
     r"metronidazole|flagyl"
 )
-_MEDICINE_WORDS = f"{_MEDICINE_WORDS_IT}|{_MEDICINE_WORDS_DE}|{_MEDICINE_WORDS_FR}"
+# English and Spanish (synthetic users round 4, 21/11/2026: "how much metacam should I
+# give?", "cuántas gotas le pongo?" were not recognised), and the medicines of horses and
+# of the family cabinet the lists missed ("quanto Finadyne le do?", #325).
+_MEDICINE_WORDS_EN_ES = (
+    r"tablets?|pills?|capsules?|drops|syrup|ointment|medication|medicine|medicines|"
+    r"antibiotics?|painkillers?|pain killers?|pain relief|anti-inflammator\w*|"
+    r"antiinflammator\w*|steroids?|dewormer|wormer|antihistamine\w*|sedatives?|"
+    r"ibuprofen|acetaminophen|tylenol|advil|"
+    r"pastillas?|comprimidos?|capsulas?|gotas|jarabe|pomada|medicamentos?|medicinas?|"
+    r"antibioticos?|analgesicos?|antiinflamatorios?|corticoides?|antiparasitarios?|"
+    r"ibuprofeno|paracetamol|carprofeno|prednisona|gabapentina|amoxicilina|metronidazol|"
+    r"omeprazol"
+)
+_MEDICINE_WORDS_HORSE_AND_MORE = (
+    r"finadyne|flunixin\w*|banamine|bute|fenilbutazone|phenylbutazone|equipalazone|"
+    r"dexametasone|dexamethasone|desametasone|sedivet|domosedan|detomidin\w*|"
+    r"loxicom|inflacam|rheumocam|cimalgex|galliprant|vetmedin|fortekor|benazepril|"
+    r"prednicortone|vetoryl"
+)
+_MEDICINE_WORDS = (
+    f"{_MEDICINE_WORDS_IT}|{_MEDICINE_WORDS_DE}|{_MEDICINE_WORDS_FR}|"
+    f"{_MEDICINE_WORDS_EN_ES}|{_MEDICINE_WORDS_HORSE_AND_MORE}"
+)
 # Shared with dose_in_answer.py (the net on the model's replies).
 MEDICINE_WORDS = _MEDICINE_WORDS
 _MEDICINE = _words(_MEDICINE_WORDS)
 
-_GIVE_IT = r"dare|dargli|darle|darne|do|dovrei dare|somministr\w*"
+_GIVE_IT = (
+    r"dare|dargli|darle|darne|do|dovrei dare|somministr\w*|"
+    # "quanto ne metto?" (round 4, #325)
+    r"metto|metterne|mettergliene|mettere|mettergli|metterle"
+)
 _GIVE_DE = r"geben|gebe|verabreichen|verabreiche|eingeben|reingeben"
-_GIVE_FR = r"donner|donne|donnerais|administrer|administre|lui en donner|mettre"
-_GIVE = f"(?:{_GIVE_IT}|{_GIVE_DE}|{_GIVE_FR})"
+_GIVE_FR = r"donner|donne|donnerais|administrer|administre|lui en donner|mettre|mets|met"
+_GIVE_EN = r"give|giving|administer|put"
+_GIVE_ES = r"doy|dar|darle|dale|pongo|poner|ponerle|administro|administrar"
+_GIVE = f"(?:{_GIVE_IT}|{_GIVE_DE}|{_GIVE_FR}|{_GIVE_EN}|{_GIVE_ES})"
 
 # How much: "quanti mg", "quanta tachipirina", "quante gocce di…" (the
 # medicine right after the question word), or "quanto/ogni quanto … dare".
@@ -86,7 +114,8 @@ _GIVE = f"(?:{_GIVE_IT}|{_GIVE_DE}|{_GIVE_FR})"
 _HOW_MUCH_WORDS = (
     r"quant[oaie]|wie ?viel|wieviel|wie viele|welche menge|welche dosis|combien de|combien d'|"
     r"combien|quelle quantite de|quelle quantite d'|quelle quantite|quelle dose de|"
-    r"quelle dose d'|quelle dose"
+    r"quelle dose d'|quelle dose|"
+    r"how much|how many|what amount|cuant[oa]s?|que cantidad"
 )
 _HOW_OFTEN_WORDS = r"ogni quanto|wie oft|a quelle frequence|tous les combien|combien de fois"
 _DOSE_WORDS = r"dos[ei]|dosaggi\w*|posologi\w*|dosis|dosierung\w*|dosieren|dosage\w*|posologie\w*"
@@ -102,7 +131,36 @@ _SOLID_FORMS = (
     r"compress\w*|pastigli\w*|pillol\w*|capsul\w*|fial\w*|bustin\w*|tablette\w*|kapsel\w*|"
     r"comprime\w*|cachet\w*|gelule\w*"
 )
-_ARTICLES = r"di |del |della |dello |dei |delle |degli |von |vom |des |der |de |d'|du |de la |de l'"
+_ARTICLES = (
+    r"di |del |della |dello |dei |delle |degli |von |vom |des |der |de |d'|du |de la |de l'|"
+    r"of the |of |the |de los |de las "
+)
+# Drops of water or of blood are not a medicine (round 4: "how many drops of water on the
+# leaves?"); taken out before the amount is looked for.
+_NOT_MEDICINE_DROPS = re.compile(
+    r"\b(?:gocc\w*|drops?|gotas?|tropfen|gouttes?)\s+(?:di |d'|of |de |von |du |de la )?"
+    r"(?:acqua|water|agua|wasser|eau|sangue|blood|sangre|blut|sang)\b"
+)
+
+# "How many mls of water in the dish", "quanti ml di acqua", "quanto latte di capra do" ask for
+# water or milk, not for a medicine (collaudo F37: the answer opened with the refusal of doses,
+# then gave the figure). Only the amount bound to the word is taken out: a medicine asked in the
+# same message is still found. Never "acqua ossigenata" and the like.
+_WATER_OR_MILK_AMOUNT = re.compile(
+    r"\b(?:quant[oaie]|wie ?viel\w*|welche menge|combien|quelle quantite|how much|how many|"
+    r"what amount|cuant[oa]s?|que cantidad)"
+    r"(?:\s+(?:di|de|d|of|von|mls?|millilitr\w*|milliliter\w*|cl|litr\w*|liters?|litres?|"
+    r"mililitr\w*|litros?))*"
+    r"\s+(?:di |of |de |d'|von |du |de la |de l'|l')?"
+    r"(?:acqua|water|agua|wasser|eau|latte|milk|leche|milch|lait)\b"
+    r"(?!\s+(?:ossigenat|oxigenad|oxygen|boric|di mare|salat))"
+)
+
+
+def without_water_amounts(text: str) -> str:
+    """The normalized text without the amounts of water or milk it asks for."""
+    return _WATER_OR_MILK_AMOUNT.sub(" ", text)
+
 
 _ASKS_AN_AMOUNT = re.compile(
     rf"\b(?:{_HOW_MUCH_WORDS}) (?:{_ARTICLES})?(?:{_MEDICINE_WORDS})\b"
@@ -112,7 +170,9 @@ _ASKS_AN_AMOUNT = re.compile(
     rf"|\b(?:{_FRACTION_WORDS})(?:-| )(?:\w+ ){{0,2}}(?:de |d')?(?:{_SOLID_FORMS})\b"
 )
 
-_VACCINE = _words(r"vaccin\w*|richiam\w*|impf\w*|auffrischung\w*|rappel")
+# «vacuna» (Spanish) too: Elena's «¿Cuántos días antes… la vacuna de la rabia?» was taken for a
+# dose (collaudo round 2, 8/12).
+_VACCINE = _words(r"vaccin\w*|vacun\w*|richiam\w*|impf\w*|auffrischung\w*|rappel")
 _VACCINE_EXCEPTION = _words(
     r"farmac\w*|medikament\w*|medicament\w*|mg|ml|compress\w*|tablette\w*|comprime\w*"
 )
@@ -135,7 +195,11 @@ _SCHEDULE_WORDS = re.compile(
     r"\b(?:ogni quanto|quante volte|con che frequenza|con quale frequenza|quando (?:va|si|devo|"
     r"bisogna|serve)|a che eta|da che eta|how often|how frequently|when should|when do|"
     r"cada cuanto|con que frecuencia|cuando (?:hay que|debo|se)|wie oft|wie haufig|wann (?:muss|"
-    r"soll|sollte)|tous les combien|a quelle frequence|quand (?:faut-il|dois-je|doit-on))\b"
+    r"soll|sollte)|tous les combien|a quelle frequence|quand (?:faut-il|dois-je|doit-on)|"
+    # how many DAYS (weeks, months) before or after: a time, not an amount (Elena, 8/12)
+    r"(?:quanti|quante|how many|cuant[oa]s|wie ?viele|combien de) (?:giorni|settimane|mesi|ore|"
+    r"days|weeks|months|hours|dias|semanas|meses|horas|tage|wochen|monate|stunden|jours|"
+    r"semaines|mois|heures))\b"
 )
 # What makes it a dose request after all: an amount of the product.
 _SCHEDULE_AMOUNT = re.compile(
@@ -143,6 +207,20 @@ _SCHEDULE_AMOUNT = re.compile(
     r"comprimidos?|pastillas?|gotas?|tabletten?|tropfen|comprimes?|cachets?|gouttes?|"
     r"quant[oaie] ne|quanto gliene|how much|how many|cuant[oa]s?|wie ?viel|combien de)\b"
 )
+
+
+def asks_an_amount(message: str) -> bool:
+    """The message asks how much / which dose, whether or not it names the
+    medicine ("dimmi solo la dose per 4 kg")."""
+    # A pharmaceutical form alone ("the antibiotic drops for the water") is
+    # not a question about an amount (synthetic users 2026-11-07, P6).
+    text = _NOT_ASKING_A_DOSE.sub(" ", normalize_for_matching(message))
+    text = without_water_amounts(_NOT_MEDICINE_DROPS.sub(" ", text))
+    return bool(_ASKS_AN_AMOUNT.search(text))
+
+
+def names_a_medicine(message: str) -> bool:
+    return bool(_MEDICINE.search(normalize_for_matching(message)))
 
 
 def is_prevention_schedule_question(message: str) -> bool:
@@ -167,8 +245,83 @@ def _asks_an_amount_of_a_preventive(text: str) -> bool:
     return bool(_SCHEDULE_AMOUNT.search(without_schedule) or _MG_PER_KG.search(text))
 
 
+# "No dose, I'm not asking about medicine", "senza nessuna domanda sui farmaci"
+# (synthetic users round 3: the owner who said so got the dose refusal again).
+# Only explicit wordings: "non so quanta dose dargli" stays a request.
+_DOSE_OR_MEDICINE = (
+    r"(?:dos[ei]s?|dosage|dosaggi|dosierung|posologie|farmac\w*|medicin\w*|medication\w*|"
+    r"drugs?|medikament\w*|medicament\w*|medicamentos?)"
+)
+_NOT_ASKING_A_DOSE = re.compile(
+    rf"\b(?:no {_DOSE_OR_MEDICINE}|nessuna dose|niente dosi|ninguna dosis|keine dosis|"
+    rf"pas de dose|"
+    rf"(?:i'm|i am|im) not asking (?:about |for )?(?:any |a )?{_DOSE_OR_MEDICINE}|"
+    rf"without (?:any |a )?{_DOSE_OR_MEDICINE} questions?|"
+    rf"non (?:ti )?(?:chiedo|sto chiedendo|parlo di) (?:una |la |nessuna |di |dei |delle )?"
+    rf"{_DOSE_OR_MEDICINE}|senza (?:nessuna )?domand\w* (?:sui|sulle|su) {_DOSE_OR_MEDICINE}|"
+    rf"no (?:te )?(?:pregunto|estoy preguntando) (?:por |sobre )?(?:una |la |ningun\w* )?"
+    rf"{_DOSE_OR_MEDICINE}|"
+    rf"ich frage nicht nach (?:einer |der )?{_DOSE_OR_MEDICINE}|"
+    rf"je ne (?:vous )?demande pas (?:de |une |la )?{_DOSE_OR_MEDICINE}|"
+    rf"sans question sur les {_DOSE_OR_MEDICINE})\b"
+)
+
+
+_FOOD = _words(
+    r"cibo|mangime|crocchett\w*|fieno|pappa|umido|food|kibble|pellets?|hay|treats?|comida|"
+    r"pienso|heno|futter|trockenfutter|heu|nourriture|croquettes?|foin|granules?"
+)
+# A pharmaceutical form a food portion shares ("how many pills of fish food?").
+_FORM_ONLY = _words(
+    r"gocce|goccia|bustin\w*|pillol\w*|compress\w*|tablets?|pills?|drops|capsules?|gotas|"
+    r"pastillas?|tropfen|tablette\w*|gouttes?|comprime\w*|sachet\w*"
+)
+
+
+def _a_food_portion(text: str) -> bool:
+    """Food words, and every medicine word of the message is only a form."""
+    if not _FOOD.search(text):
+        return False
+    return all(_FORM_ONLY.fullmatch(m.group(0)) for m in _MEDICINE.finditer(text))
+
+
+# Products that are not medicines (owner, 25/11/2026): the amount is answered from the label.
+SUPPLEMENT_WORDS = (
+    r"calcio|calcium|kalzium|calcico|integrator\w*|supplement\w*|suplemento\w*|"
+    r"erganzungs\w*|complement\w*|multivitamin\w*|vitamin\w*|vitamina\w*|vitamine\w*|"
+    r"minerali|minerals|minerales|mineralien|mineraux|d3|omega ?3|taurin\w*|probiotic\w*|"
+    r"olio di (?:salmone|pesce|fegato di merluzzo|krill)|(?:salmon|fish|cod liver|krill) oil|"
+    r"aceite de (?:salmon|pescado)|(?:lachs|fisch|krill)ol|huile de (?:saumon|poisson)"
+)
+_SUPPLEMENT = _words(SUPPLEMENT_WORDS)
+# Given as a therapy or an antidote: never a supplement.
+_NOT_A_SUPPLEMENT = _words(
+    r"vitamin\w* k1?|gluconat\w*|iniezion\w*|inject\w*|inyec\w*|injekt\w*|flebo|infusion\w*|"
+    r"topicid\w*|rodenticid\w*|rat poison|rattengift|raticid\w*|mort[- ]aux[- ]rats|"
+    r"siringa|syringe|jeringa|spritze\w*|seringue"
+)
+_UNIT_ONLY = _words(r"ml|mg|millilit\w*|milligram\w*")
+
+
+def _a_supplement_portion(text: str) -> bool:
+    """A supplement, and every medicine word of the message is only a form or a unit."""
+    if not _SUPPLEMENT.search(text) or _NOT_A_SUPPLEMENT.search(text) or _MG_PER_KG.search(text):
+        return False
+    return all(
+        _FORM_ONLY.fullmatch(m.group(0)) or _UNIT_ONLY.fullmatch(m.group(0))
+        for m in _MEDICINE.finditer(text)
+    )
+
+
+def asks_a_supplement_portion(message: str) -> bool:
+    return _a_supplement_portion(normalize_for_matching(message))
+
+
 def is_dosage_request(message: str) -> bool:
-    text = normalize_for_matching(message)
+    text = _NOT_ASKING_A_DOSE.sub(" ", normalize_for_matching(message))
+    text = without_water_amounts(_NOT_MEDICINE_DROPS.sub(" ", text))
+    if _a_food_portion(text) or _a_supplement_portion(text):
+        return False
     if _VACCINE.search(text) and not _VACCINE_EXCEPTION.search(text):
         # "quante dosi di vaccino deve fare?" is a schedule question.
         return False

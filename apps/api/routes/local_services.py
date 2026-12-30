@@ -1,10 +1,11 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import ApplicationContainer, get_container
+from apps.api.dependencies.subscription import require_active_subscription
 from packages.core.application.services.list_nearby_radar_places import (
     ListNearbyRadarPlacesInput,
 )
@@ -13,6 +14,7 @@ from packages.core.application.services.radar_reports import (
     RadarReportSettings,
     RateDogParkInput,
     ReportLimitReachedError,
+    SubmitCompetenceClaimInput,
     SubmitRadarReportInput,
     VoteRadarReportInput,
     WithdrawRadarReportInput,
@@ -20,6 +22,7 @@ from packages.core.application.services.radar_reports import (
 from packages.core.domain.coverage.country_coverage import coverage_level
 from packages.core.domain.geo.countries import RADAR_COUNTRIES
 from packages.core.domain.geo.models import Coordinates
+from packages.core.domain.radar_places.competences import ClaimEvidenceKind, ExoticGroup
 from packages.core.domain.radar_places.models import (
     OSM_SOURCE_NAME,
     RADAR_PLACE_API_EXCLUDED_FIELDS,
@@ -50,6 +53,15 @@ class SubmitReportRequest(BaseModel):
 
 class VoteReportRequest(BaseModel):
     vote: Literal["confirm", "deny"]
+
+
+class CompetenceClaimRequest(BaseModel):
+    source: str = Field(max_length=60)
+    source_id: str = Field(max_length=120)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    groups: list[ExoticGroup] = Field(min_length=1, max_length=5)
+    evidence_kind: ClaimEvidenceKind
 
 
 class RatePlaceRequest(BaseModel):
@@ -99,6 +111,31 @@ def _rules_required(exc: ContributionRulesRequiredError) -> JSONResponse:
 # open datasets (OpenStreetMap is ODbL), and serving it only as bounded,
 # distance-filtered results keeps the app a "produced work" rather than a
 # redistributed derivative database (docs/features/radar_places_overpass.md).
+#
+# The position is the owner's (where they are, or their saved place): it travels in the body
+# of `POST /places/search`, which no request log of the hosting keeps. `GET /places` stays for
+# the app builds that still use it, until they are gone (docs/security/02, 2026-11-27).
+class NearbyPlacesSearch(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    # Bounded only against absurd values; the configured maximum is checked by the service.
+    radius_km: float | None = Field(default=None, gt=0, le=20_000)
+    place_type: list[RadarPlaceType] | None = Field(default=None, max_length=50)
+    per_type_limit: int = Field(default=60, ge=1, le=400)
+
+
+@router.post("/places/search")
+def search_nearby_places(search: NearbyPlacesSearch) -> dict[str, object]:
+    """The places around a point, the point in the body: the same answer as `GET /places`."""
+    return _nearby_places(
+        search.latitude,
+        search.longitude,
+        search.radius_km,
+        search.place_type,
+        search.per_type_limit,
+    )
+
+
 @router.get("/places")
 def list_nearby_places(
     latitude: Annotated[float, Query(ge=-90, le=90)],
@@ -106,6 +143,17 @@ def list_nearby_places(
     radius_km: Annotated[float | None, Query(gt=0)] = None,
     place_type: Annotated[list[RadarPlaceType] | None, Query()] = None,
     per_type_limit: Annotated[int, Query(ge=1, le=400)] = 60,
+) -> dict[str, object]:
+    """Older app builds: the point in the address. New builds use `POST /places/search`."""
+    return _nearby_places(latitude, longitude, radius_km, place_type, per_type_limit)
+
+
+def _nearby_places(
+    latitude: float,
+    longitude: float,
+    radius_km: float | None,
+    place_type: list[RadarPlaceType] | None,
+    per_type_limit: int,
 ) -> dict[str, object]:
     container = get_container()
     user = container.auth_provider.get_current_user()
@@ -219,7 +267,7 @@ def report_options() -> dict[str, object]:
     }
 
 
-@router.post("/reports", response_model=None)
+@router.post("/reports", response_model=None, dependencies=[Depends(require_active_subscription)])
 def submit_report(request: SubmitReportRequest) -> dict[str, object] | JSONResponse:
     container = get_container()
     user = container.auth_provider.get_current_user()
@@ -241,7 +289,11 @@ def submit_report(request: SubmitReportRequest) -> dict[str, object] | JSONRespo
     }
 
 
-@router.post("/reports/{report_id}/vote", response_model=None)
+@router.post(
+    "/reports/{report_id}/vote",
+    response_model=None,
+    dependencies=[Depends(require_active_subscription)],
+)
 def vote_report(report_id: str, request: VoteReportRequest) -> dict[str, object] | JSONResponse:
     container = get_container()
     user = container.auth_provider.get_current_user()
@@ -273,23 +325,43 @@ def withdraw_report(report_id: str) -> dict[str, object] | JSONResponse:
 
 
 def _place_to_rate(container: ApplicationContainer, request: RatePlaceRequest) -> RadarPlace | None:
-    """The place a rating is about, read by its id: one query. Searching
+    return _find_place(
+        container,
+        source=request.source,
+        source_id=request.source_id,
+        latitude=request.latitude,
+        longitude=request.longitude,
+        place_type="dog_park",
+    )
+
+
+def _find_place(
+    container: ApplicationContainer,
+    *,
+    source: str,
+    source_id: str,
+    latitude: float,
+    longitude: float,
+    place_type: str,
+) -> RadarPlace | None:
+    """A place a contribution is about, read by its id: one query. Searching
     the area around it (every source, merged, with the community layer)
-    made a star vote cost as much as loading the radar."""
-    if request.source == USER_SOURCE_NAME:
-        report = container.radar_reports_repository.get_report(request.source_id)
+    made a star vote cost as much as loading the radar. The request is
+    never trusted for the place's data."""
+    if source == USER_SOURCE_NAME:
+        report = container.radar_reports_repository.get_report(source_id)
         return report.as_place() if report is not None and report.kind == "missing" else None
-    place = container.radar_catalog_repository.get_place(request.source, request.source_id)
+    place = container.radar_catalog_repository.get_place(source, source_id)
     if place is not None:
         return place
     # Not in the imported catalog: an area still served from the live
     # per-cell cache. Found the long way.
     nearby = container.list_nearby_radar_places_service().execute(
         ListNearbyRadarPlacesInput(
-            latitude=request.latitude,
-            longitude=request.longitude,
+            latitude=latitude,
+            longitude=longitude,
             radius_km=0.3,
-            place_types=["dog_park"],
+            place_types=[place_type],
             per_type_limit=400,
         )
     )
@@ -297,14 +369,53 @@ def _place_to_rate(container: ApplicationContainer, request: RatePlaceRequest) -
         (
             item.place
             for item in nearby.places
-            if item.place.source_name == request.source
-            and item.place.source_external_id == request.source_id
+            if item.place.source_name == source and item.place.source_external_id == source_id
         ),
         None,
     )
 
 
-@router.put("/ratings", response_model=None)
+@router.post(
+    "/competence-claims", response_model=None, dependencies=[Depends(require_active_subscription)]
+)
+def claim_exotic_competence(request: CompetenceClaimRequest) -> dict[str, object] | JSONResponse:
+    """Segnala!: "this practice treats exotic animals". Pending until the
+    team confirms it from the practice's own public page; the answer never
+    says anything about other people's claims."""
+    container = get_container()
+    user = container.auth_provider.get_current_user()
+    service = container.submit_competence_claim_service()
+    if service is None:
+        return _contributions_off()
+    place = _find_place(
+        container,
+        source=request.source,
+        source_id=request.source_id,
+        latitude=request.latitude,
+        longitude=request.longitude,
+        place_type="veterinary",
+    )
+    if place is None:
+        raise ValidationError("Struttura non trovata.")
+    try:
+        claim = service.execute(
+            SubmitCompetenceClaimInput(
+                user_id=user.id,
+                place=place,
+                groups=list(request.groups),
+                evidence_kind=request.evidence_kind,
+            )
+        )
+    except ContributionRulesRequiredError as exc:
+        return _rules_required(exc)
+    except ReportLimitReachedError as exc:
+        return JSONResponse(
+            status_code=429, content={"detail": str(exc), "code": "report_limit_reached"}
+        )
+    return {"claim_id": claim.id, "status": claim.status, "groups": claim.groups}
+
+
+@router.put("/ratings", response_model=None, dependencies=[Depends(require_active_subscription)])
 def rate_place(request: RatePlaceRequest) -> dict[str, object] | JSONResponse:
     """Stars for a public dog park. The place is looked up in our own data
     rather than trusted from the request: only a dog park that exists

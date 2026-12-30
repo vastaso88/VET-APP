@@ -31,8 +31,6 @@ class LanguagePickerPage extends StatelessWidget {
               children: [
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.languagePickerTitle, style: AppTextStyles.display.copyWith(fontSize: 28)),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.languagePickerSubtitle, style: AppTextStyles.body),
                 const SizedBox(height: AppSpacing.xl),
                 for (final variant in store.available)
                   LanguageVariantTile(
@@ -77,7 +75,7 @@ class LanguageVariantTile extends StatelessWidget {
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
@@ -91,7 +89,7 @@ class LanguageVariantTile extends StatelessWidget {
                         .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                   ),
                 ),
-                if (selected) const Icon(Icons.check_rounded, color: AppColors.primary),
+                if (selected) Icon(Icons.check_rounded, color: AppColors.primary),
               ],
             ),
           ),

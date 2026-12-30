@@ -17,6 +17,7 @@ import 'record_category_labels.dart';
 import 'native_pdf_opener_stub.dart'
     if (dart.library.io) 'native_pdf_opener.dart';
 import 'pdf_open_outcome.dart';
+import '../../../shared/widgets/app_field.dart';
 
 /// The bytes of a record's file: this session's cache first, then the server.
 /// Null when the record has no file, or the file can't be reached right now.
@@ -46,10 +47,12 @@ Future<void> showRecordActions(
   BuildContext context, {
   required MedicalRecordEntry record,
   required VoidCallback onChanged,
+  bool readOnly = false,
 }) {
   // What the title suggests, offered only for an entry still filed as a
   // plain document and only as a tap: never applied on its own.
-  final suggestion = record.category == RecordCategory.document
+  // A pet in Ricordi: open and send only (docs/product/17_ricordi_animali.md).
+  final suggestion = record.category == RecordCategory.document && !readOnly
       ? suggestCategoryFromTitle(record.title)
       : null;
   final hasFile = recordHasFile(record);
@@ -101,33 +104,35 @@ Future<void> showRecordActions(
                   _classifyAs(context, record, suggestion, onChanged);
                 },
               ),
-            ListTile(
-              leading: const Icon(Icons.tune_rounded),
-              title: Text(sheetContext.l10n.medActionEditDetails),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _editDetails(context, record, onChanged);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.drive_file_rename_outline_rounded),
-              title: Text(sheetContext.l10n.medicalActionRename),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                renameRecordWithDialog(context,
-                    record: record, onRenamed: onChanged);
-              },
-            ),
-            ListTile(
-              leading:
-                  const Icon(Icons.delete_outline, color: AppColors.danger),
-              title: Text(sheetContext.l10n.commonDelete),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                deleteRecordWithConfirm(context,
-                    record: record, onDeleted: onChanged);
-              },
-            ),
+            if (!readOnly) ...[
+              ListTile(
+                leading: const Icon(Icons.tune_rounded),
+                title: Text(sheetContext.l10n.medActionEditDetails),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _editDetails(context, record, onChanged);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.drive_file_rename_outline_rounded),
+                title: Text(sheetContext.l10n.medicalActionRename),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  renameRecordWithDialog(context,
+                      record: record, onRenamed: onChanged);
+                },
+              ),
+              ListTile(
+                leading:
+                    Icon(Icons.delete_outline, color: AppColors.danger),
+                title: Text(sheetContext.l10n.commonDelete),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  deleteRecordWithConfirm(context,
+                      record: record, onDeleted: onChanged);
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -143,7 +148,11 @@ Future<void> _editDetails(
   await Navigator.of(context).push<MedicalRecordEntry>(
     MaterialPageRoute(
       builder: (_) =>
-          MedicalRecordUploadPage(petName: record.petName, existing: record),
+          MedicalRecordUploadPage(
+            petName: record.petName,
+            petId: record.petId,
+            existing: record,
+          ),
     ),
   );
   onChanged();
@@ -329,12 +338,13 @@ Future<void> renameRecordWithDialog(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(dialogContext.l10n.medicalRenameTitle),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-            labelText: dialogContext.l10n.medicalRenameFieldLabel),
+      content: AppField(
+        label: dialogContext.l10n.medicalRenameFieldLabel,
+        child: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+        ),
       ),
       actions: [
         TextButton(

@@ -94,6 +94,12 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
+  Future<Result<void>> resendConfirmation(String email) async {
+    // Offline demo accounts need no confirmation: nothing to send.
+    return Result.success(null);
+  }
+
+  @override
   Future<Result<void>> resetPasswordForEmail(String email) async {
     await _restorePersistedUsers();
     final normalizedEmail = email.trim().toLowerCase();
@@ -199,7 +205,7 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<Result<void>> deleteAccount({String? email}) async {
+  Future<Result<void>> deleteAccount({String? email, bool immediate = false}) async {
     await _restorePersistedUsers();
     final key = email?.trim().toLowerCase();
     if (key == null || _users.remove(key) == null) return Result.failure(_noAccount());

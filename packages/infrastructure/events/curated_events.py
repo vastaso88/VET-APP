@@ -19,17 +19,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from pydantic import ValidationError
+
+from packages.core.domain.events.regions import COUNTRIES, DEFAULT_COUNTRY, regions_of
 from packages.core.domain.events.rules import (
     BLOCKED_SOURCE_DOMAINS,
     EVENT_TYPES,
+    bridge_expired,
     contains_personal_data,
+    is_valid_subdivision,
 )
-from packages.infrastructure.events.event_regions import (
-    COUNTRIES,
-    DEFAULT_COUNTRY,
-    ITALIAN_REGIONS,
-    REGIONS_BY_COUNTRY,
-)
+from packages.core.domain.geo.models import Coordinates
 
 LEVELS = ("local", "provincial", "regional", "national", "international")
 
@@ -52,14 +52,7 @@ _LEVEL_CAP_WITHOUT_DOCUMENT = {"organizer_claim": "regional", "default": "local"
 
 STATUSES = frozenset({"published", "cancelled", "postponed", "rejected", "draft"})
 
-# Italian regions, kept under the old name for callers that only deal with Italy.
-REGIONS = ITALIAN_REGIONS
-
 _SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-_PROVINCE = re.compile(r"^[A-Z]{2}$")
-# Subdivision code of the other countries (US/AU state, DE Land, FR département,
-# ES province): one to three upper-case letters or digits ("NSW", "BY", "75", "2A").
-_SUBDIVISION = re.compile(r"^[A-Z0-9]{1,3}$")
 
 DEFAULT_LICENSE = "fatti pubblici verificati sul sito dell'organizzatore"
 SOURCE_KEY = "curated"
@@ -67,6 +60,32 @@ SOURCE_KEY = "curated"
 
 class CuratedEventError(ValueError):
     """A curated event that must not be imported, with the reason in clear."""
+
+
+class UnusableSourceError(CuratedEventError):
+    """The link is a social network or an aggregator (`BLOCKED_SOURCE_DOMAINS`), never an
+    organizer's own page. The pre-check of "Segnala un evento" tells the user at once
+    (`precheck_submission`). A bridge host after the bridge is a plain `CuratedEventError`:
+    it may well be the organizer's own site, so the moderator decides, not the user's form."""
+
+
+class BridgeEndedError(CuratedEventError):
+    """The link is on a bridge host and the bridge is over. The message is for the curated
+    files (the event must leave them); `submission_to_curated` says it in its own words."""
+
+
+def is_blocked_source_host(host: str) -> bool:
+    """Whether [host] belongs to a blocked domain, matched on whole labels: `x.com` refuses
+    `x.com` and `www.x.com`, not `box.com`; an entry ending with a dot (`eventbrite.`) is a
+    brand under any top-level domain (`eventbrite.it`, `www.eventbrite.co.uk`)."""
+    host = host.lower().rstrip(".")
+    for blocked in BLOCKED_SOURCE_DOMAINS:
+        if blocked.endswith("."):
+            if host.startswith(blocked) or f".{blocked}" in host:
+                return True
+        elif host == blocked or host.endswith(f".{blocked}"):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -88,6 +107,9 @@ class CuratedEvent:
     venue_name: str | None = None
     organizer_name: str | None = None
     description: str | None = None
+    # Where it takes place, for the owners just over the border (rule of `abroad.py`). Optional:
+    # an event without it is never shown in another country, unless it is international.
+    place: Coordinates | None = None
 
 
 def _text(raw: dict[str, Any], key: str, *, required: bool = False) -> str | None:
@@ -110,6 +132,19 @@ def _date(raw: dict[str, Any], key: str) -> date:
         raise CuratedEventError(f"{key} non è una data ISO (AAAA-MM-GG): {value!r}") from exc
 
 
+def _place(raw: dict[str, Any]) -> Coordinates | None:
+    latitude, longitude = raw.get("latitude"), raw.get("longitude")
+    if latitude is None and longitude is None:
+        return None
+    try:
+        return Coordinates.model_validate({"latitude": latitude, "longitude": longitude})
+    except ValidationError as exc:
+        raise CuratedEventError(
+            "latitude e longitude vanno date insieme, in gradi decimali "
+            "(da -90 a 90 e da -180 a 180)"
+        ) from exc
+
+
 def _reject_personal_data(key: str, value: str | None) -> None:
     if value is None:
         return
@@ -125,8 +160,8 @@ def _validate_source_url(url: str) -> None:
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise CuratedEventError(f"source_url non è un indirizzo http(s) valido: {url!r}")
     host = parsed.hostname.lower()
-    if any(blocked in host for blocked in BLOCKED_SOURCE_DOMAINS):
-        raise CuratedEventError(
+    if is_blocked_source_host(host):
+        raise UnusableSourceError(
             f"source_url punta a {host}: social network e aggregatori non sono fonti ammesse; "
             "serve la pagina ufficiale dell'organizzatore"
         )
@@ -175,6 +210,8 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
         raise CuratedEventError(f"status sconosciuto: {status!r}")
 
     _validate_source_url(source_url)
+    if expired := bridge_expired(source_url, reference_day):
+        raise BridgeEndedError(expired)
 
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.
@@ -185,19 +222,16 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
         )
 
     region = _text(raw, "region")
-    if region is not None and region not in REGIONS_BY_COUNTRY[country]:
+    if region is not None and region not in regions_of(country):
         raise CuratedEventError(f"region non è una regione nota per il paese {country}: {region!r}")
     province_code = _text(raw, "province_code")
-    if province_code is not None:
-        if country == DEFAULT_COUNTRY and not _PROVINCE.match(province_code):
-            raise CuratedEventError(
-                f"province_code deve essere una sigla di due lettere maiuscole: {province_code!r}"
-            )
-        if country != DEFAULT_COUNTRY and not _SUBDIVISION.match(province_code):
-            raise CuratedEventError(
-                f"province_code deve essere un codice di 1-3 lettere o cifre maiuscole: "
-                f"{province_code!r}"
-            )
+    if province_code is not None and not is_valid_subdivision(country, province_code):
+        expected = (
+            "una sigla di due lettere maiuscole"
+            if country == DEFAULT_COUNTRY
+            else "un codice di 1-3 lettere o cifre maiuscole"
+        )
+        raise CuratedEventError(f"province_code deve essere {expected}: {province_code!r}")
     city = _text(raw, "city")
     if status in ("published", "cancelled", "postponed") and not (city or region):
         raise CuratedEventError("serve almeno city o region per mostrare dove si svolge")
@@ -231,6 +265,7 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
         venue_name=venue_name,
         organizer_name=organizer_name,
         description=description,
+        place=_place(raw),
     )
 
 
@@ -245,8 +280,12 @@ def curated_event_to_row(
     (`verified_on`, the day the date and link were checked on the official
     site), not the day the import ran. `source` and `license_text` name where
     the event came from when it is not a hand-curated file (feed importers,
-    suggestions of the users)."""
+    suggestions of the users). The coordinates are written only when known, so
+    an import works on a database without their columns
+    (scripts/setup/events_abroad.sql)."""
+    place = event.place
     return {
+        **({"latitude": place.latitude, "longitude": place.longitude} if place else {}),
         "slug": event.slug,
         "title": event.title,
         "description": event.description,
@@ -272,6 +311,14 @@ def curated_event_to_row(
         ).isoformat(),
         "updated_at": now_iso,
     }
+
+
+def with_the_same_columns(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows of one import, written together: a list whose rows have different keys is not a
+    valid bulk write. When one event has coordinates the others say they have none; when nobody
+    has them the columns are not named at all."""
+    columns = list(dict.fromkeys(column for row in rows for column in row))
+    return [{column: row.get(column) for column in columns} for row in rows]
 
 
 def load_curated_events(

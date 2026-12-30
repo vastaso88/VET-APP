@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/reminders_repository.dart';
+import '../../domain/reminder_completion.dart';
 import '../pages/reminders_pages.dart';
 import 'reminder_completion_sheet.dart';
 
 /// Three-dot menu of one reminder row (same pattern as the chat rows):
-/// Modifica, Segna come fatto, Elimina (red, with confirmation). Failures from
+/// Modifica, Segna come fatto, Concludi il ciclo (a course under way), Elimina (red, with confirmation). Failures from
 /// the server are shown, never swallowed.
 class ReminderMenuButton extends StatelessWidget {
   const ReminderMenuButton({
@@ -27,7 +28,7 @@ class ReminderMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<_Action>(
       tooltip: context.l10n.remindersMenuTooltip,
-      icon: const Icon(Icons.more_vert_rounded, color: AppColors.text),
+      icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
       onSelected: (action) => _run(context, action),
       itemBuilder: (menuContext) => [
         PopupMenuItem(value: _Action.edit, child: Text(menuContext.l10n.commonEdit)),
@@ -36,11 +37,16 @@ class ReminderMenuButton extends StatelessWidget {
             value: _Action.done,
             child: Text(menuContext.l10n.remindersMenuMarkDone),
           ),
+        if (!reminder.isDone && courseGoesOn(reminder, DateTime.now()))
+          PopupMenuItem(
+            value: _Action.endCourse,
+            child: Text(menuContext.l10n.remindersCourseEnd),
+          ),
         PopupMenuItem(
           value: _Action.delete,
           child: Text(
             menuContext.l10n.commonDelete,
-            style: const TextStyle(color: AppColors.danger),
+            style: TextStyle(color: AppColors.danger),
           ),
         ),
       ],
@@ -57,6 +63,9 @@ class ReminderMenuButton extends StatelessWidget {
       case _Action.done:
         // "Fatto? Registralo nello storico": the answer decides what happens.
         await askToCompleteReminder(context, reminder);
+        onChanged?.call();
+      case _Action.endCourse:
+        await askToConcludeCourse(context, reminder);
         onChanged?.call();
       case _Action.delete:
         final confirmed = await showDialog<bool>(
@@ -91,4 +100,4 @@ class ReminderMenuButton extends StatelessWidget {
   }
 }
 
-enum _Action { edit, done, delete }
+enum _Action { edit, done, endCourse, delete }

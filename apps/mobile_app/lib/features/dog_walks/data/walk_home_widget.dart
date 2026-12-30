@@ -7,7 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../../app/router/app_router.dart';
+import '../../chat/data/chat_demo_store.dart';
+import '../../chat/presentation/start_chat.dart';
 import '../../pets/data/pet_demo_store.dart';
+import '../../pets/domain/pet_figure.dart';
+import '../../phone_surfaces/domain/island_pictures.dart';
 import '../../settings/data/unit_settings_store.dart';
 import '../../settings/domain/unit_conversion.dart';
 import '../../pets/domain/pet_models.dart';
@@ -22,7 +26,6 @@ import 'home_widget_action_store.dart';
 export '../domain/walk_eligibility.dart' show isDogSpecies;
 
 const _petsDataKey = 'dog_walks_widget_pets';
-const _petsTotalKey = 'dog_walks_widget_total';
 const _activeWalkKey = 'dog_walks_widget_active_walk';
 // Fully qualified on purpose: home_widget resolves a bare name against the
 // application id, which carries a suffix in the francesco/roberto flavors,
@@ -41,12 +44,12 @@ const _controlChannel = MethodChannel('vetapp/home_widget_control');
 /// stale the distance can get; start / pause / resume / stop bypass it.
 const activeWalkWidgetThrottle = Duration(seconds: 7);
 
-/// Cap matches the 4 pet rows laid out in
-/// android/app/src/main/res/layout/dog_walks_widget.xml - RemoteViews has no
-/// scrollable list without a heavier RemoteViewsService adapter, so a fixed
-/// row count is the pragmatic tradeoff for a home-screen glance widget. The
-/// real total is saved too, so the widget can say "+N altri".
-const _maxWidgetPets = 4;
+/// The widget is a list that scrolls, with all the animals (owner, 2026-12-28).
+/// Only a bound on what is handed to the launcher.
+const _maxWidgetPets = 60;
+
+/// How long the tap on "Chat" waits for the list of the chats, as Home does.
+const _chatsWait = Duration(seconds: 4);
 
 // isDogSpecies lives in walk_eligibility.dart now (shared with the pet detail
 // page's Passeggiate tab); re-exported so existing imports of it from here
@@ -69,18 +72,15 @@ Future<void> syncPetsToHomeWidget(List<PetProfile> pets) async {
       {
         'id': pet.id,
         'name': pet.name,
-        'emoji': pet.avatarEmoji,
-        'species': pet.species,
-        // The "Passeggiata" button is only shown for dogs.
+        // The walk button is only shown for dogs.
         'isDog': isDogSpecies(pet.species),
-        // Pet identity colour as a full-opacity ARGB int (avatar circle).
-        'color': pet.identityColor.toARGB32() | 0xFF000000,
+        // The drawn figure of its kind, the one the app shows without a photo.
+        'figure': resourceName(animalFigureOf(pet.species, pet.breed)),
       },
   ]);
 
   try {
     await HomeWidget.saveWidgetData<String>(_petsDataKey, payload);
-    await HomeWidget.saveWidgetData<String>(_petsTotalKey, '${pets.length}');
     await HomeWidget.updateWidget(qualifiedAndroidName: _androidProviderName);
   } catch (_) {
     // Best-effort - see doc comment above.
@@ -257,7 +257,7 @@ Future<bool> _handleControlCall(MethodCall call) async {
 ActiveWalkWidgetPublisher? _activeWalkPublisher;
 
 /// Wires up the widget's per-pet buttons ("Passeggiata" -> new walk, "Nuovo
-/// promemoria" -> reminder form). Taps are only *recorded* here, in
+/// promemoria" -> reminder form, "Nuova chat" -> a chat about the pet). Taps are only *recorded* here, in
 /// [HomeWidgetActionStore]; the home shell consumes them once it's mounted
 /// (see home_shell_page.dart), so a tap during the 4s+ splash / session
 /// restore / preload is neither lost nor swallowed by the splash's
@@ -286,6 +286,8 @@ void initWalkHomeWidgetLaunchHandling() {
   unawaited(HomeWidget.initiallyLaunchedFromHomeWidget().then(record));
   HomeWidget.widgetClicked.listen(record);
 }
+
+bool _startingChat = false;
 
 /// Opens the page for [action] on the root navigator (above the home shell).
 Future<void> _openWidgetAction(HomeWidgetAction action) async {
@@ -350,11 +352,29 @@ Future<void> _openWidgetAction(HomeWidgetAction action) async {
       final context = navigator.overlay?.context;
       if (context == null || !context.mounted) return;
       await confirmAndFinishWalk(context, pet: matchedPet);
+    case HomeWidgetActionKind.newChat:
+      // One at a time: the notice of the first chat, or the word on the limit, is
+      // already in front of whoever goes back to the widget and taps again.
+      if (_startingChat) return;
+      _startingChat = true;
+      try {
+        try {
+          // How many chats there are: with no room left the owner is led to them.
+          await ChatDemoStore.instance.ensureHydrated().timeout(_chatsWait);
+        } catch (_) {
+          // The chats could not be read: the server still holds the limit.
+        }
+        final chatContext = navigator.overlay?.context;
+        if (chatContext == null || !chatContext.mounted) return;
+        await startChatWithPet(chatContext, petId: matchedPet.id, petName: matchedPet.name);
+      } finally {
+        _startingChat = false;
+      }
     case HomeWidgetActionKind.newReminder:
       unawaited(
         navigator.push(
           MaterialPageRoute<void>(
-            builder: (_) => ReminderCreatePage(petName: matchedPet.name),
+            builder: (_) => ReminderCreatePage(petName: matchedPet.name, petId: matchedPet.id),
           ),
         ),
       );
