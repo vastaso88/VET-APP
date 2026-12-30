@@ -232,6 +232,34 @@ Anche il primo risultato si attende con il caricamento a tutta pagina: mappa ed 
 
 Tolti dalla pagina il 2026-10-04: niente sezione "In programma", niente categoria Eventi nei chip e sulla mappa, niente regola degli eventi nazionali sempre visibili. Dalla tabella `local_activities` la pagina legge ancora solo le righe senza data (servizi inseriti a mano), tra i servizi o tra le cliniche.
 
+## Zone e bolle (dal 31/12/2026, issue #148)
+
+Decisioni del proprietario: si importano **solo zone, mai paesi interi**; comanda il pannello admin; chi
+apre l'app dove non c'è nulla fa partire una ricerca rapida che si allarga. SQL:
+`supabase/migrations/20261231090000_place_zones.sql`, da eseguire prima del rilascio.
+
+- **Zone**: le programmazioni geografiche di «Ingestion jobs»: centro, raggio, frequenza e fonte. Non c'è
+  un raggio massimo. Le stesse zone valgono per gli eventi. Una zona senza utenti si salta.
+- **Fonti** («Fonti luoghi», tabella `place_sources`): i file OpenStreetMap, di un paese o di una regione,
+  e la fonte dal vivo. Il file si scarica comunque tutto: una regione pesa meno di un paese.
+- **Un solo scheduler**: `admin-scheduler.yml` chiede ogni ora al backend che cosa è scaduto e, se c'è una
+  zona, avvia `radar-places-import.yml`. «In coda ora» la fa partire al giro successivo.
+- **Cancellazioni**: solo dentro la zona e solo se il luogo non è più nel file. Il file di una regione
+  cancella solo ciò che ha portato lui. I paesi importati prima restano, segnati come non aggiornati.
+- **Bolla** (`POST /local-services/coverage/open`): parte dal login o dall'apertura dell'app, mai dagli
+  spostamenti. Ogni chiamata importa un raggio e dice se ce n'è un altro. Non parte dove c'è già una zona o
+  un import precedente. Tra due bolle dello stesso utente passa l'attesa scritta nel pannello: chi riapre
+  l'app in treno ne fa partire una. Raggi, durata e attesa sono vuoti finché qualcuno non li scrive.
+- **La fonte dal vivo deve ammettere più richieste ravvicinate** (un server nostro o un servizio con un
+  contratto): la regola generale dei 30 secondi per host non è compatibile con la bolla, quindi un server
+  pubblico di altri non va bene. Un 403 o 429 la spegne.
+- **App**: `coverage_opener.dart`. Legge la posizione una volta per apertura e solo se il permesso c'è già;
+  chi non ha ancora una posizione è servito appena la dà. Un nuovo indirizzo di casa vale come trasloco.
+- **Che cosa vede l'utente**: `complete` se la ricerca sta tutta dentro un cerchio importato, altrimenti
+  `partial` con il raggio davvero coperto.
+
+La parte che segue descrive la vecchia cache per celle, che resta solo con `RADAR_LIVE_SEARCH_ENABLED`.
+
 ## Backend
 
 `GET /local-services/places?latitude=..&longitude=..&radius_km=..[&place_type=..][&per_type_limit=..]`, con il token dell'utente.

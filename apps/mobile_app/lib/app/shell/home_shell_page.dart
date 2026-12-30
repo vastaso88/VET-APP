@@ -25,6 +25,7 @@ import '../../features/pets/pets.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/l10n.dart';
+import '../../features/nearby_places/data/coverage_opener.dart';
 import '../../features/notifications/application/notification_taps.dart';
 import '../../features/notifications/presentation/reminder_notification_permission.dart';
 import '../../features/reminders/data/reminders_repository.dart';
@@ -84,6 +85,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
       if (_ready) unawaited(_checkSessionOnResume());
+      if (_ready) unawaited(CoverageOpener.instance.appResumed());
       // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
       // it again (at most one call: a read of the last 10 s is reused).
       if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
@@ -98,6 +100,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
         HomeWidgetActionStore.instance.shellReady();
         unawaited(_maybeShowTrialCountdown());
         unawaited(_checkAccountAfterSignIn());
+        // Pet services where the owner is now, before they look for them.
+        unawaited(CoverageOpener.instance.appOpened());
         _ready = true;
         // A notification tap that launched the app, then the reminders that
         // fell due while it was closed. The tap is read by the notifications

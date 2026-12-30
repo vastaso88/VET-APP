@@ -40,6 +40,14 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     # Operator-only too: every field has its own limit in `EventSource`, checked before anything
     # is stored, with a refusal the portal can show in Italian.
     ("POST /admin/event-sources", "body.source"): "admin only, validated by EventSource",
+    ("PUT /admin/schedules/{schedule_id}", "body.payload"): "admin only, validated key by key",
+    ("POST /admin/place-sources", "body.source"): "admin only, validated by PlaceSource",
+    ("POST /admin/place-sources/settings", "body.settings"): (
+        "admin only, validated by PlaceImportSettings"
+    ),
+    # Owner's rule of 30/12/2026: the largest radius is not written in the code. Finite, it never
+    # reaches a column here (the preview only reads).
+    ("POST /admin/geographic/preview", "body.radius_km"): "admin only, no limit by choice",
 }
 
 

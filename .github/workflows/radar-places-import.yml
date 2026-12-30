@@ -1,40 +1,36 @@
 name: Radar places import
 
-# Monthly refresh of the radar's offline catalog in Supabase, from the
-# OpenStreetMap extracts of Geofabrik (not from public Overpass servers): one
-# download per country, one at a time, with the project's pauses and request
-# log (scripts/radar/request_log.py, CLAUDE.md "Richieste a siti esterni").
+# The places of the zones set in the admin portal («Ingestion jobs»), from the OpenStreetMap
+# files listed there («Fonti luoghi»). Zones, radius, how often and files are changed only in
+# the portal: nothing is written here or in a variable of the repository.
 #
-# Countries: the repository variable RADAR_COUNTRIES (Settings -> Secrets and
-# variables -> Actions -> Variables), ISO codes separated by spaces, e.g.
-# "IT FR DE ES GB AU". Without it: IT. A country goes in only after its first
-# import into production was done with the owner's go (docs/maps/COUNTRIES.md).
-#
-# Overture is not refreshed here: the import downloads the release's place
-# files whole (about 12 GB), too much for the runner's disk. It is refreshed
-# by hand when a new release comes out (docs/maps/COUNTRIES.md, section 2).
+# There is one scheduler, admin-scheduler.yml: every hour it asks the backend what is due and,
+# when a zone is, starts this workflow. The monthly run below only applies the retention of the
+# users' reports (and the municipal dog parks, when switched on): it imports no zone.
 #
 # Needs two repository secrets, set by the owner:
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    a secret key of the project
-# Without them the job stops at the first step and writes nothing.
-# A run started by hand is a trial unless "dry_run" is unticked: it downloads and counts the
-# OpenStreetMap places, needs no secret and writes nothing.
-# The scripts refuse the production project unless --allow-production is
-# given: this job is the decided monthly refresh, so it passes it.
+# A run started by hand is a trial unless "dry_run" is unticked: it reads the zones that are due
+# and writes nothing. With "check_file" it only tries that file, and needs no secret.
+# The scripts refuse the production project unless --allow-production is given.
 # A failure opens (or adds a comment to) the issue
 # "Lavoro automatico fallito: Radar places import".
 
 on:
   schedule:
-    # 03:00 UTC on the 2nd of each month.
+    # 03:00 UTC on the 2nd of each month: retention only.
     - cron: "0 3 2 * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Prova: legge e conta, non scrive nulla (non servono i segreti)"
+        description: "Prova: legge e conta, non scrive nulla"
         type: boolean
         default: true
+      check_file:
+        description: "Prova un solo file .osm.pbf (indirizzo https), senza database"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -47,23 +43,18 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    # About 5 GB per country at most (France, Germany), downloaded one after
-    # the other with 30-45 s between them, read and deleted.
+    # One file after the other, up to about 5 GB each, read and deleted.
     timeout-minutes: 240
     env:
       SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
-      RADAR_COUNTRIES: ${{ vars.RADAR_COUNTRIES }}
       DRY_RUN: ${{ inputs.dry_run }}
+      CHECK_FILE: ${{ inputs.check_file }}
     steps:
-      - name: Check secrets and countries
+      - name: Check secrets
         run: |
-          if [ "$DRY_RUN" != "true" ] && { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; }; then
+          if [ -z "$CHECK_FILE" ] && { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; }; then
             echo "::error::RADAR_SUPABASE_URL and RADAR_SUPABASE_SERVICE_ROLE_KEY are not set"
-            exit 1
-          fi
-          if ! printf '%s' "${RADAR_COUNTRIES:-IT}" | grep -Eq '^[A-Z]{2}( [A-Z]{2})*$'; then
-            echo "::error::RADAR_COUNTRIES must be ISO codes separated by spaces, e.g. IT FR DE"
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -75,28 +66,29 @@ jobs:
       - name: Install dependencies
         id: install
         run: uv sync
-      # One download per country from download.geofabrik.de (robots.txt and
-      # usage page allow programs), read with pyosmium in three passes without
-      # a node index, then deleted. A 403 or 429 stops the host (exit 4).
-      - name: Import OpenStreetMap places (Geofabrik extracts)
+      # robots.txt first, one logged request per file; a 403 or 429 switches the source off
+      # in the portal (exit 4).
+      - name: Import the zones that are due
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
-          mode="--allow-production"
-          if [ "$DRY_RUN" = "true" ]; then mode="--dry-run"; fi
-          for country in ${RADAR_COUNTRIES:-IT}; do
-            uv run --extra radar-import python scripts/radar/import_osm_places.py \
-              --country "$country" --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf "$mode"
-          done
+          args=(--pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf)
+          if [ -n "$CHECK_FILE" ]; then
+            args+=(--check-file "$CHECK_FILE")
+          else
+            args+=(--allow-production)
+            if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          fi
+          uv run --extra radar-import python scripts/radar/import_osm_places.py "${args[@]}"
       # Off unless the repository variable RADAR_MUNICIPAL_ENABLED is "true",
       # set by the owner. Torino is the only municipal source still read by
       # program (robots.txt and terms read on 23/12/2026); the script reads
       # each host's robots.txt again before its file (scripts/radar/robots_gate.py).
       - name: Import municipal dog parks
-        if: ${{ vars.RADAR_MUNICIPAL_ENABLED == 'true' && !inputs.dry_run }}
+        if: ${{ vars.RADAR_MUNICIPAL_ENABLED == 'true' && github.event_name == 'schedule' }}
         run: uv run python scripts/radar/import_municipal_dog_parks.py --allow-production
-      # The retention of the users' reports does not depend on the places: it runs
-      # also when an import above failed (the job stays red all the same).
+      # Also when a step above failed (the job stays red all the same).
       - name: Apply report retention
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'schedule' }}
         run: uv run python scripts/radar/cleanup_reports.py --allow-production
       # The request log (time, name, address, outcome; no content) is kept,
       # as the project rule on external sites asks.

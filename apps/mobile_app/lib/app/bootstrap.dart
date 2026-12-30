@@ -25,6 +25,7 @@ import '../features/chat/data/system_dictation.dart';
 import '../features/dog_walks/data/active_walk_recovery_store.dart';
 import '../features/dog_walks/data/walk_home_widget.dart';
 import '../features/location/data/location_preference_store.dart';
+import '../features/nearby_places/data/coverage_opener.dart';
 import '../features/language/data/language_store.dart';
 import '../features/notifications/application/notification_scheduler.dart';
 import '../features/notifications/domain/notification_time_zone.dart';
@@ -143,6 +144,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // (security audit 2026-10-26): home address and last position,
           // pets held in memory, the interrupted-walk snapshot, the
           // home-screen widget's pet list, the profile photo in memory.
+          CoverageOpener.instance.reset();
           unawaited(LocationPreferenceStore.instance.clear());
           PetDemoStore.instance.reset();
           // The chats held in memory (and any read still in flight) go too.

@@ -4,10 +4,12 @@ import hashlib
 import hmac
 
 from packages.bootstrap.container_state import ContainerState
+from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.application.ports.radar_catalog_repository import RadarCatalogRepository
 from packages.core.application.ports.radar_places_repository import RadarPlacesRepository
 from packages.core.application.ports.radar_reports_repository import RadarReportsRepository
 from packages.core.application.services.list_nearby_radar_places import ListNearbyRadarPlacesService
+from packages.core.application.services.open_place_bubble import OpenPlaceBubbleService
 from packages.core.application.services.radar_reports import (
     RadarCommunityView,
     RadarReportSettings,
@@ -21,10 +23,12 @@ from packages.core.application.services.request_radar_places_ingestion import (
     RequestRadarPlacesIngestionService,
 )
 from packages.infrastructure.persistence.in_memory_repositories import (
+    InMemoryPlaceZonesRepository,
     InMemoryRadarCatalogRepository,
     InMemoryRadarPlacesRepository,
     InMemoryRadarReportsRepository,
 )
+from packages.infrastructure.radar_places.overpass_places_source import OverpassRadarPlacesSource
 
 
 class RadarWiring(ContainerState):
@@ -41,7 +45,31 @@ class RadarWiring(ContainerState):
             open_sources=self.radar_open_sources(),
             exotic_name_matching=self.settings.radar_exotic_name_matching,
             live_search=self.settings.radar_live_search_active,
+            zones=self.place_zones_repository,
         )
+
+    def open_place_bubble_service(self) -> OpenPlaceBubbleService:
+        return OpenPlaceBubbleService(
+            self.place_zones_repository,
+            self.radar_catalog_repository,
+            lambda url: OverpassRadarPlacesSource(self.settings, url=url),
+        )
+
+    def _build_place_zones_repository(self) -> PlaceZonesRepository:
+        if self.settings.persistence_backend == "supabase":
+            try:
+                from packages.infrastructure.persistence.supabase.client import (
+                    build_supabase_client,
+                )
+                from packages.infrastructure.persistence.supabase.supabase_place_zones import (
+                    SupabasePlaceZonesRepository,
+                )
+
+                return SupabasePlaceZonesRepository(build_supabase_client(self.settings))
+            except ModuleNotFoundError:
+                if self.settings.environment == "production":
+                    raise
+        return InMemoryPlaceZonesRepository()
 
     def radar_report_settings(self) -> RadarReportSettings | None:
         """None when contributions are switched off: in production with no

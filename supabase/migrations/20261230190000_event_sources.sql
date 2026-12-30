@@ -58,9 +58,10 @@ grant select, insert, update on public.event_import_settings to service_role;
 -- Le zone sono le programmazioni geografiche accese del pannello («Ingestion jobs»), con il LORO
 -- raggio: qui non c'è nessun raggio. `has_users` dice se dentro abita almeno un utente: il
 -- confronto si fa nel database, nessuna posizione di utenti esce. Solo service_role.
+drop function if exists public.event_import_zones();
 create or replace function public.event_import_zones()
 returns table (
-    name text, latitude double precision, longitude double precision,
+    id text, name text, latitude double precision, longitude double precision,
     radius_km double precision, has_users boolean
 )
 language sql
@@ -69,7 +70,7 @@ security invoker
 set search_path = ''
 as $$
     with zones as (
-        select s.name,
+        select s.id::text as id, s.name,
                (s.payload ->> 'latitude')::double precision as lat,
                (s.payload ->> 'longitude')::double precision as lon,
                (s.payload ->> 'radius_km')::double precision as radius
@@ -81,7 +82,7 @@ as $$
                coalesce(l.home_longitude, l.current_longitude) as lon
         from public.user_locations l
     )
-    select z.name, z.lat, z.lon, z.radius,
+    select z.id, z.name, z.lat, z.lon, z.radius,
            exists (
                select 1 from owners o
                where o.lat is not null and o.lon is not null

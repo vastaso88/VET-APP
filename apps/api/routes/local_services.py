@@ -192,6 +192,24 @@ def _nearby_places(
     }
 
 
+class CoverageOpenRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+@router.post("/coverage/open")
+def open_coverage(request: CoverageOpenRequest) -> dict[str, object]:
+    """Called once when the owner signs in or opens the app, never while they move: where nothing
+    was imported it brings the nearest places, one radius a call, until `more` is false."""
+    container = get_container()
+    user = container.auth_provider.get_current_user()
+    result = container.open_place_bubble_service().execute(
+        owner_id=user.id,
+        point=Coordinates(latitude=request.latitude, longitude=request.longitude),
+    )
+    return result.model_dump(mode="json")
+
+
 @router.get("/sources")
 def list_data_sources() -> dict[str, object]:
     """Datasets behind the radar, for the app's "Fonti dati" page."""

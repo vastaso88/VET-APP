@@ -22,11 +22,14 @@ SECRET = "SEGRETO-INTERNO host=db.internal password=hunter2"
 PLACE = {"latitude": 45.0, "longitude": 9.0, "radius_km": 1}
 
 
-class _FailingSource:
-    name = "stub"
-
-    def fetch_places(self, _ingestion: Any) -> Any:
+class _FailingCatalog:
+    def list_osm_places(self, _box: Any) -> Any:
         raise RuntimeError(SECRET)
+
+
+class _NoEvidence:
+    def retrieve(self, _request: Any) -> list[Any]:
+        return []
 
 
 def _client() -> Mock:
@@ -49,12 +52,20 @@ def _client() -> Mock:
     client.table.side_effect = table
     schedule = {
         "id": "sched-1",
-        "engine": "geographic",
+        "engine": "scientific",
         "interval_hours": 24,
-        "payload": PLACE,
+        "payload": {"query": "dog"},
         "next_run_at": None,
     }
-    client.rpc.return_value.execute.return_value = SimpleNamespace(data=[schedule])
+
+    def rpc(name: str, _parameters: Any) -> Mock:
+        if name == "admin_ingest_scientific_documents":
+            raise RuntimeError(SECRET)
+        call = Mock()
+        call.execute.return_value = SimpleNamespace(data=[schedule])
+        return call
+
+    client.rpc.side_effect = rpc
     return client
 
 
@@ -69,7 +80,8 @@ def admin(monkeypatch: pytest.MonkeyPatch) -> Mock:
         "get_current_user",
         lambda: AuthenticatedUser(id="admin-id", email="admin@example.com"),
     )
-    monkeypatch.setattr(get_container(), "radar_places_source", _FailingSource())
+    monkeypatch.setattr(get_container(), "radar_catalog_repository", _FailingCatalog())
+    monkeypatch.setattr(get_container(), "evidence_retriever", _NoEvidence())
     client = _client()
     monkeypatch.setattr("apps.api.routes.admin_ingestion._admin_client", lambda: client)
     monkeypatch.setattr("apps.api.routes.admin_ingestion._require_scheduler_token", lambda _: None)
@@ -98,12 +110,12 @@ def test_a_failed_run_keeps_the_text_out_of_the_answer_and_of_the_job_row(
     admin: Mock, caplog: pytest.LogCaptureFixture
 ) -> None:
     with caplog.at_level(logging.WARNING):
-        answer = TestClient(app).post("/admin/geographic/execute", json=PLACE)
+        answer = TestClient(app).post("/admin/scientific/ingest", json={"query": "dog"})
 
     assert answer.status_code == 502
-    assert "geographic_ingestion_failed (RuntimeError), ref " in answer.json()["detail"]
+    assert "scientific_ingestion_failed (RuntimeError), ref " in answer.json()["detail"]
     failed = [values for name, values in admin.written if values.get("status") == "failed"]
-    assert failed and failed[0]["error_message"].startswith("geographic_ingestion_failed")
+    assert failed and failed[0]["error_message"].startswith("scientific_ingestion_failed")
     _no_secret(answer.text, admin.written, caplog.text)
 
 
@@ -116,7 +128,7 @@ def test_the_scheduler_outcome_carries_a_code_not_the_exception(
     assert answer.status_code == 200
     (outcome,) = answer.json()["outcomes"]
     assert outcome["status"] == "failed"
-    assert "geographic_ingestion_failed" in outcome["error"]
+    assert "scientific_ingestion_failed" in outcome["error"]
     schedule_rows = [values for name, values in admin.written if "last_error" in values]
-    assert schedule_rows and "geographic_ingestion_failed" in schedule_rows[0]["last_error"]
+    assert schedule_rows and "scientific_ingestion_failed" in schedule_rows[0]["last_error"]
     _no_secret(answer.text, admin.written, caplog.text)

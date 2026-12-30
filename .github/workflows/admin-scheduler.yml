@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # starts radar-places-import.yml when a zone is due
 
 concurrency:
   group: admin-ingestion-scheduler
@@ -29,6 +30,7 @@ jobs:
             exit 1
           fi
       - name: Run due admin schedules
+        id: tick
         shell: bash
         run: |
           # The backend expects the dedicated secret as it is when ADMIN_SCHEDULER_SECRET
@@ -59,9 +61,17 @@ jobs:
             echo "$RESPONSE"
             CLAIMED="$(echo "$RESPONSE" | jq -r '.claimed // 0')"
             if [ "$CLAIMED" -eq 0 ]; then
+              echo "places_due=$(echo "$RESPONSE" | jq -r '.places_due // false')" >> "$GITHUB_OUTPUT"
               break
             fi
           done
+      # A zone is read from a file of gigabytes, too much for the backend: the other workflow
+      # does it. Its concurrency group runs one at a time, and a zone already booked is not due.
+      - name: Start the import of the zones that are due
+        if: ${{ !cancelled() && steps.tick.outputs.places_due == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run radar-places-import.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f dry_run=false
       - name: Erase accounts whose deletion period has ended
         # Runs even if the ingestion tick above failed: the two jobs are independent.
         if: ${{ !cancelled() }}

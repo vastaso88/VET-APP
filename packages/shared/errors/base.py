@@ -176,3 +176,7 @@ class MarketplaceRestrictedError(VetAppError):
         super().__init__("marketplace_restricted")
         self.reason = reason
         self.since = since
+
+
+class ProviderBlockedError(ProviderError):
+    """The provider said no (HTTP 403 or 429): no retry and no other server in its place."""

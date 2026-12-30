@@ -18,3 +18,4 @@ export * from "./admin-api-ingestion";
 export * from "./admin-api-pricing";
 export * from "./admin-api-travel";
 export * from "./admin-api-event-sources";
+export * from "./admin-api-place-sources";

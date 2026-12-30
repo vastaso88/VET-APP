@@ -17,6 +17,7 @@ const sections = [
   { href: "/data/scientific", label: "Scientific data" },
   { href: "/data/travel", label: "Viaggi: documenti" },
   { href: "/data/events", label: "Fonti eventi" },
+  { href: "/data/places", label: "Fonti luoghi" },
   { href: "/jobs", label: "Ingestion jobs" },
 ];
 

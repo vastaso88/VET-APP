@@ -1,5 +1,5 @@
 import threading
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
@@ -21,6 +21,7 @@ from packages.core.application.ports.message_key_repository import (
 from packages.core.application.ports.owner_contact_lookup import OwnerContact, OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
 from packages.core.application.ports.pet_profile_repository import PetProfileRepository
+from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.application.ports.radar_catalog_repository import (
     BoundingBox,
     RadarCatalogRepository,
@@ -34,6 +35,7 @@ from packages.core.application.ports.user_location_repository import UserLocatio
 from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
+from packages.core.domain.common.entity import utc_now
 from packages.core.domain.consent.models import AccountConsents, ConsentRecord
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import Conversation
@@ -42,7 +44,7 @@ from packages.core.domain.device.models import UserDevice
 from packages.core.domain.dog_walk.models import WalkSession
 from packages.core.domain.feedback.models import ChatResponseReport, ChatResponseReportCounter
 from packages.core.domain.geo.bounding_box import GeoBox
-from packages.core.domain.geo.models import UserLocation
+from packages.core.domain.geo.models import Coordinates, UserLocation
 from packages.core.domain.llm_usage.models import LlmUsageEvent, ModelDailyUsage
 from packages.core.domain.marketplace.models import (
     ListingCategory,
@@ -62,6 +64,7 @@ from packages.core.domain.radar_places.models import (
     RadarDataSource,
     RadarPlace,
 )
+from packages.core.domain.radar_places.zones import PlaceImportSettings, PlaceSource, PlaceZone
 from packages.core.domain.radar_reports.models import (
     RadarPlaceOverride,
     RadarPlaceRating,
@@ -370,6 +373,46 @@ def _in_box(place: RadarPlace, box: BoundingBox) -> bool:
         box.min_latitude <= place.latitude <= box.max_latitude
         and box.min_longitude <= place.longitude <= box.max_longitude
     )
+
+
+class InMemoryPlaceZonesRepository(PlaceZonesRepository):
+    """No zone and the bubble off, until a test says otherwise. [catalog] gets the places."""
+
+    def __init__(self, catalog: InMemoryRadarCatalogRepository | None = None) -> None:
+        self.catalog = catalog
+        self.zones: list[PlaceZone] = []
+        self.import_settings = PlaceImportSettings()
+        self.source: PlaceSource | None = None
+        self.last_bubbles: dict[str, datetime] = {}
+        self.stopped: dict[str, str] = {}
+
+    def zones_at(self, point: Coordinates) -> list[PlaceZone]:
+        return [zone for zone in self.zones if zone.contains(point)]
+
+    def settings(self) -> PlaceImportSettings:
+        return self.import_settings
+
+    def live_source(self) -> PlaceSource | None:
+        return self.source
+
+    def claim_bubble(self, owner_id: str, *, wait_hours: int) -> bool:
+        last = self.last_bubbles.get(owner_id)
+        if last is not None and utc_now() - last < timedelta(hours=wait_hours):
+            return False
+        self.last_bubbles[owner_id] = utc_now()
+        return True
+
+    def save_bubble(self, zone: PlaceZone, places: list[RadarPlace]) -> None:
+        self.zones = [item for item in self.zones if item.id != zone.id] + [zone]
+        if self.catalog is not None:
+            fresh = {place.source_external_id for place in places}
+            self.catalog.osm_places = [
+                place for place in self.catalog.osm_places if place.source_external_id not in fresh
+            ] + places
+
+    def stop_source(self, key: str, reason: str) -> None:
+        self.stopped[key] = reason
+        self.source = None
 
 
 class InMemoryRadarReportsRepository(RadarReportsRepository):

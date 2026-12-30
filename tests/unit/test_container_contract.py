@@ -61,6 +61,7 @@ IN_MEMORY = {
     "pet_condition_repository": "InMemoryPetConditionRepository",
     "pet_profile_repository": "InMemoryPetProfileRepository",
     "pii_anonymizer": "RuleBasedPiiAnonymizer",
+    "place_zones_repository": "InMemoryPlaceZonesRepository",
     "radar_catalog_repository": "InMemoryRadarCatalogRepository",
     "radar_places_repository": "InMemoryRadarPlacesRepository",
     "radar_places_source": "OverpassRadarPlacesSource",
@@ -106,6 +107,7 @@ SUPABASE = {
     "pet_profile_repository": "SupabasePetProfileRepository",
     "pii_anonymizer": "RuleBasedPiiAnonymizer",
     "plan_access_sync": "PlanAccessSync",
+    "place_zones_repository": "SupabasePlaceZonesRepository",
     "radar_catalog_repository": "SupabaseRadarCatalogRepository",
     "radar_places_repository": "SupabaseRadarPlacesRepository",
     "radar_places_source": "OverpassRadarPlacesSource",
@@ -169,6 +171,7 @@ PUBLIC_NAMES = [
     "marketplace_messaging_service",
     "marketplace_photo_base",
     "notice_mailer",
+    "open_place_bubble_service",
     "owner_can_write_on_marketplace",
     "owner_limits_lookup",
     "pet_news_service",
@@ -238,6 +241,7 @@ BUILD_HOOKS = [
     "_build_pet_condition_repository",
     "_build_pet_news_cache",
     "_build_pii_anonymizer",
+    "_build_place_zones_repository",
     "_build_plan_access_sync",
     "_build_radar_catalog_repository",
     "_build_radar_places_repository",
@@ -525,7 +529,7 @@ def test_supabase_configuration_wires_supabase_collaborators_with_fake_clients(
     assert type(inner).__name__ == "SupabaseAuthProvider"
     # Construction asks for the service-role client once per collaborator and for the
     # anon client once (the auth provider); `client.py` turns the former into one per process.
-    assert (fake_supabase.service, fake_supabase.public) == (30, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (31, 1)
 
 
 def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_client(
@@ -538,9 +542,9 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
     # Every factory builds its lazy collaborators too (the notices build the deletion service;
     # the session revoker has its own admin client).
     assert (fake_supabase.service, fake_supabase.public) == (
-        41,
+        42,
         1,
-    )  # the 41st: the state of the sites the news come from
+    )  # the 42nd: the state of the sites the news come from
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

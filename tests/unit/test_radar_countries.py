@@ -489,63 +489,6 @@ def _load_script(name: str) -> Any:
     return importlib.import_module(name)
 
 
-def _save_extract_record(
-    folder: Path, code: str, elements: list[dict[str, Any]], *, complete: bool = True
-) -> None:
-    (folder / "osm_pbf").mkdir(parents=True, exist_ok=True)
-    (folder / "osm_pbf" / f"{code}.json").write_text(
-        json.dumps(
-            {
-                "fetched_at": datetime.now(UTC).isoformat(),
-                "complete": complete,
-                "source": "germany-latest.osm.pbf",
-                "elements": elements,
-            }
-        ),
-        encoding="utf-8",
-    )
-
-
-def test_osm_importer_dry_runs_from_a_whole_extract_already_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    importer = _load_script("import_osm_places")
-    monkeypatch.setattr(importer, "LOCAL_DIR", tmp_path)
-    elements = [
-        {key: value for key, value in item.items() if key not in {"country", "expect"}}
-        for item in SAMPLE["osm"]
-        if item["country"] == "DE"
-    ]
-    # The same element twice (two copies in the input) is one place: keyed by OSM id.
-    _save_extract_record(tmp_path, "DE", elements + elements)
-    monkeypatch.setattr(sys, "argv", ["import_osm_places.py", "--country", "DE", "--dry-run"])
-    assert importer.main() == 0
-    report = capsys.readouterr().out
-    assert "2 luoghi in totale (DE, estratto completo)" in report
-    assert "Dry run" in report
-
-
-def test_osm_importer_never_trusts_a_partial_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    importer = _load_script("import_osm_places")
-    monkeypatch.setattr(importer, "LOCAL_DIR", tmp_path)
-    _save_extract_record(tmp_path, "DE", [], complete=False)
-    monkeypatch.setattr(sys, "argv", ["import_osm_places.py", "--country", "DE", "--dry-run"])
-    # Not complete: the extract must be read again, and that needs --pbf-dir.
-    with pytest.raises(SystemExit):
-        importer.main()
-    assert "--pbf-dir" in capsys.readouterr().err
-    # The extracts never go inside the repository.
-    inside = str(ROOT / ".local" / "radar" / "pbf")
-    monkeypatch.setattr(
-        sys, "argv", ["import_osm_places.py", "--country", "DE", "--pbf-dir", inside, "--dry-run"]
-    )
-    with pytest.raises(SystemExit):
-        importer.main()
-    assert "fuori dal repository" in capsys.readouterr().err
-
-
 def test_unknown_country_is_refused_with_the_list_of_known_ones() -> None:
     common = _load_script("common")
     with pytest.raises(SystemExit) as raised:

@@ -34,6 +34,20 @@ Verifiche eseguite in locale: 8.660 test, ruff, mypy, `tests/sql/event_sources.m
 **Non** verificato: nessuna fonte vera letta (nomi delle colonne e indirizzi da controllare), nessuna
 CI di GitHub vista sul ramo, download di Geofabrik mai provato.
 
+### Luoghi a zone e bolla (31/12/2026: punto 1 della sezione 6, C1, C5, C6)
+Decisioni del proprietario: solo zone, mai paesi interi (i luoghi italiani già importati restano); una
+ricerca rapida a raggi crescenti al login o all'apertura dell'app, mai seguendo gli spostamenti.
+Come funziona: `docs/features/radar_places_overpass.md`, «Zone e bolle».
+- **SQL da eseguire prima del rilascio**, nell'ordine: `20261230190000_event_sources.sql` (ritoccato: la
+  funzione restituisce anche l'id), poi `20261231090000_place_zones.sql`. Nessuno dei due è stato eseguito.
+- **Dopo il rilascio**: creare le zone in «Ingestion jobs»; senza zone non si aggiorna nulla.
+- **La bolla è spenta**: servono una fonte dal vivo (fornitore da scegliere, che ammetta richieste
+  ravvicinate), i raggi, la durata e l'attesa in «Fonti luoghi», e la riga nell'inventario fornitori.
+- **Non verificato**: download vero (`radar-places-import.yml` con `check_file`), tempi della bolla.
+- Le variabili `RADAR_COUNTRIES` di GitHub e il primo punto della sezione 3 sull'import mensile dei luoghi
+  non valgono più dopo il merge. Overture resta a mano, per paese.
+- Restano nel codice i raggi di ricerca dell'app (5/10/25/50) e i parchi cani di Torino (sezione 5).
+
 ## 3. Stato della produzione
 - Import di luoghi (ultimo 3/12) ed eventi (28/12): falliti perché mancavano `RADAR_SUPABASE_URL` e
   `RADAR_SUPABASE_SERVICE_ROLE_KEY`. Se ora ci siano non è verificato. Li inserisce il proprietario.

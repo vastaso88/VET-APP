@@ -23,6 +23,7 @@ import '../../../location/domain/supported_countries.dart';
 import '../../../location/presentation/distance_label.dart';
 import '../../../location/presentation/home_address_dialog.dart';
 import '../../../location/presentation/location_failure_message.dart';
+import '../../../nearby_places/data/coverage_opener.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
 import '../../../nearby_places/data/reverse_geocoder.dart';
 import '../../../nearby_places/domain/radar_competence.dart';
@@ -206,6 +207,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   void initState() {
     super.initState();
     LocationPreferenceStore.instance.addListener(_onLocationChanged);
+    CoverageOpener.instance.addListener(_reloadRadar);
     _dataFuture = _loadData();
     unawaited(_loadActivities());
   }
@@ -213,6 +215,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   @override
   void dispose() {
     LocationPreferenceStore.instance.removeListener(_onLocationChanged);
+    CoverageOpener.instance.removeListener(_reloadRadar);
     super.dispose();
   }
 

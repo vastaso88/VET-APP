@@ -15,9 +15,9 @@ await db.exec(`
   create table public.user_locations(owner_id text primary key, home_latitude double precision,
       home_longitude double precision, current_latitude double precision,
       current_longitude double precision);
-  create table public.admin_ingestion_schedules(name text, engine text, enabled boolean, payload jsonb);
+  create table public.admin_ingestion_schedules(id uuid default gen_random_uuid(), name text, engine text, enabled boolean, payload jsonb);
   grant select on public.user_locations, public.admin_ingestion_schedules to service_role;
-  insert into public.admin_ingestion_schedules values
+  insert into public.admin_ingestion_schedules(name, engine, enabled, payload) values
     ('Amsterdam 20', 'geographic', true, '{"latitude":52.4,"longitude":4.9,"radius_km":20}'),
     ('Amsterdam 45', 'geographic', true, '{"latitude":52.4,"longitude":4.9,"radius_km":45}'),
     ('Copenaghen', 'geographic', true, '{"latitude":55.68,"longitude":12.57,"radius_km":50}'),

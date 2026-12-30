@@ -24,8 +24,9 @@ def test_the_report_retention_runs_also_when_the_import_of_the_places_failed() -
     step = _step("radar-places-import.yml", "Apply report retention")
     # not `always()` nor a bare `!cancelled()`: without the dependencies it cannot start
     assert (
-        "if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}\n" in step
-    )
+        "if: ${{ !cancelled() && steps.install.outcome == 'success' "
+        "&& github.event_name == 'schedule' }}\n"
+    ) in step
     assert "cleanup_reports.py" in step
     assert "        id: install\n" in _step("radar-places-import.yml", "Install dependencies")
 
@@ -108,17 +109,17 @@ def _run_script(workflow: str, name: str) -> str:
     sys.platform != "linux" or not shutil.which("bash"), reason="the job runs on a Linux runner"
 )
 @pytest.mark.parametrize(
-    ("dry_run", "key", "code"),
-    [("true", "", 0), ("false", "", 1), ("", "", 1), ("", "k", 0)],
+    ("check_file", "key", "code"),
+    [("https://files.example.com/x.osm.pbf", "", 0), ("", "", 1), ("", "k", 0)],
 )
-def test_the_places_import_asks_the_secrets_only_when_it_writes(
-    dry_run: str, key: str, code: int
+def test_the_places_import_asks_the_secrets_unless_it_tries_one_file(
+    check_file: str, key: str, code: int
 ) -> None:
     result = subprocess.run(
-        ["bash", "-ec", _run_script("radar-places-import.yml", "Check secrets and countries")],
+        ["bash", "-ec", _run_script("radar-places-import.yml", "Check secrets")],
         env={
             "PATH": os.environ["PATH"],
-            "DRY_RUN": dry_run,
+            "CHECK_FILE": check_file,
             "SUPABASE_URL": key,
             "SUPABASE_SERVICE_ROLE_KEY": key,
         },
@@ -133,33 +134,45 @@ def test_the_places_import_asks_the_secrets_only_when_it_writes(
     sys.platform != "linux" or not shutil.which("bash"), reason="the job runs on a Linux runner"
 )
 @pytest.mark.parametrize(
-    ("dry_run", "flag", "other"),
+    ("dry_run", "check_file", "flags"),
     [
-        ("true", "--dry-run", "--allow-production"),
-        ("false", "--allow-production", "--dry-run"),
-        ("", "--allow-production", "--dry-run"),
+        # A trial reads the zones of production, and `--dry-run` writes nothing.
+        ("true", "", {"--allow-production", "--dry-run"}),
+        ("false", "", {"--allow-production"}),
+        ("false", "https://files.example.com/x.osm.pbf", {"--check-file"}),
     ],
 )
 def test_the_places_import_writes_only_outside_a_trial(
-    tmp_path: Path, dry_run: str, flag: str, other: str
+    tmp_path: Path, dry_run: str, check_file: str, flags: set[str]
 ) -> None:
     fake = tmp_path / "uv"
     fake.write_text('#!/usr/bin/env bash\necho "$@"\n', encoding="utf-8")
     fake.chmod(0o755)
-    name = "Import OpenStreetMap places (Geofabrik extracts)"
+    name = "Import the zones that are due"
     result = subprocess.run(
         ["bash", "-ec", _run_script("radar-places-import.yml", name)],
         env={
             "PATH": f"{tmp_path}:{os.environ['PATH']}",
             "DRY_RUN": dry_run,
+            "CHECK_FILE": check_file,
             "RUNNER_TEMP": str(tmp_path),
         },
         capture_output=True,
         text=True,
         check=True,
     )
-    assert flag in result.stdout.split()
-    assert other not in result.stdout.split()
+    every = {"--allow-production", "--dry-run", "--check-file"}
+    assert every & set(result.stdout.split()) == flags
+
+
+def test_the_scheduler_starts_the_import_of_the_zones_for_real() -> None:
+    step = _step("admin-scheduler.yml", "Start the import of the zones that are due")
+    assert "steps.tick.outputs.places_due == 'true'" in step
+    assert "gh workflow run radar-places-import.yml" in step and "-f dry_run=false" in step
+    assert "places_due=" in _step("admin-scheduler.yml", "Run due admin schedules")
+    zones = _step("radar-places-import.yml", "Import the zones that are due")
+    # The monthly run is for the retention of the reports: it imports nothing.
+    assert "if: ${{ github.event_name == 'workflow_dispatch' }}\n" in zones
 
 
 def test_a_missing_scheduler_endpoint_turns_the_job_red() -> None:

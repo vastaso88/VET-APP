@@ -6,6 +6,11 @@ Stato (22/12/2026):
 - **Gemello di collaudo**: IT, FR, DE, ES, GB, AU importati dalle letture del 26/11. Per tutti `GET /local-services/countries` risponde `complete`, e le grandi città hanno centinaia di luoghi entro 10 km.
 - **Stati Uniti**: nulla, finché non si decide il piano Supabase (§7).
 
+> **Dal 31/12/2026 (issue #148) OpenStreetMap si importa solo a zone, scelte nel pannello admin**, non più per
+> paese: `docs/features/radar_places_overpass.md`, «Zone e bolle». I passi 2 e 3 del §2 e il punto 5 del §7
+> (variabile `RADAR_COUNTRIES`, `--country`, `--cache-hours`) non valgono più. Le misure restano utili.
+> Overture si importa ancora a mano per paese.
+
 Paesi: Italia, Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
 
 ## 1. Come funziona la copertura
