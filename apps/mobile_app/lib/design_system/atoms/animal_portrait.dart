@@ -16,7 +16,7 @@ class AnimalPortraitDisc extends StatelessWidget {
   final AnimalFigure figure;
   final double size;
 
-  static Color groundOf(AnimalFigure figure) => AppBandColors.shown(switch (figure) {
+  static Color groundOf(AnimalFigure figure) => switch (figure) {
         AnimalFigure.cat ||
         AnimalFigure.rabbit ||
         AnimalFigure.reptile ||
@@ -57,7 +57,7 @@ class AnimalPortraitDisc extends StatelessWidget {
         AnimalFigure.chinchilla ||
         AnimalFigure.mantis =>
           AppBandColors.sunny,
-      });
+      };
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(

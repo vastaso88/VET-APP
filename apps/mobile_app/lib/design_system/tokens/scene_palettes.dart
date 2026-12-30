@@ -59,10 +59,10 @@ abstract final class AppSceneColors {
   static const hatViolet = Color(0xFF2E1452);
 }
 
-/// One scene, by day or in the dark theme. By night the same scene goes down
-/// towards deep blue and only lights and accent stay as they are: worked out
-/// from the day, never written twice. The values are checked against the
-/// designer's source in test/design_system/scene_palettes_test.dart.
+/// One scene, by day or in the dark theme. By night only the sky and what is far
+/// away turn to night, with the moon for the sun: the island keeps the colours it
+/// has by day, never dimmed (owner, 30 December). Worked out from the day, never
+/// written twice; checked in test/design_system/scene_palettes_test.dart.
 @immutable
 class ScenePalette {
   const ScenePalette._(this.scene, this._inks, {required this.dark, required this.night});
@@ -81,6 +81,9 @@ class ScenePalette {
     assert(_inks.containsKey(ink), 'The scene ${scene.name} has no colour for ${ink.name}');
     return _inks[ink] ?? _inks[SceneInk.accent]!;
   }
+
+  /// Whether the scene is drawn also with [ink].
+  bool has(SceneInk ink) => _inks.containsKey(ink);
 
   Color get sky => this[SceneInk.sky];
   Color get accent => this[SceneInk.accent];
@@ -112,7 +115,7 @@ class ScenePalette {
           ..._newYear,
           SceneInk.lamp: _moon,
           for (final ink in const [SceneInk.white, SceneInk.red])
-            ink: _mix(_base[ink]!, _deepBlue, _nightFall(ink)),
+            ink: _mix(_base[ink]!, _deepBlue, ink == SceneInk.white ? 0.42 : 0.52),
         },
       IslandScene.spring => _spring,
       IslandScene.autumn => _autumn,
@@ -137,9 +140,8 @@ class ScenePalette {
       IslandScene.birthday => _birthday,
     });
     if (dark && !night) {
-      for (final MapEntry(key: ink, value: color) in inks.entries.toList()) {
-        final fall = _nightFall(ink);
-        if (fall > 0) inks[ink] = _mix(color, _deepBlue, fall);
+      for (final MapEntry(key: ink, value: color) in _nightSky.entries) {
+        if (inks.containsKey(ink)) inks[ink] = color;
       }
       inks[SceneInk.sun] = _moon;
       inks[SceneInk.halo] = _mix(inks[SceneInk.sky]!, _moon, 0.14);
@@ -157,26 +159,17 @@ class ScenePalette {
         for (final ink in const [SceneInk.accent, SceneInk.quiet, SceneInk.deep]) ink: inks[ink]!,
       };
 
-  /// How far towards the night a colour goes; 0 for lights and accent.
-  static double _nightFall(SceneInk ink) => switch (ink) {
-        SceneInk.light ||
-        SceneInk.lightOrange ||
-        SceneInk.accent ||
-        SceneInk.sun ||
-        SceneInk.star ||
-        SceneInk.crater =>
-          0,
-        SceneInk.sky || SceneInk.glow => 0.80,
-        SceneInk.far || SceneInk.farther => 0.66,
-        SceneInk.snow ||
-        SceneInk.snowShade ||
-        SceneInk.front ||
-        SceneInk.white ||
-        SceneInk.flake ||
-        SceneInk.cloud =>
-          0.42,
-        _ => 0.52,
-      };
+  /// What turns to night in the dark theme, the same in every season: the sky, what
+  /// is far away in it, and the string of the balloons, that crosses the words. The
+  /// paper text of the headers is written on these.
+  static const _nightSky = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFF0B2745),
+    SceneInk.glow: Color(0xFF12385C),
+    SceneInk.far: Color(0xFF1C4F78),
+    SceneInk.farther: Color(0xFF16426A),
+    SceneInk.mist: Color(0xFF173F66),
+    SceneInk.wire: Color(0xFF5E6F9E),
+  };
 
   static Color _mix(Color a, Color b, double amount) => Color.from(
         alpha: 1,

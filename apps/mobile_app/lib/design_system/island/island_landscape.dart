@@ -1072,33 +1072,45 @@ void _front(_Pen pen) {
 /// The edge of a sheet, a header or a band: a wave as wide as the screen, in
 /// the colour of what is below it. Two shapes, to alternate.
 class IslandWave extends StatelessWidget {
-  const IslandWave({super.key, required this.color, this.height = 36, this.second = false});
+  const IslandWave({
+    super.key,
+    required this.color,
+    this.height = 36,
+    this.second = false,
+    this.edge,
+  });
 
   final Color color;
   final double height;
   final bool second;
 
+  /// A line of this colour along the curve.
+  final Color? edge;
+
+  static const edgeWidth = 5.0;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: CustomPaint(
           size: Size(double.infinity, height),
-          painter: _WavePainter(color, second),
+          painter: _WavePainter(color, second, edge: edge),
         ),
       );
 }
 
 class _WavePainter extends CustomPainter {
-  const _WavePainter(this.color, this.second);
+  const _WavePainter(this.color, this.second, {this.edge});
 
   final Color color;
   final bool second;
+  final Color? edge;
 
   @override
   void paint(Canvas canvas, Size size) {
     final x = size.width / islandDesignWidth;
     // The curve is 30 high: a lower strip flattens it, it never runs over.
     final y = math.min(1.0, size.height / 30);
-    final path = second
+    final curve = second
         ? (Path()
           ..moveTo(0, 12 * y)
           ..cubicTo(70 * x, 30 * y, 130 * x, 0, 205 * x, 14 * y)
@@ -1108,13 +1120,25 @@ class _WavePainter extends CustomPainter {
           ..cubicTo(50 * x, 2 * y, 104 * x, 30 * y, 170 * x, 16 * y)
           ..cubicTo(236 * x, 2 * y, 300 * x, 0, 390 * x, 14 * y));
     // One more pixel below, or a hairline of the ground above shows through.
-    path
+    final ground = Path.from(curve)
       ..lineTo(size.width, size.height + 1)
       ..lineTo(0, size.height + 1)
       ..close();
-    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawPath(ground, Paint()..color = color);
+    if (edge case final edge?) {
+      canvas.drawPath(
+        curve,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = IslandWave.edgeWidth
+          // Past the two sides of the page, where a square end would show.
+          ..strokeCap = StrokeCap.square
+          ..color = edge,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_WavePainter old) => old.color != color || old.second != second;
+  bool shouldRepaint(_WavePainter old) =>
+      old.color != color || old.second != second || old.edge != edge;
 }

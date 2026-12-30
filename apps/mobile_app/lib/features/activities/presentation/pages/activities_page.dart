@@ -37,20 +37,20 @@ class ActivitiesPage extends StatelessWidget {
     final l10n = context.l10n;
     final entries = <_Entry>[
       _Entry(
-        color: AppBandColors.shown(AppBandColors.coral),
+        color: AppBandColors.coral,
         icon: Icons.calendar_month_outlined,
         title: l10n.calendarTitle,
         onTap: () => open('calendar'),
         face: true,
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.lagoon),
+        color: AppBandColors.lagoon,
         icon: Icons.place_outlined,
         title: l10n.activitiesNearbyTitle,
         onTap: () => open('local_events'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.sunny),
+        color: AppBandColors.sunny,
         icon: Icons.event_outlined,
         title: l10n.activitiesEventsTitle,
         onTap: () => open('events'),
@@ -60,18 +60,19 @@ class ActivitiesPage extends StatelessWidget {
         on: AppColors.text,
         disc: AppColors.secondarySoft,
         onDisc: AppColors.text,
+        night: AppColors.onInk,
         icon: Icons.newspaper_outlined,
         title: l10n.petNewsTitle,
         onTap: () => open('news_feed'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.leaf),
+        color: AppBandColors.leaf,
         icon: Icons.photo_library_outlined,
         title: l10n.activitiesGalleryTitle,
         onTap: () => open('gallery_folders'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.coral),
+        color: AppBandColors.coral,
         icon: Icons.storefront_outlined,
         title: l10n.activitiesMarketplaceTitle,
         onTap: () => open('marketplace'),
@@ -80,6 +81,7 @@ class ActivitiesPage extends StatelessWidget {
         color: AppColors.brandBand,
         on: AppColors.onInk,
         disc: AppBandColors.sunny,
+        night: AppBandColors.sunny,
         icon: Icons.public,
         title: l10n.aroundWorldTitle,
         onTap: () => push(TravelGuidePage(repository: travelCardsRepository)),
@@ -104,7 +106,7 @@ class ActivitiesPage extends StatelessWidget {
         title: l10n.activitiesTitle,
         root: true,
         showBack: false,
-        waveColor: entries.first.color,
+        waveColor: IslandBand.groundOf(entries.first.color),
       ),
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -134,6 +136,7 @@ class ActivitiesPage extends StatelessWidget {
         for (final (index, entry) in entries.indexed)
           IslandBand(
             color: entry.color,
+            edge: entry.crest,
             on: entry.on ?? AppBandColors.on,
             next: index + 1 < entries.length ? entries[index + 1].color : AppColors.background,
             waveSecond: index.isEven,
@@ -154,8 +157,13 @@ class ActivitiesPage extends StatelessWidget {
                 : null,
             trailing: CircleAvatar(
               radius: radius,
-              backgroundColor: entry.disc ?? AppColors.onInk,
-              child: Icon(entry.icon, size: radius * 0.96, color: entry.onDisc ?? AppColors.ink),
+              // By night the disc carries the colour of the band.
+              backgroundColor: AppColors.isDark ? entry.crest : entry.disc ?? AppColors.onInk,
+              child: Icon(
+                entry.icon,
+                size: radius * 0.96,
+                color: AppColors.isDark ? AppColors.ink : entry.onDisc ?? AppColors.ink,
+              ),
             ),
           ),
       ],
@@ -173,6 +181,7 @@ class _Entry {
     this.on,
     this.disc,
     this.onDisc,
+    this.night,
     this.face = false,
   });
 
@@ -180,6 +189,10 @@ class _Entry {
   final Color? on;
   final Color? disc;
   final Color? onDisc;
+
+  /// Crest and disc in the dark theme, when [color] is not one of the bands.
+  final Color? night;
+  Color get crest => night ?? color;
   final IconData icon;
   final String title;
   final String? subtitle;
