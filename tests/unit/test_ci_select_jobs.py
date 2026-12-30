@@ -65,9 +65,7 @@ class SelectJobsTest(unittest.TestCase):
                 with self.subTest(event=event):
                     paths = changed_paths(event, base, head, root)
                     assert paths is not None
-                    self.assertEqual(
-                        set(paths), {"pyproject.toml", "apps/mobile_app/moved.txt"}
-                    )
+                    self.assertEqual(set(paths), {"pyproject.toml", "apps/mobile_app/moved.txt"})
                     self.assertEqual(select_jobs(paths), MOBILE | PYTHON)
 
     def test_unavailable_diff_defaults_to_full(self) -> None:
