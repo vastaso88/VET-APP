@@ -22,6 +22,7 @@ import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
+import '../../features/pets/presentation/birthday/birthday_party.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/l10n.dart';
@@ -82,8 +83,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
-      if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
-      if (_ready) unawaited(_checkSessionOnResume());
+      if (_ready) unawaited(_greetBirthdays(after: _checkSessionOnResume()));
       // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
       // it again (at most one call: a read of the last 10 s is reused).
       if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
@@ -96,8 +96,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
       _checkForInterruptedWalk().whenComplete(() {
         if (!mounted) return;
         HomeWidgetActionStore.instance.shellReady();
-        unawaited(_maybeShowTrialCountdown());
-        unawaited(_checkAccountAfterSignIn());
+        final trial = _maybeShowTrialCountdown(), account = _checkAccountAfterSignIn();
         _ready = true;
         // A notification tap that launched the app, then the reminders that
         // fell due while it was closed. The tap is read by the notifications
@@ -108,7 +107,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           _askAboutTappedReminder();
           _openTappedMemory();
           _openTappedCourse();
-          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+          unawaited(_greetBirthdays(after: Future.wait([trial, account]))
+              .whenComplete(_askNotificationPermission));
         }));
       });
     });
@@ -116,6 +116,32 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   AppLifecycleListener? _lifecycle;
   bool _ready = false;
+  bool _greeting = false;
+
+  /// On an animal's birthday its party opens first, once [after] is over: nothing is
+  /// celebrated over a page the account must answer. Then the reminders that fell due,
+  /// which on every other day do not wait for [after].
+  Future<void> _greetBirthdays({required Future<void> after}) async {
+    if (_greeting) return;
+    _greeting = true;
+    try {
+      await PetDemoStore.instance.ensureHydrated();
+      final now = DateTime.now();
+      if (mounted && (await birthdaysToGreet(now)).isNotEmpty) {
+        await after.catchError((Object _) {});
+        final pets = await birthdaysToGreet(now);
+        // Something else is open (a tapped notification, the trial): at the next opening.
+        if (mounted && pets.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
+          await showBirthdayParty(context, pets, now);
+        }
+      }
+    } catch (_) {
+      // The reminders below never depend on a party.
+    } finally {
+      _greeting = false;
+    }
+    if (mounted) await ReminderCompletionPrompter.instance.checkDue();
+  }
 
   /// Reminders exist but the phone may not allow notifications (a fresh install,
   /// a sign-in on another phone): ask, once or twice, so they can ring.
@@ -274,9 +300,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Future<void> _maybeShowTrialCountdown() async {
     final result = await HttpSubscriptionRemoteDataSource().fetchStatus();
     if (!mounted) return;
-    result.fold(
+    await result.fold(
       onSuccess: (status) => showTrialCountdownIfDue(context, status),
-      onFailure: (_) {},
+      onFailure: (_) async {},
     );
   }
 

@@ -68,6 +68,13 @@ class ArrivedNotices extends ChangeNotifier {
   /// Each sign-out: an answer asked for before it is thrown away.
   int _session = 0;
 
+  /// Each reading: one overtaken by a newer one says nothing, or the slower of the two
+  /// would bring back a mark already gone.
+  int _reading = 0;
+
+  /// What was in the shade at the last look.
+  List<ShownNotice> _lastShown = const [];
+
   Set<ArrivedNotice> get notices => _notices;
 
   int ofPet(String petId) => _notices.where((notice) => notice.petId == petId).length;
@@ -118,21 +125,30 @@ class ArrivedNotices extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    final session = _session;
+    final session = _session, reading = ++_reading;
     if (CurrentUser.get() == null) return;
     try {
       final reminders = await RemindersRepository().loadActiveReminders();
       await PetDemoStore.instance.ensureHydrated();
       await ReminderAnswersStore.instance.ensureLoaded();
-      final read = readNotices(
-        shown: await _gateway.shown(),
-        reminders: reminders,
-        pets: PetDemoStore.instance.list(includeMemorial: true),
-        postponedUntil: await ReminderPostponementStore.instance.forReminders(reminders),
-        answers: ReminderAnswersStore.instance.answers,
-        now: notificationNow(),
-      );
-      if (session != _session) return;
+      final postponedUntil = await ReminderPostponementStore.instance.forReminders(reminders);
+      ({Set<ArrivedNotice> notices, List<ShownNotice> dealtWith}) reads(List<ShownNotice> shown) =>
+          readNotices(
+            shown: shown,
+            reminders: reminders,
+            pets: PetDemoStore.instance.list(includeMemorial: true),
+            postponedUntil: postponedUntil,
+            answers: ReminderAnswersStore.instance.answers,
+            now: notificationNow(),
+          );
+      bool overtaken() => session != _session || reading != _reading;
+      if (overtaken()) return;
+      // At once with what the shade held a moment ago: right after a «Fatto» the phone is
+      // busy planning the notifications again and answers after seconds.
+      _set(reads(_lastShown).notices);
+      final shown = await _gateway.shown();
+      if (overtaken()) return;
+      final read = reads(_lastShown = shown);
       _set(read.notices);
       for (final notice in read.dealtWith) {
         await _gateway.cancelShown(notice);
@@ -160,6 +176,12 @@ class ArrivedNotices extends ChangeNotifier {
 
   Future<void> _opened(bool Function(ShownNotice notice) seen) async {
     if (_arrivals == null) return;
+    // The mark goes now, the shade when the phone answers.
+    _lastShown = [
+      for (final notice in _lastShown)
+        if (!seen(notice)) notice,
+    ];
+    unawaited(refresh());
     try {
       for (final notice in await _gateway.shown()) {
         if (seen(notice)) await _gateway.cancelShown(notice);
@@ -179,6 +201,7 @@ class ArrivedNotices extends ChangeNotifier {
   /// Sign-out: the shade is emptied by [NotificationScheduler.clearAll].
   void clear() {
     _session++;
+    _lastShown = const [];
     _debounce?.cancel();
     _nextArrival?.cancel();
     _set(const {});

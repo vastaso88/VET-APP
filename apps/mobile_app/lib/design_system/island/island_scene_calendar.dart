@@ -4,9 +4,19 @@ import '../tokens/scene_palettes.dart';
 /// position. A short holiday wins over a long one, a holiday over the season;
 /// the four seasons cover the whole year, so no date is without a landscape.
 ///
-/// Only the date of the phone and the country the owner chose in the app are
-/// read. The result stays on the phone: it is not sent, counted or logged.
-IslandScene islandSceneFor(DateTime day, {required String countryCode, bool holidays = true}) {
+/// [birthday]: on that day one of the owner's animals has its own
+/// (features/pets/application/birthday_scene.dart). From midnight to midnight it
+/// wins over every other holiday, and like them it goes with [holidays] off.
+///
+/// Only the date of the phone, the country the owner chose in the app and that
+/// are read. The result stays on the phone: it is not sent, counted or logged.
+IslandScene islandSceneFor(
+  DateTime day, {
+  required String countryCode,
+  bool holidays = true,
+  bool birthday = false,
+}) {
+  if (birthday && holidays) return IslandScene.birthday;
   final southern = _southern.contains(countryCode.toUpperCase());
   _Row? best;
   for (final row in _calendar) {

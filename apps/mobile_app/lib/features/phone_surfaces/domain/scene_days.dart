@@ -13,13 +13,24 @@ const sceneTableDays = 400;
 ///
 /// The rules stay in [islandSceneFor] alone: Android reads this and has no
 /// calendar of its own, so the two can never disagree. It holds dates and
-/// scenes, nothing about the owner.
-String sceneTable(DateTime from, {required String countryCode, required bool holidays}) {
+/// scenes; [isBirthday] adds the days of the owner's animals, so it must say no
+/// once the account has signed out.
+String sceneTable(
+  DateTime from, {
+  required String countryCode,
+  required bool holidays,
+  bool Function(DateTime day)? isBirthday,
+}) {
   final rows = <String>[];
   IslandScene? last;
   for (var index = 0; index < sceneTableDays; index++) {
     final day = DateTime(from.year, from.month, from.day + index);
-    final scene = islandSceneFor(day, countryCode: countryCode, holidays: holidays);
+    final scene = islandSceneFor(
+      day,
+      countryCode: countryCode,
+      holidays: holidays,
+      birthday: isBirthday?.call(day) ?? false,
+    );
     if (scene == last) continue;
     last = scene;
     rows.add('${isoDay(day)}:${resourceName(scene)}');

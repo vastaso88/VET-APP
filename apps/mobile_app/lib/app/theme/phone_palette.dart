@@ -9,6 +9,8 @@ import '../../design_system/island/island_scene_calendar.dart';
 import '../../design_system/island/scene_arrival.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../features/language/data/language_store.dart';
+import '../../features/pets/application/birthday_scene.dart';
+import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/settings/data/festive_backgrounds_store.dart';
 import '../../features/settings/data/theme_choice_store.dart';
 import '../../features/territory/domain/territory.dart';
@@ -80,11 +82,30 @@ class _PhonePaletteState extends State<PhonePalette>
         ),
       );
 
-  IslandScene _sceneOfToday() => islandSceneFor(
-        _now(),
-        countryCode: currentTerritory().countryCode,
-        holidays: FestiveBackgroundsStore.instance.enabled,
-      );
+  IslandScene _sceneOfToday() {
+    final now = _now();
+    return islandSceneFor(
+      now,
+      countryCode: currentTerritory().countryCode,
+      holidays: FestiveBackgroundsStore.instance.enabled,
+      birthday: _petsKnown
+          ? isBirthdayOfAPet(now)
+          : FestiveBackgroundsStore.instance.lastScene == IslandScene.birthday.name,
+    );
+  }
+
+  /// The animals are read from the phone after the first page: until then the
+  /// birthday of a moment ago stays, instead of going away and coming back.
+  bool _petsKnown = PetDemoStore.instance.list().isNotEmpty;
+
+  /// They may be read during a build: the change waits for its end.
+  void _onPets() {
+    _petsKnown = true;
+    if (!mounted || _departure != null || _sceneOfToday() == _scene) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _refresh())
+      ..scheduleFrame();
+  }
 
   @override
   void initState() {
@@ -92,6 +113,7 @@ class _PhonePaletteState extends State<PhonePalette>
     WidgetsBinding.instance.addObserver(this);
     LanguageStore.instance.addListener(_refresh);
     FestiveBackgroundsStore.instance.addListener(_refresh);
+    PetDemoStore.changes.addListener(_onPets);
     ThemeChoiceStore.instance.addListener(_refresh);
     _fade
       ..addListener(_onFade)
@@ -124,6 +146,7 @@ class _PhonePaletteState extends State<PhonePalette>
     _before.dispose();
     ThemeChoiceStore.instance.removeListener(_refresh);
     FestiveBackgroundsStore.instance.removeListener(_refresh);
+    PetDemoStore.changes.removeListener(_onPets);
     LanguageStore.instance.removeListener(_refresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -169,6 +192,7 @@ class _PhonePaletteState extends State<PhonePalette>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || !mounted) return;
+    _petsKnown = true;
     _refresh();
     _armMidnight();
   }

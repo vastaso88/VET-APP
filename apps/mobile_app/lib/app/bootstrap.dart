@@ -28,6 +28,7 @@ import '../features/location/data/location_preference_store.dart';
 import '../features/language/data/language_store.dart';
 import '../features/notifications/application/notification_scheduler.dart';
 import '../features/notifications/domain/notification_time_zone.dart';
+import '../features/pets/data/birthday_greetings_store.dart';
 import '../features/pets/data/pet_demo_store.dart';
 import '../features/pets/data/pet_photo_repository.dart';
 import '../features/phone_surfaces/data/phone_surfaces_sync.dart';
@@ -159,6 +160,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // Where one goes and with whom.
           unawaited(TravelTripsStore.instance.clear());
           unawaited(FestiveBackgroundsStore.instance.clear());
+          unawaited(const BirthdayGreetingsStore().clear());
           unawaited(ThemeChoiceStore.instance.clear());
           unawaited(forgetExactAlarmAsk());
           unawaited(const ActiveWalkRecoveryStore().clear());

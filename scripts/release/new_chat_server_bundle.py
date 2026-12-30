@@ -49,7 +49,10 @@ def build(package_parent: Path, target: Path) -> int:
         package, target / PACKAGE, ignore=shutil.ignore_patterns("__pycache__", ".env*")
     )
     regions = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))["regions"]
-    (target / "vercel.json").write_text(json.dumps({"regions": regions}, indent=2) + "\n", "utf-8")
+    # Without the framework a new Vercel project serves the folder as plain files, for
+    # everybody to read, instead of running it.
+    config = {"framework": "fastapi", "regions": regions}
+    (target / "vercel.json").write_text(json.dumps(config, indent=2) + "\n", "utf-8")
     secrets = [path for path in target.rglob(".env*") if path.is_file()]
     if secrets:
         raise SystemExit(f"environment files in the folder: {[path.name for path in secrets]}")

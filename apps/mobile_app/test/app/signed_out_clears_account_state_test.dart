@@ -42,6 +42,7 @@ void main() {
       'ReminderAnswersStore.instance.clear()',
       'forgetExactAlarmAsk()',
       'FestiveBackgroundsStore.instance.clear()',
+      'BirthdayGreetingsStore().clear()',
       'ThemeChoiceStore.instance.clear()',
       // The reminders of the «Oggi» widget and the animals of «Passeggiate».
       'PhoneSurfacesSync.instance.clear()',

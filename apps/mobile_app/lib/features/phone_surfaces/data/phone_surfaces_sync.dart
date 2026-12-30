@@ -11,6 +11,7 @@ import '../../pets/data/pet_demo_store.dart';
 import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminders_repository.dart';
+import '../../reminders/domain/reminder_calendar.dart' show petsWithBirthdayOn;
 import '../../settings/data/festive_backgrounds_store.dart';
 import '../../territory/domain/territory.dart';
 import '../domain/scene_days.dart';
@@ -141,17 +142,20 @@ class PhoneSurfacesSync {
     return next;
   }
 
-  String _scenes() => sceneTable(
+  /// [pets]: whose birthdays are in it; none once signed out.
+  String _scenes([List<PetProfile> pets = const []]) => sceneTable(
         _now(),
         countryCode: currentTerritory().countryCode,
         holidays: FestiveBackgroundsStore.instance.enabled,
+        isBirthday: (day) => petsWithBirthdayOn(pets, day).isNotEmpty,
       );
 
   Future<void> _refresh() async {
     final session = _session;
     String? plan;
+    var pets = const <PetProfile>[];
     if (!_signedOut && _isSignedIn()) {
-      final pets = await _loadPets();
+      pets = await _loadPets();
       // Throws when the reminders could not be read: the widget then keeps what
       // it has, instead of saying that there is nothing to do.
       final reminders = await _loadReminders();
@@ -166,7 +170,7 @@ class PhoneSurfacesSync {
         ),
       );
     }
-    await _write({todayPlanKey: plan, sceneTableKey: _scenes()});
+    await _write({todayPlanKey: plan, sceneTableKey: _scenes(pets)});
   }
 
   /// Writes what changed and only then asks for a redraw.

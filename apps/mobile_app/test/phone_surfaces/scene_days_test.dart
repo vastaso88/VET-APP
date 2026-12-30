@@ -42,6 +42,20 @@ void main() {
     expect(table, isNot(anyOf(contains('christmas'), contains('new_year'))));
   });
 
+  test('a birthday is one day long, from midnight to midnight, and only with holidays on', () {
+    bool isBirthday(DateTime day) => day.month == 1 && (day.day == 1 || day.day == 20);
+    final table =
+        sceneTable(from, countryCode: 'IT', holidays: true, isBirthday: isBirthday);
+    expect(_sceneOn(table, DateTime(2026, 12, 31)), 'new_year');
+    expect(_sceneOn(table, DateTime(2027, 1, 1)), 'birthday');
+    expect(_sceneOn(table, DateTime(2027, 1, 2)), 'christmas');
+    expect(_sceneOn(table, DateTime(2027, 1, 19)), 'winter');
+    expect(_sceneOn(table, DateTime(2027, 1, 20)), 'birthday');
+    expect(_sceneOn(table, DateTime(2027, 1, 21)), 'winter');
+    expect(sceneTable(from, countryCode: 'IT', holidays: false, isBirthday: isBirthday),
+        isNot(contains('birthday')));
+  });
+
   test('the hat of the icon: from 8 December to 6 January', () {
     // SeasonalIcon.iconFor (Kotlin) knows a holiday by the first word of its scene.
     bool hat(DateTime day) {

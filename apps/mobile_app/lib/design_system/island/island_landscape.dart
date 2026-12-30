@@ -556,6 +556,49 @@ class _Pen {
         dots([(-r * .42, -r * .25, 2), (r * .42, -r * .25, 2)], SceneInk.branch);
       });
 
+  /// Its knot is at [x], [y]; the string goes down to [toX], [toY].
+  void balloon(double x, double y, double r, SceneInk ink, double toX, double toY) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(x, y)
+        ..quadraticBezierTo(x + (toX > x ? -3 : 3), (y + toY) / 2, toX, toY),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = scene[SceneInk.wire],
+    );
+    shape([(x - 2.4, y + 1.6), (x, y - 1.6), (x + 2.4, y + 1.6)], ink);
+    final body = Rect.fromCenter(center: Offset(x, y - r * 1.15), width: r * 2, height: r * 2.35);
+    canvas.drawOval(body, Paint()..color = scene[ink]);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(x - r * .36, y - r * 1.65), width: r * .42, height: r * .7),
+      Paint()..color = scene[SceneInk.white].withValues(alpha: .6),
+    );
+  }
+
+  /// A cake of two layers with three lit candles, [foot] being its plate.
+  void cake(double x, double foot) {
+    box(x - 21, foot - 3, 42, 3, SceneInk.white, 1.5);
+    box(x - 17, foot - 15, 34, 12, SceneInk.cake, 2);
+    box(x - 17, foot - 15, 34, 4.5, SceneInk.cream, 2);
+    box(x - 11, foot - 25, 22, 10, SceneInk.partyPink, 2);
+    box(x - 11, foot - 25, 22, 4, SceneInk.cream, 2);
+    for (final (dx, ink) in const [
+      (-6.5, SceneInk.partyBlue), (0.0, SceneInk.partyYellow), (6.5, SceneInk.partyGreen),
+    ]) {
+      box(x + dx - 1.1, foot - 32, 2.2, 7, ink);
+      dots([(x + dx, foot - 34.6, 2.7)], SceneInk.lightOrange);
+      dots([(x + dx, foot - 34, 1.4)], SceneInk.light);
+    }
+  }
+
+  void gift(double x, double foot) {
+    box(x - 8, foot - 12, 16, 12, SceneInk.partyBlue, 1.5);
+    box(x - 9.5, foot - 15, 19, 5, SceneInk.partyBlue, 1.5);
+    box(x - 1.6, foot - 15, 3.2, 15, SceneInk.partyYellow);
+    line('M$x ${foot - 15} q-7 -7 -7 -1 M$x ${foot - 15} q7 -7 7 -1', SceneInk.partyYellow, 2);
+  }
+
   void lantern(double x, double y, {double scale = 1, bool glow = true}) => at(x, y, scale, scale, () {
         if (glow) dots(const [(0, 0, 12)], SceneInk.light, .22);
         box(-5, -7, 10, 14, SceneInk.lightOrange, 4);
@@ -582,7 +625,7 @@ const _ridgePath = 'M-26 0 V-42 L-19.5 -53.1 L-13 -42 L-6.5 -53.1 L0 -42 L6.5 -5
     'L377 -33.5 L383.5 -47.5 L390 -37.6 L396.5 -58.7 L403 -42 L409.5 -53.1 L416 -42 L422.5 '
     '-53.1 L429 -42 V0 Z';
 
-enum _MarkShape { dot, leaf, bat }
+enum _MarkShape { dot, leaf, bat, confetto }
 
 /// Something small in the sky: x, y (the horizon is at 262) and the radius of
 /// the circle it stays in.
@@ -616,6 +659,11 @@ class _SkyMark {
         opacity = 1,
         degrees = 0;
 
+  const _SkyMark.confetto(this.x, this.y, this.ink, this.degrees)
+      : radius = 4,
+        shape = _MarkShape.confetto,
+        opacity = 1;
+
   static const _leafRadius = 10.0;
   static const _batRadius = 15.0;
 
@@ -636,6 +684,9 @@ class _SkyMark {
         pen.canvas.rotate(degrees * math.pi / 180);
         pen.fill('M0 -7 C5 -5 6 2 0 7 C-6 2 -5 -5 0 -7 Z', ink);
         pen.line('M0 5 V10', ink, 1.4);
+      case _MarkShape.confetto:
+        pen.canvas.rotate(degrees * math.pi / 180);
+        pen.box(-3, -1.5, 6, 3, ink, .8);
       case _MarkShape.bat:
         pen.canvas.scale(radius / _batRadius);
         pen.fill(
@@ -662,7 +713,20 @@ List<_SkyMark> _skyMarks(IslandScene scene) => switch (scene) {
       IslandScene.autumn || IslandScene.easterInAutumn => _leaves,
       IslandScene.halloween => _bats,
       IslandScene.halloweenInSpring => const [..._petals, ..._bats],
+      IslandScene.birthday => _confetti,
     };
+
+/// At the places of the stars, already clear of the words.
+const _confetti = [
+  _SkyMark.confetto(30, 100, SceneInk.partyPink, 25), _SkyMark.confetto(92, 84, SceneInk.partyBlue, 70),
+  _SkyMark.confetto(150, 100, SceneInk.partyYellow, -20),
+  _SkyMark.confetto(338, 62, SceneInk.partyGreen, 40),
+  _SkyMark.confetto(306, 112, SceneInk.partyPink, -35),
+  _SkyMark.confetto(214, 84, SceneInk.partyGreen, 15), _SkyMark.confetto(96, 132, SceneInk.partyYellow, 55),
+  _SkyMark.confetto(372, 96, SceneInk.partyBlue, -15), _SkyMark.confetto(20, 150, SceneInk.partyGreen, 80),
+  _SkyMark.confetto(118, 212, SceneInk.partyPink, 10),
+  _SkyMark.confetto(300, 226, SceneInk.partyYellow, -60),
+];
 
 const _flakes = [
   _SkyMark.flake(30, 110, 2.6), _SkyMark.flake(84, 92, 2), _SkyMark.flake(100, 128, 2.4),
@@ -717,6 +781,9 @@ void _far(_Pen pen, Color? far) {
       pen
         ..box(-20, -20, 150, 9, SceneInk.mist, 4.5)
         ..box(250, -28, 170, 9, SceneInk.mist, 4.5);
+    case IslandScene.birthday:
+      pen.hollow(46, 44, 12, SceneInk.farther);
+      pen.hollow(28, 32, 6, SceneInk.far);
     case IslandScene.winter || IslandScene.christmas:
       pen.hollow(44, 48, 12, SceneInk.farther);
       pen.hollow(28, 30, 6, SceneInk.far);
@@ -781,6 +848,11 @@ void _left(_Pen pen) {
         ..flower(94, -16)
         ..flower(8, -66);
     case IslandScene.halloween:
+      pen.fill(_hillPath, _hillInk(scene));
+    case IslandScene.birthday:
+      pen
+        ..balloon(92, -74, 9, SceneInk.partyPink, 88, -34)
+        ..balloon(106, -52, 7, SceneInk.partyYellow, 92, -22);
       pen.fill(_hillPath, _hillInk(scene));
   }
 }
@@ -878,6 +950,12 @@ void _right(_Pen pen) {
       pen
         ..pumpkin(308, -14, 7)
         ..pumpkin(338, -32, 8, face: true);
+    case IslandScene.birthday:
+      pen
+        ..balloon(359, -64, 9, SceneInk.partyBlue, 370, -28)
+        ..balloon(377, -72, 9, SceneInk.partyGreen, 372, -28);
+      pen.fill('M288 0 C308 -22 344 -30 390 -26 V0 Z', SceneInk.hill);
+      pen.cake(334, -20);
   }
 }
 
@@ -905,6 +983,11 @@ void _band(_Pen pen) {
       pen.line(_gleams, SceneInk.gleam, 3);
       pen.dots(const [(140, 10, 2.2), (232, 24, 2), (300, 12, 2.2), (178, 28, 1.8)],
           SceneInk.blossomLight);
+    case IslandScene.birthday:
+      pen.line(_gleams, SceneInk.gleam, 3);
+      pen
+        ..dots(const [(140, 10, 2.2), (300, 12, 2.2)], SceneInk.partyPink)
+        ..dots(const [(232, 24, 2), (178, 28, 1.8)], SceneInk.partyYellow);
     case IslandScene.winter:
       pen
         ..box(112, 14, 56, 12, SceneInk.gleam, 6)
@@ -977,6 +1060,12 @@ void _front(_Pen pen) {
     case IslandScene.halloween:
       pen.fill('M0 -6 C22 -14 64 -11 100 3 V10 H0 Z', SceneInk.front);
       pen.pumpkin(102, -5, 8, face: true);
+    case IslandScene.birthday:
+      pen.fill(sand, SceneInk.front);
+      pen.gift(100, 1);
+      pen
+        ..dots(const [(20, -5, 2.2), (62, -6, 2)], SceneInk.partyPink)
+        ..dots(const [(42, -8, 2.2)], SceneInk.partyBlue);
   }
 }
 
