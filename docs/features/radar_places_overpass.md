@@ -232,20 +232,30 @@ Anche il primo risultato si attende con il caricamento a tutta pagina: mappa ed 
 
 Tolti dalla pagina il 2026-10-04: niente sezione "In programma", niente categoria Eventi nei chip e sulla mappa, niente regola degli eventi nazionali sempre visibili. Dalla tabella `local_activities` la pagina legge ancora solo le righe senza data (servizi inseriti a mano), tra i servizi o tra le cliniche.
 
-## Zone e bolle (dal 31/12/2026, issue #148)
+## Paesi, zone e bolle (dal 31/12/2026, issue #148)
 
-Decisioni del proprietario: si importano **solo zone, mai paesi interi**; comanda il pannello admin; chi
-apre l'app dove non c'è nulla fa partire una ricerca rapida che si allarga. SQL:
-`supabase/migrations/20261231090000_place_zones.sql`, da eseguire prima del rilascio.
+Decisioni del proprietario: tutta l'Europa caricata una volta, poi ogni paese aggiornato **nel suo giorno e
+alla sua ora**; comanda il pannello admin; chi apre l'app dove non c'è nulla può far partire una ricerca
+rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`, da eseguire prima del rilascio.
 
-- **Zone**: le programmazioni geografiche di «Ingestion jobs»: centro, raggio, frequenza e fonte. Non c'è
-  un raggio massimo. Le stesse zone valgono per gli eventi. Una zona senza utenti si salta.
-- **Fonti** («Fonti luoghi», tabella `place_sources`): i file OpenStreetMap, di un paese o di una regione,
-  e la fonte dal vivo. Il file si scarica comunque tutto: una regione pesa meno di un paese.
-- **Un solo scheduler**: `admin-scheduler.yml` chiede ogni ora al backend che cosa è scaduto e, se c'è una
-  zona, avvia `radar-places-import.yml`. «In coda ora» la fa partire al giro successivo.
-- **Cancellazioni**: solo dentro la zona e solo se il luogo non è più nel file. Il file di una regione
-  cancella solo ciò che ha portato lui. I paesi importati prima restano, segnati come non aggiornati.
+- **Paesi** («Ingestion jobs» → Paesi): una programmazione per file, con prossima data e ora e poi ogni
+  quante ore. «Programma paesi» ne mette in calendario molti insieme, distanziati. L'intervallo è in ore: al
+  cambio dell'ora legale l'orario italiano si sposta di un'ora.
+- **Un paese intero, non le zone, per i luoghi**: il file si scarica e si legge comunque tutto.
+- **Zone**: centro e raggio, senza massimo. Servono agli eventi; con una fonte importano anche i luoghi. Senza
+  utenti si saltano.
+- **Fonti** («Fonti luoghi», tabella `place_sources`): i file OpenStreetMap, di un paese o di una regione, e la
+  fonte dal vivo. Lo script SQL mette quelli europei. Azzorre e Canarie hanno un file proprio. Gli indirizzi dei
+  paesi aggiunti il 31/12 vengono dall'elenco del pacchetto pyrosm 0.9.1 e vanno provati con `check_file`.
+  Russia esclusa dai dati di partenza (file a parte, molto grande).
+- **Un solo scheduler**: `admin-scheduler.yml` chiede ogni ora al backend che cosa è scaduto e avvia
+  `radar-places-import.yml`, che prende una programmazione alla volta. GitHub salta spesso dei giri: l'ora è
+  indicativa. «In coda ora» fa partire al giro successivo.
+- **Cancellazioni**: solo ciò che quel file aveva e non ha più. Ciò che viene da altri file, bolle o altri
+  paesi non si tocca.
+- **Paese di un punto**: quello del luogo più vicino, letto dal database, così funziona ogni paese importato.
+- **Dati vecchi**: un paese che salta più di un giro, o che nessuno aggiorna, è segnato `stale`.
+- **Utenti per paese** nel pannello: solo conteggi, calcolati nel database.
 - **Bolla** (`POST /local-services/coverage/open`): parte dal login o dall'apertura dell'app, mai dagli
   spostamenti. Ogni chiamata importa un raggio e dice se ce n'è un altro. Non parte dove c'è già una zona o
   un import precedente. Tra due bolle dello stesso utente passa l'attesa scritta nel pannello: chi riapre

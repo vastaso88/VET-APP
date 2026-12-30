@@ -3,15 +3,19 @@
 import { revalidatePath } from "next/cache";
 import {
   previewPlaceZone,
+  savePlaceCountry,
   savePlaceSettings,
   savePlaceSource,
   savePlaceZone,
+  spreadPlaceCountries,
 } from "../../../lib/admin-api";
 import type {
   Outcome,
   PlaceBubbleSettings,
+  PlaceCountryInput,
   PlacePreview,
   PlaceSourceInput,
+  PlaceSpreadInput,
   PlaceZoneInput,
 } from "../../../lib/place-sources";
 
@@ -37,6 +41,12 @@ export const saveBubble = async (settings: PlaceBubbleSettings): Promise<Outcome
 
 export const saveZone = async (zone: PlaceZoneInput): Promise<Outcome<void>> =>
   attempt(() => savePlaceZone(zone));
+
+export const saveCountry = async (country: PlaceCountryInput): Promise<Outcome<void>> =>
+  attempt(() => savePlaceCountry(country));
+
+export const spreadCountries = async (input: PlaceSpreadInput): Promise<Outcome<void>> =>
+  attempt(() => spreadPlaceCountries(input));
 
 export const previewZone = async (
   area: Omit<PlaceZoneInput["payload"], "source_key">,

@@ -1,17 +1,17 @@
 name: Radar places import
 
-# The places of the zones set in the admin portal («Ingestion jobs»), from the OpenStreetMap
-# files listed there («Fonti luoghi»). Zones, radius, how often and files are changed only in
-# the portal: nothing is written here or in a variable of the repository.
+# The places of the countries and zones set in the admin portal («Ingestion jobs»), from the OpenStreetMap
+# files listed there («Fonti luoghi»). Countries, zones, day, hour,
+# how often and files are changed only in the portal: nothing is written here or in a variable of the repository.
 #
 # There is one scheduler, admin-scheduler.yml: every hour it asks the backend what is due and,
-# when a zone is, starts this workflow. The monthly run below only applies the retention of the
-# users' reports (and the municipal dog parks, when switched on): it imports no zone.
+# when a country or a zone is, starts this workflow. The monthly run below only applies the retention of the
+# users' reports (and the municipal dog parks, when switched on): it imports nothing.
 #
 # Needs two repository secrets, set by the owner:
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    a secret key of the project
-# A run started by hand is a trial unless "dry_run" is unticked: it reads the zones that are due
+# A run started by hand is a trial unless "dry_run" is unticked: it reads what is due
 # and writes nothing. With "check_file" it only tries that file, and needs no secret.
 # The scripts refuse the production project unless --allow-production is given.
 # A failure opens (or adds a comment to) the issue

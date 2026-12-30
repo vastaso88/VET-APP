@@ -9,6 +9,7 @@ from packages.core.application.services.list_nearby_radar_places import bounding
 from packages.core.domain.geo.countries import radar_country_for_point
 from packages.core.domain.geo.models import Coordinates, haversine_distance_km
 from packages.core.domain.radar_places.models import OSM_SOURCE_NAME, RadarPlace
+from packages.core.domain.radar_places.zones import PlaceSource
 
 TABLE = "radar_places_osm"
 # ISO 3166-1 keeps ZZ for "unknown": a bubble may open in any country.
@@ -51,6 +52,35 @@ def _batches(values: Sequence[Any]) -> Iterator[Sequence[Any]]:
         yield values[start : start + _BATCH]
 
 
+def _upsert(client: Any, rows: list[dict[str, Any]]) -> None:
+    for batch in _batches(rows):
+        client.table(TABLE).upsert(list(batch)).execute()
+
+
+def known_to(source: PlaceSource) -> Callable[[Any], Any]:
+    """Narrows the rows a file may delete to the ones it knows about: its own and, for a whole
+    country, the ones imported before the sources were recorded. What another file, a bubble or
+    another country brought is never touched."""
+
+    def narrow(query: Any) -> Any:
+        if source.whole_country:
+            return query.eq("country", source.country).or_(
+                f"source_key.is.null,source_key.eq.{source.key}"
+            )
+        return query.eq("source_key", source.key)
+
+    return narrow
+
+
+def write_file(
+    client: Any, rows: list[dict[str, Any]], *, imported_at: str, source: PlaceSource
+) -> None:
+    """Upserts every place of the file, then deletes what this source had and the file has not:
+    the rows just written all carry [imported_at]."""
+    _upsert(client, rows)
+    known_to(source)(client.table(TABLE).delete().neq("imported_at", imported_at)).execute()
+
+
 def write_circle(
     client: Any,
     rows: list[dict[str, Any]],
@@ -63,8 +93,7 @@ def write_circle(
     """Upserts [rows], then deletes from the circle what is not in [still_there] any more. [only]
     narrows the rows that may be deleted to the ones this source knows about: outside the circle,
     and for what another source brought, nothing is touched. Returns how many were deleted."""
-    for batch in _batches(rows):
-        client.table(TABLE).upsert(list(batch)).execute()
+    _upsert(client, rows)
     box = bounding_box(centre, radius_km)
     gone: list[str] = []
     read = 0

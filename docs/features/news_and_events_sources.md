@@ -234,7 +234,7 @@ Pagina «Fonti eventi» (`/data/events`), tabelle `event_sources` ed `event_impo
 (`supabase/migrations/20261230190000_event_sources.sql`, da eseguire prima del rilascio). Sostituisce
 `scripts/events/sources.json`, che era vuoto.
 - **Zone e raggio**: sono le programmazioni geografiche accese di «Ingestion jobs», con il loro
-  raggio, le stesse dei luoghi (`docs/features/radar_places_overpass.md`, «Zone e bolle»). Si importa un evento solo se è in una zona dove abita almeno un
+  raggio, le stesse dei luoghi (`docs/features/radar_places_overpass.md`, «Paesi, zone e bolle»). Si importa un evento solo se è in una zona dove abita almeno un
   utente; il confronto si fa nel database (`event_import_zones()`) e nessuna posizione ne esce. Senza
   zone con utenti nessun sito viene letto. Vale per le fonti automatiche, non per i file curati.
 - **Fonti**: paesi, tipo, formato (iCal, JSON, CSV o a mano), licenza, termini, parole che riconoscono

@@ -43,13 +43,34 @@ export type PlaceLibrary = {
   settings: PlaceBubbleSettings;
   bubbles: PlaceBubble[];
   users_outside_zones: number;
+  users_by_country: Record<string, number>;
+  users_without_places: number;
 };
 
 export type PlaceZoneInput = {
   id: string | null;
   name: string;
   interval_hours: number;
-  payload: { latitude: number; longitude: number; radius_km: number; source_key: string };
+  payload: { latitude: number; longitude: number; radius_km: number; source_key: string | null };
+};
+
+export type PlaceCountryInput = {
+  id: string;
+  name: string;
+  interval_hours: number;
+  payload: { source_key: string; whole: true };
+  first_run_at: string;
+};
+
+export type PlaceSpreadInput = {
+  source_keys: string[];
+  first_run_at: string;
+  gap_hours: number;
+  interval_hours: number;
+};
+
+export const placeStatusLabels: Record<string, string> = {
+  completed: "Riuscito", failed: "Non riuscito", skipped: "Saltato",
 };
 
 export type PlacePreview = { place_count: number; by_type: Record<string, number> };
@@ -57,7 +78,7 @@ export type PlacePreview = { place_count: number; by_type: Record<string, number
 export type Outcome<T = undefined> = { ok: true; value: T } | { ok: false; error: string };
 
 export const placeKindLabels: Record<PlaceSourceInput["kind"], string> = {
-  file: "File per le zone",
+  file: "File per paesi e zone",
   live: "Dal vivo, per la bolla",
 };
 

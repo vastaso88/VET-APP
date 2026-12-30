@@ -34,13 +34,15 @@ Verifiche eseguite in locale: 8.660 test, ruff, mypy, `tests/sql/event_sources.m
 **Non** verificato: nessuna fonte vera letta (nomi delle colonne e indirizzi da controllare), nessuna
 CI di GitHub vista sul ramo, download di Geofabrik mai provato.
 
-### Luoghi a zone e bolla (31/12/2026: punto 1 della sezione 6, C1, C5, C6)
-Decisioni del proprietario: solo zone, mai paesi interi (i luoghi italiani già importati restano); una
+### Luoghi per paese, zone e bolla (31/12/2026: punto 1 della sezione 6, C1, C5, C6)
+Decisioni del proprietario: con Supabase Pro si carica tutta l'Europa una volta, poi ogni paese si aggiorna
+in un giorno e a un'ora diversi; le zone restano per gli eventi; i luoghi italiani già importati restano; una
 ricerca rapida a raggi crescenti al login o all'apertura dell'app, mai seguendo gli spostamenti.
-Come funziona: `docs/features/radar_places_overpass.md`, «Zone e bolle».
+Come funziona: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle».
 - **SQL da eseguire prima del rilascio**, nell'ordine: `20261230190000_event_sources.sql` (ritoccato: la
   funzione restituisce anche l'id), poi `20261231090000_place_zones.sql`. Nessuno dei due è stato eseguito.
-- **Dopo il rilascio**: creare le zone in «Ingestion jobs»; senza zone non si aggiorna nulla.
+- **Dopo il rilascio**: passare a Supabase Pro, provare i file con `check_file`, poi «Programma paesi» in
+  «Ingestion jobs». Senza paesi in programma non si aggiorna nulla. Circa 250 MB stimati per l'Europa.
 - **La bolla è spenta**: servono una fonte dal vivo (fornitore da scegliere, che ammetta richieste
   ravvicinate), i raggi, la durata e l'attesa in «Fonti luoghi», e la riga nell'inventario fornitori.
 - **Non verificato**: download vero (`radar-places-import.yml` con `check_file`), tempi della bolla.

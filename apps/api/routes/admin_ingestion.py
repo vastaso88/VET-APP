@@ -4,12 +4,12 @@ import hashlib
 import logging
 from collections import Counter
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 from fastapi import APIRouter, Header, HTTPException, status
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import AwareDatetime, BaseModel, Field, ValidationError
 
 from apps.api.dependencies.container import get_container
 from apps.api.routes.admin_common import (
@@ -47,9 +47,28 @@ class GeographicAreaRequest(BaseModel):
 
 
 class GeographicZoneRequest(GeographicAreaRequest):
-    """A zone: the circle and the file its places are read from (`place_sources`)."""
+    """A circle, for the events and, with a file (`place_sources`), for the places too."""
+
+    source_key: str | None = Field(default=None, min_length=3, max_length=60)
+
+
+class WholeFileRequest(BaseModel):
+    """Everything in one file: a country, or a region that has its own file."""
 
     source_key: str = Field(min_length=3, max_length=60)
+    whole: Literal[True] = True
+
+
+class CountrySpreadRequest(BaseModel):
+    """Many countries at once, each at its own day and hour: the first at [first_run_at], the
+    next ones [gap_hours] later each."""
+
+    source_keys: list[Annotated[str, Field(min_length=3, max_length=60)]] = Field(
+        min_length=1, max_length=300
+    )
+    first_run_at: AwareDatetime
+    gap_hours: int = Field(ge=0, le=8760)
+    interval_hours: int = Field(ge=1, le=8760)
 
 
 class ScientificDiscoveryRequest(BaseModel):
@@ -79,12 +98,15 @@ class AdminScheduleRequest(BaseModel):
     payload: dict[str, Any]
     enabled: bool = True
     run_immediately: bool = False
+    # Day and hour of the first run; the next ones follow every `interval_hours`.
+    first_run_at: AwareDatetime | None = None
 
 
 class AdminScheduleUpdateRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     interval_hours: int = Field(ge=1, le=8760)
     payload: dict[str, Any]
+    first_run_at: AwareDatetime | None = None
 
 
 class AdminScheduleActionRequest(BaseModel):
@@ -232,7 +254,9 @@ def _checked(model: type[BaseModel], payload: dict[str, Any]) -> dict[str, Any]:
 
 def _validated_schedule_payload(engine: str, payload: dict[str, Any]) -> dict[str, Any]:
     if engine == "geographic":
-        return _checked(GeographicZoneRequest, payload)
+        return _checked(
+            WholeFileRequest if payload.get("whole") else GeographicZoneRequest, payload
+        )
     if engine == "scientific":
         return _checked(ScientificDiscoveryRequest, payload)
     raise HTTPException(status_code=422, detail="Unsupported schedule engine")
@@ -260,7 +284,7 @@ def admin_schedules() -> dict[str, object]:
         .table("admin_ingestion_schedules")
         .select("*")
         .order("next_run_at")
-        .limit(100)
+        .limit(1000)
         .execute()
     )
     return {"schedules": getattr(response, "data", None) or []}
@@ -272,7 +296,9 @@ def admin_create_schedule(request: AdminScheduleRequest) -> dict[str, object]:
     client = _admin_client()
     payload = _validated_schedule_payload(request.engine, request.payload)
     now = datetime.now(UTC)
-    next_run = now if request.run_immediately else now + timedelta(hours=request.interval_hours)
+    next_run = request.first_run_at or (
+        now if request.run_immediately else now + timedelta(hours=request.interval_hours)
+    )
     response = (
         client.table("admin_ingestion_schedules")
         .insert(
@@ -296,7 +322,8 @@ def admin_create_schedule(request: AdminScheduleRequest) -> dict[str, object]:
 def admin_update_schedule(
     schedule_id: str, request: AdminScheduleUpdateRequest
 ) -> dict[str, object]:
-    """Changes a schedule in place. It runs at the next tick, so the change is seen soon."""
+    """Changes a schedule in place. Without a day and hour it runs at the next tick, so the
+    change is seen soon."""
     _require_admin()
     client = _admin_client()
     schedule = _schedule(client, schedule_id)
@@ -307,7 +334,7 @@ def admin_update_schedule(
                 "name": request.name,
                 "interval_hours": request.interval_hours,
                 "payload": _validated_schedule_payload(str(schedule["engine"]), request.payload),
-                "next_run_at": datetime.now(UTC).isoformat(),
+                "next_run_at": (request.first_run_at or datetime.now(UTC)).isoformat(),
             }
         )
         .eq("id", schedule_id)
@@ -315,6 +342,61 @@ def admin_update_schedule(
     )
     rows = getattr(response, "data", None) or []
     return {"schedule": rows[0] if rows else None}
+
+
+@router.post("/schedules-spread")
+def admin_spread_countries(request: CountrySpreadRequest) -> dict[str, object]:
+    """Puts many countries in the calendar, one after the other. A country already there keeps
+    its row and gets the new day, hour and frequency."""
+    admin = _require_admin()
+    client = _admin_client()
+    names = {
+        str(row["key"]): str(row["name"])
+        for row in client.table("place_sources")
+        .select("key,name")
+        .eq("kind", "file")
+        .execute()
+        .data
+        or []
+    }
+    keys = list(dict.fromkeys(request.source_keys))
+    if unknown := [key for key in keys if key not in names]:
+        raise HTTPException(status_code=422, detail=f"Fonti sconosciute: {', '.join(unknown)}")
+    existing = {
+        row["payload"].get("source_key"): row["id"]
+        for row in client.table("admin_ingestion_schedules")
+        .select("id,payload")
+        .eq("engine", "geographic")
+        .execute()
+        .data
+        or []
+        if row["payload"].get("whole")
+    }
+    new: list[dict[str, Any]] = []
+    for position, key in enumerate(keys):
+        when = request.first_run_at + timedelta(hours=request.gap_hours * position)
+        values = {
+            "interval_hours": request.interval_hours,
+            "next_run_at": when.isoformat(),
+            "enabled": True,
+        }
+        if key in existing:
+            client.table("admin_ingestion_schedules").update(values).eq(
+                "id", existing[key]
+            ).execute()
+        else:
+            new.append(
+                {
+                    **values,
+                    "name": names[key][:120],
+                    "engine": "geographic",
+                    "payload": {"source_key": key, "whole": True},
+                    "created_by": admin.id,
+                }
+            )
+    if new:
+        client.table("admin_ingestion_schedules").insert(new).execute()
+    return {"scheduled": len(keys)}
 
 
 @router.post("/schedules/{schedule_id}")

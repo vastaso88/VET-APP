@@ -20,18 +20,24 @@ await db.exec(`
       payload jsonb, next_run_at timestamptz, locked_at timestamptz,
       last_status text constraint admin_ingestion_schedules_last_status_check
           check (last_status in ('completed','failed')));
-  create table public.radar_places_osm(id text primary key, name text);
+  create table public.radar_places_osm(id text primary key, name text, country text,
+      latitude double precision, longitude double precision);
+  create table public.radar_country_coverage(country text primary key, osm_complete_at timestamptz);
+  insert into public.radar_country_coverage values ('IT', '2026-10-01'), ('CH', now());
   create table public.data_sources(source text primary key, release text not null,
       license text not null, attribution text not null, url text,
       place_count integer not null default 0);
   create function public.admin_claim_due_schedules(limit_count integer default 10)
       returns setof public.admin_ingestion_schedules language sql as 'select * from public.admin_ingestion_schedules';
   grant all on all tables in schema public to service_role;
-  insert into public.radar_places_osm values ('gia-importato', 'Clinica');
+  insert into public.radar_places_osm values
+    ('gia-importato', 'Clinica', 'IT', 45.45, 9.2), ('lugano', 'Clinica', 'CH', 46.0, 8.95);
   insert into public.data_sources values ('openstreetmap_overpass', '2026-10', 'x', 'x', null, 8069);
   insert into public.admin_ingestion_schedules values
-    ('milano', 'geographic', true, '{"latitude":45.46,"longitude":9.19,"radius_km":20}', now() - interval '1 hour'),
+    ('milano', 'geographic', true, '{"latitude":45.46,"longitude":9.19,"radius_km":20,"source_key":"geofabrik-it"}', now() - interval '1 hour'),
     ('studi', 'scientific', true, '{"query":"x"}', now() - interval '2 hours'),
+    ('solo-eventi', 'geographic', true, '{"latitude":45.46,"longitude":9.19,"radius_km":5}', now() - interval '3 hours'),
+    ('italia', 'geographic', true, '{"source_key":"geofabrik-it","whole":true}', now() + interval '1 hour'),
     ('roma', 'geographic', false, '{"latitude":41.9,"longitude":12.5,"radius_km":20}', now() - interval '1 hour');
   insert into public.user_locations values
     ('a', 45.47, 9.2, null, null), ('b', null, null, 41.9, 12.5), ('c', null, null, null, null);
@@ -49,7 +55,7 @@ const one = async (query) => Object.values((await rows(query))[0])[0];
 assert.equal(await one("select enabled from public.place_sources where key = 'geofabrik-it'"), false);
 assert.deepEqual(await one("select bubble_radii_km from public.place_import_settings"), [2, 5]);
 // What was imported before is untouched.
-assert.equal(await one("select count(*)::int from public.radar_places_osm"), 1);
+assert.equal(await one("select count(*)::int from public.radar_places_osm"), 2);
 assert.equal(await one("select place_count from public.data_sources"), 8069);
 
 // The bubble goes on only when it is complete, and only one live source at a time.
@@ -70,9 +76,20 @@ assert.deepEqual(await claimed("scientific"), ["studi"]);
 assert.deepEqual(await claimed("geographic"), ["milano"]);
 assert.deepEqual(await claimed("geographic"), []);
 assert.equal(await one("select public.place_import_due()"), false);
+// A country has its own hour; a zone for the events alone is never booked.
+await db.exec("update public.admin_ingestion_schedules set next_run_at = now() where id = 'italia'");
+assert.deepEqual(await claimed("geographic"), ["italia"]);
+// The country of a point is the one of the nearest place, across the borders of any rectangle.
+const country = (lat, lon) => rows(`select country from public.place_country_at(${lat}, ${lon})`);
+assert.deepEqual(await country(45.5, 9.1), [{ country: "IT" }]);
+assert.deepEqual(await country(45.9, 9.0), [{ country: "CH" }]);
+assert.deepEqual(await country(52, 5), []);
+assert.deepEqual(await rows("select * from public.place_users_by_country() order by country"),
+  [{ country: "IT", users: 1 }, { country: null, users: 1 }]);
+assert.equal(await one("select count(*)::int from public.place_sources where kind = 'file'"), 50);
 await db.exec("update public.admin_ingestion_schedules set last_status = 'skipped' where id = 'milano'");
 // The code released before calls it with the count only.
-assert.deepEqual(await rows("select id from public.admin_claim_due_schedules(limit_count => 1)"), []);
+assert.deepEqual(await rows("select id from public.admin_claim_due_schedules(limit_count => 1)"), [{ id: "solo-eventi" }]);
 
 assert.equal(await one("select public.place_bubble_claim('a', 24)"), true);
 assert.equal(await one("select public.place_bubble_claim('a', 24)"), false);
@@ -91,7 +108,7 @@ for (const role of ["anon", "authenticated"]) {
     await assert.rejects(rows(`select * from public.${table}`), table);
   }
   for (const call of ["place_users_outside_zones()", "place_import_due()", "place_bubble_claim('a', 1)",
-    "place_zones_at(1, 1)", "admin_claim_due_schedules()"]) {
+    "place_zones_at(1, 1)", "place_country_at(1, 1)", "place_users_by_country()", "admin_claim_due_schedules()"]) {
     await assert.rejects(rows(`select public.${call}`), call);
   }
   await db.exec("reset role");

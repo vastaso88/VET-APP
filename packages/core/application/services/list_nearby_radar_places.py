@@ -107,8 +107,8 @@ class ListNearbyRadarPlacesService:
 
     Two kinds of data are combined, in memory, per request:
 
-    - the catalog, read by bounding box: OpenStreetMap by circles (the zones of the admin
-      portal and the bubbles, zones.py), Overture and the older OpenStreetMap by country;
+    - the catalog, read by bounding box: OpenStreetMap by country and
+      by circles (the zones of the admin portal and the bubbles, zones.py), Overture by country;
     - the per-cell cache of OpenStreetMap/Overpass calls, used only where
       the offline OSM import does not reach.
 
@@ -204,8 +204,21 @@ class ListNearbyRadarPlacesService:
         # recorded as an area in `data_sources`; both ways count.
         legacy_covered = osm_source is not None and osm_source.covers(origin)
         level = coverage_level(country, country_row, legacy_osm_covers=legacy_covered)
+        zones = self._zones
+        around, imported = (
+            run_together(lambda: zones.zones_at(origin), lambda: zones.country_at(origin))
+            if zones is not None
+            else ([], None)
+        )
+        if imported is not None and imported.osm_complete:
+            # Told by the places themselves: any country, also outside the registry.
+            country_row, level = imported, "complete"
+        up_to_date = (
+            imported is not None
+            and imported.osm_fresh_until is not None
+            and imported.osm_fresh_until > datetime.now(UTC)
+        )
         osm_from_catalog = osm_source is not None and level == "complete"
-        around = self._zones.zones_at(origin) if self._zones is not None else []
         # The circle that has everything the farthest around the point.
         zone = max(around, key=lambda item: item.reach_km(origin), default=None)
 
@@ -228,7 +241,7 @@ class ListNearbyRadarPlacesService:
         if osm_from_catalog and not legacy_covered and not catalog_osm_places and not open_places:
             osm_from_catalog = False
 
-        if zone is not None:
+        if zone is not None and not (osm_from_catalog and up_to_date):
             whole = zone.reach_km(origin) >= search_radius_km
             if whole:
                 level = "complete"
@@ -246,8 +259,8 @@ class ListNearbyRadarPlacesService:
         elif osm_source is not None and osm_from_catalog:
             osm = _OsmPlaces(
                 places=catalog_osm_places,
-                # Imported with its whole country before the zones: nobody refreshes it now.
-                status="fresh" if self._zones is None else "stale",
+                # Imported by hand in the past, or late: the app says it may be old.
+                status="fresh" if zones is None or up_to_date else "stale",
                 search_radius_km=search_radius_km,
                 coverage_key=f"catalog:{osm_source.release}",
                 refreshed_at=(
@@ -304,7 +317,13 @@ class ListNearbyRadarPlacesService:
             # The open catalog always reaches the full radius; a narrower
             # OSM answer only means dog parks and the like stop earlier.
             search_radius_km=search_radius_km if open_places else osm.search_radius_km,
-            country=country.code if country is not None else None,
+            country=(
+                imported.country
+                if imported is not None
+                else country.code
+                if country is not None
+                else None
+            ),
             coverage_level=level,
             sources=[
                 source

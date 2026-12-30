@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { previewZone, saveZone } from "../app/data/places/actions";
 import { scheduleAction } from "../app/jobs/actions";
 import type { AdminSchedule } from "../lib/admin-api";
-import { countsText, when, type PlaceLibrary } from "../lib/place-sources";
+import { countsText, placeStatusLabels, when, type PlaceLibrary } from "../lib/place-sources";
 import { GeographicCenterPicker } from "./geographic-center-picker";
 
 type Form = {
@@ -20,10 +20,6 @@ type Form = {
 
 const emptyForm: Form = {
   id: null, name: "", latitude: "", longitude: "", radius_km: "", interval_hours: "", source_key: "",
-};
-
-const statusLabels: Record<string, string> = {
-  completed: "Importata", failed: "Non riuscita", skipped: "Saltata",
 };
 
 const text = (value: unknown): string => (value === undefined || value === null ? "" : String(value));
@@ -66,11 +62,11 @@ export function PlaceZonesPanel({ library, zones }: { library: PlaceLibrary; zon
         id: form.id,
         name: form.name.trim(),
         interval_hours: Number(form.interval_hours),
-        payload: { ...area, source_key: form.source_key },
+        payload: { ...area, source_key: form.source_key || null },
       });
       if (!result.ok) return setMessage(result.error);
       setForm(emptyForm);
-      setMessage("Zona salvata: si importa al prossimo giro dello scheduler.");
+      setMessage("Zona salvata.");
     });
   }
 
@@ -88,14 +84,14 @@ export function PlaceZonesPanel({ library, zones }: { library: PlaceLibrary; zon
     <section className="panel">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">Luoghi ed eventi</p>
+          <p className="eyebrow">Eventi e luoghi</p>
           <h2>Zone</h2>
         </div>
         <span className="tag">{zones.filter((zone) => zone.enabled).length} attive</span>
       </div>
       <p className="muted">
-        Si importano solo i luoghi dentro queste zone, e solo dove abita almeno un utente. Le stesse
-        zone valgono per gli eventi. Utenti fuori da ogni zona: <strong>{library.users_outside_zones}</strong>.
+        Gli eventi si importano solo dentro queste zone, e solo dove abita almeno un utente. Con una fonte
+        la zona importa anche i luoghi: serve solo dove il paese non è già in programma qui sopra. Utenti fuori da ogni zona: <strong>{library.users_outside_zones}</strong>.
       </p>
 
       <GeographicCenterPicker
@@ -121,9 +117,9 @@ export function PlaceZonesPanel({ library, zones }: { library: PlaceLibrary; zon
         <label>Aggiorna ogni (ore)
           <input type="number" step={1} min={1} max={8760} value={form.interval_hours} onChange={set("interval_hours")} required />
         </label>
-        <label>Fonte
-          <select value={form.source_key} onChange={set("source_key")} required>
-            <option value="">Scegli</option>
+        <label>Fonte dei luoghi
+          <select value={form.source_key} onChange={set("source_key")}>
+            <option value="">Nessuna: solo eventi</option>
             {files.map((source) => <option key={source.key} value={source.key}>{source.name}</option>)}
           </select>
         </label>
@@ -145,7 +141,7 @@ export function PlaceZonesPanel({ library, zones }: { library: PlaceLibrary; zon
       </p>
 
       {zones.length === 0 ? (
-        <p>Nessuna zona: non si importa nessun luogo e nessun evento.</p>
+        <p>Nessuna zona: non si importa nessun evento dalle fonti automatiche.</p>
       ) : (
         <div className="data-table place-zones-table">
           <div className="table-row table-head">
@@ -157,22 +153,24 @@ export function PlaceZonesPanel({ library, zones }: { library: PlaceLibrary; zon
               <span>
                 <strong>{zone.name}</strong>
                 <small>
-                  {library.sources.find((source) => source.key === zone.payload.source_key)?.name ?? "Fonte da scegliere"}
+                  {library.sources.find((source) => source.key === zone.payload.source_key)?.name ?? "Solo eventi"}
                 </small>
               </span>
               <span>{text(zone.payload.radius_km)} km</span>
               <span>{zone.interval_hours} ore</span>
-              <span>{zone.enabled ? when(zone.next_run_at) : "—"}</span>
+              <span>{zone.enabled && zone.payload.source_key ? when(zone.next_run_at) : "—"}</span>
               <span>{when(zone.last_run_at)}</span>
               <span>
                 {zone.enabled ? "Attiva" : "Spenta"}
-                {zone.last_status ? ` · ${statusLabels[zone.last_status] ?? zone.last_status}` : ""}
+                {zone.last_status ? ` · ${placeStatusLabels[zone.last_status] ?? zone.last_status}` : ""}
                 {zone.last_error && <small>{zone.last_error}</small>}
               </span>
               <form action={scheduleAction} className="schedule-actions">
                 <input type="hidden" name="schedule_id" value={zone.id} />
                 <button type="button" className="ghost-button" onClick={() => edit(toForm(zone))}>Modifica</button>
-                <button className="ghost-button" name="action" value="run_now">In coda ora</button>
+                {zone.payload.source_key ? (
+                  <button className="ghost-button" name="action" value="run_now">In coda ora</button>
+                ) : null}
                 <button className="ghost-button" name="action" value={zone.enabled ? "disable" : "enable"}>
                   {zone.enabled ? "Spegni" : "Accendi"}
                 </button>

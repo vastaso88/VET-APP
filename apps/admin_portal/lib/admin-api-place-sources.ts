@@ -1,9 +1,11 @@
 import { authenticatedAdminRequest, isAdminApiUnavailable, requireAdminSession } from "./admin-api-core";
 import type {
   PlaceBubbleSettings,
+  PlaceCountryInput,
   PlaceLibrary,
   PlacePreview,
   PlaceSourceInput,
+  PlaceSpreadInput,
   PlaceZoneInput,
 } from "./place-sources";
 
@@ -34,6 +36,12 @@ export async function savePlaceZone({ id, ...zone }: PlaceZoneInput): Promise<vo
   if (id) await send(`/admin/schedules/${encodeURIComponent(id)}`, "PUT", zone);
   else await send("/admin/schedules", "POST", { ...zone, engine: "geographic", run_immediately: true });
 }
+
+export const savePlaceCountry = ({ id, ...country }: PlaceCountryInput): Promise<void> =>
+  send(`/admin/schedules/${encodeURIComponent(id)}`, "PUT", country);
+
+export const spreadPlaceCountries = (input: PlaceSpreadInput): Promise<void> =>
+  send("/admin/schedules-spread", "POST", input);
 
 export async function previewPlaceZone(
   area: Omit<PlaceZoneInput["payload"], "source_key">,

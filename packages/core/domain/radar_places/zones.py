@@ -1,4 +1,5 @@
-"""Where places are imported: circles, never whole countries (owner, 30/12/2026).
+"""Where places are imported: whole countries, each with its own day, hour and frequency (owner,
+30/12/2026: the whole of Europe once, then refreshed), and circles.
 
 Two kinds of circle: the zones the team sets in the admin portal (the geographic schedules) and
 the «bubbles», opened when an owner signs in or opens the app where nothing was imported. Every

@@ -385,9 +385,13 @@ class InMemoryPlaceZonesRepository(PlaceZonesRepository):
         self.source: PlaceSource | None = None
         self.last_bubbles: dict[str, datetime] = {}
         self.stopped: dict[str, str] = {}
+        self.country: RadarCountryCoverage | None = None
 
     def zones_at(self, point: Coordinates) -> list[PlaceZone]:
         return [zone for zone in self.zones if zone.contains(point)]
+
+    def country_at(self, point: Coordinates) -> RadarCountryCoverage | None:
+        return self.country
 
     def settings(self) -> PlaceImportSettings:
         return self.import_settings

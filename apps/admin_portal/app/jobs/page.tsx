@@ -1,5 +1,6 @@
 import { AdminShell } from "../../components/admin-shell";
 import { JobsFilterTable } from "../../components/jobs-filter-table";
+import { PlaceCountriesPanel } from "../../components/place-countries-panel";
 import { PlaceZonesPanel } from "../../components/place-zones-panel";
 import {
   getAdminJobs,
@@ -27,15 +28,20 @@ export default async function JobsPage() {
     getPlaceLibrary(),
   ]);
   const schedules = scheduleResult.schedules.filter((item) => item.engine === "scientific");
-  const zones = scheduleResult.schedules.filter((item) => item.engine === "geographic");
+  const geographic = scheduleResult.schedules.filter((item) => item.engine === "geographic");
+  const countries = geographic.filter((item) => item.payload.whole);
+  const zones = geographic.filter((item) => !item.payload.whole);
 
   return (
     <AdminShell title="Ingestion jobs" eyebrow="Data operations">
       {places ? (
-        <PlaceZonesPanel library={places} zones={zones} />
+        <>
+          <PlaceCountriesPanel library={places} schedules={countries} />
+          <PlaceZonesPanel library={places} zones={zones} />
+        </>
       ) : (
         <section className="panel">
-          <h2>Zone non disponibili</h2>
+          <h2>Paesi e zone non disponibili</h2>
           <p className="muted">
             Il backend non risponde, oppure nel database manca lo script 20261231090000_place_zones.sql.
           </p>

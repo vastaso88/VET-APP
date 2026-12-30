@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.domain.geo.models import Coordinates
-from packages.core.domain.radar_places.models import RadarPlace
+from packages.core.domain.radar_places.models import RadarCountryCoverage, RadarPlace
 from packages.core.domain.radar_places.zones import PlaceImportSettings, PlaceSource, PlaceZone
 from packages.infrastructure.radar_places.osm_rows import place_to_osm_row, write_circle
 
@@ -26,19 +26,25 @@ class SupabasePlaceZonesRepository(PlaceZonesRepository):
         self._client = client
 
     def zones_at(self, point: Coordinates) -> list[PlaceZone]:
+        return [PlaceZone.model_validate(row) for row in self._at("place_zones_at", point)]
+
+    def country_at(self, point: Coordinates) -> RadarCountryCoverage | None:
+        rows = self._at("place_country_at", point)
+        return RadarCountryCoverage.model_validate(rows[0]) if rows else None
+
+    def _at(self, function: str, point: Coordinates) -> list[Any]:
         try:
             rows = (
                 self._client.rpc(
-                    "place_zones_at",
-                    {"p_latitude": point.latitude, "p_longitude": point.longitude},
+                    function, {"p_latitude": point.latitude, "p_longitude": point.longitude}
                 )
                 .execute()
                 .data
             )
         except Exception as exc:
-            _logger.warning("place zones could not be read (%s)", type(exc).__name__)
+            _logger.warning("%s could not be read (%s)", function, type(exc).__name__)
             return []
-        return [PlaceZone.model_validate(row) for row in cast(list[Any], rows or [])]
+        return cast(list[Any], rows or [])
 
     def settings(self) -> PlaceImportSettings:
         rows = self._rows("place_import_settings")

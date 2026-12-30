@@ -1170,6 +1170,15 @@ button, input, select { font: inherit; }
   min-width: 860px;
 }
 .place-zones-table small, .place-sources-table small { display: block; margin-top: 3px; color: var(--muted); }
+.place-country-choice { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.place-country-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 6px 14px;
+  max-height: 260px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
 .event-source-kind { display: block; margin-top: 3px; color: var(--muted); }
 .event-source-form {
   display: grid;

@@ -3465,6 +3465,8 @@ as $$
                (s.payload ->> 'radius_km')::double precision as radius
         from public.admin_ingestion_schedules s
         where s.enabled and s.engine = 'geographic'
+          -- Le righe «paese intero» non hanno un raggio: valgono solo per i luoghi.
+          and s.payload ? 'radius_km'
     ),
     owners as (
         select coalesce(l.home_latitude, l.current_latitude) as lat,
@@ -3527,17 +3529,20 @@ values
     ('au-dogs-australia', 'Dogs Australia: esposizioni internazionali', 'federation', 'manual', array['AU']::text[], 'https://www.dogsaustralia.org.au/members/events/fci-international-shows-cacib', null, '', 'to_check', null, '{}'::text[], true, '{}'::jsonb, 'Già usato per gli eventi inseriti a mano, con le regole del ponte (fino al 31 marzo 2027).', 168)
 on conflict (key) do nothing;
 
--- Luoghi solo a zone, fonti gestite dal pannello admin e «bolla» all'apertura dell'app
+-- Luoghi per paese e a zone, fonti gestite dal pannello admin e «bolla» all'apertura dell'app
 -- (31 dicembre 2026, issue #148). Idempotente. Va eseguito DOPO 20261230190000_event_sources.sql
 -- e PRIMA del rilascio del codice; il codice precedente continua a funzionare.
 -- Non cancella e non modifica nessun luogo già importato.
 -- Annullare (dopo aver annullato il codice):
 --   drop function public.place_import_due(), public.place_users_outside_zones(),
+--       public.place_users_by_country(),
+--       public.place_country_at(double precision, double precision),
 --       public.place_bubble_claim(text, integer),
 --       public.place_zones_at(double precision, double precision);
 --   drop table public.place_bubble_usage, public.place_zones, public.place_import_settings,
 --       public.place_sources;
 --   alter table public.radar_places_osm drop column source_key;
+--   alter table public.radar_country_coverage drop column osm_fresh_until;
 --   poi rieseguire admin_claim_due_schedules(integer) da supabase_schema.sql precedente.
 
 -- Tabelle INTERNE del team, senza dati di utenti: solo service_role.
@@ -3665,6 +3670,60 @@ grant execute on function public.place_bubble_claim(text, integer) to service_ro
 -- Da quale fonte arriva ogni riga: un file regionale non cancella i luoghi delle altre regioni.
 alter table public.radar_places_osm add column if not exists source_key text;
 
+-- Fino a quando un paese intero conta come aggiornato: un giro saltato è tollerato, due no.
+alter table public.radar_country_coverage add column if not exists osm_fresh_until timestamptz;
+
+-- Il paese di un punto è quello del luogo più vicino, nel riquadro di mezzo grado: nessun confine da
+-- tenere aggiornato, e un paese nuovo funziona appena importato.
+create or replace function public.place_country_at(p_latitude double precision, p_longitude double precision)
+returns setof public.radar_country_coverage
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+    select c.*
+    from (
+        select p.country from public.radar_places_osm p
+        where p.latitude between p_latitude - 0.5 and p_latitude + 0.5
+          and p.longitude between p_longitude - 0.5 and p_longitude + 0.5
+        order by power(p.latitude - p_latitude, 2)
+                 + power((p.longitude - p_longitude) * cos(radians(p_latitude)), 2)
+        limit 1
+    ) nearest
+    join public.radar_country_coverage c on c.country = nearest.country
+$$;
+revoke all on function public.place_country_at(double precision, double precision)
+    from public, anon, authenticated;
+grant execute on function public.place_country_at(double precision, double precision) to service_role;
+
+-- Quanti utenti per paese (null: nessun luogo vicino), per decidere ogni quanto aggiornarlo. Solo numeri.
+create or replace function public.place_users_by_country()
+returns table (country text, users integer)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+    select nearest.country, count(*)::integer
+    from (
+        select coalesce(l.home_latitude, l.current_latitude) as lat,
+               coalesce(l.home_longitude, l.current_longitude) as lon
+        from public.user_locations l
+    ) o
+    left join lateral (
+        select p.country from public.radar_places_osm p
+        where p.latitude between o.lat - 0.5 and o.lat + 0.5
+          and p.longitude between o.lon - 0.5 and o.lon + 0.5
+        order by power(p.latitude - o.lat, 2) + power((p.longitude - o.lon) * cos(radians(o.lat)), 2)
+        limit 1
+    ) nearest on true
+    where o.lat is not null and o.lon is not null
+    group by nearest.country
+$$;
+revoke all on function public.place_users_by_country() from public, anon, authenticated;
+grant execute on function public.place_users_by_country() to service_role;
+
 -- L'attribuzione OpenStreetMap serve anche dove nessun paese è mai stato importato.
 insert into public.data_sources (source, release, license, attribution, url, place_count)
 values ('openstreetmap_overpass', to_char(now(), 'YYYY-MM-DD'), 'ODbL-1.0',
@@ -3679,7 +3738,8 @@ alter table public.admin_ingestion_schedules
     check (last_status is null or last_status in ('completed','failed','skipped'));
 
 -- Lo scheduler resta uno: il backend prende le ricerche scientifiche, il lavoro su GitHub le
--- zone. Senza p_engine prende tutto, come prima.
+-- zone e i paesi. Senza p_engine prende tutto, come prima. Una zona senza fonte serve solo agli
+-- eventi: non ha luoghi da importare.
 drop function if exists public.admin_claim_due_schedules(integer);
 create or replace function public.admin_claim_due_schedules(
     limit_count integer default 10, p_engine text default null
@@ -3696,7 +3756,9 @@ begin
         from public.admin_ingestion_schedules
         where enabled = true
           and next_run_at <= now()
-          and (p_engine is null or engine = p_engine)
+          and (p_engine is null or (engine = p_engine and (
+              engine <> 'geographic' or coalesce(payload ->> 'source_key', '') <> ''
+          )))
           and (locked_at is null or locked_at < now() - interval '2 hours')
         order by next_run_at asc
         for update skip locked
@@ -3713,7 +3775,7 @@ revoke all on function public.admin_claim_due_schedules(integer, text)
     from public, anon, authenticated;
 grant execute on function public.admin_claim_due_schedules(integer, text) to service_role;
 
--- C'è almeno una zona da importare adesso?
+-- C'è almeno un paese o una zona da importare adesso?
 create or replace function public.place_import_due()
 returns boolean
 language sql
@@ -3724,6 +3786,7 @@ as $$
     select exists (
         select 1 from public.admin_ingestion_schedules s
         where s.enabled and s.engine = 'geographic' and s.next_run_at <= now()
+          and coalesce(s.payload ->> 'source_key', '') <> ''
           and (s.locked_at is null or s.locked_at < now() - interval '2 hours')
     )
 $$;
@@ -3747,7 +3810,7 @@ as $$
     where o.lat is not null and o.lon is not null
       and not exists (
           select 1 from public.admin_ingestion_schedules s
-          where s.enabled and s.engine = 'geographic'
+          where s.enabled and s.engine = 'geographic' and s.payload ? 'radius_km'
             -- Emisenoverso, con il raggio medio della Terra in km.
             and 2 * 6371.0088 * asin(least(1, sqrt(
                     power(sin(radians(o.lat - (s.payload ->> 'latitude')::double precision) / 2), 2)
@@ -3759,8 +3822,9 @@ $$;
 revoke all on function public.place_users_outside_zones() from public, anon, authenticated;
 grant execute on function public.place_users_outside_zones() to service_role;
 
--- Gli estratti già in uso, ora modificabili dal pannello (robots.txt e pagina d'uso di
--- download.geofabrik.de letti il 26/11/2026). Senza una zona non si scarica nulla. Una fonte già
+-- Gli estratti già in uso e quelli degli altri paesi europei, modificabili dal pannello (robots.txt e
+-- pagina d'uso di download.geofabrik.de letti il 26/11/2026). Senza un paese o una zona in programma
+-- non si scarica nulla. Azzorre e Canarie non sono nei file di Portogallo e Spagna. Una fonte già
 -- presente non si tocca.
 insert into public.place_sources
     (key, name, kind, country, whole_country, url, license, terms_url, terms_status, checked_on, enabled)
@@ -3770,5 +3834,49 @@ values
     ('geofabrik-fr', 'Geofabrik: Francia', 'file', 'FR', true, 'https://download.geofabrik.de/europe/france-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
     ('geofabrik-es', 'Geofabrik: Spagna', 'file', 'ES', true, 'https://download.geofabrik.de/europe/spain-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
     ('geofabrik-gb', 'Geofabrik: Regno Unito', 'file', 'GB', true, 'https://download.geofabrik.de/europe/united-kingdom-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
-    ('geofabrik-au', 'Geofabrik: Australia', 'file', 'AU', true, 'https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true)
+    ('geofabrik-au', 'Geofabrik: Australia', 'file', 'AU', true, 'https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-al', 'Geofabrik: Albania', 'file', 'AL', true, 'https://download.geofabrik.de/europe/albania-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ad', 'Geofabrik: Andorra', 'file', 'AD', true, 'https://download.geofabrik.de/europe/andorra-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-at', 'Geofabrik: Austria', 'file', 'AT', true, 'https://download.geofabrik.de/europe/austria-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-by', 'Geofabrik: Bielorussia', 'file', 'BY', true, 'https://download.geofabrik.de/europe/belarus-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-be', 'Geofabrik: Belgio', 'file', 'BE', true, 'https://download.geofabrik.de/europe/belgium-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ba', 'Geofabrik: Bosnia ed Erzegovina', 'file', 'BA', true, 'https://download.geofabrik.de/europe/bosnia-herzegovina-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-bg', 'Geofabrik: Bulgaria', 'file', 'BG', true, 'https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-hr', 'Geofabrik: Croazia', 'file', 'HR', true, 'https://download.geofabrik.de/europe/croatia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-cy', 'Geofabrik: Cipro', 'file', 'CY', true, 'https://download.geofabrik.de/europe/cyprus-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-cz', 'Geofabrik: Cechia', 'file', 'CZ', true, 'https://download.geofabrik.de/europe/czech-republic-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-dk', 'Geofabrik: Danimarca', 'file', 'DK', true, 'https://download.geofabrik.de/europe/denmark-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ee', 'Geofabrik: Estonia', 'file', 'EE', true, 'https://download.geofabrik.de/europe/estonia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-fo', 'Geofabrik: Isole Faroe', 'file', 'FO', true, 'https://download.geofabrik.de/europe/faroe-islands-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-fi', 'Geofabrik: Finlandia', 'file', 'FI', true, 'https://download.geofabrik.de/europe/finland-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ge', 'Geofabrik: Georgia', 'file', 'GE', true, 'https://download.geofabrik.de/europe/georgia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-gr', 'Geofabrik: Grecia', 'file', 'GR', true, 'https://download.geofabrik.de/europe/greece-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-hu', 'Geofabrik: Ungheria', 'file', 'HU', true, 'https://download.geofabrik.de/europe/hungary-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-is', 'Geofabrik: Islanda', 'file', 'IS', true, 'https://download.geofabrik.de/europe/iceland-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ie', 'Geofabrik: Irlanda', 'file', 'IE', true, 'https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-im', 'Geofabrik: Isola di Man', 'file', 'IM', true, 'https://download.geofabrik.de/europe/isle-of-man-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-xk', 'Geofabrik: Kosovo', 'file', 'XK', true, 'https://download.geofabrik.de/europe/kosovo-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-lv', 'Geofabrik: Lettonia', 'file', 'LV', true, 'https://download.geofabrik.de/europe/latvia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-li', 'Geofabrik: Liechtenstein', 'file', 'LI', true, 'https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-lt', 'Geofabrik: Lituania', 'file', 'LT', true, 'https://download.geofabrik.de/europe/lithuania-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-lu', 'Geofabrik: Lussemburgo', 'file', 'LU', true, 'https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-mk', 'Geofabrik: Macedonia del Nord', 'file', 'MK', true, 'https://download.geofabrik.de/europe/macedonia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-mt', 'Geofabrik: Malta', 'file', 'MT', true, 'https://download.geofabrik.de/europe/malta-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-md', 'Geofabrik: Moldavia', 'file', 'MD', true, 'https://download.geofabrik.de/europe/moldova-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-mc', 'Geofabrik: Monaco', 'file', 'MC', true, 'https://download.geofabrik.de/europe/monaco-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-me', 'Geofabrik: Montenegro', 'file', 'ME', true, 'https://download.geofabrik.de/europe/montenegro-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-nl', 'Geofabrik: Paesi Bassi', 'file', 'NL', true, 'https://download.geofabrik.de/europe/netherlands-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-no', 'Geofabrik: Norvegia', 'file', 'NO', true, 'https://download.geofabrik.de/europe/norway-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-pl', 'Geofabrik: Polonia', 'file', 'PL', true, 'https://download.geofabrik.de/europe/poland-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-pt', 'Geofabrik: Portogallo', 'file', 'PT', true, 'https://download.geofabrik.de/europe/portugal-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ro', 'Geofabrik: Romania', 'file', 'RO', true, 'https://download.geofabrik.de/europe/romania-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-rs', 'Geofabrik: Serbia', 'file', 'RS', true, 'https://download.geofabrik.de/europe/serbia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-sk', 'Geofabrik: Slovacchia', 'file', 'SK', true, 'https://download.geofabrik.de/europe/slovakia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-si', 'Geofabrik: Slovenia', 'file', 'SI', true, 'https://download.geofabrik.de/europe/slovenia-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-se', 'Geofabrik: Svezia', 'file', 'SE', true, 'https://download.geofabrik.de/europe/sweden-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ch', 'Geofabrik: Svizzera', 'file', 'CH', true, 'https://download.geofabrik.de/europe/switzerland-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-tr', 'Geofabrik: Turchia', 'file', 'TR', true, 'https://download.geofabrik.de/europe/turkey-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-ua', 'Geofabrik: Ucraina', 'file', 'UA', true, 'https://download.geofabrik.de/europe/ukraine-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-pt-azzorre', 'Geofabrik: Azzorre', 'file', 'PT', false, 'https://download.geofabrik.de/europe/azores-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true),
+    ('geofabrik-es-canarie', 'Geofabrik: Canarie', 'file', 'ES', false, 'https://download.geofabrik.de/africa/canary-islands-latest.osm.pbf', 'ODbL 1.0', 'https://download.geofabrik.de/technical.html', 'allowed', '2026-11-26', true)
 on conflict (key) do nothing;

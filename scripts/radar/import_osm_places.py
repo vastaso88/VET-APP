@@ -1,21 +1,19 @@
-"""Imports the places of the zones set in the admin portal from OpenStreetMap extracts.
+"""Imports the places of the countries and zones set in the admin portal, from OpenStreetMap files.
 
     uv run --extra radar-import python scripts/radar/import_osm_places.py --pbf-dir /tmp/pbf
 
-The portal («Ingestion jobs») is the only list: each enabled geographic schedule is a zone, with
-its centre, its radius, how often it is refreshed and the file it is read from (`place_sources`,
-«Fonti luoghi»). Never a whole country (owner, 30/12/2026): a file is read to its end, but only
-the places inside the zones are written.
+The portal («Ingestion jobs») is the only list. Each enabled geographic schedule has its own day,
+hour and frequency, and is either a whole file (a country, or a region with its own file) or a
+zone with its centre and radius. The files are in «Fonti luoghi» (`place_sources`).
 
-- Only the zones that are due are read, one download per file however many zones use it. A zone
-  where no owner lives is skipped and its file is not downloaded for it.
-- What is deleted is only what is inside the zone and gone from the file. Outside the zones
-  nothing is touched: the countries imported before stay as they are. A file of one region never
-  deletes what other files brought.
+- One schedule at a time, the oldest first, one download per file in a run. A run that is cut
+  short loses only the one it was at: the others are taken by the next run.
+- A zone where no owner lives is skipped; a country is refreshed anyway.
+- What is deleted is only what this file had and has no more (inside the zone, for a zone).
 - robots.txt first, then one logged request per file (request_log.py). A 403 or 429, or a
   robots.txt that forbids, switches the source off in the portal and ends with code 4: a person
   decides.
-- `--dry-run` reads and counts, writes nothing and does not book the zones. `--check-file URL`
+- `--dry-run` reads and counts, writes nothing and books nothing. `--check-file URL`
   only tries one file, without any database.
 """
 
@@ -25,6 +23,7 @@ import argparse
 import sys
 import time
 from collections import Counter
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -36,6 +35,7 @@ from common import (  # type: ignore[import-not-found]
     build_client,
     load_excluded_ids,
     now_iso,
+    save_country_coverage,
     save_source,
 )
 from osm_pbf import (  # type: ignore[import-not-found]
@@ -55,14 +55,16 @@ from packages.core.domain.radar_places.models import OSM_SOURCE_NAME, RadarPlace
 from packages.core.domain.radar_places.zones import PlaceSource, PlaceZone  # noqa: E402
 from packages.infrastructure.radar_places.osm_rows import (  # noqa: E402
     TABLE,
+    known_to,
     place_to_osm_row,
     write_circle,
+    write_file,
 )
 
 LOCAL_DIR = ROOT_DIR / ".local" / "radar"
 EXIT_STOPPED = 4
-# Zones booked in one run: what is left is taken by the next one.
-MAX_ZONES = 100
+# Schedules a trial looks at.
+MAX_TRIAL = 100
 
 
 def read_file(
@@ -91,27 +93,29 @@ def read_file(
     return places
 
 
-def due_zones(client: Any, *, dry_run: bool) -> list[dict[str, Any]]:
-    if not dry_run:
-        return list(
-            client.rpc(
-                "admin_claim_due_schedules", {"limit_count": MAX_ZONES, "p_engine": "geographic"}
-            )
+def due_schedules(client: Any, *, dry_run: bool) -> Iterator[dict[str, Any]]:
+    """What is due: booked one at a time, or only looked at in a trial."""
+    if dry_run:
+        rows = (
+            client.table("admin_ingestion_schedules")
+            .select("*")
+            .eq("engine", "geographic")
+            .eq("enabled", True)
+            .lte("next_run_at", now_iso())
+            .order("next_run_at")
+            .limit(MAX_TRIAL)
             .execute()
             .data
-            or []
         )
-    return list(
-        client.table("admin_ingestion_schedules")
-        .select("*")
-        .eq("engine", "geographic")
-        .eq("enabled", True)
-        .lte("next_run_at", now_iso())
-        .limit(MAX_ZONES)
-        .execute()
-        .data
-        or []
-    )
+        yield from (row for row in rows or [] if row["payload"].get("source_key"))
+        return
+    while True:
+        booked = client.rpc(
+            "admin_claim_due_schedules", {"limit_count": 1, "p_engine": "geographic"}
+        ).execute()
+        if not booked.data:
+            return
+        yield booked.data[0]
 
 
 def next_run(schedule: dict[str, Any], now: datetime) -> str:
@@ -139,14 +143,14 @@ def save_outcome(client: Any, schedule: dict[str, Any], status: str, **values: A
 def save_run(client: Any, schedule: dict[str, Any], source: PlaceSource, count: int) -> str:
     """The line of the history in «Ingestion jobs»."""
     run_id, now = str(uuid4()), now_iso()
-    radius = schedule["payload"]["radius_km"]
+    radius = schedule["payload"].get("radius_km")
     client.table("scrape_runs").insert(
         {
             "id": run_id,
             "job_id": run_id,
             "engine": "admin_places",
             "owner_id": f"schedule:{schedule['id']}",
-            "coverage_key": f"zone:{schedule['id']}",
+            "coverage_key": f"{'zone' if radius else 'file'}:{schedule['id']}",
             "status": "completed",
             "search_radius_km": radius,
             "ingestion_radius_km": radius,
@@ -194,9 +198,6 @@ def import_zone(
         )
         for place in inside
     ]
-    column, value = (
-        ("country", source.country) if source.whole_country else ("source_key", source.key)
-    )
     gone = write_circle(
         client,
         rows,
@@ -204,7 +205,7 @@ def import_zone(
         radius_km=radius_km,
         # The whole file, not only the zone: a place that moved out of it is not gone.
         still_there={f"{OSM_SOURCE_NAME}|{key}" for key in places if key not in excluded},
-        only=lambda query: query.eq(column, value),
+        only=known_to(source),
     )
     print(f"  {len(rows)} scritti, {gone} non esistono più")
     zone = PlaceZone(
@@ -219,6 +220,47 @@ def import_zone(
         imported_at=imported_at,
     )
     client.table("place_zones").upsert(zone.model_dump(mode="json")).execute()
+    run_id = save_run(client, schedule, source, len(rows))
+    save_outcome(client, schedule, "completed", last_job_id=run_id)
+
+
+def import_file(
+    client: Any,
+    schedule: dict[str, Any],
+    source: PlaceSource,
+    places: dict[str, RadarPlace],
+    *,
+    excluded: frozenset[str],
+    dry_run: bool,
+) -> None:
+    kept = [place for key, place in places.items() if key not in excluded]
+    counts = dict(Counter(place.place_type for place in kept).most_common())
+    print(f"{schedule['name']}: {len(kept)} luoghi {counts}")
+    if dry_run:
+        return
+    imported_at = now_iso()
+    rows = [
+        place_to_osm_row(
+            place, imported_at=imported_at, source_key=source.key, country=source.country
+        )
+        for place in kept
+    ]
+    write_file(client, rows, imported_at=imported_at, source=source)
+    if source.whole_country and source.country:
+        after = datetime.fromisoformat(next_run(schedule, datetime.now(UTC)))
+        save_country_coverage(
+            client,
+            source.country,
+            {
+                "osm_complete_at": imported_at,
+                "osm_release": imported_at[:10],
+                "osm_place_count": len(rows),
+                # One missed round is forgiven: the runner of GitHub is often late.
+                "osm_fresh_until": (
+                    after + timedelta(hours=int(schedule["interval_hours"]))
+                ).isoformat(),
+            },
+        )
     run_id = save_run(client, schedule, source, len(rows))
     save_outcome(client, schedule, "completed", last_job_id=run_id)
 
@@ -240,13 +282,9 @@ def save_attribution(client: Any) -> None:
     )
 
 
-def import_due_zones(
+def import_due(
     client: Any, *, pbf_dir: Path, local_dir: Path, gate: RobotsGate, delete: bool, dry_run: bool
 ) -> int:
-    due = due_zones(client, dry_run=dry_run)
-    if not due:
-        print("Nessuna zona da importare adesso (pannello admin, «Ingestion jobs»).")
-        return 0
     lived_in = {
         zone["id"]
         for zone in client.rpc("event_import_zones", {}).execute().data or []
@@ -257,30 +295,21 @@ def import_due_zones(
         for row in client.table("place_sources").select("*").eq("kind", "file").execute().data or []
     }
     excluded = load_excluded_ids(client, OSM_SOURCE_NAME)
+    failures = stopped = done = 0
+    # A file read in this run, or why it could not be: never asked twice.
+    files: dict[str, dict[str, RadarPlace] | str] = {}
 
-    def failed(schedule: dict[str, Any], status: str, reason: str) -> None:
+    def refuse(schedule: dict[str, Any], status: str, reason: str) -> None:
         print(f"{schedule['name']}: {reason}", file=sys.stderr)
         if not dry_run:
             save_outcome(client, schedule, status, last_error=reason)
 
-    by_source: dict[str, list[dict[str, Any]]] = {}
-    failures = stopped = written = 0
-    for schedule in due:
-        key = str(schedule["payload"].get("source_key") or "")
-        if str(schedule["id"]) not in lived_in:
-            failed(schedule, "skipped", "nessun utente nella zona: non importata")
-        elif key not in sources or not sources[key].enabled:
-            failures += 1
-            failed(schedule, "failed", "la fonte della zona manca o è spenta («Fonti luoghi»)")
-        else:
-            by_source.setdefault(key, []).append(schedule)
-
-    for key, schedules in by_source.items():
-        source = sources[key]
+    def places_of(source: PlaceSource) -> dict[str, RadarPlace] | str:
+        nonlocal stopped
+        answer: dict[str, RadarPlace] | str
         outcome: dict[str, Any] = {"last_status": "completed", "last_error": None}
-        reason = ""
         try:
-            places = read_file(
+            answer = read_file(
                 source.url,
                 source.country or "",
                 pbf_dir=pbf_dir,
@@ -290,33 +319,50 @@ def import_due_zones(
             )
         except (HostStoppedError, RobotsRefusedError) as exc:
             stopped += 1
-            reason = f"fonte fermata: {exc}"[:300]
-            outcome = {"last_status": "stopped", "last_error": reason, "enabled": False}
+            answer = f"fonte fermata: {exc}"[:300]
+            outcome = {"last_status": "stopped", "last_error": answer, "enabled": False}
         except Exception as exc:  # noqa: BLE001 - one bad file must not stop the others
-            failures += 1
-            reason = f"file non leggibile ({type(exc).__name__})"
-            outcome = {"last_status": "failed", "last_error": reason}
-            print(f"{key}: {exc}", file=sys.stderr)
+            answer = f"file non leggibile ({type(exc).__name__})"
+            outcome = {"last_status": "failed", "last_error": answer}
+            print(f"{source.key}: {exc}", file=sys.stderr)
         if not dry_run:
             client.table("place_sources").update({"last_run_at": now_iso(), **outcome}).eq(
-                "key", key
+                "key", source.key
             ).execute()
-        for schedule in schedules:
-            if reason:
-                failed(schedule, "failed", reason)
-                continue
-            try:
-                import_zone(client, schedule, source, places, excluded=excluded, dry_run=dry_run)
-                written += 1
-            except Exception as exc:  # noqa: BLE001 - nor one zone the others
-                failures += 1
-                print(f"{schedule['name']}: {exc}", file=sys.stderr)
-                failed(schedule, "failed", f"zona non importata ({type(exc).__name__})")
+        return answer
+
+    for schedule in due_schedules(client, dry_run=dry_run):
+        source = sources.get(str(schedule["payload"]["source_key"]))
+        whole = bool(schedule["payload"].get("whole"))
+        if not whole and str(schedule["id"]) not in lived_in:
+            refuse(schedule, "skipped", "nessun utente nella zona: non importata")
+            continue
+        if source is None or not source.enabled:
+            failures += 1
+            refuse(schedule, "failed", "la fonte manca o è spenta («Fonti luoghi»)")
+            continue
+        if source.key not in files:
+            files[source.key] = places_of(source)
+        places = files[source.key]
+        if isinstance(places, str):
+            failures += 1
+            refuse(schedule, "failed", places)
+            continue
+        write = import_file if whole else import_zone
+        try:
+            write(client, schedule, source, places, excluded=excluded, dry_run=dry_run)
+            done += 1
+        except Exception as exc:  # noqa: BLE001 - nor one schedule the others
+            failures += 1
+            print(f"{schedule['name']}: {exc}", file=sys.stderr)
+            refuse(schedule, "failed", f"non importato ({type(exc).__name__})")
 
     if dry_run:
         print("--dry-run: nessuna scrittura.")
-    elif written:
+    elif done:
         save_attribution(client)
+    if not (done or failures):
+        print("Niente da importare adesso (pannello admin, «Ingestion jobs»).")
     return EXIT_STOPPED if stopped else int(failures > 0)
 
 
@@ -355,7 +401,7 @@ def main() -> int:
         return 0
 
     client = build_client(allow_production=args.allow_production)
-    return import_due_zones(
+    return import_due(
         client,
         pbf_dir=args.pbf_dir,
         local_dir=local_dir,

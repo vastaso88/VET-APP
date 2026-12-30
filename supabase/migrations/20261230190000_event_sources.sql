@@ -76,6 +76,8 @@ as $$
                (s.payload ->> 'radius_km')::double precision as radius
         from public.admin_ingestion_schedules s
         where s.enabled and s.engine = 'geographic'
+          -- Le righe «paese intero» non hanno un raggio: valgono solo per i luoghi.
+          and s.payload ? 'radius_km'
     ),
     owners as (
         select coalesce(l.home_latitude, l.current_latitude) as lat,

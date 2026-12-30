@@ -30,7 +30,7 @@ export function PlaceSourcesPanel({ library }: { library: PlaceLibrary }) {
           </button>
         </div>
         <p className="muted">
-          I file servono alle zone di <Link href="/jobs">Ingestion jobs</Link>. La fonte dal vivo serve
+          I file servono ai paesi e alle zone di <Link href="/jobs">Ingestion jobs</Link>. La fonte dal vivo serve
           alla bolla: ne può essere accesa una sola. Una fonte che risponde con un blocco si spegne da sola.
         </p>
         <div className="data-table place-sources-table">

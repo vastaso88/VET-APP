@@ -149,6 +149,8 @@ class RadarCountryCoverage(BaseModel):
     osm_complete_at: datetime | None = None
     osm_release: str | None = None
     osm_place_count: int = 0
+    # Refreshed by a schedule of the admin portal and not late; None: nobody refreshes it.
+    osm_fresh_until: datetime | None = None
     # Regions (ISO 3166-2) of the last import that wrote any.
     osm_regions: list[str] = Field(default_factory=list)
     overture_release: str | None = None

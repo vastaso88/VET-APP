@@ -32,7 +32,7 @@ class PlaceSettingsBody(BaseModel):
 @router.get("")
 def list_place_sources() -> dict[str, object]:
     """The sources, the bubble's settings, the bubbles opened (rounded centres: nobody is named)
-    and how many owners live outside every zone, as a number only."""
+    and how many owners there are by country and outside every zone, as numbers only."""
     _require_admin()
     client = _admin_client()
     try:
@@ -49,6 +49,7 @@ def list_place_sources() -> dict[str, object]:
             or []
         )
         outside = client.rpc("place_users_outside_zones", {}).execute().data
+        users = client.rpc("place_users_by_country", {}).execute().data or []
     except Exception:
         raise HTTPException(status_code=503, detail=_MIGRATION) from None
     return {
@@ -58,6 +59,9 @@ def list_place_sources() -> dict[str, object]:
         ),
         "bubbles": bubbles,
         "users_outside_zones": int(outside or 0),
+        # By country of the nearest place; the ones with no place near are where data is missing.
+        "users_by_country": {row["country"]: row["users"] for row in users if row["country"]},
+        "users_without_places": sum(row["users"] for row in users if not row["country"]),
     }
 
 

@@ -1,4 +1,4 @@
-"""Places by zones and bubbles, never by country: what the app reads, when a bubble opens, what
+"""Places by country, by zones and by bubbles: what the app reads, when a bubble opens, what
 an import writes and deletes, and what the portal may set. No request leaves: the sources are
 stubs and the database a small table in memory."""
 
@@ -152,6 +152,20 @@ def test_a_country_imported_before_stays_visible_but_not_as_up_to_date() -> None
     assert (inside.coverage_level, inside.search_radius_km) == ("complete", 10)
 
 
+def test_a_country_outside_the_registry_is_served_and_up_to_date() -> None:
+    catalog, zones = InMemoryRadarCatalogRepository(), InMemoryPlaceZonesRepository()
+    catalog.osm_places = [_place("node/1", UTRECHT.latitude, UTRECHT.longitude)]
+    zones.country = RadarCountryCoverage(
+        country="NL", osm_complete_at=NOW, osm_fresh_until=NOW + timedelta(days=1)
+    )
+    result = _search(catalog, zones, UTRECHT, 50)
+    assert (len(result.places), result.country) == (1, "NL")
+    assert (result.coverage_level, result.coverage_status) == ("complete", "fresh")
+
+    zones.country.osm_fresh_until = NOW - timedelta(days=1)
+    assert _search(catalog, zones, UTRECHT, 50).coverage_status == "stale"
+
+
 # -- the bubble
 
 
@@ -279,6 +293,14 @@ class _Table:
     def in_(self, column: str, values: list[Any]) -> _Table:
         return self._where(lambda row: row[column] in values)
 
+    def neq(self, column: str, value: Any) -> _Table:
+        return self._where(lambda row: bool(row.get(column) != value))
+
+    def or_(self, text: str) -> _Table:
+        key = text.removeprefix("source_key.is.null,source_key.eq.")
+        assert key != text
+        return self._where(lambda row: row.get("source_key") in (None, key))
+
     def _write(self, kind: str, values: Any = None) -> _Table:
         self.change = (kind, values)
         return self
@@ -308,7 +330,10 @@ class _Table:
                 row.update(values)
         else:
             for new in values if isinstance(values, list) else [values]:
-                key = "source" if self.name == "data_sources" else "id"
+                key = {"data_sources": "source", "radar_country_coverage": "country"}.get(
+                    self.name, "id"
+                )
+                new = {"id": f"nuovo-{len(self.rows)}", **new}
                 self.rows[:] = [row for row in self.rows if row.get(key) != new[key]]
                 self.rows.append(dict(new))
         return SimpleNamespace(data=found, count=len(found))
@@ -378,9 +403,14 @@ class _Database:
         return _Table(self.tables.setdefault(name, []), self.log, name)
 
     def rpc(self, name: str, _: Any) -> Any:
+        schedules = self.tables["admin_ingestion_schedules"]
+        due = [row for row in schedules if row["next_run_at"] <= NOW.isoformat()]
+        due.sort(key=lambda row: str(row["next_run_at"]))
         data = {
-            "admin_claim_due_schedules": self.tables["admin_ingestion_schedules"],
-            "event_import_zones": [{"id": "s1", "has_users": self.has_users}],
+            "admin_claim_due_schedules": due[:1],
+            "event_import_zones": [
+                {"id": row["id"], "has_users": self.has_users} for row in schedules
+            ],
         }[name]
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=data))
 
@@ -415,7 +445,7 @@ def _import(
         return answer
 
     monkeypatch.setattr(importer, "read_file", read_file)
-    code = importer.import_due_zones(
+    code = importer.import_due(
         database, pbf_dir=Path(), local_dir=Path(), gate=Mock(), delete=False, dry_run=dry
     )
     return code, read
@@ -443,9 +473,53 @@ def test_the_file_of_a_region_does_not_delete_what_it_does_not_know(
     assert "node/2" in database.ids and "node/7" not in database.ids
 
 
+def _country(database: _Database, **changes: Any) -> None:
+    database.schedule.update(
+        name="Germania", payload={"source_key": "esempio-de", "whole": True}, **changes
+    )
+
+
+def test_a_country_is_replaced_whole_and_nothing_else(monkeypatch: pytest.MonkeyPatch) -> None:
+    # No owner lives there: a country is refreshed anyway.
+    database = _Database(_source(), has_users=False)
+    places = database.tables["radar_places_osm"]
+    places += [
+        _old("node/7", 52.53, source_key="altra-regione"),
+        _old("node/8", 48.1, source_key="esempio-de"),
+    ]
+    _country(database)
+    assert _import(monkeypatch, database)[0] == 0
+    # Gone: 2 and 3 (imported before) and 8 (this file's). Kept: another country's, another file's.
+    assert database.ids == ["node/1", "node/4", "node/5", "node/6", "node/7"]
+    (coverage,) = database.tables["radar_country_coverage"]
+    assert (coverage["country"], coverage["osm_place_count"]) == ("DE", 3)
+    # Every 100 hours, expected 30 hours ago: next in 70, and one missed round is forgiven.
+    assert coverage["osm_fresh_until"] == (NOW + timedelta(hours=170)).isoformat()
+    assert database.schedule["next_run_at"] == (NOW + timedelta(hours=70)).isoformat()
+    assert "place_zones" not in database.tables
+
+
+def test_a_region_with_its_own_file_does_not_declare_its_country(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    database = _Database(_source(whole_country=False))
+    _country(database)
+    assert _import(monkeypatch, database)[0] == 0
+    assert database.ids == ["node/1", "node/2", "node/3", "node/4", "node/5", "node/6"]
+    assert "radar_country_coverage" not in database.tables
+
+
+def test_each_country_waits_for_its_own_hour(monkeypatch: pytest.MonkeyPatch) -> None:
+    database = _Database(_source())
+    _country(database, next_run_at=(NOW + timedelta(hours=1)).isoformat())
+    assert _import(monkeypatch, database) == (0, [])
+
+
 def test_two_zones_of_one_file_are_one_download(monkeypatch: pytest.MonkeyPatch) -> None:
     database = _Database(_source())
-    database.tables["admin_ingestion_schedules"].append({**database.schedule, "name": "Altra"})
+    database.tables["admin_ingestion_schedules"].append(
+        {**database.schedule, "id": "s2", "name": "Altra"}
+    )
     assert _import(monkeypatch, database)[1] == ["https://files.example.com/de.osm.pbf"]
 
 
@@ -465,6 +539,7 @@ def test_a_block_switches_the_file_off(monkeypatch: pytest.MonkeyPatch) -> None:
     assert database.schedule["last_status"] == "failed"
     assert len(database.ids) == 5
     # The next round asks nothing: the source is off.
+    database.schedule["next_run_at"] = NOW.isoformat()
     assert _import(monkeypatch, database) == (1, [])
 
 
@@ -579,6 +654,37 @@ def test_a_zone_is_changed_in_place_with_any_radius(
     assert api.put("/admin/schedules/altro", json=body).status_code == 404
 
 
+def test_countries_are_spread_over_days_and_hours(
+    portal: _Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = {
+        "source_keys": ["esempio-de", "esempio-nl", "esempio-de"],
+        "first_run_at": "2027-01-04T02:00:00+01:00",
+        "gap_hours": 26,
+        "interval_hours": 336,
+    }
+    api = _sign_in(monkeypatch, "utente-b@example.com")
+    assert api.post("/admin/schedules-spread", json=body).status_code == 403
+    api = _sign_in(monkeypatch, "admin@example.com")
+    assert api.post("/admin/schedules-spread", json=body).status_code == 422
+    portal.tables["place_sources"].append(_source(key="esempio-nl", name="Olanda", country="NL"))
+    for _ in range(2):  # The second time the same rows change, none is added.
+        assert api.post("/admin/schedules-spread", json=body).json() == {"scheduled": 2}
+        rows = [row for row in portal.tables["admin_ingestion_schedules"] if row["id"] != "s1"]
+        assert [(row["payload"]["source_key"], row["next_run_at"]) for row in rows] == [
+            ("esempio-de", "2027-01-04T02:00:00+01:00"),
+            ("esempio-nl", "2027-01-05T04:00:00+01:00"),
+        ]
+    one = {
+        "name": "Olanda",
+        "interval_hours": 24,
+        "payload": {"source_key": "esempio-nl", "whole": True},
+        "first_run_at": "2027-02-01T03:30:00+01:00",
+    }
+    assert api.put(f"/admin/schedules/{rows[1]['id']}", json=one).status_code == 200
+    assert rows[1]["next_run_at"] == "2027-02-01T03:30:00+01:00"
+
+
 def test_run_now_queues_a_zone_for_the_job(
     portal: _Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -631,6 +737,7 @@ def test_no_value_of_the_portal_is_written_in_the_code() -> None:
         "apps/admin_portal/app/jobs/page.tsx",
         "apps/admin_portal/app/jobs/actions.ts",
         "apps/admin_portal/components/place-zones-panel.tsx",
+        "apps/admin_portal/components/place-countries-panel.tsx",
         "apps/admin_portal/components/place-sources-panel.tsx",
         "apps/admin_portal/components/geographic-center-picker.tsx",
         ".github/workflows/radar-places-import.yml",
