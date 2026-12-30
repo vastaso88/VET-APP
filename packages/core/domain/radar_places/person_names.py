@@ -12,7 +12,11 @@ as ambulatorio, clinica, studio, centro, pet shop, Tierarztpraxis, clinic,
 or a company form such as srl, gmbh, ltd):
 - a title followed by a name: "Dott.ssa Anna Bianchi", "Dr. Smith";
 - two to four words, one of them a common first name, and nothing else:
-  "Bianchi Anna", "Mario Rossi", "Anna Maria Bianchi".
+  "Bianchi Anna", "Mario Rossi", "Anna Maria Bianchi";
+- in the other languages of Europe (_TRADE, _PROFESSION, first_names_europe.txt, checked on the
+  Overture release of 16/12/2026), two or three words left once the profession is taken away, one
+  of them a first name (list from the Faker package,
+  MIT licence, less the words of the trade): "Dierenarts Jan Voorbeeld", "Přikladová Alena".
 
 Deliberately not a person: names with "e" / "&" ("Mario e Luca"), saints
 and places ("Santa Lucia", "San Marco"), fantasy names without a first
@@ -23,6 +27,7 @@ The names below are common given names, not data about anyone.
 
 import re
 import unicodedata
+from pathlib import Path
 
 # Words that make a name a facility in any of the radar's languages. A
 # profession alone ("veterinario", "educatore cinofilo", "dog sitter") is
@@ -117,6 +122,80 @@ FIRST_NAMES = frozenset(
 )
 
 
+# The other languages of Europe, on folded text (no accents, lower case). Words that make a name a
+# facility there; kept apart from _FACILITY because "Dr. med. vet. Name" is still a person.
+_TRADE = re.compile(
+    # Any language.
+    r"\bvet\b|\bvets\b|vet\b|\bpet|salon|szalon|groom|clini[cq]|klini|cabinet|kabinet|gabinet|canin|animal|"
+    r"farm|ranc|kennel|cattery|house|land\b|world|\bfish|hobby|agro|agri|garden|sport|horse|stable|"
+    r"rescue|care\b|cares\b|training|feed|product|export|aqua|akva|reptil|\bpaw|tails?\b|love|pupp|"
+    r"\bpup|dogg|dogz|mutt|bark|meow|walk|works?\b|creation|resort|couture|society|company|associat|"
+    r"equi|hippo|dressage|agility|osteo|\bthe\b|\bfor\b|\bof\b|\band\b|\bwith\b|\bnv\b|\bbv\b|bvba|"
+    r"veterinary\b|veterinaires\b|veterinarians\b|tierarzte|specialist|medical|medikal|foods?\b|felin|"
+    r"piensos|pescad|comercial|fauna|universit|sebeszet|\bverde\b|\bcan\b|\bcani\b|\bbar\b|wholesale|"
+    r"\bvof\b|\basbl\b|\bllp\b|\bhumane\b|"
+    # Polish, Czech, Slovak.
+    r"lecznic|przychodn|hodowl|stajni|stadnin|sklep|szkol|fryzjer|zwierz|\bpsi|\bpso|\bpies|\bkot\b|"
+    r"\bkoni|karm|strzyz|chata|fundacj|micha\b|ordinac|ambulan|veterina\b|zver|chov|utulek|obchod|"
+    r"krmiv|\bpark|cvic|\bzko\b|"
+    # Dutch, German, Scandinavian, Finnish.
+    r"praktij|praktik|opvang|winkel|speciaal|\bstal|manege|kapsal|boetiek|hond|dier(?!enarts)|katt|"
+    r"paard|ruiter|voer|tier(?!arzt)|hund|djur|hast|stutt?eri|butik|tassar|kontor|inrattning|"
+    r"dyr(?!l[ae]g)|heste?\b|cent[er]|senter|centar|handel|foder|fodder|gard\b|gaard|plads|elain(?!laakar)|"
+    r"asema|koira|puisto|trimm?|lemmik|kissa|hoitola|koulu|hevo|talli|halle?\b|"
+    r"\bab\b|\bas\b|\baps\b|\boy\b|\bry\b|\bhof\b|\bhaus|schule|zucht|"
+    # Turkish, Greek.
+    r"hastane|merkez|ciftli|cifli|muayene|barina|\byem|hayvan|\bev[iı]\b|guvercin|papagan|kafes|tarim|"
+    r"hizmet|baba\b|baliklik|balik|kopek|kedi|veterinerlik|eczan?|depo|\bpati|"
+    r"κτηνιατρει|κτηνιατρικ|κλινικ|κεντρ|ιατρει|ζω[οω]|κομμωτ|παρκ|πτην|σκυλ|κατοικιδ|πατουσ|εκτροφ|"
+    # Romanian, Hungarian, Romance.
+    r"spital|farmac|frizer|canis|adapost|pensiun|loja|tosqui|rac[oa]|canil|parque|quinta|armazem|"
+    r"celeiro|cantinho|reino|kozmetik|rendel|allat(?!orv)|kutya|bolt|korhaz|\bkft|\bbt\b|iskola|otthon|tanya|"
+    r"gazda|peluquer|mascota|pajar|semill|adiestr|estilist|pecuari|servici|veterinari[ao]s\b|veterinaris\b|"
+    r"ecurie|elevage|chenil|education|toilett|scodinz|bagnett|snoopy|"
+    # Cyrillic, Baltic, former Yugoslavia.
+    r"клиник|клінік|цент|кабинет|кабінет|зоо|салон|магазин|груминг|грумінг|аптек|ветлеч|питомник|"
+    r"парк|амбулатори|студи|студі|\bлап|ветеринарн|фураж|\bоод|\bеоод|\bип\b|корм|вет\b|клуб|\bкот|"
+    r"stanic|bolnic|trgov|\bdoo\b|\buab\b|\bsia\b|\bou\b|kliinik|\bpood|parduot|veikal"
+)
+_PROFESSION = re.compile(
+    r"\b(vakdierenarts|dierenartsen|dierenarts|veearts|veterinaire|veterinarian|veterinari[oa]|"
+    r"medic veterinar|veterinar[zk]?a?|weterynarz|lekarz|weterynarii|lek|wet|mvdr|dvm|dyrlaege|"
+    r"dyrl[æa]ge|dyrlege|veterin[æa]r(en)?|elainlaakari|allatorvos|dr|veteriner|hekim|hekimi|tmi|"
+    r"κτηνιατρος|ветеринар|ветеринарный|врач|лікар|veterinaras|veterinararsts|loomaarst|"
+    r"tierarztin|tierarzt|med|vet|osteopath?e?|toiletteuse)\b\.?"
+)
+_EUROPE_FIRST_NAMES = frozenset(
+    (Path(__file__).with_name("first_names_europe.txt")).read_text(encoding="utf-8").split()
+)
+_EUROPE_PARTICLES = _PARTICLES | {"der", "den", "ten", "ter", "te", "op", "la", "le", "af", "vande"}
+
+
+_SAINTS = _PLACE_STARTS | {"sint", "sainte", "sante", "sfantu", "svaty", "svata", "sao", "agios"}
+_OWNED = frozenset({"di", "del", "della", "da", "do", "dos", "das"})
+
+
+def _is_european_person(text: str) -> bool:
+    folded = _fold(text)
+    rest = _PROFESSION.sub(" ", folded)
+    if _TRADE.search(rest) or not re.fullmatch(
+        r"[^\W\d_]+([\s,.\-']+[^\W\d_]+)*[\s.,]*", rest.strip(" .,-")
+    ):
+        return False
+    words = [word for word in re.split(r"[\s,.\-']+", rest) if word]
+    names = [word for word in words if word not in _EUROPE_PARTICLES]
+    if not 2 <= len(names) <= 3 or len(words) > 5 or any(len(word) < 3 for word in names):
+        return False
+    if words[0] in _ARTICLES or any(word in _CONJUNCTIONS | _SAINTS for word in words):
+        return False
+    # "Vida de ...", "Tsunami di ...": a shop "of" someone, unless a first name comes before.
+    for index, word in enumerate(words[1:], start=1):
+        if word in _OWNED and words[index - 1] not in _EUROPE_FIRST_NAMES and names[-1] != words[0]:
+            if len(words) > index + 1:
+                return False
+    return names[0] in _EUROPE_FIRST_NAMES or names[-1] in _EUROPE_FIRST_NAMES
+
+
 def _fold(text: str) -> str:
     folded = unicodedata.normalize("NFKD", text.lower())
     return "".join(char for char in folded if not unicodedata.combining(char))
@@ -128,6 +207,8 @@ _FOLDED_FIRST_NAMES = frozenset(_fold(name) for name in FIRST_NAMES)
 def is_person_only(name: str | None) -> bool:
     """True when [name] is just a person's name, with or without a title."""
     text = re.sub(r"\s+", " ", name or "").strip()
+    if text and _is_european_person(text) and not _FACILITY.search(text):
+        return True
     if not text or _FACILITY.search(text) or any(char.isdigit() for char in text):
         return False
     titled = bool(_TITLE.match(text)) or bool(_INNER_TITLE.search(f" {text} "))

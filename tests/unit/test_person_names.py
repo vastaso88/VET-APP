@@ -172,3 +172,52 @@ def test_exotic_competence_from_names_is_on_by_default() -> None:
     from packages.shared.config.settings import Settings
 
     assert Settings().radar_exotic_name_matching is True
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Dierenarts Els Voorbeeld",
+        "Voorbeeld Kristel",
+        "Lek. Wet. Jakub Przykład",
+        "Přikladová Alena",
+        "DVM. Pavel Příklad",
+        "Dyrlæge Morten Eksempel",
+        "Veterinær Marit Eksempel",
+        "Veterinär Lars Exempel",
+        "Eläinlääkäri Pekka Esimerkki",
+        "Tmi Paula Esimerkki",
+        "Κτηνίατρος Γιάννης Παράδειγμα",
+        "Veteriner Hekim Selçuk Örnek",
+        "Beispiel Werner Dr.med.vet. Tierarzt",
+        "Exemple Gérald",
+    ],
+)
+def test_people_are_recognised_in_the_other_languages_of_europe(name: str) -> None:
+    assert is_person_only(name)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Hondentrimsalon Danielle",
+        "Dierenartsenpraktijk Purmerend",
+        "Gabinet Weterynaryjny Nesta",
+        "Salon Pielęgnacji Zwierząt Sunia",
+        "Psí salon Henrieta",
+        "Veterinární ordinace Hlinsko",
+        "Κτηνιατρείο Παράδειγμα Μαρία",
+        "Ветеринарная клиника Веста",
+        "Susans Hundesalon",
+        "Eläinlääkäriasema Helmi",
+        "Anikó kutyakozmetika",
+        "Pia Veteriner Kliniği",
+        "Clinique Vétérinaire Maeva",
+        "Peluquería Canina Marian",
+        "Catalina Veterinary Specialists",
+        "Urban Paws",
+        "Karma Vet",
+    ],
+)
+def test_a_facility_named_after_someone_stays(name: str) -> None:
+    assert not is_person_only(name)

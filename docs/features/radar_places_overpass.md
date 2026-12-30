@@ -244,11 +244,19 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
 - **Un paese intero, non le zone, per i luoghi**: il file si scarica e si legge comunque tutto.
 - **Zone**: centro e raggio, senza massimo. Servono agli eventi; con una fonte importano anche i luoghi. Senza
   utenti si saltano.
-- **Fonte in uso: Overture Maps** (dal 31/12/2026). Una riga per paese in «Fonti luoghi» (`place_sources`), 55 di
+- **Fonte in uso: Overture Maps** (dal 31/12/2026). Una riga per paese in «Fonti luoghi» (`place_sources`), 54 di
   partenza. Overture pubblica una versione per tutto il pianeta (13 GB, 16 file): si scarica **una volta per
   versione**, un file alla volta, e le righe dei luoghi per animali restano divise per paese nel bucket privato
   `place-extracts`. Ogni paese si scrive poi nel suo giorno, senza altri download; se versione e affidabilità non
   sono cambiate non si riscrive nulla. Un paese aggiunto dopo fa rileggere la versione.
+- **Misure del 30/12/2026** (versione 2026-12-16.0, letta per intero in 32 minuti, senza scrivere): circa 200.000
+  luoghi e 120 MB per tutti i paesi di partenza tranne gli Stati Uniti; altri 160.000 circa (95 MB) per gli Stati
+  Uniti. Paesi più ricchi: GB 43.000, DE 28.000, FR 19.000, IT 19.000, ES 13.000, TR 8.000, NL 7.700, PL 7.200.
+- **Nomi di persone**: su quegli stessi dati la regola (`person_names.py`) è stata estesa alle altre lingue
+  d'Europa; toglie circa 4.000 voci (2.500 sono veterinari, soprattutto in
+  Germania, Francia e Belgio) che sono solo un nome e cognome, anche con la professione davanti. Vale per
+  l'import e per ogni risposta dell'app, quindi anche per i dati già presenti. Qualche insegna simile a un nome può
+  essere tolta per errore, e qualche persona può sfuggire: si corregge a mano come prima.
 - **Affidabilità minima**: il voto di Overture sotto cui un luogo non si importa, nel pannello (partenza 0,7).
 - **Geofabrik è fermo dal 30/12/2026**: il suo `robots.txt` vieta i file (prova su GitHub, nessun file scaricato).
   Le sue 50 fonti sono spente e l'host è escluso. Si riaccendono solo con un permesso scritto. Il codice dei file
