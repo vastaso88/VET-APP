@@ -77,6 +77,23 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
   });
 
+  testWidgets('ready too late, the party is left for the next opening', (tester) async {
+    BirthdayOpening.debugLongest = const Duration(milliseconds: 1);
+    addTearDown(() => BirthdayOpening.debugLongest = null);
+    await have(DateTime.now());
+    await BirthdayOpening.look();
+    await open(tester);
+    expect(find.byType(OpeningScreen), findsOneWidget);
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(BirthdayParty), findsNothing);
+    }
+    expect(find.byType(OpeningScreen), findsNothing);
+    expect(await birthdaysToGreet(DateTime.now()), hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
+  });
+
   testWidgets('on every other day it is not there', (tester) async {
     await have(DateTime.now().add(const Duration(days: 40)));
     await BirthdayOpening.look();

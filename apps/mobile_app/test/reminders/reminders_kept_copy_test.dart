@@ -128,6 +128,7 @@ void main() {
     await repository.saveReminder(_entry(isDone: true));
     unawaited(notices.refresh());
     await pumpEventQueue();
+    // Not all of them: a sample course has a dose at 8, that waits from then on.
     expect(notices.about('r1'), 0);
   });
 }

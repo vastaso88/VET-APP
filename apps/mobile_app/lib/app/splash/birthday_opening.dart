@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../features/pets/presentation/birthday/birthday_party.dart';
 
 /// Whether the shell must keep the opening screen up until an animal's party is ready:
@@ -6,8 +8,11 @@ import '../../features/pets/presentation/birthday/birthday_party.dart';
 class BirthdayOpening {
   const BirthdayOpening._();
 
-  /// The most the shell keeps it up.
-  static const longest = Duration(seconds: 8);
+  /// The most the shell keeps it up; after that the party is for the next opening.
+  static Duration get longest => debugLongest ?? const Duration(seconds: 8);
+
+  @visibleForTesting
+  static Duration? debugLongest;
 
   static bool _wanted = false;
 
