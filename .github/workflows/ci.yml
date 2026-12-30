@@ -22,7 +22,35 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Select CI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      flutter: ${{ steps.select.outputs.flutter }}
+      quality: ${{ steps.select.outputs.quality }}
+      mobile_policy: ${{ steps.select.outputs.mobile_policy }}
+      admin_portal: ${{ steps.select.outputs.admin_portal }}
+      sql_pglite: ${{ steps.select.outputs.sql_pglite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Select affected components
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python scripts/ci/select_jobs.py
+
   flutter:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.flutter != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -68,6 +96,8 @@ jobs:
           flutter build apk --debug --flavor "$flavor" --android-project-arg=allowDebugSigning=true
 
   quality:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.quality != 'false' || needs.changes.outputs.mobile_policy == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -79,16 +109,29 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras
       - name: Lint
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.quality != 'false' }}
         run: uv run ruff check .
       - name: Format check
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.quality != 'false' }}
         run: uv run ruff format --check .
       - name: Typecheck
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.quality != 'false' }}
         run: uv run mypy apps packages tests
       - name: Test
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.quality != 'false' }}
         run: uv run pytest
-
+      - name: Mobile cross-component policies
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.quality == 'false' && needs.changes.outputs.mobile_policy == 'true' }}
+        run: >-
+          uv run pytest
+          tests/unit/test_user_agents.py
+          tests/unit/test_check_i18n_script.py
+          tests/unit/test_site_release_check.py
+          tests/unit/test_firebase_build_config.py
 
   admin_portal:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.admin_portal != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -108,6 +151,8 @@ jobs:
         run: npm run build
 
   sql_pglite:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.sql_pglite != 'false') }}
     name: SQL (PGlite)
     runs-on: ubuntu-latest
     timeout-minutes: 15
