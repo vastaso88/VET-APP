@@ -86,7 +86,7 @@ class _PetsListPageState extends State<PetsListPage> {
         // The first animal's band starts under the header, when no filter is between.
         waveColor: _pets.isEmpty || _showsFilter(all)
             ? null
-            : AppBandColors.shown(AppBandColors.animals.first),
+            : IslandBand.groundOf(AppBandColors.animals.first),
       ),
       padding: EdgeInsets.zero,
       child: _PetsListContent(
@@ -167,7 +167,7 @@ class _PetsListContent extends StatelessWidget {
             child: MemoriesListRow(count: memorialCount, onTap: onOpenMemories),
           );
     Color band(int index) =>
-        AppBandColors.shown(AppBandColors.animals[index % AppBandColors.animals.length]);
+        AppBandColors.animals[index % AppBandColors.animals.length];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -200,7 +200,8 @@ class _PetsListContent extends StatelessWidget {
             child: _empty(context),
           )
         else ...[
-          if (showsFilter) IslandWave(color: band(0), height: IslandBand.fullWave),
+          if (showsFilter)
+            IslandWave(color: IslandBand.groundOf(band(0)), height: IslandBand.fullWave),
           for (final (index, pet) in pets.indexed)
             IslandBand(
               key: ValueKey('pets-band-${pet.id}'),

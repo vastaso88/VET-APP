@@ -376,8 +376,8 @@ class AppPalette {
     shadowStrong: Color(0x59000000),
     card: Color(0xFF0E3A47),
     sea: Color(0xFF1FBFCF),
-    seaDeep: Color(0xFF0A5A73),
-    sky: Color(0xFF314961),
+    seaDeep: Color(0xFF0A9AAD),
+    sky: Color(0xFF0B2745),
     onSky: Color(0xFFF5F1E6),
     sun: Color(0xFFFFE7A3),
   );
@@ -421,9 +421,10 @@ class AppCategoryColors {
   static Color shown(Color color) => AppColors.isDark ? onDark[color] ?? color : color;
 }
 
-/// The grounds of the full-width bands (the activities, the animals). Bright by
-/// day with [AppColors.ink] on them; in the dark theme they go down towards the
-/// same hue, deep, and the text is paper.
+/// The colours of the full-width bands (the activities, the animals) and of the
+/// discs of the drawn animals. The same in both themes, never dimmed (owner,
+/// 30 December): by day they fill the band, in the dark theme they draw its edge
+/// and its disc on the night of the page (island/island_band.dart).
 abstract final class AppBandColors {
   static const coral = Color(0xFFFF9A8A);
   static const lagoon = Color(0xFF2CC5D2);
@@ -433,12 +434,8 @@ abstract final class AppBandColors {
   /// The bands of the animals, in the order of the list.
   static const animals = [coral, lagoon, leaf, sunny];
 
-  static Color shown(Color band) => AppColors.isDark
-      ? HSLColor.fromColor(band).withSaturation(0.42).withLightness(0.27).toColor()
-      : band;
-
-  /// Text and marks on a band.
-  static Color get on => AppColors.isDark ? AppColors.onInk : AppColors.ink;
+  /// Text and marks on one of these colours, in both themes.
+  static const on = AppColors.ink;
 }
 
 /// The colour a pet gets for itself (avatar ring, calendar dots) and the pale
