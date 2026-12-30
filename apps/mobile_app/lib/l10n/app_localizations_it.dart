@@ -6781,6 +6781,67 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non sono riuscito a leggere le patologie: nel PDF non ci sono.';
 
   @override
+  String get medHistoryAddPast => 'Aggiungi un evento passato';
+
+  @override
+  String medHistoryAddOnDay(String date) {
+    return 'Aggiungi un evento il $date';
+  }
+
+  @override
+  String get medHistoryAddWhen => 'Quando è successo?';
+
+  @override
+  String get medFieldTherapyEnd => 'Ultimo giorno, se è finita (facoltativo)';
+
+  @override
+  String medTherapyUntil(String date) {
+    return 'Fino al $date';
+  }
+
+  @override
+  String get medTherapyEndBefore => 'È prima dell’inizio';
+
+  @override
+  String get medPeriodTitle => 'Quale periodo?';
+
+  @override
+  String get medPeriodAll => 'Tutto lo storico';
+
+  @override
+  String get medPeriodLastYear => 'Ultimi 12 mesi';
+
+  @override
+  String medPeriodThisYear(String year) {
+    return 'Quest’anno ($year)';
+  }
+
+  @override
+  String get medPeriodPick => 'Scegli le date';
+
+  @override
+  String get medPdfPeriod => 'Periodo';
+
+  @override
+  String medPdfPeriodFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get medPdfMadeWith => 'Preparato con Quokka';
+
+  @override
+  String get medPdfAbout =>
+      'L’app che ti aiuta a capire il tuo animale e a gestirlo ogni giorno: referti, vaccini, promemoria e peso in un posto solo.';
+
+  @override
+  String get medPdfScan => 'Inquadra il codice o vai su quokkapet.net';
+
+  @override
+  String get medPdfOwnerData =>
+      'I dati di questo documento sono inseriti dal proprietario dell’animale: Quokka non li verifica.';
+
+  @override
   String medPdfTitle(String petName) {
     return 'Storico clinico di $petName';
   }
@@ -7078,6 +7139,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String remindersDoneRecorded(String pet) {
     return 'Registrato nello storico di $pet.';
   }
+
+  @override
+  String petsDetailCalendarHint(String pet) {
+    return 'Quello che arriva e tutto quello che $pet ha già fatto. Tocca un evento fatto per aggiungere una nota.';
+  }
+
+  @override
+  String get remindersNoteAdd => 'Aggiungi una nota';
+
+  @override
+  String get remindersNoteDelete => 'Cancella la nota';
+
+  @override
+  String get remindersNoteSaved => 'Nota salvata.';
+
+  @override
+  String get remindersNoteDeleted => 'Nota cancellata. L\'evento resta.';
+
+  @override
+  String get remindersNoteSaveFailed =>
+      'Non sono riuscito a salvare la nota. Controlla la connessione e riprova.';
+
+  @override
+  String get remindersNoteAlsoInHistory =>
+      'È la stessa nota dello Storico e del suo PDF.';
+
+  @override
+  String get remindersOpenReminder => 'Apri il promemoria';
+
+  @override
+  String get remindersOpenInHistory => 'Apri dallo Storico';
+
+  @override
+  String get accountExportReadmeDoneEvents => 'Eventi fatti';
 
   @override
   String get remindersDoneMarked => 'Segnato come fatto.';

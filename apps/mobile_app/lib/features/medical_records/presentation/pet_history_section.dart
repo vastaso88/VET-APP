@@ -20,6 +20,7 @@ class PetHistorySection extends StatefulWidget {
     required this.events,
     required this.onOpenEvent,
     this.onExport,
+    this.onAdd,
     this.now,
     super.key,
   });
@@ -29,6 +30,9 @@ class PetHistorySection extends StatefulWidget {
 
   /// "Invia storico": null hides the button.
   final VoidCallback? onExport;
+
+  /// Adds something that already happened, on that day (owner, 30 Dec); null hides it.
+  final ValueChanged<DateTime>? onAdd;
 
   /// The current time; only tests set it.
   final DateTime Function()? now;
@@ -51,6 +55,30 @@ class _PetHistorySectionState extends State<PetHistorySection> {
       _month = DateTime(_month.year, _month.month + delta);
       _selected = null;
     });
+  }
+
+  double _dragged = 0;
+
+  void _dragEnd(DragEndDetails details) {
+    final speed = details.primaryVelocity ?? 0;
+    if (speed.abs() >= 300) {
+      _shiftMonth(speed < 0 ? 1 : -1);
+    } else if (_dragged.abs() >= 80) {
+      _shiftMonth(_dragged < 0 ? 1 : -1);
+    }
+  }
+
+  /// On the day chosen in the calendar, or on the one the owner picks now.
+  Future<void> _add() async {
+    final day = _selected ??
+        await showDatePicker(
+          context: context,
+          initialDate: _today,
+          firstDate: DateTime(1990),
+          lastDate: _today,
+          helpText: context.l10n.medHistoryAddWhen,
+        );
+    if (day != null && mounted) widget.onAdd?.call(day);
   }
 
   @override
@@ -107,6 +135,12 @@ class _PetHistorySectionState extends State<PetHistorySection> {
               ),
             ],
           ),
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragStart: (_) => _dragged = 0,
+            onHorizontalDragUpdate: (details) => _dragged += details.delta.dx,
+            onHorizontalDragEnd: _dragEnd,
+            child: Column(children: [
           Row(
             children: [
               for (final name in weekdays)
@@ -136,6 +170,8 @@ class _PetHistorySectionState extends State<PetHistorySection> {
                   ),
               ],
             ),
+            ]),
+          ),
           if (widget.events.isEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(l10n.medHistoryEmpty, style: AppTextStyles.bodySmall),
@@ -158,6 +194,21 @@ class _PetHistorySectionState extends State<PetHistorySection> {
                     event: event, onTap: () => widget.onOpenEvent(event)),
                 const SizedBox(height: AppSpacing.xs),
               ],
+          ],
+          // What is still to come is a reminder, not something of the past.
+          if (widget.onAdd != null && !(selected?.isAfter(_today) ?? false)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const ValueKey('history-add'),
+                onPressed: _add,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(selected == null
+                    ? l10n.medHistoryAddPast
+                    : l10n.medHistoryAddOnDay(formatAppDate(selected, 'd MMM'))),
+              ),
+            ),
           ],
         ],
       ),

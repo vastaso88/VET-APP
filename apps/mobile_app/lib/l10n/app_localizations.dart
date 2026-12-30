@@ -11211,6 +11211,108 @@ abstract class AppLocalizations {
   /// **'Non sono riuscito a leggere le patologie: nel PDF non ci sono.'**
   String get medHistoryConditionsMissing;
 
+  /// No description provided for @medHistoryAddPast.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un evento passato'**
+  String get medHistoryAddPast;
+
+  /// No description provided for @medHistoryAddOnDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un evento il {date}'**
+  String medHistoryAddOnDay(String date);
+
+  /// No description provided for @medHistoryAddWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando è successo?'**
+  String get medHistoryAddWhen;
+
+  /// No description provided for @medFieldTherapyEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo giorno, se è finita (facoltativo)'**
+  String get medFieldTherapyEnd;
+
+  /// No description provided for @medTherapyUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino al {date}'**
+  String medTherapyUntil(String date);
+
+  /// No description provided for @medTherapyEndBefore.
+  ///
+  /// In it, this message translates to:
+  /// **'È prima dell’inizio'**
+  String get medTherapyEndBefore;
+
+  /// No description provided for @medPeriodTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale periodo?'**
+  String get medPeriodTitle;
+
+  /// No description provided for @medPeriodAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto lo storico'**
+  String get medPeriodAll;
+
+  /// No description provided for @medPeriodLastYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 12 mesi'**
+  String get medPeriodLastYear;
+
+  /// No description provided for @medPeriodThisYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Quest’anno ({year})'**
+  String medPeriodThisYear(String year);
+
+  /// No description provided for @medPeriodPick.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le date'**
+  String get medPeriodPick;
+
+  /// No description provided for @medPdfPeriod.
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo'**
+  String get medPdfPeriod;
+
+  /// No description provided for @medPdfPeriodFromTo.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} – {to}'**
+  String medPdfPeriodFromTo(String from, String to);
+
+  /// No description provided for @medPdfMadeWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparato con Quokka'**
+  String get medPdfMadeWith;
+
+  /// No description provided for @medPdfAbout.
+  ///
+  /// In it, this message translates to:
+  /// **'L’app che ti aiuta a capire il tuo animale e a gestirlo ogni giorno: referti, vaccini, promemoria e peso in un posto solo.'**
+  String get medPdfAbout;
+
+  /// No description provided for @medPdfScan.
+  ///
+  /// In it, this message translates to:
+  /// **'Inquadra il codice o vai su quokkapet.net'**
+  String get medPdfScan;
+
+  /// No description provided for @medPdfOwnerData.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati di questo documento sono inseriti dal proprietario dell’animale: Quokka non li verifica.'**
+  String get medPdfOwnerData;
+
   /// No description provided for @medPdfTitle.
   ///
   /// In it, this message translates to:
@@ -11726,6 +11828,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Registrato nello storico di {pet}.'**
   String remindersDoneRecorded(String pet);
+
+  /// No description provided for @petsDetailCalendarHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che arriva e tutto quello che {pet} ha già fatto. Tocca un evento fatto per aggiungere una nota.'**
+  String petsDetailCalendarHint(String pet);
+
+  /// No description provided for @remindersNoteAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una nota'**
+  String get remindersNoteAdd;
+
+  /// No description provided for @remindersNoteDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella la nota'**
+  String get remindersNoteDelete;
+
+  /// No description provided for @remindersNoteSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota salvata.'**
+  String get remindersNoteSaved;
+
+  /// No description provided for @remindersNoteDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota cancellata. L\'evento resta.'**
+  String get remindersNoteDeleted;
+
+  /// No description provided for @remindersNoteSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare la nota. Controlla la connessione e riprova.'**
+  String get remindersNoteSaveFailed;
+
+  /// No description provided for @remindersNoteAlsoInHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'È la stessa nota dello Storico e del suo PDF.'**
+  String get remindersNoteAlsoInHistory;
+
+  /// No description provided for @remindersOpenReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il promemoria'**
+  String get remindersOpenReminder;
+
+  /// No description provided for @remindersOpenInHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri dallo Storico'**
+  String get remindersOpenInHistory;
+
+  /// No description provided for @accountExportReadmeDoneEvents.
+  ///
+  /// In it, this message translates to:
+  /// **'Eventi fatti'**
+  String get accountExportReadmeDoneEvents;
 
   /// No description provided for @remindersDoneMarked.
   ///

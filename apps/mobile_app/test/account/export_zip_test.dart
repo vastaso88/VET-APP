@@ -27,6 +27,7 @@ ExportReadmeLabels _labels() => ExportReadmeLabels(
       conditions: 'Condizioni',
       weights: 'Pesate',
       reminders: 'Promemoria',
+      doneEvents: 'Eventi fatti',
       walks: 'Passeggiate',
       media: 'Foto e video',
       chat: 'Chat',

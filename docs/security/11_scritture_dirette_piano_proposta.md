@@ -30,6 +30,7 @@ di usare il servizio senza pagare e oltre i limiti, con costi di archiviazione.
 | `clinical_events` | upsert, update, delete | `medical_records/data/medical_records_repository.dart:192-277` | solo lettura dopo la prova |
 | `pet_conditions` | upsert, delete | `medical_records/data/pet_conditions_repository.dart:55, 82` | solo lettura dopo la prova |
 | `reminders` | upsert, delete | `reminders/data/reminders_repository.dart:285-314` (`POST /reminders` esiste ma l'app non lo usa per tutto) | solo lettura dopo la prova |
+| `pet_done_events` (dal 30/12/2026) | upsert, update, delete | `reminders/data/done_events_repository.dart` | solo lettura dopo la prova |
 | `dog_walks` | upsert, update, delete | `dog_walks/data/dog_walks_repository.dart:177-301` | solo lettura dopo la prova |
 | `pet_weight_measurements` | insert, update, delete | `monitoring/data/weight_measurements_repository.dart:109-135` | solo lettura dopo la prova |
 | `pet_photos` (righe) | insert, update, delete | `pets/data/pet_photo_repository.dart:295-347` | solo lettura dopo la prova |

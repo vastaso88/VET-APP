@@ -85,4 +85,11 @@
     <color name="isola_halo_halloween_in_spring">#505F6D</color>
     <color name="isola_crater_halloween_in_spring">#EBCB78</color>
     <bool name="isola_night_halloween_in_spring">true</bool>
+    <color name="isola_accent_birthday">#6FDDC4</color>
+    <color name="isola_quiet_birthday">#1C5562</color>
+    <color name="isola_on_sky_birthday">#F5F1E6</color>
+    <color name="isola_sun_birthday">#FFE7A3</color>
+    <color name="isola_halo_birthday">#565C69</color>
+    <color name="isola_crater_birthday">#EBCB78</color>
+    <bool name="isola_night_birthday">true</bool>
 </resources>

@@ -501,3 +501,38 @@ def test_every_new_sentence_exists_in_the_five_languages() -> None:
         "new_chat_document_text",
     ):
         assert all(has_translation(key, language) for language in SUPPORTED_LANGUAGES)
+
+
+# --- greetings and thanks (owner, 30 Dec 2026) --------------------------------------------------
+
+
+@pytest.mark.usefixtures("one_request")
+def test_a_thank_you_is_answered_and_not_counted_even_at_the_limit() -> None:
+    world = World()
+    service = world.service(_limits(weekly=1, monthly=1))
+
+    def send(text: str) -> str:
+        sent = SendChatMessageInput(pet_id="pet-1", owner_id="user-1", user_message=text)
+        return service.execute(sent).mode
+
+    send("Perché tira al guinzaglio?")
+    assert send("ok, grazie!") != "user_limit_reached"
+    assert send("E come lo abituo?") == "user_limit_reached"
+    assert len(world.engine.requests) == 2
+    stored = [m for c in world.conversations.list_by_pet("pet-1") for m in c.messages]
+    assert [m.content for m in stored if m.counted_as_question] == ["Perché tira al guinzaglio?"]
+
+
+def test_greetings_are_free_only_so_many_times_a_day_and_never_without_a_plan() -> None:
+    world = World()
+    plan = {"user_weekly_limit": 5, "user_monthly_limit": 5}
+    results = [
+        _ask(world, "grazie!", **plan).question_counted
+        for _ in range(module.MAX_FREE_COURTESIES + 1)
+    ]
+    assert results == [False] * module.MAX_FREE_COURTESIES + [True]
+
+    without = World()
+    denied = _ask(without, "grazie!", user_weekly_limit=0, user_monthly_limit=0)
+    assert denied.mode == "user_limit_reached"
+    assert without.engine.requests == []

@@ -2,37 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../design_system/island/petrol_shore.dart';
-import '../../design_system/island/quokka_face.dart';
-import '../../design_system/tokens/app_colors.dart';
-import '../../l10n/l10n.dart';
-import '../../design_system/tokens/app_spacing.dart';
 import '../../features/auth/data/auth_repository_factory.dart';
 import '../../features/billing/data/subscription_gate.dart';
 import '../../shared/auth/current_user.dart';
-import '../../shared/widgets/pet_loader.dart';
-import '../../shared/widgets/quokka_logo.dart';
 import '../launch/warm_start_store.dart';
 import '../router/app_router.dart';
 import 'app_preloader.dart';
-import 'splash_phrases.dart';
+import 'birthday_opening.dart';
+import 'opening_screen.dart';
+
+export 'opening_screen.dart' show splashHeadSize;
 
 /// Minimum time the opening screen stays up so the logo and the phrases can be
 /// seen (owner, 2026-11-17: at least 3 seconds), for every launch.
 const splashMinDisplay = Duration(seconds: 3);
-
-/// The head of the logo: the size and (centred) place of the native splash's
-/// (android/.../drawable/splash_icon.xml, that draws the same shapes).
-const splashHeadSize = 112.0;
-
-/// The season's shore at the foot, as on the first page; lower on a short phone.
-const _shore = 92.0;
-
-/// What the name, the loader and a phrase of three lines take under the head; the
-/// phrase grows with the phone's text only where the screen is [_tall].
-const _words = 205.0;
-const _largerWords = 25.0;
-const _tall = 740.0;
 
 /// The most the opening screen waits for the calendar and the news (the
 /// preload) before showing the Home anyway: at most one second past the
@@ -45,11 +28,17 @@ const splashMaxWait = Duration(seconds: 4);
 /// that it does not flash by.
 const splashMinAfterSignIn = Duration(seconds: 1);
 
+/// The animals and the reminders are what the Home is made of: for them alone the
+/// opening screen stays longer, with its phrases, rather than opening on a Home that
+/// fills up under the finger (owner, 30 Dec).
+const splashLongestWait = Duration(seconds: 8);
+
 class SplashPage extends StatefulWidget {
   const SplashPage({
     super.key,
     this.restoreSignedIn,
     this.preload,
+    this.essentials,
     this.resolveDestination,
     this.warmTab,
     this.minDisplay = splashMinDisplay,
@@ -61,6 +50,7 @@ class SplashPage extends StatefulWidget {
   SplashPage.afterSignIn({
     super.key,
     this.preload,
+    this.essentials,
     Future<String> Function()? resolveDestination,
     this.maxWait = splashMaxWait,
   })  : restoreSignedIn = (() async => true),
@@ -82,6 +72,10 @@ class SplashPage extends StatefulWidget {
   /// Loads the data the home needs (pets, chat, reminders, records,
   /// location, backend warm-up). Defaults to [AppPreloader.run].
   final Future<void> Function()? preload;
+
+  /// The part of it the Home cannot do without. Defaults to [AppPreloader.essentials];
+  /// a test that gives its own [preload] has none.
+  final Future<void> Function()? essentials;
 
   /// Picks home vs paywall for a signed-in user. Defaults to
   /// [SubscriptionGate]: the gate is never skipped, only run in parallel
@@ -152,7 +146,9 @@ class _SplashPageState extends State<SplashPage> {
       await Future.wait<void>([
         remaining(widget.minDisplay),
         _preloadCapped(),
+        _essentialsCapped(),
       ]);
+      await BirthdayOpening.look();
       _goTo(AppRouter.homeShell, arguments: warm);
       return;
     }
@@ -165,7 +161,9 @@ class _SplashPageState extends State<SplashPage> {
     await Future.wait<void>([
       remaining(widget.minDisplay),
       _preloadCapped(),
+      _essentialsCapped(),
     ]);
+    await BirthdayOpening.look();
     final destination = await destinationFuture;
     unawaited(_rememberAccess(destination));
     _goTo(destination);
@@ -175,6 +173,12 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> _preloadCapped() => (widget.preload ?? AppPreloader().run)()
       .catchError((Object _) {})
       .timeout(widget.maxWait, onTimeout: () {});
+
+  Future<void> _essentialsCapped() async {
+    final load = widget.essentials ?? (widget.preload == null ? AppPreloader.essentials : null);
+    if (load == null) return;
+    await load().catchError((Object _) {}).timeout(splashLongestWait, onTimeout: () {});
+  }
 
   Future<int?> _defaultWarmTab() async {
     final ownerId = CurrentUser.get()?.id;
@@ -221,91 +225,5 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.brandDeep,
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        // The head stays exactly where the native splash draws it (centre of
-        // the screen, 112 dp), with the holiday's hat, so the hand-over is not
-        // seen; the name, the rocking animal and the phrases appear under it.
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final scene = AppColors.scene.scene;
-            final under = box.maxHeight / 2 - splashHeadSize / 2 - AppSpacing.md;
-            final tall = box.maxHeight >= _tall;
-            final room = (under - _words - (tall ? _largerWords : 0)).clamp(0.0, _shore);
-            // A few points of it would look like a stain on the edge.
-            final shore = room < 40 ? 0.0 : room;
-            return Stack(
-              children: [
-                if (shore > 0)
-                  Positioned(left: 0, right: 0, bottom: 0, child: PetrolShore(height: shore)),
-                // Where they have room under the phrase.
-                if (scene == IslandScene.christmas && shore == _shore) const PetrolFlakes(),
-                Center(
-                  child: Semantics(
-                    label: context.l10n.appTitle,
-                    image: true,
-                    child: QuokkaFace(
-                      hat: QuokkaHat.of(scene),
-                      width: QuokkaFace.widthFor(splashHeadSize),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: box.maxHeight - under,
-                  left: 0,
-                  right: 0,
-                  bottom: shore,
-                  child: _FadeIn(
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                      child: Column(
-                        children: [
-                          const QuokkaWordmark.onDark(width: 170),
-                          const SizedBox(height: AppSpacing.lg),
-                          const PetLoader(size: 52),
-                          const SizedBox(height: AppSpacing.md),
-                          // It is there for three seconds and nothing scrolls: with a very
-                          // large text it grows only as far as it fits.
-                          MediaQuery.withClampedTextScaling(
-                            maxScaleFactor: tall ? 1.3 : 1,
-                            child: const SplashPhrases(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Fades its child in shortly after the screen appears, so the head alone is
-/// what the native splash hands over and the rest arrives softly. With reduced
-/// motion it is simply there.
-class _FadeIn extends StatelessWidget {
-  const _FadeIn({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 700),
-      curve: const Interval(0.3, 1, curve: Curves.easeOut),
-      builder: (context, value, child) => Opacity(opacity: value, child: child),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => const OpeningScreen();
 }

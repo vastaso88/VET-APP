@@ -16,7 +16,7 @@ object SeasonalSplash {
   /** The hat of a scene, as QuokkaHat.of (quokka_face.dart); null on ordinary days. */
   fun hatFor(scene: String): String? = when {
     scene.startsWith("christmas") -> "santa"
-    scene.startsWith("new_year") -> "party"
+    scene.startsWith("new_year") || scene.startsWith("birthday") -> "party"
     scene.startsWith("easter") -> "daisy"
     scene.startsWith("halloween") -> "witch"
     else -> null

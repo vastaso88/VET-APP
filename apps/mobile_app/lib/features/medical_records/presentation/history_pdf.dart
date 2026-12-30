@@ -9,6 +9,7 @@ import '../../pets/domain/pet_format.dart';
 import '../../pets/domain/pet_models.dart';
 import '../../pets/domain/pet_value_labels.dart';
 import '../domain/history_event.dart';
+import '../domain/history_period.dart';
 import 'history_labels.dart';
 
 /// One line of the exported history: "Data – categoria – Titolo – Note".
@@ -126,8 +127,12 @@ class HistoryPdfAttachmentPage {
   final Uint8List imageBytes;
 }
 
-/// The PDF with the whole history of [pet]: a header (name, species and
-/// breed, birth date, export date) and every event in ascending date order.
+/// Where the code at the foot of the PDF leads: the site, that leads to the stores.
+const quokkaSite = 'https://quokkapet.net';
+
+/// The PDF with the history of [pet]: a header (name, species and breed, birth date,
+/// [period], export date), [events] in ascending date order, and at the end who made it:
+/// these papers go round (owner, 30 Dec). [events] are already those of [period].
 ///
 /// Built entirely on the device; [symbols] are the PNGs of the category icons
 /// by [HistoryPdfRow.symbolKey] (a missing one just leaves the symbol out).
@@ -136,6 +141,8 @@ Future<Uint8List> buildHistoryPdf({
   required List<HistoryEvent> events,
   required DateTime exportedAt,
   required AppLocalizations l10n,
+  HistoryPeriod period = const HistoryPeriod.all(),
+  Uint8List? logo,
   Map<String, Uint8List> symbols = const {},
   List<HistoryPdfAttachmentPage> attachmentPages = const [],
   bool compress = true,
@@ -177,6 +184,65 @@ Future<Uint8List> buildHistoryPdf({
               pw.TextSpan(text: pdfSafeText(value)),
             ],
           ),
+        ),
+      );
+
+  final logoImage = logo == null ? null : pw.MemoryImage(logo);
+
+  String day(DateTime date) => formatAppDate(date, 'd MMM y');
+  final periodLabel = switch ((period.from, period.to)) {
+    (final from?, final to?) => l10n.medPdfPeriodFromTo(day(from), day(to)),
+    _ => l10n.medPeriodAll,
+  };
+
+  // Kept whole on one page.
+  pw.Widget madeWith() => pw.Container(
+        margin: const pw.EdgeInsets.only(top: 22),
+        padding: const pw.EdgeInsets.all(12),
+        decoration: pw.BoxDecoration(
+          border: pw.Border.all(color: rule),
+          borderRadius: pw.BorderRadius.circular(8),
+        ),
+        child: pw.Row(
+          children: [
+            pw.UrlLink(
+              destination: quokkaSite,
+              child: pw.BarcodeWidget(
+                barcode: pw.Barcode.qrCode(),
+                data: quokkaSite,
+                width: 68,
+                height: 68,
+                color: ink,
+              ),
+            ),
+            pw.SizedBox(width: 14),
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    pdfSafeText(l10n.medPdfMadeWith),
+                    style: pw.TextStyle(font: bold, fontSize: 11, color: ink),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    pdfSafeText(l10n.medPdfAbout),
+                    style: const pw.TextStyle(fontSize: 9, color: ink),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    pdfSafeText(l10n.medPdfScan),
+                    style: pw.TextStyle(font: bold, fontSize: 9, color: muted),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    pdfSafeText(l10n.medPdfOwnerData),
+                    style: const pw.TextStyle(fontSize: 7.5, color: muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       );
 
@@ -262,14 +328,31 @@ Future<Uint8List> buildHistoryPdf({
         ),
       ),
       build: (context) => [
-        pw.Text(
-          pdfSafeText(l10n.medPdfTitle(pet.name)),
-          style: pw.TextStyle(font: bold, fontSize: 18, color: ink),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    pdfSafeText(l10n.medPdfTitle(pet.name)),
+                    style: pw.TextStyle(font: bold, fontSize: 18, color: ink),
+                  ),
+                  pw.SizedBox(height: 6),
+                  headerLine(l10n.medPdfSpeciesBreed, speciesBreed),
+                  if (birth.isNotEmpty) headerLine(l10n.medPdfBirthDate, birth),
+                  headerLine(l10n.medPdfPeriod, periodLabel),
+                  headerLine(l10n.medPdfExportDate, exportDate),
+                ],
+              ),
+            ),
+            if (logoImage != null) ...[
+              pw.SizedBox(width: 12),
+              pw.Image(logoImage, width: 84, height: 84),
+            ],
+          ],
         ),
-        pw.SizedBox(height: 6),
-        headerLine(l10n.medPdfSpeciesBreed, speciesBreed),
-        if (birth.isNotEmpty) headerLine(l10n.medPdfBirthDate, birth),
-        headerLine(l10n.medPdfExportDate, exportDate),
         pw.SizedBox(height: 10),
         pw.Divider(color: rule, thickness: 1),
         pw.SizedBox(height: 4),
@@ -303,6 +386,7 @@ Future<Uint8List> buildHistoryPdf({
               for (final row in rows) dataRow(row),
             ],
           ),
+        madeWith(),
       ],
     ),
   );

@@ -48,8 +48,10 @@ class ArrivedNotice {
 /// nulla che mi guidi a quale sia la notifica segnalata»): the notifications in the shade
 /// and the activities whose time has come, each until it is dealt with.
 ///
-/// * an activity: until it is answered, postponed or deleted;
-/// * a dose of a course, «Domani: …»: until the activity is opened or answered;
+/// * an activity, a dose of a course: until it is answered, postponed (the mark comes back
+///   at the moment chosen) or deleted (owner, 30 Dec); opening it or tapping its
+///   notification takes nothing away;
+/// * «Domani: …»: until the activity is opened or answered;
 /// * a birthday, a memory: until the animal's page is opened.
 ///
 /// What is dealt with leaves the shade too, and with it the number: Android removes only
@@ -63,10 +65,21 @@ class ArrivedNotices extends ChangeNotifier {
   Set<ArrivedNotice> _notices = const {};
   ValueListenable<List<DateTime>>? _arrivals;
   Timer? _nextArrival;
+
+  /// When the marks known from the last reading come, also with the notifications off or
+  /// not planned yet.
+  List<DateTime> _moments = const [];
   Timer? _debounce;
 
   /// Each sign-out: an answer asked for before it is thrown away.
   int _session = 0;
+
+  /// Each reading: one overtaken by a newer one says nothing, or the slower of the two
+  /// would bring back a mark already gone.
+  int _reading = 0;
+
+  /// What was in the shade at the last look.
+  List<ShownNotice> _lastShown = const [];
 
   Set<ArrivedNotice> get notices => _notices;
 
@@ -108,8 +121,10 @@ class ArrivedNotices extends ChangeNotifier {
   /// With the app open too, the mark comes when the notification does.
   void _waitForNext() {
     _nextArrival?.cancel();
+    if (_arrivals == null) return;
     final now = notificationNow();
-    final next = _arrivals!.value.where((at) => at.isAfter(now)).firstOrNull;
+    final next = [..._arrivals!.value, ..._moments].where((at) => at.isAfter(now)).fold<DateTime?>(
+        null, (first, at) => first == null || at.isBefore(first) ? at : first);
     if (next == null) return;
     _nextArrival = Timer(next.difference(now) + const Duration(seconds: 3), () {
       _waitForNext();
@@ -118,35 +133,49 @@ class ArrivedNotices extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    final session = _session;
+    final session = _session, reading = ++_reading;
     if (CurrentUser.get() == null) return;
     try {
       final reminders = await RemindersRepository().loadActiveReminders();
       await PetDemoStore.instance.ensureHydrated();
       await ReminderAnswersStore.instance.ensureLoaded();
-      final read = readNotices(
-        shown: await _gateway.shown(),
-        reminders: reminders,
-        pets: PetDemoStore.instance.list(includeMemorial: true),
-        postponedUntil: await ReminderPostponementStore.instance.forReminders(reminders),
-        answers: ReminderAnswersStore.instance.answers,
-        now: notificationNow(),
-      );
-      if (session != _session) return;
+      final postponedUntil = await ReminderPostponementStore.instance.forReminders(reminders);
+      ({Set<ArrivedNotice> notices, List<ShownNotice> dealtWith}) reads(List<ShownNotice> shown) =>
+          readNotices(
+            shown: shown,
+            reminders: reminders,
+            pets: PetDemoStore.instance.list(includeMemorial: true),
+            postponedUntil: postponedUntil,
+            answers: ReminderAnswersStore.instance.answers,
+            now: notificationNow(),
+          );
+      bool overtaken() => session != _session || reading != _reading;
+      if (overtaken()) return;
+      _moments = momentsOfNotices(reminders, postponedUntil, notificationNow());
+      _waitForNext();
+      // At once with what the shade held a moment ago: right after a «Fatto» the phone is
+      // busy planning the notifications again and answers after seconds.
+      _set(reads(_lastShown).notices);
+      final shown = await _gateway.shown();
+      if (overtaken()) return;
+      final read = reads(_lastShown = shown);
       _set(read.notices);
       for (final notice in read.dealtWith) {
         await _gateway.cancelShown(notice);
       }
     } catch (_) {
       // The activities could not be read, or the phone does not answer: what was
-      // known stays, and nothing leaves the shade.
+      // known stays, nothing leaves the shade, and it is read again in a while.
+      if (session == _session && _arrivals != null) {
+        _debounce?.cancel();
+        _debounce = Timer(const Duration(minutes: 1), () => unawaited(refresh()));
+      }
     }
   }
 
   /// The page of the activity is open.
   Future<void> openedReminder(String id) => _opened((notice) => switch (notice.subject) {
-        final subject? =>
-          subject == '$kCoursePayloadPrefix$id' || subject == '$kTomorrowSubjectPrefix$id',
+        final subject? => subject == '$kTomorrowSubjectPrefix$id',
         null => false,
       });
 
@@ -160,6 +189,12 @@ class ArrivedNotices extends ChangeNotifier {
 
   Future<void> _opened(bool Function(ShownNotice notice) seen) async {
     if (_arrivals == null) return;
+    // The mark goes now, the shade when the phone answers.
+    _lastShown = [
+      for (final notice in _lastShown)
+        if (!seen(notice)) notice,
+    ];
+    unawaited(refresh());
     try {
       for (final notice in await _gateway.shown()) {
         if (seen(notice)) await _gateway.cancelShown(notice);
@@ -179,8 +214,10 @@ class ArrivedNotices extends ChangeNotifier {
   /// Sign-out: the shade is emptied by [NotificationScheduler.clearAll].
   void clear() {
     _session++;
+    _lastShown = const [];
     _debounce?.cancel();
     _nextArrival?.cancel();
+    _moments = const [];
     _set(const {});
   }
 
@@ -190,6 +227,22 @@ class ArrivedNotices extends ChangeNotifier {
   @visibleForTesting
   set debugGateway(LocalNotificationsGateway gateway) => _gateway = gateway;
 }
+
+/// The moments of [today] and later when a mark comes by itself: an activity's time, a dose
+/// of today, the moment something was postponed to.
+@visibleForTesting
+List<DateTime> momentsOfNotices(
+        List<ReminderEntry> reminders, Map<String, DateTime> postponedUntil, DateTime now) =>
+    [
+      for (final reminder in openReminders(reminders)) ...[
+        if (postponedUntil[reminder.id] case final until?) until,
+        if (reminder.kind != EventKind.course)
+          completionDueAt(reminder)
+        else if (reminderActiveOnDay(reminder, dayOnly(now)))
+          for (final time in reminder.doseTimes.map(parseClockTime).nonNulls)
+            DateTime(now.year, now.month, now.day, time.hour, time.minute),
+      ],
+    ];
 
 /// What waits for the owner, and what of the [shown] has been dealt with already.
 /// [reminders] are those of the animals not in Ricordi, done ones included.
@@ -206,27 +259,31 @@ class ArrivedNotices extends ChangeNotifier {
   // The phone rings at the minute: a due time with seconds has come when its minute has,
   // or the notification would leave the shade in the seconds between the two.
   final endOfMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute, 59, 999);
-  bool waits(ReminderEntry reminder) =>
-      isAwaitingConfirmation(reminder, endOfMinute) &&
-      !(postponedUntil[reminder.id]?.isAfter(endOfMinute) ?? false);
-  ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
-        petId: petOfReminder(pets, reminder)?.id,
-        reminderId: reminder.id,
-        day: day,
-      );
 
   /// The doses of today whose time has come were all answered.
   bool answeredToday(ReminderEntry course) {
     final given = answers
         .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, now))
         .length;
-    final come = course.doseTimes
-        .map(parseClockTime)
-        .nonNulls
-        .where((time) => time.hour * 60 + time.minute <= now.hour * 60 + now.minute)
-        .length;
-    return given > 0 && given >= come;
+    return given > 0 && given >= _dosesCome(course, now);
   }
+
+  // Postponed, it waits from the moment chosen, also when its own time is still ahead.
+  bool waits(ReminderEntry reminder) {
+    final until = postponedUntil[reminder.id];
+    if (until != null && until.isAfter(endOfMinute)) return false;
+    if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
+      if (!reminderActiveOnDay(reminder, today)) return false;
+      return (until != null && isSameDay(until, now)) ||
+          (_dosesCome(reminder, now) > 0 && !answeredToday(reminder));
+    }
+    return until != null || isAwaitingConfirmation(reminder, endOfMinute);
+  }
+  ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
+        petId: petOfReminder(pets, reminder)?.id,
+        reminderId: reminder.id,
+        day: day,
+      );
 
   /// Null when it has been dealt with.
   ArrivedNotice? read(ShownNotice notice) {
@@ -244,7 +301,8 @@ class ArrivedNotices extends ChangeNotifier {
       final reminder = open[id];
       if (reminder == null) return null;
       if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
-        return answeredToday(reminder) ? null : about(reminder, today);
+        if (postponedUntil[id]?.isAfter(endOfMinute) ?? false) return null;
+        return waits(reminder) || !answeredToday(reminder) ? about(reminder, today) : null;
       }
       return waits(reminder) ? about(reminder, today) : null;
     }
@@ -262,3 +320,9 @@ class ArrivedNotices extends ChangeNotifier {
   }
   return (notices: notices, dealtWith: dealtWith);
 }
+
+int _dosesCome(ReminderEntry course, DateTime now) => course.doseTimes
+    .map(parseClockTime)
+    .nonNulls
+    .where((time) => time.hour * 60 + time.minute <= now.hour * 60 + now.minute)
+    .length;

@@ -176,8 +176,8 @@ class NotificationScheduler {
   /// Re-plans after any tick of [triggers] (debounced: one save bumps
   /// several notifiers).
   void listenTo(Listenable triggers) {
-    triggers.addListener(requestResync);
-    _stopListening.add(() => triggers.removeListener(requestResync));
+    triggers.addListener(_dataChanged);
+    _stopListening.add(() => triggers.removeListener(_dataChanged));
   }
 
   void stop() {
@@ -188,13 +188,47 @@ class NotificationScheduler {
     _stopListening.clear();
   }
 
+  /// Everything is planned again from nothing: at the start, back in the foreground
+  /// (time zone, permissions), another account or language.
   void requestResync() {
+    _forgetPlan();
+    _dataChanged();
+  }
+
+  /// The id and the words of what was scheduled at the last plan; null when it is not
+  /// known. After a «Fatto» only what differs is touched: writing the whole plan again kept
+  /// the phone busy for seconds, with the pages waiting (owner, 30 Dec).
+  Map<int, PlannedNotification>? _onPhone;
+
+  /// Goes up each time the plan must start from nothing: a plan already on its way then
+  /// does not count as known.
+  int _forgotten = 0;
+
+  void _forgetPlan() {
+    _forgotten++;
+    _onPhone = null;
+  }
+
+  static bool _same(PlannedNotification a, PlannedNotification b) =>
+      a.at == b.at &&
+      a.title == b.title &&
+      a.body == b.body &&
+      a.category == b.category &&
+      a.payload == b.payload &&
+      a.about == b.about &&
+      a.petId == b.petId &&
+      a.figure == b.figure;
+
+  void _dataChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(debounce, () => unawaited(resync()));
+    _debounceTimer = Timer(debounce, () => unawaited(_enqueue(_resync)));
   }
 
   /// Runs after any resync already in progress, never alongside it.
-  Future<void> resync() => _enqueue(_resync);
+  Future<void> resync() {
+    _forgetPlan();
+    return _enqueue(_resync);
+  }
 
   /// A pet was just moved to Ricordi: its notifications already in the shade
   /// go away now, and the plan is rebuilt without it.
@@ -206,6 +240,7 @@ class NotificationScheduler {
   /// Logout: removes every notification, scheduled or already shown.
   Future<void> clearAll() {
     _debounceTimer?.cancel();
+    _forgetPlan();
     return _enqueue(_gateway.cancelAll);
   }
 
@@ -219,6 +254,9 @@ class NotificationScheduler {
   }
 
   Future<void> _resync() async {
+    final before = _onPhone, forgotten = _forgotten;
+    // Known again only when this plan is on the phone whole.
+    _onPhone = null;
     if (!_isSignedIn()) {
       await _gateway.cancelAll();
       return;
@@ -250,10 +288,20 @@ class NotificationScheduler {
       postponedUntilByReminder: await orEmpty(() => _loadPostponements(reminders)),
     );
     arrivals.value = [for (final notification in plan) notification.at];
-    await _gateway.cancelPending();
-    lastScheduleFailures = 0;
     final ids = notificationIds(plan);
+    if (before == null) {
+      await _gateway.cancelPending();
+    } else {
+      final kept = ids.toSet(), now = _now();
+      for (final MapEntry(key: id, value: old) in before.entries) {
+        // One whose time has come is no longer scheduled.
+        if (!kept.contains(id) && old.at.isAfter(now)) await _gateway.cancelScheduled(id);
+      }
+    }
+    lastScheduleFailures = 0;
     for (var index = 0; index < plan.length; index++) {
+      final old = before?[ids[index]];
+      if (old != null && _same(old, plan[index])) continue;
       // One notification the system refuses must not drop the ones after it.
       try {
         await _gateway.schedule(ids[index], plan[index]);
@@ -262,6 +310,10 @@ class NotificationScheduler {
         lastScheduleError = error;
         debugPrint('Could not schedule notification ${plan[index]}: $error');
       }
+    }
+    // One refused is tried again with the next plan, like before.
+    if (lastScheduleFailures == 0 && forgotten == _forgotten) {
+      _onPhone = {for (var index = 0; index < plan.length; index++) ids[index]: plan[index]};
     }
   }
 

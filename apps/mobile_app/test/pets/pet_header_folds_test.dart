@@ -106,7 +106,7 @@ void main() {
     await settle(tester);
 
     // Reminders: nothing in it, shorter than the page.
-    await tester.tap(find.byType(Tab).first);
+    await tester.tap(find.bySemanticsLabel('Promemoria').first);
     await settle(tester);
     expect(find.byType(PetMedicalRecordsTab), findsNothing);
     expect(tabsTop(tester), closeTo(bar(tester), 0.5));
@@ -120,12 +120,10 @@ void main() {
     expect(animal(tester).width, greaterThan(100));
   });
 
-  testWidgets('a swipe to the side opens the next tab', (tester) async {
+  testWidgets('a swipe to the side never changes tab: it belongs to what is in it (owner, 30 Dec)',
+      (tester) async {
     await open(tester, const Size(411, 890), tab: 1);
     await tester.fling(find.byType(CustomScrollView), const Offset(-300, 0), 1200);
-    await settle(tester);
-    expect(find.byType(PetMedicalRecordsTab), findsOneWidget);
-    await tester.fling(find.byType(CustomScrollView), const Offset(300, 0), 1200);
     await settle(tester);
     expect(find.byType(PetMedicalRecordsTab), findsNothing);
   });

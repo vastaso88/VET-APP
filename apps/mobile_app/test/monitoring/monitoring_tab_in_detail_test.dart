@@ -52,19 +52,17 @@ void main() {
       (tester) async {
     await open(tester, _pet('Gatto'));
 
-    expect(find.widgetWithText(Tab, 'Monitoraggio'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Referti'), findsOneWidget);
+    expect(find.byTooltip('Monitoraggio'), findsOneWidget);
+    expect(find.byTooltip('Referti'), findsOneWidget);
 
     // The Referti tab no longer holds the entry row.
-    await tester.tap(find.widgetWithText(Tab, 'Referti'));
+    await tester.tap(find.byTooltip('Referti'));
     await tester.pumpAndSettle();
     expect(find.byType(PetMedicalRecordsTab), findsOneWidget);
     expect(find.byKey(const ValueKey('monitoring-entry')), findsNothing);
 
-    // The bar scrolls sideways: bring the tab into view before tapping it.
-    await tester.ensureVisible(find.widgetWithText(Tab, 'Monitoraggio'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(Tab, 'Monitoraggio'));
+    await tester.tap(find.byTooltip('Monitoraggio'));
     await tester.pumpAndSettle();
     expect(find.byType(MonitoringTab), findsOneWidget);
     expect(find.byKey(const ValueKey('monitoring-add')), findsOneWidget);
@@ -85,7 +83,7 @@ void main() {
     expect(tester.widget<PetEditPage>(find.byType(PetEditPage)).pet.weightLabel, '4,6 kg');
   });
 
-  testWidgets('a dog has five tabs, the bar scrolls on a small phone',
+  testWidgets('a dog has five tabs, all in view on a small phone',
       (tester) async {
     await open(tester, _pet('Cane'));
 
@@ -96,19 +94,19 @@ void main() {
       'Monitoraggio',
       'Passeggiate',
     ]) {
-      expect(find.widgetWithText(Tab, label), findsOneWidget, reason: label);
+      expect(find.byTooltip(label), findsOneWidget, reason: label);
     }
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('fish and aquariums have no Monitoraggio tab', (tester) async {
     await open(tester, _pet('Pesce'));
-    expect(find.widgetWithText(Tab, 'Monitoraggio'), findsNothing);
+    expect(find.byTooltip('Monitoraggio'), findsNothing);
 
     await open(
       tester,
       _pet('Pesce', stock: const [FishStock(species: 'Guppy', maleCount: 1)]),
     );
-    expect(find.widgetWithText(Tab, 'Monitoraggio'), findsNothing);
+    expect(find.byTooltip('Monitoraggio'), findsNothing);
   });
 }

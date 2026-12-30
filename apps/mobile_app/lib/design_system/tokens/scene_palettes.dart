@@ -24,7 +24,10 @@ enum IslandScene {
   halloween,
 
   /// Halloween where October is spring: pumpkins under the blossoms.
-  halloweenInSpring;
+  halloweenInSpring,
+
+  /// The birthday of one of the owner's animals, the same in both hemispheres.
+  birthday;
 
   /// Fir trees and snow.
   bool get isSnowy => this == winter || this == christmas;
@@ -42,6 +45,7 @@ enum SceneInk {
   orange, yellowDark, soil, mist, // autumn
   meadow, rabbit, egg1, egg2, egg3, egg4, egg5, // Easter
   farHill, branch, pumpkin, pumpkinShade, stem, bat, // Halloween
+  partyPink, partyYellow, partyBlue, partyGreen, cake, cream, // birthday
 }
 
 /// The colours of what the quokka wears on the holidays.
@@ -130,6 +134,7 @@ class ScenePalette {
           ])
             ink: _halloween[ink]!,
         },
+      IslandScene.birthday => _birthday,
     });
     if (dark && !night) {
       for (final MapEntry(key: ink, value: color) in inks.entries.toList()) {
@@ -354,6 +359,34 @@ class ScenePalette {
     SceneInk.egg5: Color(0xFFFF9A6B),
   };
 
+  static const _birthday = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFFFFDFEA),
+    SceneInk.glow: Color(0xFFFFF1D9),
+    SceneInk.far: Color(0xFFE6D6FA),
+    SceneInk.farther: Color(0xFFF6D3EC),
+    SceneInk.water: Color(0xFF4CC9DB),
+    SceneInk.shore: Color(0xFF1C9DB4),
+    SceneInk.gleam: Color(0xFFD3F5F8),
+    SceneInk.hill: Color(0xFF7446BD),
+    SceneInk.hillShade: Color(0xFF6036A6),
+    SceneInk.front: Color(0xFFFFE2A6),
+    SceneInk.sun: Color(0xFFFFC531),
+    SceneInk.halo: Color(0xFFFFE9A6),
+    SceneInk.accent: Color(0xFF6FDDC4),
+    SceneInk.quiet: Color(0xFFE6F2EC),
+    SceneInk.deep: Color(0xFF6036A6),
+    SceneInk.white: Color(0xFFFFFDF8),
+    SceneInk.light: Color(0xFFFFE08A),
+    SceneInk.lightOrange: Color(0xFFFF9F43),
+    SceneInk.wire: Color(0xFFB49BE0),
+    SceneInk.partyPink: Color(0xFFFF6F9F),
+    SceneInk.partyYellow: Color(0xFFFFB91F),
+    SceneInk.partyBlue: Color(0xFF2FA9E8),
+    SceneInk.partyGreen: Color(0xFF35BE8C),
+    SceneInk.cake: Color(0xFFB4713F),
+    SceneInk.cream: Color(0xFFFFF3E2),
+  };
+
   static const _halloween = <SceneInk, Color>{
     SceneInk.sky: Color(0xFFFFCF9E),
     SceneInk.glow: Color(0xFFFFBD80),
@@ -377,4 +410,15 @@ class ScenePalette {
     SceneInk.stem: Color(0xFF3E9A4A),
     SceneInk.bat: Color(0xFF5B2A86),
   };
+}
+
+/// The birthday wish written on the sky of [IslandScene.birthday]: colours its letters can
+/// be read in (3 to 1, they are large), with one strip of light that runs over them.
+List<Color> birthdayWishColors({required bool dark}) {
+  if (dark) {
+    const gold = Color(0xFFFFD166), pink = Color(0xFFFFA9C6), light = Color(0xFFFFFFFF);
+    return const [gold, pink, gold, light, gold, pink, gold];
+  }
+  const violet = Color(0xFF6036A6), pink = Color(0xFFC21F66), light = Color(0xFFFFB91F);
+  return const [violet, pink, violet, light, violet, pink, violet];
 }
