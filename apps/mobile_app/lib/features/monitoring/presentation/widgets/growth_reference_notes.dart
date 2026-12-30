@@ -162,10 +162,6 @@ class GrowthReferenceNotes extends StatelessWidget {
         ));
       }
       children
-        ..add(Text(l10n.monitoringGrowthLegend,
-            key: const ValueKey('growth-legend'),
-            style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500)))
-        ..add(const SizedBox(height: AppSpacing.xs))
         ..add(Text(
           reference.isPuppy
               ? l10n.monitoringGrowthSourcePuppy(

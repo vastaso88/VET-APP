@@ -13,7 +13,7 @@ import pytest
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/legislative-watch.yml"
 BRANCH = "automation/legislative-watch-123-1"
-SNAPSHOT = "docs/compliance/legislative-watch/snapshots/sample.txt"
+STATE = "docs/compliance/legislative-watch/state.json"
 REPORT = "docs/compliance/legislative-watch/reports/today.md"
 
 
@@ -46,9 +46,9 @@ def test_legislative_watch_publication(
     _git(work, "init", "--initial-branch=main")
     _git(work, "config", "user.name", "test")
     _git(work, "config", "user.email", "test@example.com")
-    (work / SNAPSHOT).parent.mkdir(parents=True)
+    (work / STATE).parent.mkdir(parents=True)
     (work / REPORT).parent.mkdir(parents=True)
-    (work / SNAPSHOT).write_text("baseline\n", encoding="utf-8")
+    (work / STATE).write_text("baseline\n", encoding="utf-8")
     (work / REPORT).write_text("baseline report\n", encoding="utf-8")
     (work / "app.py").write_text("baseline\n", encoding="utf-8")
     _git(work, "add", ".")
@@ -95,7 +95,7 @@ fi
     env.pop("GH_TOKEN", None)
     env.pop("GITHUB_TOKEN", None)
     if scenario in ("generated", "merge_blocked"):
-        (work / SNAPSHOT).write_text("changed snapshot\n", encoding="utf-8")
+        (work / STATE).write_text("changed state\n", encoding="utf-8")
         (work / REPORT).write_text("new report\n", encoding="utf-8")
         (work / "app.py").write_text("unrelated unstaged change\n", encoding="utf-8")
     elif scenario == "unexpected_staged_file":
@@ -103,9 +103,11 @@ fi
         _git(work, "add", "app.py")
 
     step = WORKFLOW.read_text(encoding="utf-8").split(
-        "      - name: Publish updated snapshots and reports via pull request\n", 1
+        "      - name: Publish the state and the reports via pull request\n", 1
     )[1]
-    script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+    script = textwrap.dedent(
+        step.split("        run: |\n", 1)[1].split("\n      # Same scheme", 1)[0]
+    )
     result = subprocess.run(
         ["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True, check=False
     )
@@ -116,8 +118,35 @@ fi
         head = _git(work, "rev-parse", "HEAD")
         assert _git(work, "ls-remote", "origin", f"refs/heads/{BRANCH}").split()[0] == head
         assert set(_git(work, "diff", "--name-only", base, head).splitlines()) == {
-            SNAPSHOT,
+            STATE,
             REPORT,
         }
     else:
         assert not _git(work, "ls-remote", "origin", f"refs/heads/{BRANCH}")
+
+
+def test_the_workflow_keeps_the_text_in_an_artifact_and_out_of_the_repository() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    upload = workflow.split("uses: actions/upload-artifact@", 1)[1].split("- name:", 1)[0]
+    assert "path: ${{ runner.temp }}/legislative-watch\n" in upload
+    days = int(upload.split("retention-days:", 1)[1].split()[0])
+    assert days <= 30
+    publish = workflow.split("- name: Publish the state and the reports via pull request", 1)[1]
+    assert "snapshots" not in publish and ".txt" not in publish
+
+
+def test_a_source_not_read_opens_the_issue_of_failed_jobs_with_date_and_link_only() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    assert "  issues: write\n" in workflow
+    step = workflow.split("- name: Open or update the issue on failure", 1)[1]
+    assert "if: failure()" in step
+    assert 'title="Lavoro automatico fallito: ${GITHUB_WORKFLOW}"' in step
+    assert 'body="Esecuzione del $(date -u +%Y-%m-%d) fallita: ${RUN_URL}"' in step
+    assert "gh issue comment" in step and "gh issue create" in step
+    # the token travels only as an environment variable, never echoed or traced
+    assert "set -x" not in workflow and "echo $GH_TOKEN" not in workflow
+    assert workflow.count("secrets.GITHUB_TOKEN") == workflow.count(
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"
+    )
+    publish = workflow.split("- name: Publish the state and the reports", 1)[1]
+    assert "if: ${{ !cancelled() }}" in publish.split("run: |", 1)[0]

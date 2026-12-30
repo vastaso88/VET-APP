@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Frame of the pages about the animals: the header of every page and the body
@@ -14,6 +15,7 @@ class PetsScaffold extends StatelessWidget {
     this.actions,
     this.onBack,
     this.badge,
+    this.wide = false,
   });
 
   final String title;
@@ -21,6 +23,10 @@ class PetsScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final VoidCallback? onBack;
   final Widget body;
+
+  /// A grid of pictures uses the whole of a wide screen; anything else keeps to
+  /// [ContentWidth].
+  final bool wide;
 
   /// Beside the back arrow: the [PetRingAvatar] of the pet the page is about.
   final Widget? badge;
@@ -47,7 +53,7 @@ class PetsScaffold extends StatelessWidget {
             AppSpacing.page,
             AppSpacing.md,
           ),
-          child: body,
+          child: wide ? body : ContentWidth(child: body),
         ),
       ),
     );

@@ -83,7 +83,6 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
             AuthInputField(
               controller: _email,
               label: l10n.accountEmailNew,
-              hintText: l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               serverError: _serverError,

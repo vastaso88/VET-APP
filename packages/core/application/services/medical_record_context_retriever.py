@@ -157,6 +157,21 @@ class MedicalRecordContextRetriever:
             self._read_one_pending(events, read_pending)
         return [self._to_document(event) for event in events]
 
+    def entries_for_pet(
+        self, pet_id: str, *, read_pending: list[str] | None = None
+    ) -> list[tuple[ClinicalEvent, str | None]]:
+        """The most recent entries as they are stored, each with the full text read from its
+        file (the new chat writes its own record sheet from them). Same limit on how many, same
+        consent and same [read_pending] as `summarize_for_pet`."""
+        events = self._sorted_events(pet_id)[: self._max_entries]
+        if read_pending is not None:
+            self._read_one_pending(events, read_pending)
+        return [(event, self._document_text(event)) for event in events]
+
+    def ongoing_conditions_for_pet(self, pet_id: str) -> list[PetCondition]:
+        """The illnesses still ongoing, the most recent first (consent as above)."""
+        return self._ongoing_conditions(pet_id)
+
     def _read_one_pending(self, events: list[ClinicalEvent], owner_names: list[str]) -> None:
         """At most one file per call (a reading is a model call inside the chat turn); the
         others are read on the following turns. Same pet only, checked before reading."""

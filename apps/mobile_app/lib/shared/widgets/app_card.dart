@@ -6,9 +6,9 @@ import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_radii.dart';
 import '../../design_system/tokens/app_spacing.dart';
 
-/// The one card of the app: white, round, no shadow. When it can be tapped its
-/// edge is the visible one (3 to 1) and the ripple is painted on the card, under
-/// the text; a card that is only read keeps the hairline.
+/// The one card of the app: a round block of its own colour, no line and no
+/// shadow. The ripple is painted on the card, under the text. Only what is
+/// chosen, warned about or still empty has an edge.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -46,17 +46,12 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tappable = onTap != null || onLongPress != null;
     final content = Padding(padding: padding, child: child);
-    final side = BorderSide(
-      color: borderColor ??
-          (selected
-              ? AppColors.primary
-              : tappable
-                  ? AppColors.borderStrong
-                  : AppColors.border),
-      width: selected ? 2 : 1,
-    );
+    final edge = borderColor ??
+        (selected ? AppColors.primary : dashed ? AppColors.borderStrong : null);
+    final side =
+        edge == null ? BorderSide.none : BorderSide(color: edge, width: selected ? 2.5 : 1.5);
     final card = Material(
-      color: AppColors.surfaceElevated,
+      color: dashed ? AppColors.background : AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.large),
         side: dashed ? BorderSide.none : side,
@@ -81,8 +76,8 @@ class _DashedEdge extends CustomPainter {
 
   final Color color;
 
-  static const _dash = 4.0;
-  static const _space = 3.0;
+  static const _dash = 5.0;
+  static const _space = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -93,7 +88,7 @@ class _DashedEdge extends CustomPainter {
       );
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
+      ..strokeWidth = 1.5
       ..color = color;
     for (final metric in outline.computeMetrics()) {
       for (var at = 0.0; at < metric.length; at += _dash + _space) {

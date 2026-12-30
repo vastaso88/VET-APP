@@ -102,6 +102,26 @@ void main() {
     expect(find.text('Registrato nello storico di Moka.'), findsOneWidget);
   });
 
+  testWidgets('«Annulla» after «Fatto» puts the reminder back and takes the entry away',
+      (tester) async {
+    final reminder = _reminder('sheet-undo', category: ReminderCategory.vaccine);
+    await RemindersRepository().saveReminder(reminder);
+    await _open(tester, reminder);
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    Future<ReminderEntry> saved() async => (await RemindersRepository().loadReminders())
+        .singleWhere((item) => item.id == 'sheet-undo');
+    expect((await saved()).isDone, isTrue);
+    expect(_recordsOf('sheet-undo'), hasLength(1));
+
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+
+    expect((await saved()).isDone, isFalse);
+    expect((await saved()).dueAt, reminder.dueAt);
+    expect(_recordsOf('sheet-undo'), isEmpty);
+  });
+
   testWidgets('the owner can change the category and the type before saving', (tester) async {
     final reminder = _reminder('sheet-edit', category: ReminderCategory.vaccine);
     await RemindersRepository().saveReminder(reminder);
@@ -121,6 +141,31 @@ void main() {
     final record = _recordsOf('sheet-edit').single;
     expect(record.category, RecordCategory.exam);
     expect(record.subtype, 'blood');
+  });
+
+  // Collaudo giro 54: «Quando è successo» took a day still to come.
+  testWidgets('a day in the future is refused, today is not', (tester) async {
+    final reminder = _reminder('sheet-future', category: ReminderCategory.vaccine);
+    await RemindersRepository().saveReminder(reminder);
+    await _open(tester, reminder);
+
+    String day(DateTime date) =>
+        '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    final tomorrow = day(DateTime(_now.year, _now.month, _now.day + 1));
+    await tester.enterText(find.widgetWithText(TextField, '20/10/2026'), tomorrow);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Sì, registra'));
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    expect(find.text('La data non può essere nel futuro.'), findsOneWidget);
+    expect(_recordsOf('sheet-future'), isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextField, tomorrow), day(_now));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Sì, registra'));
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    expect(_recordsOf('sheet-future').single.eventDate, DateTime(_now.year, _now.month, _now.day));
   });
 
   testWidgets('"Non fatto" creates no entry', (tester) async {
@@ -164,6 +209,63 @@ void main() {
     final stored = (await repository.loadReminders()).firstWhere((r) => r.id == 'sheet-no-course');
     expect(stored.isDone, isFalse);
     expect(stored.dueAt, DateTime(2026, 10, 22, 8));
+  });
+
+  group('a course under way', () {
+    ReminderEntry course(String id) => ReminderEntry(
+          id: id,
+          petName: 'Dante',
+          title: 'Antibiotico',
+          kind: EventKind.course,
+          dueAt: DateTime(2026, 10, 21, 8),
+          courseDurationDays: 4,
+          doseTimes: const ['08:00', '20:00'],
+          category: ReminderCategory.therapy,
+        );
+
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<ReminderEntry> stored(String id) async =>
+        (await RemindersRepository().loadReminders()).firstWhere((r) => r.id == id);
+
+    testWidgets('«Sì, registra» records today and says the course goes on', (tester) async {
+      await RemindersRepository().saveReminder(course('sheet-cure'));
+      await _open(tester, course('sheet-cure'));
+      expect(find.text('21/10/2026'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Sì, registra'));
+
+      expect(_recordsOf('sheet-cure').single.eventDate, DateTime(2026, 10, 21));
+      expect((await stored('sheet-cure')).isDone, isFalse);
+      expect(
+          find.text('Registrato nello storico di Dante. '
+              'Il ciclo continua: i giorni che restano sono ancora in programma.'),
+          findsOneWidget);
+    });
+
+    testWidgets('«Concludi il ciclo» says how many days go, and only ends it when confirmed',
+        (tester) async {
+      await RemindersRepository().saveReminder(course('sheet-end'));
+      await _open(tester, course('sheet-end'));
+
+      await tapVisible(tester, find.text('Concludi il ciclo'));
+      expect(find.text('Dopo oggi restano 3 giorni: non suoneranno più.'), findsOneWidget);
+      await tapVisible(tester, find.text('Annulla'));
+      expect(find.text('Fatto?'), findsOneWidget);
+      expect((await stored('sheet-end')).isDone, isFalse);
+
+      await tapVisible(tester, find.text('Concludi il ciclo'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Concludi il ciclo'));
+      expect(find.text('Fatto?'), findsNothing);
+      expect(find.text('Ciclo concluso.'), findsOneWidget);
+      expect((await stored('sheet-end')).isDone, isTrue);
+      expect(_recordsOf('sheet-end'), isEmpty);
+    });
   });
 
   testWidgets('"Rimanda" asks when, says when, creates no entry and leaves the reminder open',

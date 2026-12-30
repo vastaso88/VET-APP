@@ -12,16 +12,6 @@ English singular species names ("dog", "cat", "rabbit", "bird").
 
 import unicodedata
 
-CANONICAL_SPECIES = (
-    "dog",
-    "cat",
-    "small_mammal",
-    "bird",
-    "reptile_amphibian",
-    "fish",
-    "other",
-)
-
 _LABEL_TO_CANONICAL: dict[str, str] = {
     # Current mobile UI labels (apps/mobile_app/.../pet_demo_store.dart).
     "cane": "dog",

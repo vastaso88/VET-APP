@@ -29,6 +29,12 @@ class FakeNotificationsGateway implements LocalNotificationsGateway {
   final List<String> shownCancelledForPets = [];
 
   @override
+  Future<List<ShownNotice>> shown() async => const [];
+
+  @override
+  Future<void> cancelShown(ShownNotice notice) async {}
+
+  @override
   Future<void> cancelShownForPet(String petId) async => shownCancelledForPets.add(petId);
 
   @override

@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_message_bubble.dart';
-import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_page_parts.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
@@ -97,23 +98,39 @@ void main() {
     });
   });
 
-  testWidgets('a home calendar day is read as one thing: "19, 2 promemoria"', (tester) async {
+  testWidgets('a calendar day is read as one thing, with the kind and the animal of each', (tester) async {
     final handle = tester.ensureSemantics();
-    const marker = DayMarker(color: Colors.red, shape: MarkerShape.dot);
+    const markers = [
+      DayMarker(color: Colors.red, kind: EventKind.spot, petName: 'Luna'),
+      DayMarker(color: Colors.red, kind: EventKind.course, petName: 'Dante'),
+      DayMarker(color: Colors.red, kind: null, petName: 'Kiwi'),
+    ];
     await tester.pumpWidget(_app(Row(children: [
       Expanded(
-        child: HomeDayChip(
+        child: MonthDayCell(
           day: DateTime(2026, 11, 19),
-          label: 'G',
           isToday: false,
-          markers: const [marker, marker],
+          inMonth: true,
+          isSelected: false,
+          onTap: () {},
+          shown: const CalendarDay(markers: markers),
         ),
       ),
       Expanded(
-        child: HomeDayChip(day: DateTime(2026, 11, 20), label: 'V', isToday: false, markers: const []),
+        child: MonthDayCell(
+          day: DateTime(2026, 11, 20),
+          isToday: false,
+          inMonth: true,
+          isSelected: false,
+          onTap: () {},
+          shown: const CalendarDay(markers: []),
+        ),
       ),
     ])));
-    expect(find.bySemanticsLabel('19, 2 promemoria'), findsOneWidget);
+    final birthday =
+        lookupAppLocalizations(const Locale('it')).notificationsBirthdayTitle('Kiwi');
+    expect(find.bySemanticsLabel('19, 3 promemoria: Evento Luna, Ciclo Dante, $birthday'),
+        findsOneWidget);
     expect(find.bySemanticsLabel('20'), findsOneWidget);
     handle.dispose();
   });
@@ -128,7 +145,7 @@ void main() {
   });
 
   group('MinTapTarget', () {
-    testWidgets('a filter pill answers to a tap 6 px under its drawn edge', (tester) async {
+    testWidgets('a filter pill answers to a tap at the edge of its 48 px', (tester) async {
       var taps = 0;
       await tester.pumpWidget(_app(SizedBox(
         height: 48,
@@ -139,14 +156,14 @@ void main() {
           ],
         ),
       )));
-      final chip = tester.getRect(find.byType(Container).last);
-      expect(chip.height, lessThan(40), reason: 'the pill keeps its look');
+      final chip = tester.getRect(find.byType(InkWell));
+      expect(chip.height, lessThan(48), reason: 'the pill keeps its look');
       expect(tester.getSize(find.byType(MinTapTarget)).height, 48);
 
       await tester.tapAt(chip.center);
       await tester.pump();
       expect(taps, 1);
-      await tester.tapAt(Offset(chip.center.dx, chip.bottom + 6));
+      await tester.tapAt(Offset(chip.center.dx, chip.bottom + 1));
       await tester.pump();
       expect(taps, 2, reason: 'the margin around the pill counts too');
     });

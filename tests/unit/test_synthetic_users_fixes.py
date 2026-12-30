@@ -4,6 +4,7 @@ behaviour at the orchestrator and chat-service level."""
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 
 import pytest
 from llm_fakes import RecordingLLMClient
@@ -92,12 +93,17 @@ def _ask(
 # --- P1. an emergency never stops at the daily limit ------------------------------
 
 
-def _exhausted_budget(owner_id: str = "owner-1") -> LlmBudget:
+# A fixed moment: with the real clock the wait before midnight reads «a few minutes».
+_NOON = datetime(2026, 12, 23, 12, 0, tzinfo=UTC)
+
+
+def _exhausted_budget(owner_id: str = "owner-1", *, at: datetime = _NOON) -> LlmBudget:
     budget = LlmBudget(
         InMemoryLlmUsageRepository(),
         budgets={"main": 10_000_000},
         default_budget=10_000_000,
         user_daily_limit=1,
+        clock=lambda: at,
     )
     budget.admit(owner_id=owner_id, models=["main"], exempt=False, user_daily_limit=1)
     return budget
@@ -153,13 +159,17 @@ def test_at_the_limit_no_model_is_called_whatever_the_message_says() -> None:
     assert result.mode == "user_limit_reached"
 
 
+# midnight UTC, mid morning, evening
+@pytest.mark.parametrize("hour", [(0, 0), (9, 30), (21, 0)])
 @pytest.mark.parametrize("language", ["it", "en", "es", "de", "fr"])
-def test_the_limit_message_is_calm_and_says_when_the_count_starts_again(language: str) -> None:
+def test_the_limit_message_is_calm_and_says_when_the_count_starts_again(
+    language: str, hour: tuple[int, int]
+) -> None:
     orchestrator = ChatOrchestrator(
         RecordingLLMClient(),
         InMemoryEvidenceRetriever(),
         NoopPiiAnonymizer(),
-        usage_budget=_exhausted_budget(),
+        usage_budget=_exhausted_budget(at=_NOON.replace(hour=hour[0], minute=hour[1])),
         answer_models=["main"],
     )
     result, _ = _ask(

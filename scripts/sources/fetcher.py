@@ -13,6 +13,7 @@ I reindirizzamenti si seguono a mano (al massimo 3) e ogni nuovo host passa dal 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import random
@@ -23,15 +24,29 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-from scripts.sources.robots9309 import Robots9309
+from packages.infrastructure.web.refusals import (
+    CHALLENGE,
+    EXPRESS_BAN,
+    RETRY_AFTER_DAYS,
+    RobotsInfo,
+    page_reserves_mining,
+    read_robots,
+    tdmrep_reserves,
+)
+from packages.shared.config.external_hosts import (
+    forbidden_path_reason,
+    forbidden_reason,
+    paused_reason,
+)
+from scripts.requests.turno import JITTER_SECONDS, TurnBusyError, Turns
+from scripts.sources import facts_b
 
 USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
@@ -40,11 +55,6 @@ ROBOT_NAME = "QuokkaCercafonti"
 # A human pace (owner, 10 Dec 2026): at least 30 s between two requests to the same site,
 # plus a random wait of up to 15 s, and at least 5 s between any two requests at all.
 MIN_PAUSE_SECONDS = 30.0
-JITTER_SECONDS = 15.0
-GLOBAL_PAUSE_SECONDS = 5.0
-_GLOBAL_KEY = "*"
-# A blocked site gets one more try after this many days; a second block is final.
-RETRY_AFTER_DAYS = 30
 FINAL_MARK = "definitivo"
 # Option of a final stop: the whole domain, i.e. the host and every «*.host» (Orchestratore,
 # 13 Dec 2026: terms whose express ban covers the linked sites, e.g. apple.com). Blocks and
@@ -53,38 +63,6 @@ DOMAIN_MARK = "tutto il dominio: sì"
 # Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
 # express ban, never retried (doc 20 §23.13, 10 Dec 2026).
 TDMREP_PATH = "/.well-known/tdmrep.json"
-_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
-_META_ATTR = re.compile(r"""([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
-_NOAI = re.compile(r"\bnoai\b", re.IGNORECASE)
-
-
-def page_reserves_mining(headers: dict[str, str], html: str) -> bool:
-    """Express reservation in a page: `tdm-reservation: 1` or «noai» (header or meta).
-
-    Meta attributes are read in any order, anywhere in the page's first 200 kB.
-    """
-    if headers.get("tdm-reservation", "").strip() == "1":
-        return True
-    if _NOAI.search(headers.get("x-robots-tag", "")):
-        return True
-    for tag in _META_TAG.findall(html):
-        attrs = {m[0].lower(): (m[1] or m[2] or m[3]) for m in _META_ATTR.findall(tag)}
-        name = attrs.get("name", "").strip().lower()
-        content = attrs.get("content", "")
-        if name == "tdm-reservation" and content.strip() == "1":
-            return True
-        if (name == "robots" or name.endswith("bot")) and _NOAI.search(content):
-            return True
-    return False
-
-
-# A block page that says programs are not allowed is an express ban: no retry.
-EXPRESS_BAN = re.compile(
-    r"programmi non (?:sono )?ammessi|accesso automatico (?:non (?:è )?consentito|vietato)"
-    r"|automated (?:access|requests?|queries) (?:is |are )?(?:not (?:permitted|allowed)|prohibited)"
-    r"|bots? (?:are |is )?not (?:permitted|allowed)|scraping is (?:not permitted|prohibited)",
-    re.IGNORECASE,
-)
 
 
 def _ban_note(text: str) -> str:
@@ -93,17 +71,56 @@ def _ban_note(text: str) -> str:
 
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
+# A che cosa serve una lettura: `Fetcher.get(url, purpose=...)` lo dichiara SEMPRE.
+PURPOSES: dict[str, str] = {
+    "robots": "robots.txt e segnali (tdmrep, Content-Signal) letti come pagina",
+    "termini": "pagine di termini, note legali, copyright e licenze",
+    "fonte_verde": "contenuto con licenza aperta o atto ufficiale; anche API Europe PMC e Crossref",
+    "eventi": "calendari del ponte degli eventi (host_ponte.json, host_eventi_vf.json)",
+    "prodotti": "pagine prodotto dei produttori, classe V-F (host_prodotti.json)",
+    facts_b.PURPOSE: "contenuto per i fatti B: serve la riga ammessa in host_fatti.json",
+}
+
+# Con purpose="termini" si leggono solo pagine legali: una parola da pagina legale nel percorso,
+# oppure il `termini_url` della riga dell'host in host_fatti.json (proposta della Normativa
+# approvata dall'Orchestratore, 23/12). Così lo scopo «termini» non apre il contenuto.
+LEGAL_PATH = re.compile(
+    r"terms|termini|conditions|condizioni|privacy|legal|copyright|licen|cookie|imprint|impressum"
+    r"|mentions|aviso|disclaimer|note[-_]?legali",
+    re.I,
+)
+TERMS_ONLY = (
+    "con lo scopo «termini» si leggono solo pagine legali (una parola legale nel percorso o il "
+    "termini_url della riga dell'host): per il contenuto usa lo scopo giusto "
+    "(fatti_b, fonte_verde, eventi, prodotti); robots.txt e tdmrep vanno con «robots»"
+)
+
+
+def _url_key(url: str) -> str:
+    parts = urllib.parse.urlsplit(url.strip())
+    host = facts_b.bare(parts.hostname or "")
+    path = urllib.parse.unquote(parts.path).rstrip("/").lower()
+    return f"{host}{path}?{parts.query}" if parts.query else f"{host}{path}"
+
+
+def terms_page_reason(url: str, data_dir: Path) -> str | None:
+    """None se `url` è una pagina legale da leggere con lo scopo «termini», se no il motivo."""
+    parts = urllib.parse.urlsplit(url)
+    if LEGAL_PATH.search(urllib.parse.unquote(parts.path)):
+        return None
+    row = facts_b.load_hosts(data_dir).get(facts_b.bare(parts.hostname or ""), {})
+    listed = row.get("termini_url") or ""
+    for candidate in [listed] if isinstance(listed, str) else list(listed):
+        if candidate and _url_key(str(candidate)) == _url_key(url):
+            return None
+    return TERMS_ONLY
+
+
+# Dopo tanti errori 5xx di fila verso lo stesso host, l'host resta fuori per il resto del giro
+# (l'istanza del Fetcher). Non è un fermo di 30 giorni: il giro dopo riparte da zero.
+SERVER_ERRORS_PER_ROUND = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
 DEFAULT_MAX_REQUESTS = 150
-
-CHALLENGE = re.compile(
-    r"just a moment|captcha|are you human|verify you are|access denied|request unsuccessful"
-    r"|enable javascript and cookies|incapsula|attention required|cf-chl|checking your browser"
-    r"|pardon our interruption|bot detection"
-    # Firewall pages that answer 200 (F5 and similar; a government site, 9 Dec 2026).
-    r"|request rejected|the requested url was rejected",
-    re.IGNORECASE,
-)
 
 
 class Blocked(Exception):
@@ -116,7 +133,39 @@ class Blocked(Exception):
 
 
 class CapReached(Exception):
-    """Tetto di richieste del giro raggiunto."""
+    """Tetto di richieste del giro raggiunto (o pagine di contenuto per host in una notte)."""
+
+
+# Pagine di contenuto per i fatti B: al massimo `max_pagine_notte` della riga dell'host
+# (5 se manca) in una notte (doc 20 §23.13 condizione 5). Il conto si fa sul registro delle
+# richieste, quindi vale per ogni programma che usa il Fetcher con la stessa cartella dei dati.
+MAX_CONTENT_PAGES_PER_NIGHT = 5
+REDIRECTS = (301, 302, 303, 307, 308)  # un reindirizzamento non è una pagina letta
+# Confine della «notte»: ora locale, taglio alle 12:00. Una notte va dalle 12:00 di un giorno
+# alle 11:59 del giorno dopo e prende la data del giorno in cui comincia: un giro dalle 22 alle
+# 6 è una notte sola.
+NIGHT_CUT_HOUR = 12
+
+
+def _counts_as_content(row: dict[str, Any]) -> bool:
+    """Una riga del registro conta come pagina di contenuto? Sì con scopo «fatti_b». Le righe
+    senza scopo (registro di prima del 23/12) o con «?»: sì, per prudenza (Orchestratore, 23/12),
+    tranne quando il percorso è robots.txt, tdmrep o una pagina legale (LEGAL_PATH)."""
+    purpose = row.get("scopo")
+    if purpose == facts_b.PURPOSE:
+        return True
+    if purpose not in (None, "", "?"):
+        return False
+    path = urllib.parse.unquote(urllib.parse.urlsplit(str(row.get("indirizzo", ""))).path)
+    if path.rstrip("/").lower() in ("/robots.txt", TDMREP_PATH):
+        return False
+    return not LEGAL_PATH.search(path)
+
+
+def night_of(moment: datetime) -> date:
+    """La notte (data del giorno in cui comincia) a cui appartiene un istante."""
+    local = moment.astimezone() if moment.tzinfo else moment
+    return (local - timedelta(hours=NIGHT_CUT_HOUR)).date()
 
 
 @dataclass
@@ -129,16 +178,7 @@ class Page:
     title: str = ""
     fingerprint: str = ""
     full_text: str = ""  # anche menu e piè di pagina: serve a leggere la riga di licenza
-
-
-@dataclass
-class RobotsInfo:
-    allowed_parser: Robots9309
-    crawl_delay: float = 0.0
-    ai_train_no: bool = False
-    ai_input_no: bool = False
-    signal_line: str = ""
-    present: bool = True
+    note: str = ""  # perché il testo è vuoto (per esempio un PDF senza testo estraibile)
 
 
 def now_iso() -> str:
@@ -239,8 +279,12 @@ def decode_body(body: bytes, ctype: str) -> str:
         return body.decode("utf-8", "replace")
 
 
-def pdf_text(body: bytes) -> str:
-    """Testo di un PDF con `pdftotext` (se manca, testo vuoto: la fonte non viene letta)."""
+def _tidy(text: str) -> str:
+    text = re.sub(r"[ \t ]+", " ", text)
+    return re.sub(r"\n\s*\n+", "\n", text).strip()
+
+
+def _pdftotext(body: bytes) -> str:
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "documento.pdf"
         source.write_bytes(body)
@@ -252,10 +296,40 @@ def pdf_text(body: bytes) -> str:
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired):
-            return ""
-    text = proc.stdout.decode("utf-8", "replace")
-    text = re.sub(r"[ \t ]+", " ", text)
-    return re.sub(r"\n\s*\n+", "\n", text).strip()
+            return ""  # programma assente (PATH di Windows) o troppo lento
+    return _tidy(proc.stdout.decode("utf-8", "replace"))
+
+
+def _pypdf_text(body: bytes) -> str:
+    try:
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(body))
+        return _tidy("\n".join(page.extract_text() or "" for page in reader.pages))
+    except Exception:  # file rotto o troncato: nessun testo
+        return ""
+
+
+def pdf_text(body: bytes) -> str:
+    """Testo di un PDF: `pdftotext`, e se manca o non dà nulla `pypdf` (dipendenza del progetto).
+
+    Vuoto solo se nessuno dei due trova testo: il motivo lo dà `pdf_empty_reason`.
+    """
+    return _pdftotext(body) or _pypdf_text(body)
+
+
+def pdf_empty_reason(body: bytes) -> str:
+    """Perché un PDF non ha dato testo, per il registro e per chi legge."""
+    if not body.lstrip().startswith(b"%PDF"):
+        return "il file non è un PDF"
+    if len(body) >= MAX_BYTES:
+        return f"PDF troncato a {MAX_BYTES // 1_000_000} MB: testo non estraibile"
+    return "PDF senza testo estraibile (forse solo immagini)"
+
+
+def _same_server(host: str) -> str:
+    """«www.x», «X» e «x:443» sono lo stesso server."""
+    return host.lower().split(":")[0].removeprefix("www.")
 
 
 def fingerprint_of(text: str) -> str:
@@ -275,9 +349,10 @@ class Fetcher:
     opener: urllib.request.OpenerDirector | None = None
     requests_made: int = 0
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
-    _last: dict[str, float] = field(default_factory=dict)
     _robots: dict[str, RobotsInfo] = field(default_factory=dict)
     _stopped: dict[str, str] = field(default_factory=dict)
+    _server_errors: dict[str, int] = field(default_factory=dict)  # 5xx di fila, per host
+    _out_this_round: dict[str, str] = field(default_factory=dict)  # host fuori per il giro
 
     def __post_init__(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -285,28 +360,53 @@ class Fetcher:
             self.opener = urllib.request.build_opener(_NoRedirect)
         self.log_path = self.data_dir / "registro_richieste.jsonl"
         self.stop_path = self.data_dir / "host_fermati.json"
-        self.last_path = self.data_dir / "ultima_richiesta.json"
-        if self.last_path.exists():  # la pausa vale anche tra un comando e il successivo
-            self._last = {
-                k: float(v) for k, v in json.loads(self.last_path.read_text("utf-8")).items()
-            }
+        self.turns = Turns(clock=self.clock, sleep=self.sleep, jitter=self.jitter)
         self.robots_path = self.data_dir / "robots_cache.json"
         if self.stop_path.exists():
             self._stopped = json.loads(self.stop_path.read_text("utf-8"))
 
     # -- registro -------------------------------------------------------------------------
-    def _log(self, url: str, esito: object, nota: str = "", started: str = "") -> None:
-        """`quando` è l'istante di PARTENZA della richiesta (la distanza di 10 s si misura lì)."""
+    def _log(
+        self, url: str, esito: object, nota: str = "", started: str = "", purpose: str = ""
+    ) -> None:
+        """`quando` è l'istante di PARTENZA della richiesta (la distanza di 10 s si misura lì).
+        `scopo` dice a che cosa serviva la richiesta (PURPOSES): serve al conto per notte."""
         row = {
             "quando": started or now_iso(),
             "nome": USER_AGENT,
             "indirizzo": url,
+            "scopo": purpose or "?",
             "esito": esito,
         }
         if nota:
             row["nota"] = nota
         with self.log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    def content_pages_tonight(self, host: str, now: datetime | None = None) -> int:
+        """Pagine di contenuto per i fatti B già chieste a `host` («www.» a parte) nella notte
+        di `now`, dal registro delle richieste. Contano le richieste con scopo «fatti_b» che
+        non sono un reindirizzamento (anche un errore conta: la richiesta è partita); robots,
+        tdmrep e termini non contano. Le righe vecchie senza scopo (o con «?») contano come
+        contenuto, tranne robots.txt, tdmrep e pagine legali: vedi `_counts_as_content`."""
+        if not self.log_path.exists():
+            return 0
+        night = night_of(now or datetime.now().astimezone())
+        target = facts_b.bare(host)
+        count = 0
+        for line in self.log_path.read_text("utf-8").splitlines():
+            try:
+                row = json.loads(line)
+                if not _counts_as_content(row) or row.get("esito") in REDIRECTS:
+                    continue
+                url_host = urllib.parse.urlsplit(str(row.get("indirizzo", ""))).hostname or ""
+                if facts_b.bare(url_host) != target:
+                    continue
+                if night_of(datetime.fromisoformat(str(row["quando"]))) == night:
+                    count += 1
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue  # riga illeggibile: non si conta
+        return count
 
     def _merge_file(self, path: Path, mine: dict[str, Any]) -> None:
         """Più comandi possono girare insieme: si fonde con il file, non lo si riscrive."""
@@ -320,13 +420,6 @@ class Fetcher:
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(current, ensure_ascii=False, indent=1), "utf-8")
         tmp.replace(path)
-
-    def _save_last(self, host: str) -> None:
-        """Registra l'istante di fine richiesta, senza mai riportare indietro un turno prenotato."""
-        key = host.removeprefix("www.")
-        with self._slot_lock(host):
-            current = float(self._disk_last().get(key, -1e9))
-            self._merge_file(self.last_path, {key: max(current, self._last[key])})
 
     def _stop_host(self, host: str, reason: str) -> None:
         """Stops this host only (owner, 10 Dec 2026: no longer the whole domain).
@@ -344,7 +437,13 @@ class Fetcher:
         «www.x» and «x» are the same server. A stop older than RETRY_AFTER_DAYS that is not
         final lets one more try through (owner, 10 Dec 2026). A final stop marked DOMAIN_MARK
         also stops every subdomain of its host.
+
+        First of all the lists of the repository (packages/shared/config/external_hosts.py):
+        the hosts out for good and the paused ones.
         """
+        today = datetime.fromtimestamp(self.clock(), UTC).date()
+        if listed := forbidden_reason(host) or paused_reason(host, today):
+            return listed
         if self.stop_path.exists():
             try:
                 self._stopped.update(json.loads(self.stop_path.read_text("utf-8")))
@@ -374,60 +473,47 @@ class Fetcher:
         return age_days >= RETRY_AFTER_DAYS
 
     # -- una richiesta ---------------------------------------------------------------------
-    @contextmanager
-    def _slot_lock(self, host: str) -> Iterator[None]:
-        lock = self.last_path.with_suffix(".lock")
-        for _ in range(400):
-            try:
-                handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                break
-            except FileExistsError:
-                try:
-                    if time.time() - lock.stat().st_mtime > 20:  # lock di un comando morto
-                        lock.unlink(missing_ok=True)
-                except FileNotFoundError:
-                    pass
-                time.sleep(0.05)
-        else:
-            raise Blocked(host, "prenotazione del turno non riuscita")
-        try:
-            yield
-        finally:
-            os.close(handle)
-            lock.unlink(missing_ok=True)
-
-    def _disk_last(self) -> dict[str, Any]:
-        if self.last_path.exists():
-            try:
-                data: dict[str, Any] = json.loads(self.last_path.read_text("utf-8"))
-                return data
-            except json.JSONDecodeError:
-                return {}
-        return {}
-
     def _pause(self, host: str, delay: float) -> None:
-        """Prenota il prossimo turno sull'host in modo atomico tra tutti i comandi in corso.
+        """Il turno condiviso da tutti i programmi del computer (scripts/requests/turno.py),
+        prenotato prima di aspettare."""
+        try:
+            self.turns.wait(host, max(MIN_PAUSE_SECONDS, delay))
+        except TurnBusyError as err:
+            raise Blocked(host, str(err)) from err
 
-        Senza prenotazione due comandi che partono insieme leggerebbero lo stesso «ultimo
-        turno» e colpirebbero l'host nello stesso istante: il turno si scrive PRIMA di aspettare.
+    def _count_server_error(self, host: str, status: int, head: str, limit: int) -> str:
+        """Conta i 5xx di fila per host; al `limit`-esimo l'host esce per il resto del giro.
+
+        Restituisce la nota da scrivere nel registro (vuota se non succede nulla). Un 5xx con
+        una pagina di sfida non si conta: lì chi chiama ferma l'host subito.
         """
-        gap = max(MIN_PAUSE_SECONDS, delay) + max(0.0, self.jitter())
-        host = host.removeprefix("www.")  # «www.x» e «x» sono lo stesso server
-        with self._slot_lock(host):
-            disk = self._disk_last()
-            last = max(self._last.get(host, -1e9), float(disk.get(host, -1e9)))
-            last_any = max(self._last.get(_GLOBAL_KEY, -1e9), float(disk.get(_GLOBAL_KEY, -1e9)))
-            now = self.clock()
-            slot = max(now, last + gap, last_any + GLOBAL_PAUSE_SECONDS)
-            self._last[host] = slot
-            self._last[_GLOBAL_KEY] = slot
-            self._merge_file(self.last_path, {host: slot, _GLOBAL_KEY: slot})
-        if slot > now:
-            self.sleep(slot - now)
+        key = host.removeprefix("www.")
+        if status < 500:
+            self._server_errors.pop(key, None)
+            return ""
+        if CHALLENGE.search(head):
+            return ""
+        self._server_errors[key] = self._server_errors.get(key, 0) + 1
+        if self._server_errors[key] < limit:
+            return ""
+        why = f"{limit} errori 5xx di fila" if limit > 1 else f"robots.txt {status} (RFC 9309)"
+        note = f"{why}: host fuori per il resto del giro (non è un fermo di 30 giorni)"
+        self._out_this_round[key] = note
+        return note
 
     def _raw_get(
-        self, url: str, host: str, delay: float, accept: str
+        self,
+        url: str,
+        host: str,
+        delay: float,
+        accept: str,
+        server_error_limit: int = SERVER_ERRORS_PER_ROUND,
+        purpose: str = "",
     ) -> tuple[int, str, bytes, str]:
+        if reason := forbidden_path_reason(url):
+            raise Blocked(host, reason)
+        if reason := self._out_this_round.get(host.removeprefix("www.")):
+            raise Blocked(host, reason)
         if self.requests_made >= self.max_requests:
             raise CapReached(f"tetto di {self.max_requests} richieste raggiunto")
         self._pause(host, delay)
@@ -453,13 +539,13 @@ class Fetcher:
             location = err.headers.get("Location", "") if err.headers else ""
             body = err.read(20_000) if err.fp else b""
         except Exception as err:  # rete, timeout: una sola prova, nessuna riprova
-            self._last[host.removeprefix("www.")] = self.clock()
-            self._save_last(host)
-            self._log(url, f"errore {type(err).__name__}", started=started)
+            self.turns.done(host)
+            self._log(url, f"errore {type(err).__name__}", started=started, purpose=purpose)
             raise Blocked(host, f"errore di rete {type(err).__name__}") from err
-        self._last[host.removeprefix("www.")] = self.clock()
-        self._save_last(host)
-        self._log(url, status, started=started)
+        self.turns.done(host)
+        head = body[:6000].decode("utf-8", "ignore")
+        note = self._count_server_error(host, status, head, server_error_limit)
+        self._log(url, status, note, started=started, purpose=purpose)
         return status, ctype, body, location
 
     def _robots_cached(self, host: str) -> tuple[int, str] | None:
@@ -484,7 +570,7 @@ class Fetcher:
             status, text = cached
         else:
             url = f"{scheme}://{host}{TDMREP_PATH}"
-            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json")
+            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json", purpose="robots")
             text = body.decode("utf-8", "replace")
             # 401/403 on a missing file are common (static hosting answers 403 for any
             # unknown path): the file counts as absent. Only «too many requests» stops.
@@ -492,19 +578,7 @@ class Fetcher:
                 self._stop_host(host, f"tdmrep.json {status}" + _ban_note(text))
                 raise Blocked(host, f"tdmrep.json risponde {status}")
             self._robots_store(key, status, text)
-        if status != 200:
-            return False
-        try:
-            rules = json.loads(text)
-        except ValueError:
-            return False
-        for rule in rules if isinstance(rules, list) else [rules]:
-            if not isinstance(rule, dict) or str(rule.get("tdm-reservation", "0")).strip() != "1":
-                continue
-            location = str(rule.get("location", "/*")) or "/*"
-            if re.match("^" + re.escape(location).replace(r"\*", ".*"), path):
-                return True
-        return False
+        return status == 200 and tdmrep_reserves(text, path)
 
     def robots(self, host: str, scheme: str = "https") -> RobotsInfo:
         if reason := self.is_stopped(host):
@@ -516,40 +590,59 @@ class Fetcher:
             status, text = cached
         else:
             url = f"{scheme}://{host}/robots.txt"
-            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain")
+            # un 5xx su robots.txt: nessuna lettura di questo host per il resto del giro
+            # (RFC 9309 e packages/infrastructure/web/robots9309.py), non un fermo di 30 giorni
+            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain", 1, "robots")
             text = body.decode("utf-8", "replace")
-            if status in (401, 403) or status == 429 or status >= 500:
+            if status >= 500 and CHALLENGE.search(text[:6000]):
+                self._stop_host(host, f"robots.txt {status}" + _ban_note(text))
+                raise Blocked(host, f"robots.txt risponde {status} con una pagina di sfida")
+            if status >= 500:
+                raise Blocked(host, self._out_this_round[host.removeprefix("www.")])
+            if status in (401, 403) or status == 429:
                 self._stop_host(host, f"robots.txt {status}")
                 raise Blocked(host, f"robots.txt risponde {status}")
             self._robots_store(host, status, text)
-        is_file = status == 200 and not re.search(r"<html|<!doctype", text[:300], re.IGNORECASE)
-        # A block page served in place of robots.txt is a block, never «no robots.txt»
-        # (a government site, 9 Dec 2026). A real file names its robots, so a line such as
-        # «Disallow: /captcha» does not trip it.
-        names_robots = re.search(r"(?im)^\s*user-agent\s*:", text)
-        if status == 200 and not names_robots and CHALLENGE.search(text[:3000]):
+        reading = read_robots(status, text)
+        if reading.kind == "challenge":
             self._stop_host(host, "robots.txt: pagina di blocco o di verifica" + _ban_note(text))
             raise Blocked(host, "robots.txt risponde con una pagina di blocco: l'host resta fuori")
-        parser = Robots9309(text if is_file else "")
-        info = RobotsInfo(parser)
-        if is_file:
-            if parser.ambiguous:  # file ambiguo o illeggibile: stop (doc 20 §23.1)
-                self._stop_host(host, f"robots.txt ambiguo: {parser.reason}")
-                raise Blocked(host, f"robots.txt ambiguo ({parser.reason}): l'host resta fuori")
-            delays = re.findall(r"(?im)^\s*crawl-delay:\s*(\d+(?:\.\d+)?)", text)
-            info.crawl_delay = float(delays[0]) if delays else 0.0
-            signals = re.findall(r"(?im)^\s*content-signal:\s*(.+)$", text)
-            info.signal_line = signals[0].strip() if signals else ""
-            info.ai_train_no = bool(re.search(r"ai-train\s*=\s*no", " ".join(signals), re.I))
-            info.ai_input_no = bool(re.search(r"ai-input\s*=\s*no", " ".join(signals), re.I))
-        else:  # nessun robots.txt (404 e simili): nessun divieto dichiarato
-            info.present = False
+        if reading.kind == "ambiguous":
+            self._stop_host(host, f"robots.txt ambiguo: {reading.reason}")
+            raise Blocked(host, f"robots.txt ambiguo ({reading.reason}): l'host resta fuori")
+        if reading.info is None:  # a refusal kept in the cache: still a refusal
+            raise Blocked(host, reading.reason)
+        info = reading.info
         self._robots[host] = info
         return info
 
-    def get(self, url: str, accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5") -> Page:
-        """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached."""
+    def get(
+        self,
+        url: str,
+        accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5",
+        same_host: bool = False,
+        *,
+        purpose: str,
+    ) -> Page:
+        """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached.
+
+        `purpose` è obbligatorio: ogni lettura dichiara a che cosa serve (vedi PURPOSES). Uno
+        scopo che non è nell'elenco solleva ValueError prima di qualsiasi richiesta.
+
+        Con `same_host=True` (ponte degli eventi) un reindirizzamento verso un altro host
+        («www.» a parte) ferma la lettura PRIMA della richiesta al nuovo host.
+
+        Con `purpose="fatti_b"` (lettura di contenuto per i fatti B) l'host deve avere già una
+        riga ammessa in `host_fatti.json`, anche dopo un reindirizzamento: se no nessuna
+        richiesta, nemmeno robots.txt.
+
+        Con `purpose="termini"` l'indirizzo (anche dopo un reindirizzamento) deve essere una
+        pagina legale: parola legale nel percorso o `termini_url` della riga dell'host.
+        """
+        if purpose not in PURPOSES:  # un nome sbagliato non deve aprire nulla
+            raise ValueError(f"purpose sconosciuto: {purpose!r} (ammessi: {', '.join(PURPOSES)})")
         current = url
+        first = _same_server(urllib.parse.urlsplit(url).hostname or "")
         for _ in range(MAX_REDIRECTS + 1):
             parts = urllib.parse.urlsplit(current)
             host = parts.netloc.lower()
@@ -557,6 +650,26 @@ class Fetcher:
                 raise Blocked(host or current, "indirizzo non valido")
             if reason := self.is_stopped(host):
                 raise Blocked(host, f"host fermato: {reason}")
+            if purpose == facts_b.PURPOSE:
+                rows = facts_b.load_hosts(self.data_dir)
+                ok, why = facts_b.admission(host, rows, self.is_stopped)
+                if not ok:
+                    raise Blocked(host, f"lettura per i fatti B rifiutata: {why}")
+                entry = rows.get(facts_b.bare(host), {})
+                limit = int(entry.get("max_pagine_notte", MAX_CONTENT_PAGES_PER_NIGHT))
+                done = self.content_pages_tonight(host)
+                if done >= limit:  # prima della richiesta, anche dopo un reindirizzamento
+                    raise CapReached(
+                        f"{facts_b.bare(host)}: già {done} pagine di contenuto stanotte (taglio "
+                        f"alle {NIGHT_CUT_HOUR}:00), al massimo {limit} per host "
+                        "(doc 20 §23.13 condizione 5)"
+                    )
+            if purpose == "termini" and (why_not := terms_page_reason(current, self.data_dir)):
+                raise Blocked(
+                    host, why_not
+                )  # anche dopo un reindirizzamento, prima della richiesta
+            if reason := forbidden_path_reason(current):  # before its robots.txt too
+                raise Blocked(host, reason)
             info = self.robots(host, parts.scheme)
             if not info.allowed_parser.can_fetch(ROBOT_NAME, current):
                 raise Blocked(host, "robots.txt non permette questa pagina ai programmi")
@@ -564,10 +677,17 @@ class Fetcher:
                 raise Blocked(host, f"Content-Signal ai-input=no ({info.signal_line})")
             if self.check_tdmrep and self._tdmrep_reserved(host, parts.scheme, parts.path or "/"):
                 raise Blocked(host, "tdmrep.json riserva l'estrazione di testi e dati")
-            status, ctype, body, location = self._raw_get(current, host, info.crawl_delay, accept)
+            status, ctype, body, location = self._raw_get(
+                current, host, info.crawl_delay, accept, purpose=purpose
+            )
             head = body[:6000].decode("utf-8", "ignore")
             if status in (301, 302, 303, 307, 308) and location:
                 current = urllib.parse.urljoin(current, location)
+                target = urllib.parse.urlsplit(current).hostname or ""
+                if same_host and _same_server(target) != first:
+                    raise Blocked(
+                        target, f"reindirizzato su un altro host: non ammesso ({current})"
+                    )
                 continue
             if status in (401, 403, 429) or (status >= 500 and CHALLENGE.search(head)):
                 self._stop_host(host, f"risposta {status}" + _ban_note(head))
@@ -593,6 +713,8 @@ class Fetcher:
                 elif "pdf" in ctype.lower():
                     page.text = page.full_text = pdf_text(body)
                     page.fingerprint = fingerprint_of(page.text) if page.text else ""
+                    if not page.text:
+                        page.note = pdf_empty_reason(body)
                 else:
                     page.fingerprint = hashlib.sha256(body).hexdigest()[:24]
             return page

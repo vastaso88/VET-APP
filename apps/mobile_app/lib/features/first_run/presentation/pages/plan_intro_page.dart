@@ -15,6 +15,7 @@ import '../../../billing/data/subscription_remote_data_source.dart';
 import '../../../billing/domain/billing_models.dart';
 import '../../../billing/presentation/widgets/plan_feature_list.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// First screen after signup: proposes the 14-day free trial (already
 /// started server-side by the time this shows — see register_page.dart)
@@ -88,19 +89,15 @@ class _PlanIntroPageState extends State<PlanIntroPage> {
       );
     }
     if (_store.isTestPeriod) return _TestPeriodView(store: _store);
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xxxl,
-          ),
+    return IslandPage(
+      header: PageHeader(
+        title: context.l10n.firstRunWelcomeTitle,
+        showBack: false,
+        ground: HeaderGround.island,
+      ),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.firstRunWelcomeTitle, style: AppTextStyles.display.copyWith(fontSize: 26)),
-            const SizedBox(height: AppSpacing.sm),
             Text(
               context.l10n.firstRunPlanIntroSubtitle,
               style: AppTextStyles.body,
@@ -136,7 +133,6 @@ class _PlanIntroPageState extends State<PlanIntroPage> {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -150,20 +146,15 @@ class _TestPeriodView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xxxl,
-          ),
+    return IslandPage(
+      header: PageHeader(
+        title: context.l10n.firstRunWelcomeTitle,
+        showBack: false,
+        ground: HeaderGround.island,
+      ),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.firstRunWelcomeTitle,
-                style: AppTextStyles.display.copyWith(fontSize: 26)),
-            const SizedBox(height: AppSpacing.lg),
             Container(
               key: const ValueKey('first-run-test-period'),
               width: double.infinity,
@@ -212,7 +203,6 @@ class _TestPeriodView extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

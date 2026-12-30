@@ -8,6 +8,8 @@ import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/events/presentation/event_labels.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/shared/widgets/info_button.dart';
+import 'package:vet_app_mobile/shared/widgets/app_card.dart';
 import 'package:vet_app_mobile/shared/widgets/min_tap_target.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
@@ -76,15 +78,100 @@ void main() {
     await initializeDateFormatting('it_IT');
   });
 
+  testWidgets('under a list: one short invitation to suggest an event',
+      (tester) async {
+    await _pump(
+      tester,
+      _FakeRepository((_, __) async => EventsLoadResult(events: [_event('a', 'Petsfestival')])),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(EventsPage));
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('events-invite')), 200);
+    expect(find.text(context.l10n.eventsInviteTitle), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteBody), findsOneWidget);
+    expect(find.text(context.l10n.eventsSuggestAction), findsOneWidget);
+  });
+
+  testWidgets('an empty list keeps its sentence and the button, no invitation card',
+      (tester) async {
+    await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(EventsPage));
+
+    expect(find.text('Nessun evento nei prossimi 30 giorni'), findsOneWidget);
+    expect(find.text(context.l10n.eventsSuggestAction), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteTitle), findsNothing);
+    expect(find.byKey(const ValueKey('events-invite')), findsNothing);
+  });
+
+  testWidgets('the period in two taps: today, this weekend, this month or the calendar',
+      (tester) async {
+    final repository = _FakeRepository((_, __) async => const EventsLoadResult(events: []));
+    await _pump(tester, repository);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Prossimi 30 giorni'));
+    await tester.pumpAndSettle();
+    for (final choice in ['Oggi', 'Questo fine settimana', 'Questo mese', 'Scegli le date']) {
+      expect(find.text(choice), findsOneWidget);
+    }
+    await tester.tap(find.text('Questo mese'));
+    await tester.pumpAndSettle();
+    // The chip says it, and only those days are asked for.
+    expect(find.text('Questo mese'), findsOneWidget);
+    expect(repository.calls.last, (DateTime(2026, 10, 4), DateTime(2026, 10, 31)));
+
+    await tester.tap(find.text('Questo mese'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scegli le date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DateRangePickerDialog), findsOneWidget);
+  });
+
+  testWidgets('the official calendars open with their own launcher, not the cards\'',
+      (tester) async {
+    final cards = <Uri>[];
+    final calendars = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EventsPage(
+          repository: _FakeRepository((_, __) async => const EventsLoadResult(events: [])),
+          now: () => DateTime(2026, 10, 4, 15),
+          launcher: (url) async => cards.add(url),
+          calendarLauncher: (url) async => calendars.add(url),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('ENCI'), 200);
+    await tester.ensureVisible(find.text('ENCI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENCI'));
+    await tester.pump();
+
+    expect(calendars, [
+      Uri.parse('https://www.enci.it/manifestazioni-ed-eventi/calendario-esposizioni'),
+    ]);
+    expect(cards, isEmpty);
+  });
+
   testWidgets('with no event the notes and the way to suggest one are all centred',
       (tester) async {
     await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(EventsPage));
-    for (final note in [context.l10n.eventsCountryOnlyNote, context.l10n.eventsDisclaimer]) {
-      expect(tester.widget<Text>(find.text(note)).textAlign, TextAlign.center, reason: note);
-    }
+    final disclaimer = find.text(context.l10n.eventsDisclaimer);
+    expect(tester.widget<Text>(disclaimer).textAlign, TextAlign.center);
+    // Which events the list is made of: behind the «i», one tap away.
+    expect(find.text(context.l10n.eventsCountryOnlyNote), findsNothing);
+    await tester.tap(find.byType(InfoButton));
+    await tester.pumpAndSettle();
+    expect(find.text(context.l10n.eventsCountryOnlyNote), findsOneWidget);
+    await tester.tap(find.text(context.l10n.commonClose));
+    await tester.pumpAndSettle();
     final button = tester.getCenter(find.text(context.l10n.eventsSuggestAction));
     expect((button.dx - 400).abs(), lessThan(30), reason: 'centred on an 800 px page');
   });
@@ -228,7 +315,12 @@ void main() {
     await tester.pump();
 
     expect(launched, isEmpty);
-    expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
+    // The card's own icon: the official calendars below have theirs.
+    final card = find.ancestor(of: find.text('Petsfestival'), matching: find.byType(AppCard));
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.open_in_new_rounded)),
+      findsNothing,
+    );
   });
 
   testWidgets('a cancelled event is labelled as such', (tester) async {

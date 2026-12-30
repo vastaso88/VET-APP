@@ -80,7 +80,6 @@ _BREATHING = re.compile(
     r"breath\w*|panting|gasping|open mouth|respira\w*|jadea\w*|boca abierta|atm\w*|hechelt|"
     r"maul offen|respire|haletement|halete|bouche ouverte)\b"
 )
-_COUGH = re.compile(r"\b(?:toss\w*|cough\w*|tos\b|tose|huste\w*|husten|tousse\w*|toux)\b")
 _BLOOD_OR_WOUND = re.compile(
     r"\b(?:sangu\w*|sanguin\w*|emorrag\w*|ferit\w*|tagli\w*|squarci\w*|morso|morsicat\w*|"
     r"blood\w*|bleed\w*|wound\w*|cut|cuts|gash\w*|bitten|sangr\w*|herid\w*|cort[ea]\w*|"

@@ -7,6 +7,7 @@ import '../../features/account_consents/domain/account_consent_models.dart';
 import '../../features/chat/data/chat_demo_store.dart';
 import '../../features/location/data/location_preference_store.dart';
 import '../../features/location/data/location_repository.dart';
+import '../../features/pet_news/data/did_you_know_stores.dart';
 import '../../features/pet_news/data/pet_news_repository.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/reminders/data/reminders_repository.dart';
@@ -63,6 +64,8 @@ class AppPreloader {
         RemindersRepository().ensureHydrated,
         _loadLocation,
         _warmPetNewsCache,
+        // The «Lo sapevi?» cards taken back, once a day at most.
+        const DidYouKnowWithdrawals().refreshIfDue,
         _syncDiagnosticsConsent,
       ];
 

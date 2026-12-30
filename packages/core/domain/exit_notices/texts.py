@@ -123,17 +123,6 @@ def format_date(moment: datetime, language: str = LANGUAGE) -> str:
     return f"{day} {month} {moment.year}"
 
 
-_YEARS_IN_WORDS = {1: "un anno", 2: "due anni", 3: "tre anni"}
-
-
-def format_duration(months: int) -> str:
-    """Whole years in words («un anno», «due anni»), months in digits («23 mesi»): doc 18."""
-    if months >= 12 and months % 12 == 0:
-        years = months // 12
-        return _YEARS_IN_WORDS.get(years, f"{years} anni")
-    return "1 mese" if months == 1 else f"{months} mesi"
-
-
 def first_word(first_name: str | None) -> str:
     """The name as a greeting may show it. It is what the owner typed: the first word only,
     control characters and braces out, a short length."""

@@ -112,7 +112,31 @@ void main() {
     expect(result?.countryCode, isNull);
   });
 
-  test('returns null on an error status, an empty result, or without a session', () async {
+  test('the city alone is enough, and it is the label', () async {
+    late http.Request seen;
+    final geocoder = _geocoder(
+      backendAnswering({
+        'latitude': 45.07,
+        'longitude': 7.68,
+        'display_name': 'Torino, Piemonte, 10121, Italia',
+        'address': {'city': 'Torino', 'state': 'Piemonte', 'country_code': 'it'},
+      }, (request) => seen = request),
+    );
+
+    final result = await geocoder.geocode(
+      street: '',
+      postalCode: '',
+      city: 'Torino',
+      country: 'Italia',
+    );
+
+    expect((jsonDecode(seen.body) as Map<String, dynamic>)['query'], 'Torino, Italia');
+    expect(result?.displayLabel, 'Torino');
+    expect(result?.city, 'Torino');
+    expect(isLegacyLongAddressLabel(result!.displayLabel), isFalse);
+  });
+
+  test('nothing found is null; a search that could not run says so', () async {
     Future<GeocodedAddress?> run(NominatimAddressGeocoder geocoder) => geocoder.geocode(
           street: 'x',
           postalCode: '',
@@ -120,7 +144,12 @@ void main() {
           country: 'Italia',
         );
 
-    expect(await run(_geocoder(MockClient((_) async => http.Response('', 503)))), isNull);
+    final down = throwsA(isA<GeocodingUnavailable>());
+    await expectLater(run(_geocoder(MockClient((_) async => http.Response('', 503)))), down);
+    await expectLater(
+      run(_geocoder(MockClient((_) async => throw http.ClientException('offline')))),
+      down,
+    );
     expect(
       await run(_geocoder(MockClient((_) async => http.Response('{"results": []}', 200)))),
       isNull,
@@ -134,7 +163,7 @@ void main() {
       configLoader: _backend,
       accessToken: () => null,
     );
-    expect(await run(signedOut), isNull);
+    await expectLater(run(signedOut), down);
     expect(called, isFalse);
   });
 

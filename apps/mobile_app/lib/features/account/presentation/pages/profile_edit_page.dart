@@ -9,6 +9,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -32,7 +33,7 @@ class ProfileEditPage extends StatefulWidget {
   State<ProfileEditPage> createState() => _ProfileEditPageState();
 }
 
-class _ProfileEditPageState extends State<ProfileEditPage> {
+class _ProfileEditPageState extends State<ProfileEditPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _firstName;
   late final TextEditingController _lastName;
@@ -195,7 +196,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             AuthInputField(
               controller: _firstName,
               label: l10n.accountProfileFirstName,
-              hintText: '',
               autofillHints: const [AutofillHints.givenName],
               validator: (value) =>
                   (value ?? '').trim().isEmpty ? l10n.accountProfileFirstNameRequired : null,
@@ -204,7 +204,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             AuthInputField(
               controller: _lastName,
               label: l10n.accountProfileLastName,
-              hintText: '',
               autofillHints: const [AutofillHints.familyName],
               validator: (value) =>
                   (value ?? '').trim().isEmpty ? l10n.accountProfileLastNameRequired : null,

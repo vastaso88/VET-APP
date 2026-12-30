@@ -15,9 +15,6 @@ class AppSession {
   final DateTime createdAt;
   final DateTime? expiresAt;
 
-  bool get isExpired =>
-      expiresAt != null && DateTime.now().isAfter(expiresAt!);
-
   AppSession copyWith({
     AppUser? user,
     String? accessToken,

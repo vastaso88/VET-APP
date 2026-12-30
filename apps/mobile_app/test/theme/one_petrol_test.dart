@@ -64,7 +64,8 @@ void main() {
     expect(theme.secondarySelectedColor, AppColors.primary);
   });
 
-  testWidgets('the round commands of a header are outlined', (tester) async {
+  // White on the sky of the season, as drawn: the icon alone tells the command.
+  testWidgets('the round commands of a header are full, with a petrol icon', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -83,7 +84,8 @@ void main() {
       find.descendant(of: find.byType(OutlineIconButton), matching: find.byType(Material)).first,
     );
     expect(material.color, AppColors.surfaceElevated);
-    expect((material.shape! as OutlinedBorder).side.color, AppColors.borderStrong);
+    expect((material.shape! as OutlinedBorder).side, BorderSide.none);
+    expect(material.textStyle?.color ?? AppColors.primary, AppColors.primary);
     final size = tester.getSize(find.byType(OutlineIconButton));
     expect(size.shortestSide, greaterThanOrEqualTo(48));
   });

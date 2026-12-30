@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Any
 
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage, StoredObject
 from packages.core.domain.conversation.media_type import detect_media_type
 from packages.shared.errors.base import ProviderError
 
@@ -10,7 +12,7 @@ if TYPE_CHECKING:
     from supabase import Client
 
 
-class SupabaseMediaStorage(MediaStorage):
+class SupabaseMediaStorage(ListableMediaStorage):
     """Chat/medical-record attachment bytes stored in a Supabase Storage
     bucket. Required on serverless deployments (Vercel): the filesystem
     there is read-only/ephemeral, so `LocalFileStorage` cannot be used in
@@ -38,9 +40,24 @@ class SupabaseMediaStorage(MediaStorage):
         try:
             self._client.storage.from_(self._bucket).remove([key])
         except Exception:
-            # Already gone, or the bucket is unreachable right now: the
-            # retention job runs again tomorrow (and logs its own counts).
+            # Already gone, or the bucket is unreachable right now: the caller
+            # goes on to delete the row, and the hourly sweep of the files
+            # without a row (SweepMediaStorageService) removes what is left.
             return
+
+    def list_page(self, *, limit: int, offset: int = 0) -> list[StoredObject]:
+        entries: Any = self._client.storage.from_(self._bucket).list(
+            "",
+            {"limit": limit, "offset": offset, "sortBy": {"column": "name", "order": "asc"}},
+        )
+        if not isinstance(entries, list):
+            raise ProviderError("attachment storage gave an unreadable list")
+        return [StoredObject(str(entry["name"]), _written_at(entry)) for entry in entries]
+
+    def delete_many(self, keys: Sequence[str]) -> int:
+        if not keys:
+            return 0
+        return len(self._client.storage.from_(self._bucket).remove(list(keys)) or [])
 
     def read(self, key: str) -> bytes | None:
         try:
@@ -50,3 +67,18 @@ class SupabaseMediaStorage(MediaStorage):
             # any failure here means "not found" from the caller's view,
             # matching LocalFileStorage.read's None-on-missing contract.
             return None
+
+
+def _written_at(entry: dict[str, Any]) -> datetime | None:
+    """The later of creation and rewrite; None for a folder (null id) or when one of the
+    two dates is missing or unreadable."""
+    if entry.get("id") is None:
+        return None
+    moments: list[datetime] = []
+    for field in ("created_at", "updated_at"):
+        try:
+            moment = datetime.fromisoformat(str(entry.get(field)).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        moments.append(moment if moment.tzinfo else moment.replace(tzinfo=UTC))
+    return max(moments)

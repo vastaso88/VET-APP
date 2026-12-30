@@ -207,7 +207,7 @@ def make_note(
         >= MAX_PER_HOST_PER_NIGHT
     ):
         return f"LIMITE: al massimo {MAX_PER_HOST_PER_NIGHT} pagine per ente a notte", None
-    page = fetcher.get(spec["source_url"])
+    page = fetcher.get(spec["source_url"], purpose="prodotti")
     text = f"{page.text}\n{page.full_text}"
     reserved = reservation_signals(fetcher.last_headers, page.body.decode("utf-8", "replace"))
     if reserved:

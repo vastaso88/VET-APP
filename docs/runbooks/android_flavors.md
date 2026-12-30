@@ -10,12 +10,22 @@ L'app Android ha un product flavor nella dimensione `track`, così più build co
 
 `prod` mantiene l'id storico ed è quello del futuro Play Store. Il flavor non si chiama `main` perché collide con il source set `main`.
 
-> **Dalla build 40 (decisione del proprietario, 2026-11-16) si costruisce e si distribuisce solo `prod`.**
-> I flavor `francesco` e `roberto` restano nel codice e le loro app già installate non si toccano, ma non
-> vengono più costruiti né distribuiti.
-> **Eccezione (proprietario, 2026-11-23):** per vedere il lavoro in corso sul suo telefono si costruisce il
-> flavor `francesco` dal ramo Francesco, sull'app Firebase «VetApp Francesco». L'app parla con il server di
-> produzione.
+> **Decisione storica, 2026-11-16 (build 40):** si distribuiva soltanto `prod`.
+> Dal 2026-11-23 era inoltre prevista una build `francesco` su richiesta del proprietario.
+
+## Build App Tester dei rami mantenuti (#134)
+
+Il workflow `CI` è previsto su `main`, `roberto` e `Francesco`. La distribuzione Firebase è **solo manuale**, dopo i controlli CI e tramite l'ambiente GitHub `firebase-testing` con firma release persistente e configurazione di test. Non è una pubblicazione Play Store.
+
+In GitHub Actions → CI → Run workflow, scegliere il ramo, attivare `distribute_firebase` e scrivere le note; il version code è automatico (numero della run). Guida operativa: [android_app_tester_ci.md](android_app_tester_ci.md). Il workflow seleziona obbligatoriamente il flavor del ramo (non è possibile sovrascrivere l'app di un altro ramo):
+
+| Ramo | Flavor | Variabile Firebase App ID |
+|---|---|---|
+| `main` | `prod` | `FIREBASE_ANDROID_APP_ID` |
+| `roberto` | `roberto` | `FIREBASE_ANDROID_APP_ID_ROBERTO` |
+| `Francesco` | `francesco` | `FIREBASE_ANDROID_APP_ID_FRANCESCO` |
+
+I tre APK possono convivere grazie agli application ID distinti. I valori per i due flavor dedicati devono corrispondere alle rispettive app Android registrate in Firebase; in assenza della configurazione il workflow si ferma prima della distribuzione. La scelta del ramo e il commit sono registrati nelle note di rilascio, e il nome dell'artifact contiene ramo, flavor e version code. Prima dell'invio il workflow controlla package, version code e certificato dell'APK.
 
 ## Prima di installare o distribuire un APK (obbligatorio)
 
@@ -47,16 +57,28 @@ L'APK esce in `build/app/outputs/flutter-apk/app-<flavor>-debug.apk`. Il web non
 ## Cosa cambia per flavor
 
 - `applicationId` (suffisso) e `resValue` `app_name` in `android/app/build.gradle.kts`; il manifest usa `android:label="@string/app_name"`.
-- Il titolo del widget Passeggiate (`dog_walks_widget_title`) punta ad `@string/app_name`. La notifica della passeggiata mostra il nome dell'app nell'intestazione di sistema.
+- I due widget si chiamano «Passeggiate» e «Oggi» in tutti i flavor (l'elenco dei widget del telefono li raggruppa sotto il nome dell'app). La notifica della passeggiata mostra il nome dell'app nell'intestazione di sistema.
 - Icona adattiva (sfondo Petrolio `#0E3B47` + testa Carta, generata dal logo vettoriale approvato) in `android/app/src/main/res/` (`mipmap-anydpi-v26`, `drawable/ic_launcher_art.xml`). Il punto colorato dei flavor sta in `android/app/src/{francesco,roberto}/res/drawable/ic_launcher_foreground.xml` (sovrascrive quello di `main`). Splash nativo: `drawable/launch_background.xml` (Android < 12) e `values-v31/styles.xml` + `drawable/splash_icon.xml` (Android 12+), colore in `values/brand_colors.xml`. Icona di stato delle notifiche: `drawable/ic_stat_quokka.xml`.
 - I `ContentProvider` (image_picker, open_filex, share, androidx-startup) e il permesso `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` usano `${applicationId}`: sono già separati per flavor. Il package Kotlin (`namespace`) resta `com.vetapp.vetapp` per tutti.
 - Dati, sessione e notifiche sono separati per app (id diverso). Lo stesso account Supabase si può usare in tutte e tre.
+
+## Icona delle feste (solo `francesco`, in prova)
+
+- In `src/francesco/AndroidManifest.xml` ci sono quattro `activity-alias` (`IconEveryDay`, `IconChristmas`, `IconEaster`, `IconHalloween`) che aprono `MainActivity`; uno solo è acceso, di partenza quello di tutti i giorni. In questo flavor `MainActivity` non ha la voce LAUNCHER (`mainActivityCategory` in `build.gradle.kts`): widget, notifiche e collegamenti la aprono per nome, quindi non dipendono dall'icona.
+- `SeasonalIcon.kt` cambia icona in `MainActivity.onStop`, cioè solo quando l'app esce dallo schermo; prima accende la nuova, poi spegne le altre. Pasqua e Halloween partono da sole quando il calendario delle scene avrà `easter…` e `halloween…`.
+- `flutter run --flavor francesco` e `flutter install` non trovano la voce di avvio (lo strumento non guarda gli alias): si usa `flutter build apk --flavor francesco`, poi `adb install` e `adb shell am start -n com.vetapp.vetapp.francesco/com.vetapp.vetapp.MainActivity`. In alternativa `flutter run --flavor roberto`.
+- Al primo aggiornamento alcuni launcher tolgono la scorciatoia dalla schermata Home (l'app resta nell'elenco): va rimessa a mano una volta.
+- `prod` e `roberto` non hanno alias: manifest e icona restano quelli di prima.
+
+## Immagini dei widget e delle notifiche
+
+I paesaggi (`drawable-nodpi`, `drawable-night-nodpi`, `isola_scenes.xml`, `isola_button_*.xml`) sono prodotti dai disegni dell'app. Dopo aver aggiunto o cambiato una scena, da `apps/mobile_app`: `flutter test tool/android_island/make_pictures_test.dart`, poi aggiungere il nome della scena a `pictureScenes` (`lib/features/phone_surfaces/domain/island_pictures.dart`). Finché manca, widget e notifiche usano l'isola neutra.
 
 ## Limite noto: link di recupero password
 
 Il link dell'email di recupero è `vetapp://auth-callback` (`kPasswordRecoveryRedirect`) e lo schema è registrato nel manifest comune: con più app installate Android mostra la scelta dell'app e, se si sceglie quella sbagliata, il recupero non si completa. Per averlo per-app servirebbero uno schema per flavor (manifestPlaceholders + define Dart) e gli URL aggiunti nei Redirect URLs di Supabase Auth.
 
-## Per il workflow del collaboratore (ramo MULTILANG)
+## Riferimento storico: build locale del collaboratore (ex ramo MULTILANG)
 
 Nel passo di build dell'APK:
 

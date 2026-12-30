@@ -43,6 +43,7 @@ def _complete() -> list[SourceWork]:
             year=2025,
             url="https://doi.org/10.1/x",
             licence_version="4.0",
+            copyright_notice="© 2025 by the authors.",
         ),
         SourceWork(kind="ogl", title="A guide", body="A Body", url="https://example.com/g"),
         SourceWork(
@@ -73,6 +74,7 @@ def test_the_committed_page_is_what_the_generator_writes_from_the_notes(
 ) -> None:
     lang = build._load_lang("it")
     published = {page["slug"] for page in lang.PAGES}
+    build.set_site()  # the draft publishes every language: the language menu is in the page
 
     expected = build.render_page(lang, _page(lang), published)
 
@@ -127,7 +129,8 @@ def test_entries_follow_the_format_of_section_4_3(build: ModuleType) -> None:
     cc_by, ogl, act = _complete()
 
     assert page.entry(cc_by) == (
-        "Rossi M., Bianchi L. (2025). <em>A title.</em> A Journal. Licenza CC BY 4.0. "
+        "Rossi M., Bianchi L. (2025). <em>A title.</em> A Journal. © 2025 by the authors. "
+        "Licenza CC BY 4.0. "
         "Riassunto e tradotto da Quokka (modificato). "
         '<a href="https://doi.org/10.1/x" rel="noopener">Apri il documento originale</a> '
         '<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">'
@@ -165,10 +168,17 @@ def test_the_real_page_is_held_back_while_data_are_missing(
 ) -> None:
     lang = build._load_lang("it")
     works = build.sources_page.load_works(build.REPO_DIR)
-    # the real notes' documents carry every required field: only the date is still open
-    assert [p for p in build.page_problems(lang, _page(lang)) if "da verificare" in p] == []
+    # the real notes' documents carry every required field (the WHO entry's form confirmed by
+    # Normativa, its «Linking» page read, 21/12) except the copyright notices still to read
+    # (see the next test): those and the date of the list are what is still open
+    problems = build.page_problems(lang, _page(lang))
+    notices = [p for p in problems if "[da verificare: avviso di copyright]" in p]
+    assert len(notices) == len(_CC_BY_NOTICE_TO_READ), problems
+    assert len(problems) == len(notices) + 1, problems
+    assert any("[DATA_FONTI]" in p for p in problems), problems
     monkeypatch.setitem(build._VALUES, "DATA_FONTI", "13 dicembre 2026")
-    assert build.page_problems(lang, _page(lang)) == []
+    assert build.page_problems(lang, _page(lang)) == notices
+    assert all(not work.open_points for work in works)
 
     # one real CC BY document losing its version holds the real page back again
     index = next(i for i, work in enumerate(works) if work.kind == "cc_by")
@@ -182,6 +192,32 @@ def test_the_real_page_is_held_back_while_data_are_missing(
     assert _SLUG in held and _SLUG not in ready
 
 
+# CC BY entries whose copyright notice is still to be read (ask the Cercafonti). Each holds the
+# page back; the set is empty since 21/12/2026 (the DAFF notice, read on its copyright page).
+_CC_BY_NOTICE_TO_READ: set[str] = set()
+
+
+def test_every_cc_by_entry_keeps_its_copyright_notice_or_records_that_it_has_none(
+    build: ModuleType,
+) -> None:
+    # CC BY asks to keep the copyright notice the document supplies (4.0 §3(a)(1)(A)(iv)):
+    # the Cercafonti read them in the Europe PMC XML (13/12, confirmed 21/12)
+    shown = {work.url for work in build.sources_page.load_works(build.REPO_DIR)}
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    without = {
+        key
+        for key, work in WORKS.items()
+        if work.kind == "cc_by"
+        and work.url in shown
+        and not work.copyright_notice
+        and not work.copyright_notice_absent
+    }
+    assert without == _CC_BY_NOTICE_TO_READ
+    entry = build.sources_page.entry(WORKS["epmc-vaccination-and-antibody-testing-in-cats"])
+    assert "© 2022 by the authors." in entry
+
+
 def test_the_sources_date_is_separate_from_the_legal_texts_date(
     build: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -192,7 +228,7 @@ def test_the_sources_date_is_separate_from_the_legal_texts_date(
 
     monkeypatch.delitem(build._VALUES, "DATA")
     monkeypatch.setitem(build._VALUES, "DATA_FONTI", "20/12/2026")
-    assert build.page_problems(lang, _page(lang)) == []
+    assert not any("DATA" in p for p in build.page_problems(lang, _page(lang)))
     privacy = next(page for page in lang.PAGES if page["slug"] == "privacy")
     assert any(p.endswith("[DATA]") for p in build.page_problems(lang, privacy))
 
@@ -287,11 +323,11 @@ def test_a_cc_by_year_is_s_d_only_where_the_data_say_there_is_none(build: Module
     )
 
 
-def test_a_cc_by_2_or_3_entry_needs_its_copyright_notice(build: ModuleType) -> None:
+def test_a_cc_by_entry_needs_its_copyright_notice(build: ModuleType) -> None:
     base = _complete()[0].model_copy(update={"copyright_notice": None})
     marker = "[da verificare: avviso di copyright]"
 
-    for version in ("2.0", "3.0"):
+    for version in ("2.0", "3.0", "4.0"):
         work = base.model_copy(update={"licence_version": version})
         assert marker in build.sources_page.entry(work)
         assert marker not in build.sources_page.entry(
@@ -300,9 +336,6 @@ def test_a_cc_by_2_or_3_entry_needs_its_copyright_notice(build: ModuleType) -> N
         assert marker not in build.sources_page.entry(
             work.model_copy(update={"copyright_notice": "© 2013 The Authors"})
         )
-    assert marker not in build.sources_page.entry(
-        base.model_copy(update={"licence_version": "4.0"})
-    )
 
 
 def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> None:
@@ -321,3 +354,70 @@ def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> Non
     assert "(Kilde: Mattilsynet, [da verificare: indirizzo della pagina], " in (
         build.sources_page.entry(no_address)
     )
+
+
+def test_a_fact_only_entry_names_the_body_each_page_and_its_address(build: ModuleType) -> None:
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    who = WORKS["oms-morsi-rabbia"].model_copy(update={"open_points": ()})
+    text = build.sources_page.entry(who)
+
+    assert text.startswith("Fonte: Organizzazione mondiale della sanità (OMS). ")
+    for url, title, dated in (
+        ("https://www.who.int/news-room/fact-sheets/detail/animal-bites", "Animal bites", "12/01"),
+        ("https://www.who.int/news-room/fact-sheets/detail/rabies", "Rabies", "17/09"),
+    ):
+        # the address written out in full, as the WHO asks, not hidden behind a label
+        assert f'<a href="{url}" rel="noopener">{url}</a>' in text
+        assert f"«{title}»</span>, pagina del {dated}/" in text
+    assert "Letto il 18/12/2026. Fatti riscritti da Quokka." in text
+    # facts only: never «riassunto» or «modificato», never a word of approval
+    assert "Riassunto" not in text and "modificato" not in text
+    assert "approv" not in text.lower() and "[da verificare" not in text
+
+
+@pytest.mark.parametrize("adapted", [False, True])
+def test_a_fact_only_entry_carries_its_own_label_and_never_the_summary_ones(
+    build: ModuleType, adapted: bool
+) -> None:
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    page = build.sources_page
+    who = WORKS["oms-morsi-rabbia"].model_copy(update={"adapted": adapted})
+    text = page.entry(who)
+
+    # Normativa, 21/12: «Fatti riscritti da Quokka.» alone, once, at the end of the entry;
+    # whatever the flags say, never the labels of summarised or translated documents
+    assert text.endswith(page.FACTS) and text.count(page.FACTS) == 1
+    assert page.SUMMARY not in text and page.MODIFIED not in text
+    assert len(who.pages) == 2  # Animal bites and Rabies only
+
+
+def test_an_open_point_shows_and_holds_the_page_back(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    works = _complete()
+    works[2] = works[2].model_copy(update={"open_points": ("la formula",)})
+    lang = _lang_with(works, build, monkeypatch)
+    build._VALUES.update({"DATA_FONTI": "12 dicembre 2026"})
+
+    assert "[da verificare: la formula]" in build.sources_page.entry(works[2])
+    ready, held = build.ready_slugs(lang)
+    assert _SLUG in held and _SLUG not in ready
+
+
+def test_the_opening_text_explains_every_label_an_entry_can_carry(build: ModuleType) -> None:
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    page = build.sources_page
+    intro = page.INTRO
+    # owner, 21/12/2026: the opening names the three labels and says rewritten facts can be wrong
+    for word in ("«riassunto»", "«modificato»", "«fatti riscritti»"):
+        assert word in intro, word
+    assert "dove non c'è una licenza aperta, riportiamo solo i fatti" in intro
+    assert "un riassunto o una riscrittura può contenere errori" in intro
+    # and no entry carries a label the opening does not explain
+    labels = {page.SUMMARY: "riassunto", page.MODIFIED: "modificato", page.FACTS: "fatti riscritti"}
+    for work in WORKS.values():
+        text = page.entry(work)
+        assert any(label in text for label in labels), work

@@ -1,6 +1,12 @@
 # Servizi per animali: un radar per paese
 
-Stato: codice pronto, **nessun import lanciato** (li lancia l'Orchestratore). Paesi: Italia (già in produzione), Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
+Stato (22/12/2026):
+
+- **Produzione**: solo l'Italia. Gli altri paesi entrano dopo il VIA del proprietario.
+- **Gemello di collaudo**: IT, FR, DE, ES, GB, AU importati dalle letture del 26/11. Per tutti `GET /local-services/countries` risponde `complete`, e le grandi città hanno centinaia di luoghi entro 10 km.
+- **Stati Uniti**: nulla, finché non si decide il piano Supabase (§7).
+
+Paesi: Italia, Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
 
 ## 1. Come funziona la copertura
 
@@ -38,7 +44,11 @@ Ordine dei passi per un paese, es. Germania:
 1. Una volta: applicare le nuove parti di `scripts/setup/supabase_schema.sql` (colonna `country` su `radar_places_osm` e `radar_places_open`, tabella `radar_country_coverage`, riga dell'Italia ricavata da `data_sources`). **Prima** dell'import: gli script scrivono `country`.
 2. **OpenStreetMap dall'estratto Geofabrik** (dal 26/11/2026; robots.txt e pagina d'uso di download.geofabrik.de ammettono i programmi): `uv run --system-certs --extra radar-import --with truststore python scripts/radar/import_osm_places.py --country DE --pbf-dir E:/tmp/radar_paesi/pbf --dry-run`. Scarica una volta l'estratto del paese (una richiesta registrata) in una cartella **fuori dal repository**, lo legge con pyosmium in tre passate senza indice delle posizioni (memoria sotto 2 GB per ogni paese) e conta i luoghi con la stessa mappatura delle vecchie risposte Overpass. `--delete-pbf` cancella l'estratto dopo la lettura.
 3. Lo stesso senza `--dry-run` (riusa gli elementi già letti per `--cache-hours`, default 24; `--refresh` rilegge).
-4. `uv run --system-certs --extra radar-import --with truststore python scripts/radar/import_overture_places.py --country DE --release <release> --list-categories` (solo lettura: controlla che nessuna categoria "pet" del paese manchi al mapping), poi `--dry-run`, poi l'import vero.
+4. **Overture**: `uv run --system-certs --extra radar-import --with truststore python scripts/radar/import_overture_places.py --country DE --release <release> --files-dir E:/tmp/radar_paesi/overture --list-categories`.
+   - Scarica i file dei luoghi della release **interi, uno alla volta** (16 file, circa 12 GB per tutto il pianeta, release 2026-11-18.0), con le pause e il registro. Poi li legge in locale con DuckDB, che non va mai in rete.
+   - `--list-categories` è solo lettura: controlla che nessuna categoria "pet" del paese manchi al mapping. Poi `--dry-run`, poi l'import vero.
+   - I file servono per tutti i paesi: un file già scaricato con la dimensione giusta non si richiede. `--delete-files` solo con l'ultimo paese, altrimenti il successivo riscarica tutto.
+   - `--list-files` stampa i file e la dimensione con una sola richiesta.
 5. `GET /local-services/countries` deve dare `complete` per il paese.
 
 Garanzie degli script:
@@ -46,11 +56,13 @@ Garanzie degli script:
 - `--country` obbligatorio per i paesi nuovi (default IT).
 - **Si sostituiscono solo le righe del paese importato** (`country`): importare la Germania non cancella l'Italia.
 - **Paese completo solo con l'estratto letto per intero**: gli elementi si salvano in `.local/radar/osm_pbf/<CC>.json` con `"complete": true` solo a lettura finita, e solo un file così si importa; allora si cancellano le righe che l'import non ha visto e il paese viene dichiarato coperto. I luoghi fuori dai rettangoli del paese (oltremare francese, sconfinamenti) si scartano. Overture tiene il paese in `.local/radar/overture/` (24 h).
-- **Richieste**: una alla volta, almeno 30 s più un'attesa casuale fino a 15 s tra due richieste allo stesso host (regola del 10/12/2026), anche tra un lancio e il successivo, un `User-Agent` che nomina l'app (`QuokkaImport/1.0`, anche per DuckDB). Solo file pubblici: l'estratto Geofabrik e il file Overture su S3.
-- **Registro delle richieste**: ogni richiesta a un host esterno finisce in `.local/radar/requests.log` (ora UTC, nome, indirizzo senza query, esito; per DuckDB una riga per file, metodo ed esito con il numero di richieste). Un 403 o 429 ferma l'host per sempre (`.local/radar/host_fermati.json`, codice di uscita 4): nessuna riprova, nessun altro server "per passare". `--cache-dir` sposta cache e registro (per lanciare da un worktree e tenere tutto nel checkout principale).
+- **Richieste**: una alla volta, almeno 30 s più un'attesa casuale fino a 15 s tra due richieste allo stesso host (regola del 10/12/2026), anche tra un lancio e il successivo, un `User-Agent` che nomina l'app (`QuokkaImport/1.0`). Solo file pubblici: l'estratto Geofabrik e i file Overture su S3, ciascuno scaricato intero con una sola richiesta.
+- **Registro delle richieste**: ogni richiesta a un host esterno finisce in `.local/radar/requests.log` (ora UTC, nome, indirizzo senza query, esito; per un file scaricato anche i MB). Un 403 o 429 ferma l'host per sempre (`.local/radar/host_fermati.json`, codice di uscita 4): nessuna riprova, nessun altro server "per passare". `--cache-dir` sposta cache e registro (per lanciare da un worktree e tenere tutto nel checkout principale).
+- **Divieti nel repository**: `packages/shared/config/external_hosts.py` tiene gli host esclusi per sempre (`FORBIDDEN_HOSTS`). Li leggono gli script, il backend e i lavori su GitHub, dove `.local/` non c'è. I fermi temporanei con la data dell'unica riprova (`PAUSED_HOSTS`) arrivano nello stesso file con il lavoro di Hardening; finché non c'è, Milano è fermata solo in `.local/radar/host_fermati.json`.
+- **robots.txt letto dagli script** (`scripts/radar/robots_gate.py`, dal 22/12/2026): l'import dei parchi comunali e quello dei calendari iCal leggono da soli il robots.txt di ogni host, una volta per giro, con pause e registro, prima di qualsiasi altro indirizzo. Regole RFC 9309: vince la regola più specifica; `Content-Signal` con `ai-train=no` o `ai-input=no` vale come divieto; 403 o 429 su robots.txt ferma l'host. I termini d'uso e `tdmrep.json` li legge una persona prima di aggiungere un host.
 - overpass-api.de non si usa: il suo robots.txt lo vieta ai programmi (elenco permanente in `packages/shared/config/external_hosts.py`, valido per backend e script). Gli import non usano più nessun server Overpass.
 - **Produzione**: gli script del radar si rifiutano di parlare con il progetto Supabase di produzione senza `--allow-production` (il `.env` locale punta alla produzione). Per il gemello di collaudo si impostano `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` con i suoi valori.
-- DuckDB legge il file Overture con molte richieste parziali in parallelo: la pausa non si applica dentro una query (il registro le conta). Dal 10/12/2026 CLAUDE.md chiede una richiesta alla volta e mai comandi in parallelo verso i siti: l'import Overture non si lancia finché non è adattato (segnalato all'Orchestratore l'11/12).
+- Dal 22/12/2026 l'import Overture non legge più S3 con DuckDB (molte richieste parziali in parallelo, contro la regola del 10/12 «una richiesta alla volta»). Scarica i file interi, uno alla volta, e DuckDB legge solo file locali, con il caricamento automatico delle estensioni spento.
 
 ## 3. Misure (26/11/2026)
 
@@ -113,7 +125,20 @@ Come leggerla:
 2. **Apache-2.0 (Foursquare) in Overture**: serve conservare l'avviso di copyright; oggi mostriamo solo "© Overture Maps Foundation — Places". Da far valutare alla sessione legale; il testo Apache-2.0 va aggiunto in `docs/licenses/`.
 3. **Import "tutto o niente" per paese**: un paese diventa `complete` solo quando il suo estratto è stato letto per intero. Per gli USA l'estratto Geofabrik è uno per stato: va deciso come unirli prima di importarli.
 4. **Rettangoli ai confini**: vedi §1; si risolve con la rete di sicurezza ma l'avviso di copertura può essere sbagliato di pochi chilometri.
-5. **Rinfresco OSM**: il workflow mensile rinfresca solo l'Italia (estratto Geofabrik); gli altri cinque paesi si rinfrescano a mano.
+5. **Rinfresco**: il workflow mensile (`radar-places-import.yml`) rinfresca OSM per i paesi della variabile GitHub `RADAR_COUNTRIES`, che vale «IT» se non è impostata.
+   - Un estratto per paese, uno dopo l'altro, con le pause e il registro.
+   - Un paese si aggiunge alla variabile solo dopo il suo primo import in produzione.
+   - Overture non si rinfresca nel workflow: servono circa 12 GB per release, troppi per il disco della macchina di GitHub. Si aggiorna a mano, quando esce una release nuova, con i file interi (§2 passo 4).
+   - I parchi cani comunali (oggi solo Torino) si leggono solo se la variabile `RADAR_MUNICIPAL_ENABLED` vale `true`. La imposta il proprietario. robots.txt e termini del portale di Torino sono stati letti il 23/12/2026 (CC BY 4.0, anche uso commerciale, nessun divieto per i programmi); lo script rilegge da solo il robots.txt di ogni host prima del file.
+   - Un fallimento apre (o commenta) la issue «Lavoro automatico fallito: Radar places import».
 6. **Nomi mostrati**: i luoghi senza nome in OSM restano col nome generico salvato nel database (nella lingua del paese), non tradotto nella lingua dell'app.
 7. **Tile delle mappe**: la mappa usa i tile pubblici di OSM (avviso di flutter_map nei test): con più paesi e più utenti va rivista la policy dei tile (https://operations.osmfoundation.org/policies/tiles); non toccata qui.
 8. **Domande**: l'ordine di import (§3) va bene o segue le lingue pronte? Piano Supabase Pro sì/no? Il Regno Unito include l'Irlanda del Nord (sì, come `GB-NIR`)? Territori d'oltremare francesi (esclusi) e Porto Rico/altri territori USA (esclusi)?
+
+## 8. Eventi per paese (fonti aperte, giro del 23/12/2026)
+
+- 🇪🇸 **Spagna, agende comunali di Madrid e Barcellona**: **utilità bassa**, nessun importatore. I dati sono in CC BY 4.0, ma il robots.txt di tutti e due i portali vieta ai programmi i download dei file e l'API (Madrid: `/dataset/*/resource/*/download`, `/api/`; Barcellona: `/data/dataset/*/download`, `/data/api*`). Quindi non si leggono da programma e non si contano. In più sono agende di centri culturali, dove gli eventi con animali sono rari.
+- 🇫🇷 **Francia, OpenAgenda**: gli eventi delle agende pubbliche sono sotto Licence Ouverte 2.0. Si leggono solo dall'API, con una chiave che crea il proprietario.
+- 🇺🇸 **Stati Uniti, NYC Open Data**: i termini non vietano la lettura automatica, ma il portale non ha un calendario di eventi con animali: utilità bassa.
+- 🇺🇸🇮🇹🇪🇸 **Mostre feline CFA** (The Cat Fanciers' Association, `cfa.org/shows-events/`): letta il 23/12/2026 con il lettore dei calendari del Cercafonti (ponte per i calendari, fino al 31/03/2027; una sola pagina, perché l'elenco ha già data, club, sede e città). Si tengono solo le mostre confermate (le «Planned Show» no) nei prossimi 6 mesi e nei nostri paesi: 45 (US 43, IT 1, ES 1). I giudici, che sono persone, non si prendono. Collegamento alla pagina /event/ di cfa.org. Importate solo sul gemello: il file curato resta fuori da `scripts/events/curated/`, perché il lavoro settimanale lo porterebbe in produzione, che aspetta il VIA del proprietario.
+- 🇮🇹 **ENCI** (`www.enci.it`): il calendario delle esposizioni è un modulo di ricerca caricato da uno script, e i moduli non si scorrono: nessun evento da lì.

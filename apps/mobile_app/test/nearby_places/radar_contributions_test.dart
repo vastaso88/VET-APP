@@ -456,7 +456,7 @@ void main() {
     await tester.tap(find.text('Area cani Nuova'));
     await tester.pumpAndSettle();
     expect(find.text('Voto della community: nessun voto ancora'), findsOneWidget);
-    expect(find.textContaining('Tocca una stella per dare il tuo voto'), findsOneWidget);
+    expect(find.text('Dai un voto a quest\'area cani.'), findsOneWidget);
     await tester.tap(find.byTooltip('Dai 4 stelle'));
     await _settle(tester);
     Navigator.of(tester.element(find.textContaining('Il tuo voto: 4 su 5'))).pop();
@@ -508,7 +508,7 @@ void main() {
     contributions.hold!.complete();
     await _settle(tester);
 
-    expect(find.textContaining('Tocca una stella per dare il tuo voto'), findsOneWidget);
+    expect(find.text('Dai un voto a quest\'area cani.'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsNothing);
     expect(find.text('Il server non ha risposto.'), findsOneWidget);
   });
@@ -581,7 +581,7 @@ void main() {
     await tester.tap(find.text('Rettili e anfibi'));
     await tester.tap(find.text('Sul sito della struttura'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('dopo aver controllato la pagina pubblica'), findsOneWidget);
+    expect(find.textContaining('dopo un controllo sulla loro pagina'), findsOneWidget);
     await tester.tap(send);
     await _settle(tester);
 

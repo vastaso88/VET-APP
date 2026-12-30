@@ -36,6 +36,7 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
   String? _error;
 
   Future<void> _cancel() async {
+    if (_busy) return;
     final l10n = context.l10n;
     setState(() {
       _busy = true;

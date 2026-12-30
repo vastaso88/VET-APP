@@ -35,7 +35,6 @@ from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.core.domain.marketplace.message_text import clean_message_text, needs_caution
 from packages.core.domain.marketplace.messaging import (
     CONVERSATIONS_LIST_LIMIT,
-    KEPT_AFTER_DECISION_DAYS,
     MESSAGE_MAX_LENGTH,
     THREAD_MESSAGES_LIMIT,
     WRITABLE_LISTING_STATUSES,
@@ -50,6 +49,7 @@ from packages.core.domain.marketplace.messaging import (
     ModerationAccess,
     ModerationAccessAction,
     ParticipantRole,
+    kept_after_decision_until,
 )
 from packages.core.domain.subscription.limits import MAX_NEW_MARKETPLACE_CONVERSATIONS_PER_DAY
 from packages.shared.errors.base import (
@@ -498,13 +498,14 @@ class MarketplaceMessagingModerationService:
     def _kept_until(
         report: MarketplaceConversationReport, conversation: MarketplaceConversation | None
     ) -> str | None:
-        """For a conversation kept after an account deletion: the day it goes, 12
-        months after the decision. None while the report is open (it stays until
-        the decision) or when nobody deleted an account."""
+        """For a conversation kept after an account deletion: the day it goes, 6
+        months after the decision (as the deletion job and the privacy notice say).
+        None while the report is open (it stays until the decision) or when nobody
+        deleted an account."""
         if conversation is None or conversation.erased_participant_at is None:
             return None
         if report.status == "resolved" and report.resolved_at is not None:
-            return (report.resolved_at + timedelta(days=KEPT_AFTER_DECISION_DAYS)).isoformat()
+            return kept_after_decision_until(report.resolved_at).isoformat()
         return None
 
     def resolve(

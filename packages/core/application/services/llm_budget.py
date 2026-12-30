@@ -161,10 +161,6 @@ def format_reset_date(day: date | None, locale: str = "it") -> str:
     return pattern.format(d=f"{day.day:02d}", m=f"{day.month:02d}", y=day.year)
 
 
-def format_wait_it(seconds: int) -> str:
-    return format_wait(seconds, "it")
-
-
 # Errors that say "the owner's request cannot be served as asked" (an id that is not theirs, a
 # limit, a missing consent...): the owner's doing or state, never a reason to give a use back.
 # Everything else (the provider, a bug, a database outage, a timeout) is ours.

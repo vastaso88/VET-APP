@@ -66,7 +66,7 @@ import 'app_localizations_it.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('it'),
+    Locale('it')
   ];
 
   /// No description provided for @petsConsentFullText.
@@ -236,23 +236,47 @@ abstract class AppLocalizations {
   /// **'Continua'**
   String get commonContinue;
 
+  /// No description provided for @commonExample.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. {value}'**
+  String commonExample(String value);
+
+  /// No description provided for @unsavedLeaveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscire senza salvare?'**
+  String get unsavedLeaveTitle;
+
+  /// No description provided for @unsavedLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci'**
+  String get unsavedLeave;
+
+  /// No description provided for @unsavedStay.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta'**
+  String get unsavedStay;
+
   /// No description provided for @commonShare.
   ///
   /// In it, this message translates to:
   /// **'Condividi'**
   String get commonShare;
 
+  /// No description provided for @commonMoreInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Maggiori informazioni'**
+  String get commonMoreInfo;
+
   /// No description provided for @languagePickerTitle.
   ///
   /// In it, this message translates to:
   /// **'Scegli la tua lingua'**
   String get languagePickerTitle;
-
-  /// No description provided for @languagePickerSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Potrai cambiarla in qualsiasi momento da Impostazioni.'**
-  String get languagePickerSubtitle;
 
   /// No description provided for @languageSectionTitle.
   ///
@@ -290,17 +314,11 @@ abstract class AppLocalizations {
   /// **'Sto verificando le credenziali.'**
   String get authLoginLoadingMessage;
 
-  /// No description provided for @authLoginSuccessTitle.
+  /// No description provided for @authLoginSlowMessage.
   ///
   /// In it, this message translates to:
-  /// **'Accesso completato'**
-  String get authLoginSuccessTitle;
-
-  /// No description provided for @authLoginSuccessMessage.
-  ///
-  /// In it, this message translates to:
-  /// **'La sessione e pronta. Ti porto nel flusso principale.'**
-  String get authLoginSuccessMessage;
+  /// **'Il servizio risponde lentamente. Ancora un momento.'**
+  String get authLoginSlowMessage;
 
   /// No description provided for @authLoginFailureTitle.
   ///
@@ -314,23 +332,11 @@ abstract class AppLocalizations {
   /// **'Bentornato.'**
   String get authLoginTitle;
 
-  /// No description provided for @authLoginSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Accedi per ritrovare i tuoi animali, promemoria e documenti.'**
-  String get authLoginSubtitle;
-
   /// No description provided for @authEmailLabel.
   ///
   /// In it, this message translates to:
   /// **'Email'**
   String get authEmailLabel;
-
-  /// No description provided for @authEmailHint.
-  ///
-  /// In it, this message translates to:
-  /// **'nome@dominio.it'**
-  String get authEmailHint;
 
   /// No description provided for @authEmailRequired.
   ///
@@ -482,23 +488,11 @@ abstract class AppLocalizations {
   /// **'Crea il tuo profilo.'**
   String get authRegisterTitle;
 
-  /// No description provided for @authRegisterSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Pochi campi per iniziare a capire e gestire meglio i tuoi animali.'**
-  String get authRegisterSubtitle;
-
   /// No description provided for @authNameLabel.
   ///
   /// In it, this message translates to:
   /// **'Nome'**
   String get authNameLabel;
-
-  /// No description provided for @authNameHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Il tuo nome'**
-  String get authNameHint;
 
   /// No description provided for @authNameRequired.
   ///
@@ -511,12 +505,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Conferma password'**
   String get authConfirmPasswordLabel;
-
-  /// No description provided for @authConfirmPasswordHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Ripeti la password'**
-  String get authConfirmPasswordHint;
 
   /// No description provided for @authPasswordsMismatch.
   ///
@@ -587,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @authResetSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Inserisci la tua email: ti mandiamo un link per reimpostare la password.'**
+  /// **'Ti mandiamo un link per email.'**
   String get authResetSubtitle;
 
   /// No description provided for @authResetSendButton.
@@ -626,12 +614,6 @@ abstract class AppLocalizations {
   /// **'Imposta una nuova password.'**
   String get authSetPasswordTitle;
 
-  /// No description provided for @authSetPasswordSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli una nuova password per il tuo account.'**
-  String get authSetPasswordSubtitle;
-
   /// No description provided for @authNewPasswordLabel.
   ///
   /// In it, this message translates to:
@@ -656,6 +638,18 @@ abstract class AppLocalizations {
   /// **'Non riesco a caricare il testo adesso. Riprova tra poco.'**
   String get authLegalLoadError;
 
+  /// No description provided for @authLegalReadFullText.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi il testo completo'**
+  String get authLegalReadFullText;
+
+  /// No description provided for @authLegalReadFullTextError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire la pagina. Riprova più tardi.'**
+  String get authLegalReadFullTextError;
+
   /// No description provided for @authLegalPreparingNotice.
   ///
   /// In it, this message translates to:
@@ -665,26 +659,14 @@ abstract class AppLocalizations {
   /// No description provided for @authHubTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quokka: capire il tuo animale'**
+  /// **'Capire il tuo animale'**
   String get authHubTitle;
-
-  /// No description provided for @authHubSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Accedi al tuo account oppure creane uno nuovo in pochi secondi.'**
-  String get authHubSubtitle;
 
   /// No description provided for @authHubCreateAccount.
   ///
   /// In it, this message translates to:
-  /// **'Nuovo account'**
+  /// **'Crea account'**
   String get authHubCreateAccount;
-
-  /// No description provided for @authHubPrivacyNote.
-  ///
-  /// In it, this message translates to:
-  /// **'I tuoi dati restano privati e li usiamo solo per gestire il profilo del tuo pet.'**
-  String get authHubPrivacyNote;
 
   /// No description provided for @authDeviceLimitNotice.
   ///
@@ -746,6 +728,12 @@ abstract class AppLocalizations {
   /// **'Non esiste un account con questa email.'**
   String get authErrorEmailNotFound;
 
+  /// No description provided for @authErrorServerBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il servizio in questo momento risponde a fatica. Non dipende da te: riprova tra un minuto.'**
+  String get authErrorServerBusy;
+
   /// No description provided for @authErrorGeneric.
   ///
   /// In it, this message translates to:
@@ -761,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNetworkUnexpected.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e\' andato storto. Riprova.'**
+  /// **'Qualcosa è andato storto. Riprova.'**
   String get authNetworkUnexpected;
 
   /// No description provided for @consentsErrorLoad.
@@ -797,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingIncludedAssistant.
   ///
   /// In it, this message translates to:
-  /// **'Assistente per capire il tuo animale: comportamento, gestione, salute, doveri'**
+  /// **'Assistente per capire il tuo animale'**
   String get billingIncludedAssistant;
 
   /// No description provided for @billingIncludedChatMedia.
@@ -851,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingLimitDevices.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{Un dispositivo alla volta (telefono, tablet o computer)} other{Fino a {count} dispositivi}}'**
+  /// **'{count, plural, =1{1 dispositivo alla volta} other{Fino a {count} dispositivi}}'**
   String billingLimitDevices(int count);
 
   /// No description provided for @billingPricePerMonth.
@@ -901,12 +889,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cronologia pagamenti'**
   String get billingPaymentHistory;
-
-  /// No description provided for @billingPaymentHistoryComingSoon.
-  ///
-  /// In it, this message translates to:
-  /// **'Le tue fatture e ricevute saranno consultabili qui.'**
-  String get billingPaymentHistoryComingSoon;
 
   /// No description provided for @billingComparePlans.
   ///
@@ -1064,12 +1046,6 @@ abstract class AppLocalizations {
   /// **'La tua prova gratuita è terminata.'**
   String get billingPaywallTitle;
 
-  /// No description provided for @billingPaywallSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli come continuare con Quokka. Puoi cambiare piano quando vuoi da Impostazioni.'**
-  String get billingPaywallSubtitle;
-
   /// No description provided for @billingPaywallDataTitle.
   ///
   /// In it, this message translates to:
@@ -1139,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceLimitedNotice.
   ///
   /// In it, this message translates to:
-  /// **'Stai vedendo solo oggetto, prezzo e foto. Con un piano vedi anche la descrizione e i dettagli e puoi pubblicare annunci. Puoi segnalare un annuncio anche senza piano.'**
+  /// **'Con un piano vedi i dettagli e pubblichi.'**
   String get marketplaceLimitedNotice;
 
   /// No description provided for @marketplaceLimitedSeePlans.
@@ -1241,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunAddPetBody.
   ///
   /// In it, this message translates to:
-  /// **'Bastano un paio di minuti: nome, specie e qualche dettaglio. Puoi farlo anche più tardi da Animali.'**
+  /// **'Bastano due minuti.'**
   String get firstRunAddPetBody;
 
   /// No description provided for @firstRunAddPetNow.
@@ -1265,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunNotificationsBody.
   ///
   /// In it, this message translates to:
-  /// **'Attiva le notifiche per essere avvisato su vaccini, farmaci e visite in scadenza. Puoi cambiare idea in qualsiasi momento da Impostazioni.'**
+  /// **'Ti avvisiamo per vaccini, farmaci e visite.'**
   String get firstRunNotificationsBody;
 
   /// No description provided for @firstRunNotificationsEnable.
@@ -1289,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunTutorialPetsBody.
   ///
   /// In it, this message translates to:
-  /// **'Specie, razza, peso, abitudini e documenti: tutto quello che serve per conoscerlo, sempre a portata di mano.'**
+  /// **'Tutto del tuo animale in un posto.'**
   String get firstRunTutorialPetsBody;
 
   /// No description provided for @firstRunTutorialAssistantTitle.
@@ -1301,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunTutorialAssistantBody.
   ///
   /// In it, this message translates to:
-  /// **'Chiedi perché fa quello che fa, come gestirlo ogni giorno e quando serve il veterinario: risposte in parole semplici, pensate per la sua specie.'**
+  /// **'Chiedi perché lo fa e come aiutarlo.'**
   String get firstRunTutorialAssistantBody;
 
   /// No description provided for @firstRunTutorialRemindersTitle.
@@ -1313,7 +1289,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRunTutorialRemindersBody.
   ///
   /// In it, this message translates to:
-  /// **'Vaccini, farmaci e visite: imposta un promemoria e Quokka ti avvisa al momento giusto.'**
+  /// **'Quokka ti avvisa al momento giusto.'**
   String get firstRunTutorialRemindersBody;
 
   /// No description provided for @firstRunTutorialStart.
@@ -1337,13 +1313,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatEmptyTitle.
   ///
   /// In it, this message translates to:
-  /// **'La conversazione e vuota'**
+  /// **'La conversazione è vuota'**
   String get chatEmptyTitle;
 
   /// No description provided for @chatEmptySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi il primo messaggio per iniziare: puoi chiedere perché fa qualcosa, come gestirlo o quali sono i tuoi doveri.'**
+  /// **'Scrivi la tua prima domanda.'**
   String get chatEmptySubtitle;
 
   /// No description provided for @chatNotHelpfulButton.
@@ -1397,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatErrorSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e andato storto nel recupero del thread.'**
+  /// **'Qualcosa è andato storto nel recupero della conversazione.'**
   String get chatErrorSubtitle;
 
   /// No description provided for @chatErrorAction.
@@ -1433,7 +1409,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatNewConversationPrompt.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi cosa osservi o cosa vuoi capire.'**
+  /// **'Cosa vuoi capire?'**
   String get chatNewConversationPrompt;
 
   /// No description provided for @chatExampleBored.
@@ -1937,7 +1913,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatErrorGeneric.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e\' andato storto. Riprova.'**
+  /// **'Qualcosa è andato storto. Riprova.'**
   String get chatErrorGeneric;
 
   /// No description provided for @chatErrorRequestTimeout.
@@ -2420,12 +2396,6 @@ abstract class AppLocalizations {
   /// **'Nuovo annuncio'**
   String get marketplaceNewListing;
 
-  /// No description provided for @marketplaceIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Compra, vendi e regala articoli per animali con altri proprietari.'**
-  String get marketplaceIntro;
-
   /// No description provided for @marketplaceRules.
   ///
   /// In it, this message translates to:
@@ -2465,7 +2435,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceNeedsLocation.
   ///
   /// In it, this message translates to:
-  /// **'Il Mercatino mostra solo gli annunci vicino a te. Imposta la tua posizione in Impostazioni → Località per vederli.'**
+  /// **'Imposta la posizione per vedere gli annunci vicini.'**
   String get marketplaceNeedsLocation;
 
   /// No description provided for @marketplaceSetLocationAction.
@@ -2785,12 +2755,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Indica per quali animali è, oppure \"Tutte le specie\"'**
   String get marketplaceSpeciesRequired;
-
-  /// No description provided for @marketplaceGiftSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Lo regali a chi ne ha bisogno'**
-  String get marketplaceGiftSubtitle;
 
   /// No description provided for @marketplaceFieldPrice.
   ///
@@ -3176,35 +3140,11 @@ abstract class AppLocalizations {
   /// **'Chiedi a Quokka'**
   String get homeAskQuokka;
 
-  /// No description provided for @homeAgendaTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Il tuo calendario'**
-  String get homeAgendaTitle;
-
-  /// No description provided for @homeAgendaLoadingSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Spot e cicli, per tutti gli animali.'**
-  String get homeAgendaLoadingSubtitle;
-
-  /// No description provided for @homeAgendaSummary.
-  ///
-  /// In it, this message translates to:
-  /// **'{count} attività nei prossimi 10 giorni'**
-  String homeAgendaSummary(int count);
-
   /// No description provided for @homeNewsTitle.
   ///
   /// In it, this message translates to:
   /// **'Curiosità per i tuoi animali'**
   String get homeNewsTitle;
-
-  /// No description provided for @homeNewsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Notizie dal mondo dei pet selezionate per te.'**
-  String get homeNewsSubtitle;
 
   /// No description provided for @homeNewsUnavailable.
   ///
@@ -3230,11 +3170,41 @@ abstract class AppLocalizations {
   /// **'Oggi: tutto fatto'**
   String get homeTodayAllDone;
 
+  /// No description provided for @homeNextTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo'**
+  String get homeNextTitle;
+
+  /// No description provided for @homeTodayDoneOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} {total, plural, one{fatta} other{fatte}}'**
+  String homeTodayDoneOf(int done, int total);
+
   /// No description provided for @homeNowTitle.
   ///
   /// In it, this message translates to:
   /// **'Adesso'**
   String get homeNowTitle;
+
+  /// No description provided for @homeOverdueLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'In ritardo'**
+  String get homeOverdueLabel;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In it, this message translates to:
+  /// **'Buonasera'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @remindersSavingLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvataggio in corso…'**
+  String get remindersSavingLabel;
 
   /// No description provided for @homeNowDone.
   ///
@@ -3284,12 +3254,6 @@ abstract class AppLocalizations {
   /// **'Impostazioni'**
   String get shellTabSettings;
 
-  /// No description provided for @shellRailFooter.
-  ///
-  /// In it, this message translates to:
-  /// **'Capire, ogni giorno'**
-  String get shellRailFooter;
-
   /// No description provided for @shellInterruptedWalkTitle.
   ///
   /// In it, this message translates to:
@@ -3325,6 +3289,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Passeggiata in corso · {elapsed} · {distance}'**
   String shellWalkActiveBanner(String elapsed, String distance);
+
+  /// No description provided for @splashMessageUnderstand.
+  ///
+  /// In it, this message translates to:
+  /// **'Capire è voler bene.'**
+  String get splashMessageUnderstand;
 
   /// No description provided for @splashMessageWalks.
   ///
@@ -3373,12 +3343,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Referti e vaccini sempre con te, senza carte sparse'**
   String get splashMessageHealthBook;
-
-  /// No description provided for @splashMessageUnderstand.
-  ///
-  /// In it, this message translates to:
-  /// **'Capire il tuo animale è il primo modo di volergli bene'**
-  String get splashMessageUnderstand;
 
   /// No description provided for @splashMessageDuties.
   ///
@@ -3457,12 +3421,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String petsAgeYears(int count);
-
-  /// No description provided for @petsProfilesCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =1{1 profilo} other{{count} profili}}'**
-  String petsProfilesCount(int count);
 
   /// No description provided for @petsSpeciesCount.
   ///
@@ -3629,7 +3587,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsEditFormTitle.
   ///
   /// In it, this message translates to:
-  /// **'Bozza profilo'**
+  /// **'Profilo'**
   String get petsEditFormTitle;
 
   /// No description provided for @petsEditSubmit.
@@ -3637,6 +3595,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva modifiche'**
   String get petsEditSubmit;
+
+  /// No description provided for @petsPhotoNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'La foto non è stata salvata: aggiungila di nuovo da «Modifica».'**
+  String get petsPhotoNotSaved;
 
   /// No description provided for @petsEditUnsyncedSnack.
   ///
@@ -3743,7 +3707,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormNameHint.
   ///
   /// In it, this message translates to:
-  /// **'Moka'**
+  /// **'Es. Moka'**
   String get petsFormNameHint;
 
   /// No description provided for @petsFormNameError.
@@ -3757,12 +3721,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tipo di animale'**
   String get petsFormSpeciesLabel;
-
-  /// No description provided for @petsFormSpeciesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona il tipo di animale'**
-  String get petsFormSpeciesHint;
 
   /// No description provided for @petsFormSpeciesError.
   ///
@@ -3785,13 +3743,13 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormFishSingleBody.
   ///
   /// In it, this message translates to:
-  /// **'Un solo pesce, scelto per specie (es. Betta, pesce rosso)'**
+  /// **'Un solo pesce.'**
   String get petsFormFishSingleBody;
 
   /// No description provided for @petsFormFishAquariumBody.
   ///
   /// In it, this message translates to:
-  /// **'Una vasca con più specie e più esemplari, maschi e femmine'**
+  /// **'Più pesci insieme.'**
   String get petsFormFishAquariumBody;
 
   /// No description provided for @petsFormAquariumPopulation.
@@ -3908,12 +3866,6 @@ abstract class AppLocalizations {
   /// **'Es. nome comune o scientifico'**
   String get petsFormOtherSpeciesHint;
 
-  /// No description provided for @petsFormDogSizeHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona una taglia'**
-  String get petsFormDogSizeHint;
-
   /// No description provided for @petsFormBirthDateLabel.
   ///
   /// In it, this message translates to:
@@ -4013,7 +3965,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormNotesHint.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi note brevi su dieta, farmaci o comportamento.'**
+  /// **'Dieta, farmaci, carattere'**
   String get petsFormNotesHint;
 
   /// No description provided for @petsFormSaving.
@@ -4073,7 +4025,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormHabitatVolumeHint.
   ///
   /// In it, this message translates to:
-  /// **'Calcolati dalle dimensioni, modificabili'**
+  /// **'Modificabile'**
   String get petsFormHabitatVolumeHint;
 
   /// No description provided for @petsFormHabitatTemperature.
@@ -4141,12 +4093,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun pet selezionato'**
   String get petsDetailEmptyTitle;
-
-  /// No description provided for @petsDetailEmptySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un profilo dalla lista per vedere dettagli, chat e referti.'**
-  String get petsDetailEmptySubtitle;
 
   /// No description provided for @petsDetailTabReminders.
   ///
@@ -4256,17 +4202,23 @@ abstract class AppLocalizations {
   /// **'Ho capito'**
   String get petsDetailChatLimitOk;
 
+  /// No description provided for @petsDetailChatLimitChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina una vecchia chat'**
+  String get petsDetailChatLimitChoose;
+
+  /// No description provided for @petsDetailChatFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai {max} chat, il massimo per ogni animale: scorri verso sinistra quella che non ti serve più per eliminarla.'**
+  String petsDetailChatFull(int max);
+
   /// No description provided for @petsDetailRecordsSendTitle.
   ///
   /// In it, this message translates to:
   /// **'Invia file'**
   String get petsDetailRecordsSendTitle;
-
-  /// No description provided for @petsDetailRecordsSendSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un documento da inviare via email, WhatsApp e altro.'**
-  String get petsDetailRecordsSendSubtitle;
 
   /// No description provided for @petsDetailRecordsSend.
   ///
@@ -4412,12 +4364,6 @@ abstract class AppLocalizations {
   /// **'Non sono riuscito a eliminare il profilo. Riprova.'**
   String get petsDemoDeleteFailed;
 
-  /// No description provided for @petsDemoNewProfileNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Profilo creato da poco, pronto per la prossima visita.'**
-  String get petsDemoNewProfileNote;
-
   /// No description provided for @petsDemoNextVisitToPlan.
   ///
   /// In it, this message translates to:
@@ -4559,7 +4505,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsListEmptySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Crea il primo profilo: più è completo, meglio rispondo.'**
+  /// **'Crea il primo profilo.'**
   String get petsListEmptySubtitle;
 
   /// No description provided for @petsListEmptyAction.
@@ -4598,12 +4544,6 @@ abstract class AppLocalizations {
   /// **'Ricordi'**
   String get petsMemoriesTitle;
 
-  /// No description provided for @petsMemoriesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli animali che hanno condiviso la tua strada.'**
-  String get petsMemoriesSubtitle;
-
   /// No description provided for @petsMemoriesEmpty.
   ///
   /// In it, this message translates to:
@@ -4621,12 +4561,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dal {from} al {to}'**
   String petsMemoriesWithUsRange(String from, String to);
-
-  /// No description provided for @petsListMemoriesRowSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli animali che hanno condiviso la tua strada'**
-  String get petsListMemoriesRowSubtitle;
 
   /// No description provided for @petsListEmptyOnlyMemoriesTitle.
   ///
@@ -4667,7 +4601,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialMoveDateHelp.
   ///
   /// In it, this message translates to:
-  /// **'Se non ricordi il giorno esatto, va bene una data indicativa.'**
+  /// **'Va bene anche una data indicativa.'**
   String get memorialMoveDateHelp;
 
   /// No description provided for @memorialMoveContinue.
@@ -4685,7 +4619,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialRemindBody.
   ///
   /// In it, this message translates to:
-  /// **'Se ti fa piacere, possiamo mandarti un pensiero in alcuni giorni speciali, con le sue foto. Puoi cambiare idea quando vuoi.'**
+  /// **'Un pensiero nei giorni speciali, con le sue foto.'**
   String get memorialRemindBody;
 
   /// No description provided for @memorialRemindBirthday.
@@ -4841,13 +4775,13 @@ abstract class AppLocalizations {
   /// No description provided for @memorialReadOnlyNote.
   ///
   /// In it, this message translates to:
-  /// **'Qui tutto resta com\'era: puoi guardare, scaricare e inviare, non modificare. Se serve cambiare qualcosa, prima riporta {name} tra gli animali.'**
+  /// **'Il ricordo di {name} è in sola lettura.'**
   String memorialReadOnlyNote(String name);
 
   /// No description provided for @memorialChatReadOnly.
   ///
   /// In it, this message translates to:
-  /// **'{name} è nei Ricordi: questa chat resta da rileggere, ma non si scrivono nuovi messaggi.'**
+  /// **'{name} è nei Ricordi: chat in sola lettura.'**
   String memorialChatReadOnly(String name);
 
   /// No description provided for @memorialRestoreTitle.
@@ -5015,7 +4949,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsMediaFoldersEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un animale per creare la sua cartella di foto.'**
+  /// **'Aggiungi un animale.'**
   String get petsMediaFoldersEmpty;
 
   /// No description provided for @petsMediaFolderCounting.
@@ -5102,12 +5036,6 @@ abstract class AppLocalizations {
   /// **'Importa dalla galleria'**
   String get petsMediaImportFromGallery;
 
-  /// No description provided for @petsMediaImportFromGalleryHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto e video, anche più di uno'**
-  String get petsMediaImportFromGalleryHint;
-
   /// No description provided for @petsMediaTakePhoto.
   ///
   /// In it, this message translates to:
@@ -5135,7 +5063,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsMediaGalleryEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna foto o video ancora. Usa il pulsante \"Aggiungi\" qui sotto.'**
+  /// **'Nessuna foto o video.'**
   String get petsMediaGalleryEmpty;
 
   /// No description provided for @petsMediaVideoPlaybackFailed.
@@ -5801,7 +5729,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesRatingPrompt.
   ///
   /// In it, this message translates to:
-  /// **'Com\'è quest\'area cani? Tocca una stella per dare il tuo voto.'**
+  /// **'Dai un voto a quest\'area cani.'**
   String get placesRatingPrompt;
 
   /// No description provided for @placesExpiryToday.
@@ -6026,6 +5954,24 @@ abstract class AppLocalizations {
   /// **'Licenza e condizioni'**
   String get placesSourceLicenseLink;
 
+  /// No description provided for @placesSourceLicenseTextLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della licenza'**
+  String get placesSourceLicenseTextLink;
+
+  /// No description provided for @placesSourcesMunicipalProcessed.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati dei Comuni sono elaborati da Quokka: ogni area è mostrata con un punto e, se c\'è anche su OpenStreetMap, le due schede sono unite.'**
+  String get placesSourcesMunicipalProcessed;
+
+  /// No description provided for @placesSourceProcessedByQuokka.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati elaborati da Quokka'**
+  String get placesSourceProcessedByQuokka;
+
   /// No description provided for @placesSourceOsmDescription.
   ///
   /// In it, this message translates to:
@@ -6065,7 +6011,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesSourceTorinoAttribution.
   ///
   /// In it, this message translates to:
-  /// **'Comune di Torino, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0, dati del 2019'**
+  /// **'Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0, dati del 2019'**
   String get placesSourceTorinoAttribution;
 
   /// No description provided for @placesSourceMilanoAttribution.
@@ -6167,7 +6113,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesReportMapHint.
   ///
   /// In it, this message translates to:
-  /// **'Sposta la mappa finché il segnaposto è sul luogo. L\'indirizzo viene ricavato dalla posizione.'**
+  /// **'Sposta la mappa sul luogo.'**
   String get placesReportMapHint;
 
   /// No description provided for @placesReportSubmit.
@@ -6440,6 +6386,30 @@ abstract class AppLocalizations {
   /// **'Scegli il periodo'**
   String get eventsPickDatesHelp;
 
+  /// No description provided for @eventsPeriodToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get eventsPeriodToday;
+
+  /// No description provided for @eventsPeriodWeekend.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo fine settimana'**
+  String get eventsPeriodWeekend;
+
+  /// No description provided for @eventsPeriodMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese'**
+  String get eventsPeriodMonth;
+
+  /// No description provided for @eventsPeriodCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le date'**
+  String get eventsPeriodCustom;
+
   /// No description provided for @eventsPickDatesSave.
   ///
   /// In it, this message translates to:
@@ -6479,7 +6449,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventsSuggestIntro.
   ///
   /// In it, this message translates to:
-  /// **'Conosci una fiera o un evento per animali che non trovi qui? Compila i dati: lo controlliamo sul sito dell\'organizzatore prima di pubblicarlo.'**
+  /// **'Lo controlliamo prima di pubblicarlo.'**
   String get eventsSuggestIntro;
 
   /// No description provided for @eventsSuggestPrivacy.
@@ -6601,6 +6571,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non sono riuscito a inviare la segnalazione. Riprova più tardi.'**
   String get eventsSuggestError;
+
+  /// No description provided for @eventsInviteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un evento?'**
+  String get eventsInviteTitle;
+
+  /// No description provided for @eventsInviteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnalalo: lo controlliamo e lo pubblichiamo.'**
+  String get eventsInviteBody;
+
+  /// No description provided for @eventsCalendarsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove trovare gli eventi'**
+  String get eventsCalendarsTitle;
+
+  /// No description provided for @eventsCalendarsHomeOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Sito principale'**
+  String get eventsCalendarsHomeOnly;
 
   /// No description provided for @eventsLoadError.
   ///
@@ -6812,17 +6806,47 @@ abstract class AppLocalizations {
   /// **'Vicino a me'**
   String get localEventsTitle;
 
+  /// No description provided for @localEventsAround.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca intorno a'**
+  String get localEventsAround;
+
+  /// No description provided for @localEventsAroundHere.
+  ///
+  /// In it, this message translates to:
+  /// **'La mia posizione adesso'**
+  String get localEventsAroundHere;
+
+  /// No description provided for @localEventsAroundAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro indirizzo'**
+  String get localEventsAroundAddress;
+
+  /// No description provided for @localEventsAroundMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Un punto sulla mappa'**
+  String get localEventsAroundMap;
+
+  /// No description provided for @localEventsAroundNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale finché resti in questa pagina: la tua residenza non cambia.'**
+  String get localEventsAroundNote;
+
+  /// No description provided for @localEventsAroundSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca qui'**
+  String get localEventsAroundSearch;
+
   /// No description provided for @localEventsLocating.
   ///
   /// In it, this message translates to:
   /// **'Cerco la tua posizione…'**
   String get localEventsLocating;
-
-  /// No description provided for @localEventsSearchingAround.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerco cosa c\'è attorno a te. La prima volta in una zona può richiedere fino a un minuto.'**
-  String get localEventsSearchingAround;
 
   /// No description provided for @localEventsConsentTitle.
   ///
@@ -6911,19 +6935,13 @@ abstract class AppLocalizations {
   /// No description provided for @localEventsNoLocationBody.
   ///
   /// In it, this message translates to:
-  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.'**
+  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure scegli un indirizzo.'**
   String get localEventsNoLocationBody;
-
-  /// No description provided for @localEventsOpenSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri Impostazioni'**
-  String get localEventsOpenSettings;
 
   /// No description provided for @localEventsSearchingRadius.
   ///
   /// In it, this message translates to:
-  /// **'Cerco i servizi entro {radius}. La prima volta in una zona può richiedere fino a un minuto.'**
+  /// **'Cerco entro {radius}… Può volerci un minuto.'**
   String localEventsSearchingRadius(String radius);
 
   /// No description provided for @localEventsSearchingNearby.
@@ -7063,6 +7081,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Completato'**
   String get remindersCourseCompleted;
+
+  /// No description provided for @remindersCourseLastDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo giorno: {date}'**
+  String remindersCourseLastDay(String date);
 
   /// No description provided for @remindersCourseDayOf.
   ///
@@ -7226,23 +7250,48 @@ abstract class AppLocalizations {
   /// **'Generale'**
   String get petNewsCategoryGeneral;
 
+  /// No description provided for @petNewsForAllAnimals.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tutti gli animali'**
+  String get petNewsForAllAnimals;
+
+  /// No description provided for @didYouKnowLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo sapevi?'**
+  String get didYouKnowLabel;
+
+  /// No description provided for @didYouKnowSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonte: {publisher}, «{title}», letta il {date}; fatti riassunti da Quokka.'**
+  String didYouKnowSource(String publisher, String title, String date);
+
+  /// No description provided for @didYouKnowSourceArticle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonte: {authors} ({year}), «{title}», {journal}, {licence}, letta il {date}; testo riassunto e tradotto da Quokka (modificato).'**
+  String didYouKnowSourceArticle(String authors, String year, String title,
+      String journal, String date, String licence);
+
+  /// No description provided for @didYouKnowOpenSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la fonte'**
+  String get didYouKnowOpenSource;
+
+  /// No description provided for @didYouKnowOpenLicence.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi la licenza'**
+  String get didYouKnowOpenLicence;
+
   /// No description provided for @activitiesTitle.
   ///
   /// In it, this message translates to:
   /// **'Attività'**
   String get activitiesTitle;
-
-  /// No description provided for @activitiesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto quello che ruota attorno alla vita con i tuoi animali.'**
-  String get activitiesSubtitle;
-
-  /// No description provided for @activitiesNewsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Curiosità e attualità sugli animali domestici.'**
-  String get activitiesNewsSubtitle;
 
   /// No description provided for @activitiesNearbyTitle.
   ///
@@ -7250,23 +7299,11 @@ abstract class AppLocalizations {
   /// **'Vicino a me'**
   String get activitiesNearbyTitle;
 
-  /// No description provided for @activitiesNearbySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Veterinari, negozi e aree cani vicino a te.'**
-  String get activitiesNearbySubtitle;
-
   /// No description provided for @activitiesEventsTitle.
   ///
   /// In it, this message translates to:
   /// **'Eventi'**
   String get activitiesEventsTitle;
-
-  /// No description provided for @activitiesEventsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Fiere, esposizioni e iniziative per animali in tutta Italia.'**
-  String get activitiesEventsSubtitle;
 
   /// No description provided for @activitiesGalleryTitle.
   ///
@@ -7274,35 +7311,17 @@ abstract class AppLocalizations {
   /// **'Galleria'**
   String get activitiesGalleryTitle;
 
-  /// No description provided for @activitiesGallerySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Raccogli foto e ricordi dei tuoi animali.'**
-  String get activitiesGallerySubtitle;
-
   /// No description provided for @activitiesMarketplaceTitle.
   ///
   /// In it, this message translates to:
   /// **'Mercatino dell\'usato'**
   String get activitiesMarketplaceTitle;
 
-  /// No description provided for @activitiesMarketplaceSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Compra, vendi e scambia articoli per animali.'**
-  String get activitiesMarketplaceSubtitle;
-
   /// No description provided for @activitiesPetFriendTitle.
   ///
   /// In it, this message translates to:
   /// **'Pet friend'**
   String get activitiesPetFriendTitle;
-
-  /// No description provided for @activitiesPetFriendSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Incontri e compagnia tra animali e proprietari.'**
-  String get activitiesPetFriendSubtitle;
 
   /// No description provided for @activitiesComingSoonBadge.
   ///
@@ -7313,7 +7332,7 @@ abstract class AppLocalizations {
   /// No description provided for @activitiesPetFriendDescription.
   ///
   /// In it, this message translates to:
-  /// **'Incontra altri proprietari e organizza uscite tra animali con affinità simili.'**
+  /// **'Presto potrai organizzare uscite con altri proprietari.'**
   String get activitiesPetFriendDescription;
 
   /// No description provided for @remindersTitle.
@@ -7322,17 +7341,17 @@ abstract class AppLocalizations {
   /// **'Promemoria'**
   String get remindersTitle;
 
-  /// No description provided for @remindersSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Vaccini, trattamenti e visite da tenere sotto controllo.'**
-  String get remindersSubtitle;
-
   /// No description provided for @remindersChoosePet.
   ///
   /// In it, this message translates to:
   /// **'Per quale animale?'**
   String get remindersChoosePet;
+
+  /// No description provided for @remindersChoosePetForNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo promemoria: per chi?'**
+  String get remindersChoosePetForNew;
 
   /// No description provided for @remindersNeedPetFirst.
   ///
@@ -7358,24 +7377,6 @@ abstract class AppLocalizations {
   /// **'La sorgente demo e ancora disponibile. Riprova quando la rete torna su.'**
   String get remindersSyncErrorBody;
 
-  /// No description provided for @remindersEmptyLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun promemoria'**
-  String get remindersEmptyLabel;
-
-  /// No description provided for @remindersEmptyBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Crea il primo promemoria per vaccino o trattamento e resta in carreggiata.'**
-  String get remindersEmptyBody;
-
-  /// No description provided for @remindersNoMatchForFilters.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun promemoria per questi filtri.'**
-  String get remindersNoMatchForFilters;
-
   /// No description provided for @remindersFilterAll.
   ///
   /// In it, this message translates to:
@@ -7388,28 +7389,34 @@ abstract class AppLocalizations {
   /// **'Eventi'**
   String get remindersFilterEvents;
 
+  /// No description provided for @remindersFilterRecurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorrenti'**
+  String get remindersFilterRecurring;
+
   /// No description provided for @remindersFilterCourses.
   ///
   /// In it, this message translates to:
   /// **'Cicli'**
   String get remindersFilterCourses;
 
-  /// No description provided for @remindersViewList.
-  ///
-  /// In it, this message translates to:
-  /// **'Lista'**
-  String get remindersViewList;
-
-  /// No description provided for @remindersViewCalendar.
+  /// No description provided for @calendarTitle.
   ///
   /// In it, this message translates to:
   /// **'Calendario'**
-  String get remindersViewCalendar;
+  String get calendarTitle;
+
+  /// No description provided for @remindersAddOnDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi {day, select, 8{l\'{date}} 11{l\'{date}} other{il {date}}}'**
+  String remindersAddOnDay(String day, String date);
 
   /// No description provided for @remindersNothingThisDay.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna attività in questo giorno.'**
+  /// **'Giornata libera'**
   String get remindersNothingThisDay;
 
   /// No description provided for @remindersTodayCapitalized.
@@ -7423,12 +7430,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Modifica promemoria'**
   String get remindersEditTitle;
-
-  /// No description provided for @remindersEditSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiorna tipo, data e note.'**
-  String get remindersEditSubtitle;
 
   /// No description provided for @remindersDosePickerHelp.
   ///
@@ -7514,6 +7515,18 @@ abstract class AppLocalizations {
   /// **'Ora'**
   String get remindersFieldTime;
 
+  /// No description provided for @remindersAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto il giorno'**
+  String get remindersAllDay;
+
+  /// No description provided for @remindersAddTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi ora'**
+  String get remindersAddTime;
+
   /// No description provided for @remindersRepeats.
   ///
   /// In it, this message translates to:
@@ -7544,6 +7557,18 @@ abstract class AppLocalizations {
   /// **'Ultima data'**
   String get remindersLastDate;
 
+  /// No description provided for @remindersLastDateTooEarly.
+  ///
+  /// In it, this message translates to:
+  /// **'Non può essere prima della prossima scadenza.'**
+  String get remindersLastDateTooEarly;
+
+  /// No description provided for @remindersNumberRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un numero da {min} a {max}.'**
+  String remindersNumberRange(int min, int max);
+
   /// No description provided for @remindersCourseDuration.
   ///
   /// In it, this message translates to:
@@ -7565,7 +7590,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersNoDoseTimesNote.
   ///
   /// In it, this message translates to:
-  /// **'Senza orari ricevi un avviso al giorno, alle 9:00.'**
+  /// **'Avviso alle 9:00.'**
   String get remindersNoDoseTimesNote;
 
   /// No description provided for @remindersFormNote.
@@ -7718,18 +7743,6 @@ abstract class AppLocalizations {
   /// **'Dettaglio promemoria'**
   String get remindersDetailTitle;
 
-  /// No description provided for @remindersDetailSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tipo, data e nota del promemoria.'**
-  String get remindersDetailSubtitle;
-
-  /// No description provided for @remindersNoNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna nota aggiunta.'**
-  String get remindersNoNote;
-
   /// No description provided for @remindersSummaryTitle.
   ///
   /// In it, this message translates to:
@@ -7748,6 +7761,36 @@ abstract class AppLocalizations {
   /// **'Stato'**
   String get remindersSummaryStatus;
 
+  /// No description provided for @remindersSummaryWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando'**
+  String get remindersSummaryWhen;
+
+  /// No description provided for @remindersStatusToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Da fare'**
+  String get remindersStatusToDo;
+
+  /// No description provided for @remindersMarkToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna da fare'**
+  String get remindersMarkToDo;
+
+  /// No description provided for @remindersReopened.
+  ///
+  /// In it, this message translates to:
+  /// **'Di nuovo da fare.'**
+  String get remindersReopened;
+
+  /// No description provided for @remindersReopenedRecordStays.
+  ///
+  /// In it, this message translates to:
+  /// **'Di nuovo da fare. Nello storico resta la voce già registrata.'**
+  String get remindersReopenedRecordStays;
+
   /// No description provided for @remindersDeleteButton.
   ///
   /// In it, this message translates to:
@@ -7765,12 +7808,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuovo promemoria per {petName}'**
   String remindersCreateTitleForPet(String petName);
-
-  /// No description provided for @remindersCreateSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli il tipo, la data e i dettagli.'**
-  String get remindersCreateSubtitle;
 
   /// No description provided for @settingsUnitSystemMetricLabel.
   ///
@@ -7814,12 +7851,6 @@ abstract class AppLocalizations {
   /// **'{liters} litri'**
   String settingsVolumeLiters(int liters);
 
-  /// No description provided for @settingsUnitLitersName.
-  ///
-  /// In it, this message translates to:
-  /// **'litri'**
-  String get settingsUnitLitersName;
-
   /// No description provided for @settingsTextSizeSmall.
   ///
   /// In it, this message translates to:
@@ -7853,8 +7884,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLocationPickerHint.
   ///
   /// In it, this message translates to:
-  /// **'Sposta la mappa finché il segnaposto è sul punto giusto, poi conferma.'**
+  /// **'Sposta la mappa sul punto giusto.'**
   String get settingsLocationPickerHint;
+
+  /// No description provided for @mapCenterOnMe.
+  ///
+  /// In it, this message translates to:
+  /// **'Centra sulla mia posizione'**
+  String get mapCenterOnMe;
 
   /// No description provided for @settingsLocationPickerConfirm.
   ///
@@ -7925,20 +7962,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionLayout.
   ///
   /// In it, this message translates to:
-  /// **'Layout'**
+  /// **'Aspetto'**
   String get settingsSectionLayout;
 
-  /// No description provided for @settingsLayoutWeeksTitle.
+  /// No description provided for @settingsThemeTitle.
   ///
   /// In it, this message translates to:
-  /// **'Settimane visualizzate in Home'**
-  String get settingsLayoutWeeksTitle;
+  /// **'Tema'**
+  String get settingsThemeTitle;
 
-  /// No description provided for @settingsLayoutWeeksSubtitle.
+  /// No description provided for @settingsThemePhone.
   ///
   /// In it, this message translates to:
-  /// **'Quante settimane mostrare nel calendario della Home.'**
-  String get settingsLayoutWeeksSubtitle;
+  /// **'Come il telefono'**
+  String get settingsThemePhone;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeDark;
 
   /// No description provided for @settingsLayoutWeekStartTitle.
   ///
@@ -7964,6 +8013,12 @@ abstract class AppLocalizations {
   /// **'Unità di misura'**
   String get settingsLayoutUnitsTitle;
 
+  /// No description provided for @settingsFestiveBackgrounds.
+  ///
+  /// In it, this message translates to:
+  /// **'Sfondi delle feste'**
+  String get settingsFestiveBackgrounds;
+
   /// No description provided for @settingsSectionPhotosVideos.
   ///
   /// In it, this message translates to:
@@ -7979,7 +8034,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGallerySaveSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Le foto e i video scattati con la fotocamera dell\'app vengono copiati nell\'album \"Quokka\" del telefono.'**
+  /// **'Copia foto e video nell\'album «Quokka».'**
   String get settingsGallerySaveSubtitle;
 
   /// No description provided for @settingsSectionLocation.
@@ -8123,7 +8178,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConsentAccepted.
   ///
   /// In it, this message translates to:
-  /// **'Accettati v{version} il {date}'**
+  /// **'Accettati {version} il {date}'**
   String settingsConsentAccepted(String version, String date);
 
   /// No description provided for @settingsConsentToConfirm.
@@ -8144,12 +8199,6 @@ abstract class AppLocalizations {
   /// **'Informativa privacy completa'**
   String get settingsPrivacyPolicyFullTitle;
 
-  /// No description provided for @settingsPrivacyPolicyFullSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggi, scarica o condividi il testo'**
-  String get settingsPrivacyPolicyFullSubtitle;
-
   /// No description provided for @settingsSectionSupport.
   ///
   /// In it, this message translates to:
@@ -8161,12 +8210,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Centro assistenza'**
   String get settingsHelpCenterTitle;
-
-  /// No description provided for @settingsHelpCenterComingSoon.
-  ///
-  /// In it, this message translates to:
-  /// **'Domande frequenti e guide rapide, presto disponibili direttamente qui.'**
-  String get settingsHelpCenterComingSoon;
 
   /// No description provided for @settingsContactUs.
   ///
@@ -8209,12 +8252,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fonti e licenze'**
   String get settingsSourcesLicencesTitle;
-
-  /// No description provided for @settingsSourcesLicencesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Autori e licenze dei documenti usati da Quokka'**
-  String get settingsSourcesLicencesSubtitle;
 
   /// No description provided for @settingsDataSourcesTitle.
   ///
@@ -8264,35 +8301,29 @@ abstract class AppLocalizations {
   /// **'Non trovo questo indirizzo. Controlla i dati e riprova.'**
   String get settingsHomeAddressNotFound;
 
+  /// No description provided for @settingsHomeAddressUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora non riesco a cercare. Riprova tra poco.'**
+  String get settingsHomeAddressUnavailable;
+
   /// No description provided for @settingsHomeAddressOrType.
   ///
   /// In it, this message translates to:
-  /// **'Oppure scrivi l\'indirizzo:'**
+  /// **'Oppure scrivi, basta la città:'**
   String get settingsHomeAddressOrType;
 
   /// No description provided for @settingsHomeAddressStreet.
   ///
   /// In it, this message translates to:
-  /// **'Indirizzo'**
+  /// **'Indirizzo (facoltativo)'**
   String get settingsHomeAddressStreet;
-
-  /// No description provided for @settingsHomeAddressStreetRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci l\'indirizzo'**
-  String get settingsHomeAddressStreetRequired;
 
   /// No description provided for @settingsHomeAddressPostalCode.
   ///
   /// In it, this message translates to:
-  /// **'CAP'**
+  /// **'CAP (facoltativo)'**
   String get settingsHomeAddressPostalCode;
-
-  /// No description provided for @settingsHomeAddressPostalCodeRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci il CAP'**
-  String get settingsHomeAddressPostalCodeRequired;
 
   /// No description provided for @settingsHomeAddressCity.
   ///
@@ -8372,6 +8403,12 @@ abstract class AppLocalizations {
   /// **'{petName} · oggi alle {time}'**
   String notificationsReminderTodayBody(String petName, String time);
 
+  /// No description provided for @notificationsReminderTodayAllDayBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{petName} · oggi'**
+  String notificationsReminderTodayAllDayBody(String petName);
+
   /// No description provided for @notificationsReminderTomorrowTitle.
   ///
   /// In it, this message translates to:
@@ -8407,6 +8444,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{title} · dose delle {time}'**
   String notificationsMedicineDoseBody(String title, String time);
+
+  /// No description provided for @noticesWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 avviso da vedere} other{{count} avvisi da vedere}}'**
+  String noticesWaiting(int count);
 
   /// No description provided for @notificationsBirthdayTitle.
   ///
@@ -8941,12 +8984,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Assistenza'**
   String get settingsAccountSupport;
-
-  /// No description provided for @settingsAccountSupportSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivici una email'**
-  String get settingsAccountSupportSubtitle;
 
   /// No description provided for @settingsAccountDelete.
   ///
@@ -9872,12 +9909,6 @@ abstract class AppLocalizations {
   /// **'Attività'**
   String get petsFormActivityLabel;
 
-  /// No description provided for @petsFormActivityHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona attività'**
-  String get petsFormActivityHint;
-
   /// No description provided for @petsFormDogSizeLabelShort.
   ///
   /// In it, this message translates to:
@@ -9914,23 +9945,11 @@ abstract class AppLocalizations {
   /// **'Che animale è?'**
   String get petsWizardStep1Title;
 
-  /// No description provided for @petsWizardStep1Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli il tipo di animale e la sua razza o specie'**
-  String get petsWizardStep1Subtitle;
-
   /// No description provided for @petsWizardStep2Title.
   ///
   /// In it, this message translates to:
-  /// **'Parlaci del tuo animale'**
-  String get petsWizardStep2Title;
-
-  /// No description provided for @petsWizardStep2Subtitle.
-  ///
-  /// In it, this message translates to:
   /// **'Come si chiama?'**
-  String get petsWizardStep2Subtitle;
+  String get petsWizardStep2Title;
 
   /// No description provided for @petsWizardStep3Title.
   ///
@@ -9938,23 +9957,11 @@ abstract class AppLocalizations {
   /// **'Informazioni generali'**
   String get petsWizardStep3Title;
 
-  /// No description provided for @petsWizardStep3Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Dicci qualcosa in più sul tuo animale'**
-  String get petsWizardStep3Subtitle;
-
   /// No description provided for @petsWizardStep4Title.
   ///
   /// In it, this message translates to:
   /// **'Informazioni finali'**
   String get petsWizardStep4Title;
-
-  /// No description provided for @petsWizardStep4Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Quasi finito!'**
-  String get petsWizardStep4Subtitle;
 
   /// No description provided for @petsWizardPureBred.
   ///
@@ -10046,12 +10053,6 @@ abstract class AppLocalizations {
   /// **'Peso'**
   String get petsDataWeightLabel;
 
-  /// No description provided for @petsDataSummarySterilized.
-  ///
-  /// In it, this message translates to:
-  /// **'sterilizzato'**
-  String get petsDataSummarySterilized;
-
   /// No description provided for @petsDetailTabMonitoring.
   ///
   /// In it, this message translates to:
@@ -10067,7 +10068,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringBcsGuideIntro.
   ///
   /// In it, this message translates to:
-  /// **'Il peso da solo non basta a dire se un animale è magro o in carne: bisogna toccarlo e guardarlo. Segui i tre passaggi e scegli la descrizione che assomiglia di più a {petName}.'**
+  /// **'Scegli la descrizione che assomiglia di più a {petName}.'**
   String monitoringBcsGuideIntro(String petName);
 
   /// No description provided for @monitoringBcsStepTouch.
@@ -10529,7 +10530,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringEmptyBody.
   ///
   /// In it, this message translates to:
-  /// **'Registra il peso di {petName} per seguirne l\'andamento nel tempo.'**
+  /// **'Registra il primo peso di {petName}.'**
   String monitoringEmptyBody(String petName);
 
   /// No description provided for @monitoringBcsTitle.
@@ -10543,12 +10544,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dalla misurazione del {date}'**
   String monitoringBcsAsOf(String date);
-
-  /// No description provided for @monitoringBcsNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Tocca «Valuta la corporatura» per vederla qui.'**
-  String get monitoringBcsNone;
 
   /// No description provided for @monitoringBcsVeryThin.
   ///
@@ -10601,7 +10596,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringChartSinglePoint.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un\'altra misurazione per vedere l\'andamento.'**
+  /// **'Serve un\'altra misura per il grafico.'**
   String get monitoringChartSinglePoint;
 
   /// No description provided for @monitoringChartGrowthHintReference.
@@ -10649,7 +10644,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringGrowthPromptBody.
   ///
   /// In it, this message translates to:
-  /// **'Per confrontare {petName} con cuccioli sani serve il peso che avrà da adulto: scegli la fascia più probabile (razza, genitori, veterinario).'**
+  /// **'Scegli il peso da adulto di {petName} per il confronto.'**
   String monitoringGrowthPromptBody(String petName);
 
   /// No description provided for @monitoringGrowthPromptButton.
@@ -10796,6 +10791,12 @@ abstract class AppLocalizations {
   /// **'Inserisci un peso valido, maggiore di zero.'**
   String get monitoringErrorWeight;
 
+  /// No description provided for @monitoringErrorWeightMax.
+  ///
+  /// In it, this message translates to:
+  /// **'Il peso massimo è {weight}: controlla la cifra.'**
+  String monitoringErrorWeightMax(String weight);
+
   /// No description provided for @monitoringWeightJump.
   ///
   /// In it, this message translates to:
@@ -10832,12 +10833,6 @@ abstract class AppLocalizations {
   /// **'Attività'**
   String get monitoringActivityTitle;
 
-  /// No description provided for @monitoringActivitySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Le passeggiate di {petName} nelle ultime settimane.'**
-  String monitoringActivitySubtitle(String petName);
-
   /// No description provided for @monitoringActivityDistance.
   ///
   /// In it, this message translates to:
@@ -10859,7 +10854,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringActivityEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna passeggiata negli ultimi 3 mesi. Registra una passeggiata dalla scheda Passeggiate per vedere qui l\'attività di {petName}.'**
+  /// **'Nessuna passeggiata di {petName} negli ultimi 3 mesi.'**
   String monitoringActivityEmpty(String petName);
 
   /// No description provided for @monitoringActivityWeekOf.
@@ -11048,12 +11043,6 @@ abstract class AppLocalizations {
   /// **'Storico'**
   String get medHistoryTitle;
 
-  /// No description provided for @medHistorySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti gli eventi registrati, mese per mese.'**
-  String get medHistorySubtitle;
-
   /// No description provided for @medHistoryEmpty.
   ///
   /// In it, this message translates to:
@@ -11101,12 +11090,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutto lo storico (PDF)'**
   String get medHistorySendAll;
-
-  /// No description provided for @medHistorySendAllSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Un PDF con tutti gli eventi in ordine di data'**
-  String get medHistorySendAllSubtitle;
 
   /// No description provided for @petsConsentShort.
   ///
@@ -11197,12 +11180,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Storico e tutti i documenti (PDF unico)'**
   String get medHistorySendAllDocs;
-
-  /// No description provided for @medHistorySendAllDocsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Un solo PDF con eventi, foto e documenti, adatto a email e WhatsApp'**
-  String get medHistorySendAllDocsSubtitle;
 
   /// No description provided for @medHistoryDocsSeparate.
   ///
@@ -11369,14 +11346,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyVisitBody.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi le visite di {petName} per ritrovare controlli e indicazioni del veterinario in un posto solo.'**
+  /// **'Aggiungi le visite di {petName}.'**
   String medEmptyVisitBody(String petName);
-
-  /// No description provided for @medEmptyVisitAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima visita'**
-  String get medEmptyVisitAction;
 
   /// No description provided for @medEmptyExamTitle.
   ///
@@ -11387,14 +11358,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyExamBody.
   ///
   /// In it, this message translates to:
-  /// **'Carica gli esami di {petName}, come analisi del sangue o radiografie, per averli sempre a portata di mano.'**
+  /// **'Carica gli esami di {petName}.'**
   String medEmptyExamBody(String petName);
-
-  /// No description provided for @medEmptyExamAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo esame'**
-  String get medEmptyExamAction;
 
   /// No description provided for @medEmptyVaccineTitle.
   ///
@@ -11405,14 +11370,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyVaccineBody.
   ///
   /// In it, this message translates to:
-  /// **'Tieni qui i vaccini e i richiami di {petName}, con la data di ogni somministrazione.'**
+  /// **'Aggiungi i vaccini di {petName}.'**
   String medEmptyVaccineBody(String petName);
-
-  /// No description provided for @medEmptyVaccineAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo vaccino'**
-  String get medEmptyVaccineAction;
 
   /// No description provided for @medEmptyTherapyTitle.
   ///
@@ -11423,14 +11382,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyTherapyBody.
   ///
   /// In it, this message translates to:
-  /// **'Annota le terapie di {petName}: farmaci, antiparassitari e cure in corso o passate.'**
+  /// **'Annota le terapie di {petName}.'**
   String medEmptyTherapyBody(String petName);
-
-  /// No description provided for @medEmptyTherapyAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima terapia'**
-  String get medEmptyTherapyAction;
 
   /// No description provided for @medEmptyDocumentTitle.
   ///
@@ -11441,14 +11394,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyDocumentBody.
   ///
   /// In it, this message translates to:
-  /// **'Carica referti, certificati e altri documenti di {petName} per condividerli con il veterinario.'**
+  /// **'Carica i documenti di {petName}.'**
   String medEmptyDocumentBody(String petName);
-
-  /// No description provided for @medEmptyDocumentAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo documento'**
-  String get medEmptyDocumentAction;
 
   /// No description provided for @medEmptyConditionTitle.
   ///
@@ -11459,14 +11406,8 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyConditionBody.
   ///
   /// In it, this message translates to:
-  /// **'Annota le malattie di {petName}, in corso o già risolte, con date e terapia.'**
+  /// **'Annota le malattie di {petName}.'**
   String medEmptyConditionBody(String petName);
-
-  /// No description provided for @medEmptyConditionAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima patologia'**
-  String get medEmptyConditionAction;
 
   /// No description provided for @medFieldTitle.
   ///
@@ -11503,12 +11444,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Note'**
   String get medFieldNotes;
-
-  /// No description provided for @medFieldNotesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivi una nota facoltativa.'**
-  String get medFieldNotesHint;
 
   /// No description provided for @medFieldFile.
   ///
@@ -11723,7 +11658,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersFormSubtype.
   ///
   /// In it, this message translates to:
-  /// **'Tipo'**
+  /// **'Nello specifico'**
   String get remindersFormSubtype;
 
   /// No description provided for @remindersDoneTitle.
@@ -11851,6 +11786,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Te lo ricordo: {when}.'**
   String remindersPostponedTo(String when);
+
+  /// No description provided for @remindersCourseEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Concludi il ciclo'**
+  String get remindersCourseEnd;
+
+  /// No description provided for @remindersCourseEndBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, =0{Le dosi di oggi che restano non suoneranno più.} one{Dopo oggi resta 1 giorno: non suonerà più.} other{Dopo oggi restano {days} giorni: non suoneranno più.}}'**
+  String remindersCourseEndBody(int days);
+
+  /// No description provided for @remindersCourseEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciclo concluso.'**
+  String get remindersCourseEnded;
 
   /// No description provided for @remindersDoneTooltip.
   ///
@@ -12077,7 +12030,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceMessagesEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna conversazione. Quando scrivi a un venditore, o qualcuno ti scrive per un tuo annuncio, la trovi qui.'**
+  /// **'Nessuna conversazione.'**
   String get marketplaceMessagesEmpty;
 
   /// No description provided for @marketplaceMessagesLoadFailed.
@@ -12413,7 +12366,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesCompetenceClaimNote.
   ///
   /// In it, this message translates to:
-  /// **'La mostriamo solo dopo aver controllato la pagina pubblica della struttura.'**
+  /// **'La mostriamo dopo un controllo sulla loro pagina.'**
   String get placesCompetenceClaimNote;
 
   /// No description provided for @placesCompetenceClaimSend.
@@ -12863,7 +12816,7 @@ abstract class AppLocalizations {
   /// No description provided for @authRecoverSteps.
   ///
   /// In it, this message translates to:
-  /// **'Se il periodo di attesa non è ancora finito, accedi con la stessa email dell\'account eliminato: se non ricordi la password, reimpostala con il link che ti mandiamo per email. Dopo l\'accesso potrai annullare l\'eliminazione.'**
+  /// **'Accedi e annulla l\'eliminazione, se il periodo di attesa non è finito.'**
   String get authRecoverSteps;
 
   /// No description provided for @authRecoverLogin.
@@ -12983,14 +12936,722 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldTitle.
   ///
   /// In it, this message translates to:
-  /// **'Around the world'**
+  /// **'Stai partendo?'**
   String get aroundWorldTitle;
 
-  /// No description provided for @aroundWorldActivitySubtitle.
+  /// No description provided for @aroundWorldToHint.
   ///
   /// In it, this message translates to:
-  /// **'Regole, vaccini e protezioni per spostarti con il tuo animale.'**
-  String get aroundWorldActivitySubtitle;
+  /// **'Cerca o scegli dall\'elenco'**
+  String get aroundWorldToHint;
+
+  /// No description provided for @aroundWorldPickHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui sotto trovi le indicazioni principali e i siti ufficiali. Manca ancora: {missing}.'**
+  String aroundWorldPickHint(String missing);
+
+  /// No description provided for @aroundWorldMissingWho.
+  ///
+  /// In it, this message translates to:
+  /// **'chi porti con te'**
+  String get aroundWorldMissingWho;
+
+  /// No description provided for @aroundWorldMissingFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'da dove parti'**
+  String get aroundWorldMissingFrom;
+
+  /// No description provided for @aroundWorldMissingTo.
+  ///
+  /// In it, this message translates to:
+  /// **'dove vai'**
+  String get aroundWorldMissingTo;
+
+  /// No description provided for @aroundWorldThereTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Per arrivare: {country}'**
+  String aroundWorldThereTitle(String country);
+
+  /// No description provided for @aroundWorldBackTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tornare: {country}'**
+  String aroundWorldBackTitle(String country);
+
+  /// No description provided for @aroundWorldSitesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Siti ufficiali da controllare'**
+  String get aroundWorldSitesTitle;
+
+  /// No description provided for @aroundWorldSiteChecked.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina aperta da noi il {date}'**
+  String aroundWorldSiteChecked(String date);
+
+  /// No description provided for @aroundWorldSiteEu.
+  ///
+  /// In it, this message translates to:
+  /// **'Unione europea'**
+  String get aroundWorldSiteEu;
+
+  /// No description provided for @aroundWorldSiteEuName.
+  ///
+  /// In it, this message translates to:
+  /// **'Commissione europea'**
+  String get aroundWorldSiteEuName;
+
+  /// No description provided for @aroundWorldSiteLeaving.
+  ///
+  /// In it, this message translates to:
+  /// **'per uscire dalla Gran Bretagna'**
+  String get aroundWorldSiteLeaving;
+
+  /// No description provided for @aroundWorldSiteNorthernIreland.
+  ///
+  /// In it, this message translates to:
+  /// **'per l\'Irlanda del Nord, che ha regole sue'**
+  String get aroundWorldSiteNorthernIreland;
+
+  /// No description provided for @aroundWorldSiteRecentChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Le regole di questo Paese sono cambiate il {date}: la pagina potrebbe non dirlo ancora. Chiedi conferma all\'autorità.'**
+  String aroundWorldSiteRecentChange(String date);
+
+  /// No description provided for @aroundWorldSiteNone.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: non abbiamo ancora un sito ufficiale controllato. Per ora chiedi agli uffici qui sopra.'**
+  String aroundWorldSiteNone(String country);
+
+  /// No description provided for @aroundWorldRulesSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Regolamenti dell\'Unione europea e GOV.UK (Open Government Licence v3.0), letti il {date} e riassunti con parole nostre.'**
+  String aroundWorldRulesSource(String date);
+
+  /// No description provided for @aroundWorldRulesTooOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Non abbiamo ricontrollato le indicazioni da troppo tempo e per ora non le mostriamo. Le regole ufficiali sono qui:'**
+  String get aroundWorldRulesTooOld;
+
+  /// No description provided for @aroundWorldPointNationalRules.
+  ///
+  /// In it, this message translates to:
+  /// **'Tra questi due Paesi valgono le loro regole nazionali, non quelle generali dell\'Unione europea: chiedile a tutti e due.'**
+  String get aroundWorldPointNationalRules;
+
+  /// No description provided for @aroundWorldPointChip.
+  ///
+  /// In it, this message translates to:
+  /// **'Microchip: va messo prima del vaccino antirabbico, perché il vaccino conta solo se il chip c\'era già (regola dell\'Unione europea).'**
+  String get aroundWorldPointChip;
+
+  /// No description provided for @aroundWorldPointRabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Vaccino antirabbico valido. Per le regole dell\'Unione europea l\'animale deve avere almeno 12 settimane quando viene vaccinato e il vaccino vale dopo almeno 21 giorni dalla vaccinazione di base. Se un richiamo è saltato, chiedi al veterinario come ripartire.'**
+  String get aroundWorldPointRabies;
+
+  /// No description provided for @aroundWorldPointPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto europeo per animali da compagnia, rilasciato da un veterinario autorizzato (regola UE). I vecchi passaporti restano validi in certi casi: chiedi al veterinario. Regola UE: se non puoi viaggiare con l\'animale, una persona autorizzata può portarlo se tu viaggi nei 5 giorni prima o dopo, con una dichiarazione scritta allegata al passaporto.'**
+  String get aroundWorldPointPassport;
+
+  /// No description provided for @aroundWorldPointCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Certificato sanitario per entrare nell\'Unione europea: lo compila un veterinario ufficiale o autorizzato e poi lo vidima l\'autorità competente. Serve anche una tua dichiarazione scritta che il viaggio non è commerciale. Regola dell\'Unione europea: il certificato vale 10 giorni dal rilascio fino al controllo all\'ingresso (di più in nave). La pagina della Commissione europea indica le eccezioni.'**
+  String get aroundWorldPointCertificate;
+
+  /// No description provided for @aroundWorldPointEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Arrivando nell\'Unione europea da un Paese fuori devi passare da un punto di ingresso per viaggiatori e presentarti all\'autorità presente per i controlli sui documenti e sull\'identità. Alcuni Paesi, elencati dalla Commissione europea, ne sono esentati: verifica il tuo.'**
+  String get aroundWorldPointEntry;
+
+  /// No description provided for @aroundWorldPointAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve. Regola dell\'Unione europea: prelievo dal veterinario almeno 30 giorni dopo il vaccino e almeno 90 giorni prima del certificato sanitario, in un laboratorio autorizzato, con risultato di almeno 0,5 UI/ml. Chiedi al veterinario di pianificarlo.'**
+  String aroundWorldPointAntibodyNeeded(String country);
+
+  /// No description provided for @aroundWorldPointAntibodyListed.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia: {country} è nell\'elenco della Commissione europea dei Paesi da cui il test di norma non è richiesto. L\'elenco cambia: controllalo prima di partire. Se passi anche da altri Paesi, chiedi se il test serve.'**
+  String aroundWorldPointAntibodyListed(String country);
+
+  /// No description provided for @aroundWorldPointAntibodyUnclear.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia: per {country} chiedi all\'autorità veterinaria se serve.'**
+  String aroundWorldPointAntibodyUnclear(String country);
+
+  /// No description provided for @aroundWorldPointTapeworm.
+  ///
+  /// In it, this message translates to:
+  /// **'Cane: dove è richiesto (per esempio Finlandia, Irlanda e Malta) il veterinario lo tratta contro la tenia (Echinococcus) e lo scrive sul documento di viaggio: secondo la Commissione europea da 24 a 120 ore prima dell\'ingresso. Controlla il tuo Paese sul sito ufficiale.'**
+  String get aroundWorldPointTapeworm;
+
+  /// No description provided for @aroundWorldPointPuppies.
+  ///
+  /// In it, this message translates to:
+  /// **'Cuccioli troppo piccoli per il vaccino (si fa dalle 12 settimane): tra Paesi dell\'Unione europea solo alcuni permettono lo spostamento, con condizioni. Per entrare nell\'Unione da un Paese fuori, la Commissione europea non indica questa eccezione. Chiedi prima di partire.'**
+  String get aroundWorldPointPuppies;
+
+  /// No description provided for @aroundWorldPointManyAnimals.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola UE: in un viaggio non commerciale, al massimo 5 animali per veicolo; di più solo per gare, mostre, eventi sportivi o addestramento, con prova di iscrizione e animali sopra i 6 mesi (tutte le condizioni insieme). Altrimenti valgono le regole per gli spostamenti commerciali.'**
+  String get aroundWorldPointManyAnimals;
+
+  /// No description provided for @aroundWorldPointCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Chiedile subito: alcuni passaggi richiedono mesi e quanti dipende dal Paese. Qui sopra trovi a chi chiedere.'**
+  String aroundWorldPointCountryDecides(String country);
+
+  /// No description provided for @aroundWorldPointGbScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Queste indicazioni valgono per Inghilterra, Scozia e Galles. L\'Irlanda del Nord ha regole sue: guarda il suo sito qui sotto.'**
+  String get aroundWorldPointGbScope;
+
+  /// No description provided for @aroundWorldPointGbRoute.
+  ///
+  /// In it, this message translates to:
+  /// **'Tragitto approvato per gli animali: controlla che la tua nave, il tuo treno o il tuo volo lo sia.'**
+  String get aroundWorldPointGbRoute;
+
+  /// No description provided for @aroundWorldPointGbDocument.
+  ///
+  /// In it, this message translates to:
+  /// **'Documento di viaggio rilasciato dal veterinario: chiedigli quale serve per il tuo viaggio. Serve anche una dichiarazione, che firmi tu: che non vendi né cedi l\'animale.'**
+  String get aroundWorldPointGbDocument;
+
+  /// No description provided for @aroundWorldPointGbBannedDogs.
+  ///
+  /// In it, this message translates to:
+  /// **'Alcune razze o tipi di cane sono vietati in Gran Bretagna: chiedi all\'autorità britannica, prima di partire, se il tuo cane può entrare.'**
+  String get aroundWorldPointGbBannedDogs;
+
+  /// No description provided for @aroundWorldPointReturnSame.
+  ///
+  /// In it, this message translates to:
+  /// **'Come all\'andata: microchip, vaccino antirabbico ancora valido e passaporto.'**
+  String get aroundWorldPointReturnSame;
+
+  /// No description provided for @aroundWorldPointReturnPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall\'Unione europea e ancora valido al rientro: se il richiamo scade durante il viaggio, fallo prima di partire.'**
+  String get aroundWorldPointReturnPassport;
+
+  /// No description provided for @aroundWorldPointReturnAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Regola dell\'Unione europea: se il test è fatto e scritto sul passaporto prima di uscire dall\'Unione, per il rientro non si aspettano i 90 giorni. Prelievo almeno 30 giorni dopo il vaccino, laboratorio autorizzato, risultato di almeno 0,5 UI/ml. Altrimenti il certificato sanitario può essere emesso solo almeno 90 giorni dopo il prelievo.'**
+  String aroundWorldPointReturnAntibodyNeeded(String country);
+
+  /// No description provided for @aroundWorldPointReturnCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Le regole le decide il Paese in cui torni ({country}): controllale prima di partire, non al momento del rientro.'**
+  String aroundWorldPointReturnCountryDecides(String country);
+
+  /// No description provided for @aroundWorldPointOtherSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Conigli, roditori, uccelli, rettili, anfibi, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all\'autorità veterinaria del Paese di arrivo e, per il ritorno, a quella del Paese da cui parti.'**
+  String get aroundWorldPointOtherSpecies;
+
+  /// No description provided for @aroundWorldPointProtectedSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.'**
+  String get aroundWorldPointProtectedSpecies;
+
+  /// No description provided for @aroundWorldShortNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Guida di orientamento, non una lista completa: le regole cambiano. Conferma tutto con le autorità.'**
+  String get aroundWorldShortNotice;
+
+  /// No description provided for @aroundWorldShortNationalRules.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole ai due Paesi'**
+  String get aroundWorldShortNationalRules;
+
+  /// No description provided for @aroundWorldShortChip.
+  ///
+  /// In it, this message translates to:
+  /// **'Microchip, prima del vaccino'**
+  String get aroundWorldShortChip;
+
+  /// No description provided for @aroundWorldShortRabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Vaccino antirabbico valido'**
+  String get aroundWorldShortRabies;
+
+  /// No description provided for @aroundWorldShortPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto europeo dell\'animale'**
+  String get aroundWorldShortPassport;
+
+  /// No description provided for @aroundWorldShortCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Certificato sanitario per entrare nell\'UE'**
+  String get aroundWorldShortCertificate;
+
+  /// No description provided for @aroundWorldShortEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Punto di ingresso per viaggiatori'**
+  String get aroundWorldShortEntry;
+
+  /// No description provided for @aroundWorldShortAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia'**
+  String get aroundWorldShortAntibodyNeeded;
+
+  /// No description provided for @aroundWorldShortAntibodyListed.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi: ricontrolla l\'elenco'**
+  String get aroundWorldShortAntibodyListed;
+
+  /// No description provided for @aroundWorldShortAntibodyUnclear.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi: chiedi se serve'**
+  String get aroundWorldShortAntibodyUnclear;
+
+  /// No description provided for @aroundWorldShortTapeworm.
+  ///
+  /// In it, this message translates to:
+  /// **'Cane: trattamento contro la tenia, solo dove richiesto'**
+  String get aroundWorldShortTapeworm;
+
+  /// No description provided for @aroundWorldShortPuppies.
+  ///
+  /// In it, this message translates to:
+  /// **'Cuccioli: chiedi se possono entrare'**
+  String get aroundWorldShortPuppies;
+
+  /// No description provided for @aroundWorldShortManyAnimals.
+  ///
+  /// In it, this message translates to:
+  /// **'Molti animali: controlla il numero massimo'**
+  String get aroundWorldShortManyAnimals;
+
+  /// No description provided for @aroundWorldShortCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole di ingresso all\'autorità veterinaria ({country})'**
+  String aroundWorldShortCountryDecides(String country);
+
+  /// No description provided for @aroundWorldShortGbScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Indicazioni per Inghilterra, Scozia e Galles'**
+  String get aroundWorldShortGbScope;
+
+  /// No description provided for @aroundWorldShortGbRoute.
+  ///
+  /// In it, this message translates to:
+  /// **'Tragitto approvato per animali'**
+  String get aroundWorldShortGbRoute;
+
+  /// No description provided for @aroundWorldShortGbDocument.
+  ///
+  /// In it, this message translates to:
+  /// **'Documento di viaggio e dichiarazione'**
+  String get aroundWorldShortGbDocument;
+
+  /// No description provided for @aroundWorldShortGbBannedDogs.
+  ///
+  /// In it, this message translates to:
+  /// **'Razze vietate: controlla l\'elenco'**
+  String get aroundWorldShortGbBannedDogs;
+
+  /// No description provided for @aroundWorldShortReturnSame.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli stessi documenti dell\'andata'**
+  String get aroundWorldShortReturnSame;
+
+  /// No description provided for @aroundWorldShortReturnPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto per il ritorno: vaccino (e test, se serve) fatti prima di partire'**
+  String get aroundWorldShortReturnPassport;
+
+  /// No description provided for @aroundWorldShortReturnAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi per il ritorno, prima di partire'**
+  String get aroundWorldShortReturnAntibodyNeeded;
+
+  /// No description provided for @aroundWorldShortReturnCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole per rientrare all\'autorità veterinaria ({country})'**
+  String aroundWorldShortReturnCountryDecides(String country);
+
+  /// No description provided for @aroundWorldShortOtherSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre specie: chiedi le regole'**
+  String get aroundWorldShortOtherSpecies;
+
+  /// No description provided for @aroundWorldShortProtectedSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Specie protette: chiedi se servono permessi'**
+  String get aroundWorldShortProtectedSpecies;
+
+  /// No description provided for @aroundWorldShortFormCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Certificato ufficiale: chiedi quale serve'**
+  String get aroundWorldShortFormCertificate;
+
+  /// No description provided for @aroundWorldShortFormAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi per entrare: chiedi se serve'**
+  String get aroundWorldShortFormAntibody;
+
+  /// No description provided for @aroundWorldShortFormPermit.
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso di ingresso: chiedi come averlo'**
+  String get aroundWorldShortFormPermit;
+
+  /// No description provided for @aroundWorldShortFormQuarantine.
+  ///
+  /// In it, this message translates to:
+  /// **'Quarantena: chiedi se è prevista'**
+  String get aroundWorldShortFormQuarantine;
+
+  /// No description provided for @aroundWorldShortFormParasites.
+  ///
+  /// In it, this message translates to:
+  /// **'Trattamento contro i parassiti: chiedi quale'**
+  String get aroundWorldShortFormParasites;
+
+  /// No description provided for @aroundWorldShortFormOtherVaccines.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri vaccini: chiedi quali'**
+  String get aroundWorldShortFormOtherVaccines;
+
+  /// No description provided for @aroundWorldShortFormOtherTests.
+  ///
+  /// In it, this message translates to:
+  /// **'Esami per altre malattie: chiedi quali'**
+  String get aroundWorldShortFormOtherTests;
+
+  /// No description provided for @aroundWorldShortFormExam.
+  ///
+  /// In it, this message translates to:
+  /// **'Visita del veterinario poco prima di partire'**
+  String get aroundWorldShortFormExam;
+
+  /// No description provided for @aroundWorldShortFormBreeds.
+  ///
+  /// In it, this message translates to:
+  /// **'Razze non ammesse: chiedi quali'**
+  String get aroundWorldShortFormBreeds;
+
+  /// No description provided for @aroundWorldShortVetVisit.
+  ///
+  /// In it, this message translates to:
+  /// **'Parla del viaggio con il veterinario'**
+  String get aroundWorldShortVetVisit;
+
+  /// No description provided for @aroundWorldShortTransport.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole a compagnia e alloggio'**
+  String get aroundWorldShortTransport;
+
+  /// No description provided for @aroundWorldShortLastCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricontrolla i siti ufficiali'**
+  String get aroundWorldShortLastCheck;
+
+  /// No description provided for @aroundWorldPointFormCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe servire un certificato firmato da un veterinario ufficiale (non confermato). Il modello da usare lo decide {country}: chiedilo all\'autorità veterinaria.'**
+  String aroundWorldPointFormCertificate(String country);
+
+  /// No description provided for @aroundWorldPointFormAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe servire il test degli anticorpi contro la rabbia (non confermato). Chiedi all\'autorità veterinaria se serve a te e quanto prima farlo.'**
+  String aroundWorldPointFormAntibody(String country);
+
+  /// No description provided for @aroundWorldPointFormPermit.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe servire un permesso di ingresso (non confermato). Chiedi come averlo e con che anticipo. Se serve e non ce l\'hai, l\'animale può essere fermato alla frontiera.'**
+  String aroundWorldPointFormPermit(String country);
+
+  /// No description provided for @aroundWorldPointFormQuarantine.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe essere prevista una quarantena (non confermato). Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
+  String aroundWorldPointFormQuarantine(String country);
+
+  /// No description provided for @aroundWorldPointFormParasites.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe servire un trattamento contro i parassiti, scritto sul certificato (non confermato). Chiedi quale trattamento e quanto prima della partenza.'**
+  String aroundWorldPointFormParasites(String country);
+
+  /// No description provided for @aroundWorldPointFormOtherVaccines.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbero servire altri vaccini oltre all\'antirabbica (non confermato). Chiedi quali al veterinario e all\'autorità veterinaria.'**
+  String aroundWorldPointFormOtherVaccines(String country);
+
+  /// No description provided for @aroundWorldPointFormOtherTests.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbero servire esami per altre malattie (non confermato). Chiedi quali e con che anticipo vanno fatti.'**
+  String aroundWorldPointFormOtherTests(String country);
+
+  /// No description provided for @aroundWorldPointFormExam.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: potrebbe servire una visita del veterinario poco prima della partenza (non confermato). Chiedi quanti giorni prima.'**
+  String aroundWorldPointFormExam(String country);
+
+  /// No description provided for @aroundWorldPointFormBreeds.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: alcune razze o incroci potrebbero non essere ammessi (non confermato). Chiedi se il tuo animale può entrare.'**
+  String aroundWorldPointFormBreeds(String country);
+
+  /// No description provided for @aroundWorldFormsSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Per molti Paesi fuori dall\'Unione europea leggiamo il certificato che il governo della Slovenia (gov.si) usa per chi parte da lì, e ne diciamo solo gli argomenti, con parole nostre: servono a sapere che cosa chiedere.'**
+  String get aroundWorldFormsSource;
+
+  /// No description provided for @aroundWorldSiteForm.
+  ///
+  /// In it, this message translates to:
+  /// **'Esempio pubblico di certificato per {country} (di un altro Paese dell\'UE)'**
+  String aroundWorldSiteForm(String country);
+
+  /// No description provided for @aroundWorldSiteRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Letto da noi il {date}'**
+  String aroundWorldSiteRead(String date);
+
+  /// No description provided for @aroundWorldSiteFormYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Esempio pubblico di certificato del {year} per {country} (di un altro Paese dell\'UE)'**
+  String aroundWorldSiteFormYear(String country, String year);
+
+  /// No description provided for @travelTripsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi viaggi'**
+  String get travelTripsTitle;
+
+  /// No description provided for @travelTripNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo viaggio'**
+  String get travelTripNew;
+
+  /// No description provided for @travelTripsShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({count})'**
+  String travelTripsShowAll(int count);
+
+  /// No description provided for @travelTripsShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get travelTripsShowLess;
+
+  /// No description provided for @travelTripsFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già molti viaggi salvati: eliminane uno per salvarne un altro.'**
+  String get travelTripsFull;
+
+  /// No description provided for @travelTripSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea la lista del viaggio'**
+  String get travelTripSave;
+
+  /// No description provided for @travelTripOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la lista di questo viaggio'**
+  String get travelTripOpen;
+
+  /// No description provided for @travelTripSaveAnother.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova lista per lo stesso viaggio'**
+  String get travelTripSaveAnother;
+
+  /// No description provided for @travelTripProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} fatte'**
+  String travelTripProgress(int done, int total);
+
+  /// No description provided for @travelTripPartLeaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli ultimi giorni'**
+  String get travelTripPartLeaving;
+
+  /// No description provided for @travelTripPartBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tornare'**
+  String get travelTripPartBack;
+
+  /// No description provided for @travelTripPartOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue righe'**
+  String get travelTripPartOwn;
+
+  /// No description provided for @travelTripAddRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una riga'**
+  String get travelTripAddRow;
+
+  /// No description provided for @travelTripAddRowHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio: trasportino, ciotola'**
+  String get travelTripAddRowHint;
+
+  /// No description provided for @travelTripRowLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della riga'**
+  String get travelTripRowLabel;
+
+  /// No description provided for @travelTripEditRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica la riga'**
+  String get travelTripEditRow;
+
+  /// No description provided for @travelTripRowDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Riga eliminata'**
+  String get travelTripRowDeleted;
+
+  /// No description provided for @travelTripUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get travelTripUndo;
+
+  /// No description provided for @travelTripMenu.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni del viaggio'**
+  String get travelTripMenu;
+
+  /// No description provided for @travelTripRename.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai un nome al viaggio'**
+  String get travelTripRename;
+
+  /// No description provided for @travelTripNameLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del viaggio'**
+  String get travelTripNameLabel;
+
+  /// No description provided for @travelTripChangeWho.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia chi parte'**
+  String get travelTripChangeWho;
+
+  /// No description provided for @travelTripDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina il viaggio'**
+  String get travelTripDelete;
+
+  /// No description provided for @travelTripDeleteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il viaggio?'**
+  String get travelTripDeleteTitle;
+
+  /// No description provided for @travelTripDeleteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Si cancella anche la sua lista, con le righe che hai aggiunto. Non si può recuperare.'**
+  String get travelTripDeleteBody;
+
+  /// No description provided for @travelTripNewRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Riga nuova'**
+  String get travelTripNewRow;
+
+  /// No description provided for @travelTripRowsReopened.
+  ///
+  /// In it, this message translates to:
+  /// **'Le righe che riguardano {names} sono di nuovo da fare.'**
+  String travelTripRowsReopened(String names);
+
+  /// No description provided for @travelTripRulesChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Le indicazioni sono cambiate dall\'ultima volta: guarda le righe nuove.'**
+  String get travelTripRulesChanged;
+
+  /// No description provided for @travelTripOnlyHere.
+  ///
+  /// In it, this message translates to:
+  /// **'I viaggi salvati e le loro liste restano solo su questo dispositivo: non arrivano a Quokka e si cancellano quando esci dall\'account.'**
+  String get travelTripOnlyHere;
+
+  /// No description provided for @aroundWorldSpeciesOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro animale'**
+  String get aroundWorldSpeciesOther;
 
   /// No description provided for @aroundWorldNotice.
   ///
@@ -13025,20 +13686,8 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldCountryNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun paese trovato.'**
+  /// **'Nessun Paese trovato. Scrivi il Paese, non la città, oppure solo le prime lettere.'**
   String get aroundWorldCountryNone;
-
-  /// No description provided for @aroundWorldMyPets.
-  ///
-  /// In it, this message translates to:
-  /// **'I tuoi animali'**
-  String get aroundWorldMyPets;
-
-  /// No description provided for @aroundWorldBySpecies.
-  ///
-  /// In it, this message translates to:
-  /// **'Oppure scegli una specie'**
-  String get aroundWorldBySpecies;
 
   /// No description provided for @aroundWorldSpeciesDog.
   ///
@@ -13058,47 +13707,17 @@ abstract class AppLocalizations {
   /// **'Furetto'**
   String get aroundWorldSpeciesFerret;
 
-  /// No description provided for @aroundWorldShow.
-  ///
-  /// In it, this message translates to:
-  /// **'Mostra le informazioni'**
-  String get aroundWorldShow;
-
-  /// No description provided for @aroundWorldPickAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli da dove parti, dove vai e chi porti con te.'**
-  String get aroundWorldPickAll;
-
   /// No description provided for @aroundWorldSameCountry.
   ///
   /// In it, this message translates to:
   /// **'Hai scelto lo stesso paese di partenza e di arrivo: scegli un\'altra destinazione.'**
   String get aroundWorldSameCountry;
 
-  /// No description provided for @aroundWorldLoadError.
-  ///
-  /// In it, this message translates to:
-  /// **'Non riesco a caricare le schede. Controlla la connessione e riprova.'**
-  String get aroundWorldLoadError;
-
-  /// No description provided for @aroundWorldRetry.
-  ///
-  /// In it, this message translates to:
-  /// **'Riprova'**
-  String get aroundWorldRetry;
-
   /// No description provided for @aroundWorldResultHeader.
   ///
   /// In it, this message translates to:
   /// **'{species}: da {from} a {to}'**
   String aroundWorldResultHeader(String species, String from, String to);
-
-  /// No description provided for @aroundWorldNoCard.
-  ///
-  /// In it, this message translates to:
-  /// **'Per questa combinazione non abbiamo ancora una scheda verificata. Non vuol dire che non ci siano regole: controlla con l\'autorità veterinaria del paese di destinazione e con il Servizio veterinario della tua ASL.'**
-  String get aroundWorldNoCard;
 
   /// No description provided for @aroundWorldOldCard.
   ///
@@ -13123,12 +13742,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questa sezione riguarda gli animali da compagnia che viaggiano con il loro proprietario, senza scopo commerciale. Se l\'animale non viaggia con te, se viene spostato per essere venduto, adottato o affidato, o se sono molti animali insieme, valgono regole diverse e più severe: rivolgiti al Servizio veterinario della tua ASL o all\'autorità veterinaria del paese di destinazione. Qui non possiamo darti indicazioni.'**
   String get aroundWorldNotATrip;
-
-  /// No description provided for @aroundWorldOtherSpecies.
-  ///
-  /// In it, this message translates to:
-  /// **'Per questo caso valgono regole diverse. Rivolgiti all\'autorità veterinaria competente: qui non possiamo darti indicazioni.'**
-  String get aroundWorldOtherSpecies;
 
   /// No description provided for @aroundWorldTransport.
   ///
@@ -13157,13 +13770,13 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldInfoTitle.
   ///
   /// In it, this message translates to:
-  /// **'Cosa fa e cosa non fa Around the world'**
+  /// **'Cosa fa e cosa non fa questa pagina'**
   String get aroundWorldInfoTitle;
 
   /// No description provided for @aroundWorldInfoBody.
   ///
   /// In it, this message translates to:
-  /// **'Riassume le regole ufficiali per viaggiare con cani, gatti e furetti, con la fonte e la data di verifica. Non è una consulenza veterinaria o legale, non sostituisce la ASL né le autorità del paese di destinazione e non garantisce di essere completo o aggiornato. Non indica farmaci né dosi e non copre usanze locali senza fonte ufficiale, compagnie di trasporto, vendita, adozione o più animali insieme. Non incoraggiamo a spostare né a importare animali.'**
+  /// **'Riassume le regole ufficiali per viaggiare con cani, gatti e furetti, con la fonte e la data di verifica. Non è una consulenza veterinaria o legale, non sostituisce la ASL né le autorità del paese di destinazione e non garantisce di essere completo o aggiornato. Non indica farmaci né dosi e non copre usanze locali senza fonte ufficiale, compagnie di trasporto, vendita, adozione o molti animali insieme. Non incoraggiamo a spostare né a importare animali.'**
   String get aroundWorldInfoBody;
 
   /// No description provided for @aroundWorldReportError.
@@ -13358,6 +13971,12 @@ abstract class AppLocalizations {
   /// **'Prezzi, valuta e imposte sono quelli indicati dallo store per il tuo paese. L\'abbonamento si rinnova automaticamente finché non lo disdici nello store.'**
   String get storeBillingPricesFromStore;
 
+  /// No description provided for @storeBillingYearlySaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Risparmi il {percent}% sul mensile'**
+  String storeBillingYearlySaving(int percent);
+
   /// No description provided for @renewMonthly.
   ///
   /// In it, this message translates to:
@@ -13525,6 +14144,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.'**
   String petsCreateRefusedLimitUpgrade(int limit, String plan);
+
+  /// No description provided for @aroundWorldAskHomeVetItaly.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio veterinario della tua ASL: i documenti per partire e che cosa serve per il tuo animale.'**
+  String get aroundWorldAskHomeVetItaly;
+
+  /// No description provided for @aroundWorldAskHomeVet.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorità veterinaria ({country}), dove parti: i documenti per partire.'**
+  String aroundWorldAskHomeVet(String country);
+
+  /// No description provided for @aroundWorldAskDestination.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorità veterinaria ({country}): decide che cosa serve per entrare.'**
+  String aroundWorldAskDestination(String country);
+
+  /// No description provided for @aroundWorldAskEmbassy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambasciata o consolato ({country}) nel tuo Paese: sanno indicarti l\'ufficio giusto.'**
+  String aroundWorldAskEmbassy(String country);
+
+  /// No description provided for @aroundWorldWhoCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{chosen} di {total} scelti'**
+  String aroundWorldWhoCount(int chosen, int total);
+
+  /// No description provided for @travelTripForAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tutti, una volta sola'**
+  String get travelTripForAll;
+
+  /// No description provided for @travelTripPartFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Subito: chiedi e decidi'**
+  String get travelTripPartFirst;
+
+  /// No description provided for @travelTripPartPrepare.
+  ///
+  /// In it, this message translates to:
+  /// **'Mesi o settimane prima: microchip, vaccino, analisi'**
+  String get travelTripPartPrepare;
+
+  /// No description provided for @aroundWorldWhenVetVisit.
+  ///
+  /// In it, this message translates to:
+  /// **'Il primo passo, appena decidi di partire'**
+  String get aroundWorldWhenVetVisit;
+
+  /// No description provided for @aroundWorldWhenRabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalle 12 settimane di età; vale dopo almeno 21 giorni (regola UE)'**
+  String get aroundWorldWhenRabies;
+
+  /// No description provided for @aroundWorldWhenAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal vaccino al certificato almeno 4 mesi: prelievo dopo 30 giorni, poi 90 giorni (regola UE)'**
+  String get aroundWorldWhenAntibody;
+
+  /// No description provided for @aroundWorldWhenReturnAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di lasciare l\'UE: prelievo almeno 30 giorni dopo il vaccino (regola UE)'**
+  String get aroundWorldWhenReturnAntibody;
+
+  /// No description provided for @aroundWorldWhenCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo 10 giorni prima del controllo all\'ingresso (regola UE)'**
+  String get aroundWorldWhenCertificate;
+
+  /// No description provided for @aroundWorldWhenTapeworm.
+  ///
+  /// In it, this message translates to:
+  /// **'Da 24 a 120 ore prima dell\'ingresso, dove è richiesto (regola UE)'**
+  String get aroundWorldWhenTapeworm;
+
+  /// No description provided for @aroundWorldWhenPuppies.
+  ///
+  /// In it, this message translates to:
+  /// **'Il vaccino si fa dalle 12 settimane di età (regola UE)'**
+  String get aroundWorldWhenPuppies;
+
+  /// No description provided for @aroundWorldWhenTransport.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di prenotare'**
+  String get aroundWorldWhenTransport;
+
+  /// No description provided for @aroundWorldWhenAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedilo subito: i tempi li decide il Paese'**
+  String get aroundWorldWhenAsk;
+
+  /// No description provided for @aroundWorldAskTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'A chi chiedere'**
+  String get aroundWorldAskTitle;
 }
 
 class _AppLocalizationsDelegate
@@ -13560,9 +14287,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

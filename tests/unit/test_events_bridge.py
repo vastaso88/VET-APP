@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_cercafonti import make
+from test_cercafonti import FakeResponse, make
 
 from scripts.sources import events_bridge as B
 from scripts.sources import fetcher as F
@@ -98,6 +98,38 @@ def test_without_permission_for_links_there_is_no_source_url() -> None:
     assert any("source_url" in p for p in problems)
 
 
+def test_home_only_link_accepts_the_home_of_the_host() -> None:
+    entry = _entry(collegamento_solo_home=True, _host="www.a.example.org")
+    for url in ("https://www.a.example.org/", "https://a.example.org/", "http://a.example.org/"):
+        assert B.validate_event({"slug": "x", "title": "T", "source_url": url}, entry) == []
+
+
+def test_home_only_link_rejects_an_inner_page() -> None:
+    entry = _entry(collegamento_solo_home=True, _host="www.a.example.org")
+    for url in (
+        "https://www.a.example.org/shows/2027",
+        "https://www.a.example.org",  # senza «/»
+        "https://www.a.example.org/?id=3",
+        "https://www.a.example.org/#calendario",
+        "https://altro.example.org/",
+        "ftp://www.a.example.org/",
+    ):
+        problems = B.validate_event({"slug": "x", "title": "T", "source_url": url}, entry)
+        assert any("solo alla home" in p for p in problems), url
+
+
+def test_without_the_home_only_field_inner_pages_stay_allowed(tmp_path: Path) -> None:
+    inner = {"slug": "x", "title": "T", "source_url": "https://www.a.example.org/shows/2027"}
+    assert B.validate_event(inner, _entry()) == []
+    assert B.validate_event(inner, _entry(collegamento_solo_home=False)) == []
+    _write(tmp_path, {}, {"a.example.org": _entry(collegamento_solo_home=True)})
+    report = B.validate_events(
+        [inner, {**inner, "slug": "home", "source_url": "https://a.example.org/"}],
+        B.load_hosts(tmp_path),
+    )
+    assert "solo alla home" in report["x"][0] and report["home"] == []
+
+
 def test_validate_events_finds_the_host_from_the_source_url(tmp_path: Path) -> None:
     _write(tmp_path, {"a.example.org": _entry()})
     events = [
@@ -150,3 +182,141 @@ def test_nothing_is_requested_for_a_host_that_is_not_admitted(tmp_path: Path) ->
     fetcher, opener, _ = make(tmp_path, {})
     outcome, text = B.read_event_page(fetcher, tmp_path, "https://x.example.org/cal", TODAY)
     assert outcome.startswith("STOP") and text is None and opener.seen == []
+
+
+def test_a_redirect_to_another_host_stops_before_any_request_to_it(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/cal": (301, "", "text/html", "https://b.example.com/cal"),
+        "https://b.example.com/robots.txt": (404, ""),
+        "https://b.example.com/cal": (200, "<p>Show 2027</p>", "text/html"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert outcome.startswith("STOP: reindirizzato su un altro host") and text is None
+    assert not any("b.example.com" in url for url, _ in opener.seen)  # nemmeno robots.txt
+    assert not fetcher.is_stopped("a.example.org")  # non è un blocco dell'host
+
+
+def test_a_redirect_from_www_to_the_bare_host_is_the_same_host(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    table: dict[str, tuple[Any, ...]] = {
+        "https://www.a.example.org/robots.txt": (404, ""),
+        "https://www.a.example.org/cal": (301, "", "text/html", "https://a.example.org/cal"),
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/cal": (200, "<p>Show 2027</p>", "text/html"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://www.a.example.org/cal", TODAY)
+    assert outcome == "OK" and "Show 2027" in (text or "")
+
+
+def test_a_page_from_another_host_is_never_read_with_the_first_host_row(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    fetcher, _, _ = make(tmp_path, {})
+    other = F.Page("https://b.example.com/cal", 200, "text/html", b"<p>Show 2027</p>")
+    fetcher.get = lambda url, accept="", same_host=False, *, purpose: other  # type: ignore[method-assign]
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert "altro host" in outcome and text is None
+
+
+def _tiny_pdf(text: str) -> bytes:
+    """Un PDF di una pagina con una riga di testo, costruito qui: nessuna rete, nessun file."""
+    stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] "
+        b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % off for off in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref,
+    )
+    return bytes(out)
+
+
+def _pdf_fetcher(tmp_path: Path, body: bytes) -> F.Fetcher:
+    fetcher, opener, _ = make(tmp_path, {"https://a.example.org/robots.txt": (404, "")})
+    real_open = opener.open
+
+    def open_pdf(req: Any, timeout: float = 0) -> Any:
+        if req.full_url.endswith("/cal.pdf"):
+            opener.seen.append((req.full_url, req.get_header("User-agent")))
+            response = FakeResponse(200, "", "application/pdf")
+            response._body = body
+            return response
+        return real_open(req, timeout)
+
+    opener.open = open_pdf  # type: ignore[method-assign]
+    return fetcher
+
+
+def test_a_pdf_calendar_is_read_even_without_pdftotext(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    def missing(*a: Any, **k: Any) -> None:
+        raise FileNotFoundError("pdftotext")
+
+    monkeypatch.setattr(subprocess, "run", missing)  # come su Windows senza poppler nel PATH
+    _write(tmp_path, {"a.example.org": _entry()})
+    fetcher = _pdf_fetcher(tmp_path, _tiny_pdf("CACIB Bruxelles 2027"))
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal.pdf", TODAY)
+    assert outcome == "OK" and "CACIB Bruxelles 2027" in (text or "")
+
+
+def test_a_pdf_without_text_is_a_stop_with_the_reason_never_an_empty_ok(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    def missing(*a: Any, **k: Any) -> None:
+        raise FileNotFoundError("pdftotext")
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    _write(tmp_path, {"a.example.org": _entry()})
+    fetcher = _pdf_fetcher(tmp_path, _tiny_pdf(""))  # una pagina senza testo, come una scansione
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal.pdf", TODAY)
+    assert outcome.startswith("STOP: testo vuoto") and "senza testo" in outcome and text is None
+    assert "troncato" in F.pdf_empty_reason(b"%PDF-1.4" + b"0" * F.MAX_BYTES)
+    assert F.pdf_empty_reason(b"<html>") == "il file non è un PDF"
+
+
+def test_the_bridge_never_admits_the_organizer_but_the_vf_does(tmp_path: Path) -> None:
+    five = ["nome", "date", "citta_paese", "sede", "collegamento"]
+    _write(
+        tmp_path,
+        {
+            "ponte.example.org": _entry(campi=five),
+            "ponte6.example.org": _entry(campi=[*five, "organizzatore"]),  # file sbagliato
+        },
+        {
+            "vf.example.org": _entry(
+                classe="vf", letto_il="2026-12-01", campi=[*five, "organizzatore"]
+            )
+        },
+    )
+    event = {"slug": "s", "title": "Show", "organizer_name": "Club"}
+    events = [
+        {**event, "slug": h, "source_url": f"https://{h}/cal"}
+        for h in ("ponte.example.org", "ponte6.example.org", "vf.example.org")
+    ]
+    report = B.validate_events(events, B.load_hosts(tmp_path))
+    assert "organizer_name" in report["ponte.example.org"][0]
+    assert "organizer_name" in report["ponte6.example.org"][0]
+    assert report["vf.example.org"] == []

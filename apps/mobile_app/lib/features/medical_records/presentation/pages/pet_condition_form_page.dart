@@ -6,6 +6,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/files/attachment_media_type.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -16,6 +17,7 @@ import '../../data/medical_records_repository.dart';
 import '../../data/pet_conditions_repository.dart';
 import '../../domain/pet_condition.dart';
 import '../record_file_actions.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -34,7 +36,7 @@ class PetConditionFormPage extends StatefulWidget {
   State<PetConditionFormPage> createState() => _PetConditionFormPageState();
 }
 
-class _PetConditionFormPageState extends State<PetConditionFormPage> {
+class _PetConditionFormPageState extends State<PetConditionFormPage> with OpenFormState {
   final _repository = PetConditionsRepository();
   final _attachmentDataSource = HttpChatAttachmentRemoteDataSource();
   final _formKey = GlobalKey<FormState>();
@@ -271,7 +273,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
             ),
         ],
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Column(
           children: [
             Expanded(
@@ -405,7 +407,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
                           minLines: 3,
                           maxLines: 6,
                           textCapitalization: TextCapitalization.sentences,
-                          decoration: _decoration(hint: l10n.medFieldNotesHint),
+                          decoration: _decoration(),
                         ),
                       ),
                     ],

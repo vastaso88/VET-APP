@@ -79,6 +79,18 @@ double? parseWeightInput(String text, UnitSystem system, {bool small = false}) {
   return kg;
 }
 
+/// Whether what the owner typed is a number, only too large: above [maxWeightKg].
+bool isAboveMaxWeight(String text, UnitSystem system, {bool small = false}) {
+  final typed = double.tryParse(text.trim().replaceAll(',', '.'));
+  return typed != null && weightEntryUnit(system, small: small).toKg(typed) > maxWeightKg;
+}
+
+/// [maxWeightKg] in the unit the owner is typing in: "2000 kg", "2000000 g", "4409 lb".
+String maxWeightText(UnitSystem system, {bool small = false}) {
+  final unit = weightEntryUnit(system, small: small);
+  return '${unit.fromKg(maxWeightKg).floor()} ${unit.label}';
+}
+
 /// The text a weight field starts with when editing [kg]: in the entry unit,
 /// up to three decimals ("10,5", "22,5").
 String weightInputText(double kg, UnitSystem system, {bool small = false}) =>

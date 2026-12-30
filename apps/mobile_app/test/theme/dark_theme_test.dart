@@ -24,7 +24,6 @@ const _fixedColours = <String, Map<String, String>>{
   // over a photo, a scrim, a map or a fill that keeps its colour (white on white
   // would vanish in the light theme, white on a light fill in the dark one).
   r'AppColors\.(onMedia\w*|scrim\w*|mediaBackground)\b': {
-    'lib/app/splash/loading_animation.dart': 'alpha mask of the splash strip',
     'lib/app/theme/app_theme.dart': 'scrim behind dialogs',
     'lib/features/dog_walks/presentation/pages/active_walk_page.dart': 'over the map and its scrim',
     'lib/features/dog_walks/presentation/pages/walk_detail_page.dart': 'photo dots on the map',
@@ -51,6 +50,8 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/pets/domain/pet_identity_colors.dart': 'the choice offered to the owner',
     'lib/features/pets/domain/pet_models.dart': 'colour stored with the demo pets',
     'lib/shared/widgets/pet_loader.dart': 'ring colours in turn, drawn through shown',
+    'lib/features/reminders/presentation/widgets/kind_sign.dart':
+        'tick of what was done in the calendar, drawn through sign',
   },
   // The radar categories as stored: drawn through AppCategoryColors.shown.
   r'AppCategoryColors\.(?!shown\b)\w+': {
@@ -59,11 +60,17 @@ const _fixedColours = <String, Map<String, String>>{
   },
   // The brand ground: the quokka is always paper on petrol.
   r'AppColors\.brand(Deep|Paper)\b': {
+    'lib/features/auth/presentation/pages/auth_placeholder_page.dart': 'first page, on the petrol of the splash',
+    'lib/features/auth/presentation/widgets/auth_widgets.dart': 'the same petrol over the access forms',
+    'lib/features/language/presentation/widgets/language_selector.dart': 'paper on that petrol',
     'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
+    'lib/app/splash/splash_phrases.dart': 'its phrases, on the same petrol',
+    'lib/design_system/island/petrol_shore.dart': 'shore and flakes on the petrol of those two',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
-    'lib/features/home/presentation/widgets/home_header_band.dart': "Home's petrol header band",
-    'lib/app/shell/home_shell_page.dart': "status bar strip over Home's header band",
-    'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
+    'lib/features/home/presentation/widgets/home_ask_quokka_band.dart': 'paper on the petrol pill',
+    'lib/design_system/island/quokka_face.dart': 'the quokka keeps its two colours',
+    'lib/features/notifications/data/local_notifications_gateway.dart':
+        'accent of a notification planned days before: Android fits it to the theme',
   },
   // What is drawn on the map tiles, which stay light in both themes.
   r'AppColors\.map\b': {
@@ -167,7 +174,9 @@ void main() {
     expect(scheme.inverseSurface, p.text);
     expect(scheme.onInverseSurface, p.background);
     expect(AppTheme.dark().scaffoldBackgroundColor, p.background);
-    expect(AppTheme.dark().textTheme.bodyLarge!.color, p.secondaryText);
+    expect(AppTheme.dark().textTheme.bodyMedium!.color, p.secondaryText);
+    // What is written in a field: full colour, unlike its example.
+    expect(AppTheme.dark().textTheme.bodyLarge!.color, p.text);
     // Built while the dark palette is in use, the light theme is still light.
     AppColors.use(AppPalette.dark);
     expect(AppTheme.light().textTheme.displayLarge!.color, AppPalette.light.text);

@@ -86,7 +86,7 @@ def download(code: str, pbf_dir: Path, *, local_dir: Path) -> Path:
     turns = HostTurns(local_dir)
     if reason := turns.stopped_reason(GEOFABRIK_HOST):
         raise HostStoppedError(GEOFABRIK_HOST, reason)
-    time.sleep(turns.seconds_to_wait(GEOFABRIK_HOST))
+    time.sleep(turns.reserve(GEOFABRIK_HOST))
     url = extract_url(code)
     pbf_dir.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")

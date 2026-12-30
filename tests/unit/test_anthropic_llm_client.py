@@ -193,6 +193,25 @@ def test_a_light_call_switches_thinking_off_and_uses_structured_output() -> None
     assert response.content == '{"level": "normal", "category": null}'
 
 
+@pytest.mark.parametrize(
+    ("strong", "off"),
+    [("claude-sonnet-5-5", "between_tools"), ("claude-opus-5-5", "disabled")],
+)
+def test_thinking_is_switched_off_with_the_word_each_model_accepts(strong: str, off: str) -> None:
+    # Sonnet 5.5 answers «disabled» with a 400: the second writing of a health answer was lost.
+    fake = FakeAnthropic(_message("", stop="max_tokens"), _message("ecco"), _message("ecco"))
+    client = _client(fake, anthropic_model_strong=strong)
+
+    response = client.generate(ANSWER.model_copy(update={"model_class": "strong"}))
+    client.generate(ANSWER.model_copy(update={"without_reasoning": True}))
+
+    first, second, ordinary = fake.calls
+    assert "thinking" not in first
+    assert second["model"] == strong and second["thinking"] == {"type": off}
+    assert response.content == "ecco"
+    assert ordinary["model"] == MODEL and ordinary["thinking"] == {"type": "disabled"}
+
+
 def test_json_without_a_schema_is_asked_for_in_words() -> None:
     fake = FakeAnthropic(_message("{}"))
 

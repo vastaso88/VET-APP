@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
+import 'package:vet_app_mobile/design_system/atoms/animal_portrait.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
@@ -22,10 +23,9 @@ Future<void> _pumpFor(WidgetTester tester, Duration time) async {
   }
 }
 
-/// How much of the animal shows (it fades at the end of each swing).
-double _shown(WidgetTester tester) => tester
-    .widget<Opacity>(find.ancestor(of: find.byType(AnimalFigureIcon), matching: find.byType(Opacity)))
-    .opacity;
+/// How much of the present portrait shows (it fades in as a swing starts).
+double _shown(WidgetTester tester) =>
+    tester.widget<Opacity>(find.byKey(const ValueKey('pet-loader-portrait'))).opacity;
 
 /// The disc's present angle, in degrees.
 double _angleDegrees(WidgetTester tester) {
@@ -37,8 +37,13 @@ double _angleDegrees(WidgetTester tester) {
   return math.atan2(m[1], m[0]) * 180 / math.pi;
 }
 
-AnimalFigure _currentAnimal(WidgetTester tester) =>
-    tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).figure;
+/// The portraits on the disc, the present one last.
+List<AnimalFigure> _portraits(WidgetTester tester) => [
+      for (final disc in tester.widgetList<AnimalPortraitDisc>(find.byType(AnimalPortraitDisc)))
+        disc.figure,
+    ];
+
+AnimalFigure _currentAnimal(WidgetTester tester) => _portraits(tester).last;
 
 void main() {
   final shuffledOrder = PetLoader.orderOf;
@@ -56,20 +61,24 @@ void main() {
     expect({for (final order in orders) order.join()}.length, greaterThan(1));
   });
 
-  testWidgets('the animal changes at the end of the first swing, after fading', (tester) async {
+  testWidgets('the next portrait fades in over the last one, that stays whole', (tester) async {
     await tester.pumpWidget(_harness(const PetLoader()));
-    final first = _currentAnimal(tester);
-    expect(first, PetLoader.animals.first);
+    expect(_portraits(tester), [PetLoader.animals.first]);
     expect(_shown(tester), 1, reason: 'upright and fully shown at the start');
 
     // From the middle to one side: half a swing. Frame-sized steps, so the
     // turn of direction is sampled.
     await _pumpFor(tester, PetLoader.swingDuration ~/ 2 - const Duration(milliseconds: 40));
-    expect(_shown(tester), lessThan(1), reason: 'fading as the swing ends');
-    expect(_currentAnimal(tester), first);
+    expect(_portraits(tester), [PetLoader.animals.first]);
+    expect(_shown(tester), 1);
 
-    await _pumpFor(tester, const Duration(milliseconds: 400));
-    expect(_currentAnimal(tester), PetLoader.animals[1]);
+    // On the way back: both discs, the old one under the new one.
+    await _pumpFor(tester, const Duration(milliseconds: 200));
+    expect(_portraits(tester), [PetLoader.animals.first, PetLoader.animals[1]]);
+    expect(_shown(tester), inExclusiveRange(0, 1));
+
+    await _pumpFor(tester, const Duration(milliseconds: 300));
+    expect(_portraits(tester), [PetLoader.animals[1]]);
     expect(_shown(tester), 1);
   });
 
@@ -121,26 +130,16 @@ void main() {
   testWidgets('the small variant renders without a label: only the animal, no ring', (tester) async {
     await tester.pumpWidget(_harness(const PetLoader.small(color: AppColors.onMedia)));
 
-    expect(_currentAnimal(tester), PetLoader.animals.first);
-    expect(tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).color, AppColors.onMedia);
+    final icon = tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon));
+    expect(icon.figure, PetLoader.animals.first);
+    expect(icon.color, AppColors.onMedia);
     expect(find.byKey(const ValueKey('pet-loader-ring')), findsNothing);
-    expect(find.byKey(const ValueKey('pet-loader-disc')), findsNothing);
+    expect(find.byType(AnimalPortraitDisc), findsNothing);
   });
 
-  testWidgets('on a light page: a solid accent disc with a paper animal', (tester) async {
-    await tester.pumpWidget(_harness(const PetLoader()));
-
-    expect(_disc(tester).color, AppColors.primary);
-    expect(_disc(tester).color!.a, 1, reason: 'solid, never the animal\'s colour faded');
-    expect(tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).color, AppColors.surface);
-  });
-
-  testWidgets('on a dark ground: a disc of the colour asked for, a deep petrol animal',
-      (tester) async {
-    await tester.pumpWidget(_harness(const PetLoader(color: AppColors.brandPaper)));
-
-    expect(_disc(tester).color, AppColors.brandPaper);
-    expect(tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).color, AppColors.brandDeep);
+  testWidgets('over a photo the label takes the colour asked for', (tester) async {
+    await tester.pumpWidget(_harness(const PetLoader(label: 'Carico', color: AppColors.onMedia)));
+    expect(tester.widget<Text>(find.text('Carico')).style!.color, AppColors.onMedia);
   });
 
   testWidgets('the ring around the disc: 7% of the side, outside the turning coin', (tester) async {
@@ -153,7 +152,7 @@ void main() {
     final turning = find.descendant(of: ring, matching: find.byType(Transform));
     expect(turning, findsOneWidget);
     expect(
-      find.descendant(of: turning, matching: find.byKey(const ValueKey('pet-loader-disc'))),
+      find.descendant(of: turning, matching: find.byType(AnimalPortraitDisc)),
       findsOneWidget,
     );
   });
@@ -178,14 +177,8 @@ void main() {
     addTearDown(() => AppColors.use(AppPalette.light));
     expect(PetLoader.ringColourAt(2), AppIdentityColors.shown(AppIdentityColors.blue));
     expect(PetLoader.ringColourAt(2), isNot(AppIdentityColors.blue));
-    expect(PetLoader.coloursOf(null).disc, AppPalette.dark.primary);
-    expect(PetLoader.coloursOf(null).animal, AppPalette.dark.surface);
   });
 }
-
-BoxDecoration _disc(WidgetTester tester) =>
-    tester.widget<Container>(find.byKey(const ValueKey('pet-loader-disc'))).decoration!
-        as BoxDecoration;
 
 BoxDecoration _ring(WidgetTester tester) =>
     tester.widget<DecoratedBox>(find.byKey(const ValueKey('pet-loader-ring'))).decoration

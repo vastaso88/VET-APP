@@ -1,4 +1,3 @@
-import hashlib
 import math
 from datetime import datetime
 from typing import Literal
@@ -48,36 +47,6 @@ def haversine_distance_km(a: Coordinates, b: Coordinates) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
 
-def fuzz_coordinates(exact: Coordinates, listing_id: str) -> Coordinates:
-    """Offsets a coordinate by a 300-800m shift that looks random but is
-    deterministic per `listing_id`, so a listing's marker never jitters
-    between reloads. Uses a random bearing + distance (polar offset)
-    rather than rounding the coordinate: rounding snaps nearby listings
-    from the same seller onto a shared grid, which makes triangulating the
-    real address easier. The exact coordinate is never persisted -
-    callers must fuzz before saving, not after."""
-    digest = hashlib.sha256(listing_id.encode("utf-8")).digest()
-    bearing_seed = int.from_bytes(digest[:4], "big")
-    distance_seed = int.from_bytes(digest[4:8], "big")
-
-    bearing_radians = (bearing_seed / 0xFFFFFFFF) * 2 * math.pi
-    distance_meters = 300 + (distance_seed / 0xFFFFFFFF) * 500
-
-    meters_per_degree_latitude = 111_320
-    cos_latitude = math.cos(math.radians(exact.latitude))
-    meters_per_degree_longitude = (
-        meters_per_degree_latitude * cos_latitude if cos_latitude else meters_per_degree_latitude
-    )
-
-    delta_lat = (distance_meters * math.cos(bearing_radians)) / meters_per_degree_latitude
-    delta_lon = (distance_meters * math.sin(bearing_radians)) / meters_per_degree_longitude
-
-    return Coordinates(
-        latitude=max(-90.0, min(90.0, exact.latitude + delta_lat)),
-        longitude=max(-180.0, min(180.0, exact.longitude + delta_lon)),
-    )
-
-
 LISTING_GRID_STEPS_PER_DEGREE = 100
 
 
@@ -91,7 +60,7 @@ def _snap_to_grid(value: float) -> float:
 def approximate_coordinates(exact: Coordinates) -> Coordinates:
     """Snaps a coordinate to a fixed 0.01-degree grid (~1.1 km north-south,
     ~0.8 km east-west in Italy). Used for marketplace listings since
-    2026-10-07 instead of fuzz_coordinates: a per-listing random offset is
+    2026-10-07 instead of a per-listing random offset: that one is
     centred on the real address, so averaging one seller's listings walks
     back to it, while a grid point is shared by everyone in the cell and
     never reveals more than the cell. Mirrors the app's

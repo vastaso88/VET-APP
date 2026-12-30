@@ -1,6 +1,9 @@
 import '../../../l10n/l10n.dart';
 import '../../../shared/errors/app_error.dart';
 
+/// The code of a sign-in given up because no answer came.
+const authServerBusyCode = 'auth_server_busy';
+
 enum AuthErrorField { email, password }
 
 class AuthErrorPresentation {
@@ -117,6 +120,19 @@ AuthErrorPresentation? _knownAuthError(AppError error) {
       raw.contains('invalid login credentials') ||
       raw.contains('email or password is incorrect')) {
     return AuthErrorPresentation(message: l10n.authErrorInvalidCredentials);
+  }
+
+  // The sign-in server is up but too slow or busy (it answers for the gateway in English, «upstream
+  // request timeout»: seen by the owner on 25 December 2026): nothing the person can correct.
+  final status = int.tryParse(code) ?? 0;
+  if (code == authServerBusyCode ||
+      status == 408 ||
+      (status >= 500 && status < 600) ||
+      raw.contains('upstream') ||
+      raw.contains('timeout') ||
+      raw.contains('timed out') ||
+      raw.contains('gateway')) {
+    return AuthErrorPresentation(message: l10n.authErrorServerBusy);
   }
 
   return null;

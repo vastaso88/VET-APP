@@ -55,6 +55,7 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
   }
 
   Future<void> _declare(DateTime date) async {
+    if (_saving) return;
     setState(() {
       _saving = true;
       _error = null;

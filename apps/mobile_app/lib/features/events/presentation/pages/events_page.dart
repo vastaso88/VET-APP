@@ -14,10 +14,12 @@ import '../../data/events_repository.dart';
 import '../../domain/event_entry.dart';
 import '../../domain/event_filter.dart';
 import '../event_labels.dart';
+import '../widgets/official_calendars_card.dart';
 import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
 import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/info_button.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -27,6 +29,12 @@ typedef EventLinkLauncher = Future<void> Function(Uri url);
 
 Future<void> _launchExternal(Uri url) async {
   await launchUrl(url, webOnlyWindowName: '_blank');
+}
+
+/// The clubs' calendars open in the browser, outside the app: the app never
+/// loads those sites itself.
+Future<void> _launchOutsideTheApp(Uri url) async {
+  await launchUrl(url, mode: LaunchMode.externalApplication, webOnlyWindowName: '_blank');
 }
 
 /// Sezione "Eventi": elenco di eventi per animali, senza mappa: quelli del
@@ -41,12 +49,16 @@ class EventsPage extends StatefulWidget {
     super.key,
     this.repository,
     this.launcher = _launchExternal,
+    this.calendarLauncher = _launchOutsideTheApp,
     this.now = DateTime.now,
   });
 
   /// Iniettabili per i test (nessun backend, nessun browser, data fissa).
   final EventsRepository? repository;
   final EventLinkLauncher launcher;
+
+  /// Opens a club's calendar of «Dove trovare gli eventi».
+  final EventLinkLauncher calendarLauncher;
   final DateTime Function() now;
 
   @override
@@ -58,16 +70,16 @@ class _EventsPageState extends State<EventsPage> {
   late EventFilter _filter = EventFilter.defaultWindow(widget.now());
   late Future<EventsLoadResult> _future = _load();
 
-  /// True once the owner picked their own dates: only then the window stays
-  /// where it is. Otherwise it follows the calendar, so a page kept alive from
-  /// yesterday (or a pull-to-refresh) never shows events that already ended.
-  bool _customDates = false;
+  /// Only the dates picked in the calendar stay where they are. The others follow
+  /// the calendar, so a page kept alive from yesterday (or a pull-to-refresh)
+  /// never shows events that already ended.
+  EventPeriod _period = EventPeriod.next30Days;
 
-  /// Moves the default window to today when the day changed since it was set.
+  /// Moves the window along when the day changed since it was set.
   bool _followToday(DateTime today) {
-    if (_customDates || _filter.from == today) return false;
-    final window = EventFilter.defaultWindow(today);
-    _filter = _filter.copyWith(from: window.from, to: window.to);
+    final days = eventPeriodDays(_period, today);
+    if (days == null || (_filter.from == days.from && _filter.to == days.to)) return false;
+    _filter = _filter.copyWith(from: days.from, to: days.to);
     return true;
   }
 
@@ -89,8 +101,30 @@ class _EventsPageState extends State<EventsPage> {
   bool get _isDefaultView => _filter.isDefaultWindow(widget.now()) && !_filter.hasExtraFilters;
 
   void _resetFilters() {
-    _customDates = false;
+    _period = EventPeriod.next30Days;
     _filter = EventFilter.defaultWindow(widget.now());
+    _reload();
+  }
+
+  String _periodLabel(EventPeriod period) => switch (period) {
+        EventPeriod.next30Days => context.l10n.eventsWindowDefault(defaultEventWindowDays),
+        EventPeriod.today => context.l10n.eventsPeriodToday,
+        EventPeriod.weekend => context.l10n.eventsPeriodWeekend,
+        EventPeriod.month => context.l10n.eventsPeriodMonth,
+        EventPeriod.custom => context.l10n.eventsPeriodCustom,
+      };
+
+  Future<void> _pickPeriod() async {
+    final chosen = await _pickOne<EventPeriod>(
+      title: context.l10n.eventsPickDatesHelp,
+      options: EventPeriod.values,
+      labelOf: _periodLabel,
+      selected: _period,
+    );
+    final period = chosen?.value;
+    if (period == null || !mounted) return;
+    if (period == EventPeriod.custom) return _pickDates();
+    _period = period;
     _reload();
   }
 
@@ -109,7 +143,7 @@ class _EventsPageState extends State<EventsPage> {
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null || !mounted) return;
-    _customDates = true;
+    _period = EventPeriod.custom;
     _filter = _filter.copyWith(from: dayOnly(picked.start), to: dayOnly(picked.end));
     _reload();
   }
@@ -146,7 +180,7 @@ class _EventsPageState extends State<EventsPage> {
 
   Future<_Choice<T>?> _pickOne<T>({
     required String title,
-    required String allLabel,
+    String? allLabel,
     required List<T> options,
     required String Function(T) labelOf,
     required T? selected,
@@ -166,7 +200,7 @@ class _EventsPageState extends State<EventsPage> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
                 child: Text(title, style: AppTextStyles.title),
               ),
-              ListTile(
+              if (allLabel != null) ListTile(
                 title: Text(allLabel),
                 trailing: selected == null ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () => Navigator.of(sheetContext).pop(_Choice<T>.all()),
@@ -249,7 +283,9 @@ class _EventsPageState extends State<EventsPage> {
                 ),
                 children: [
                   _FilterBar(
-                    dateLabel: eventWindowChipLabel(_filter, today),
+                    dateLabel: _period == EventPeriod.custom
+                        ? eventWindowChipLabel(_filter, today)
+                        : _periodLabel(_period),
                     regionLabel: _filter.region ?? context.l10n.eventsAllRegions,
                     typeLabel: _filter.eventType == null
                         ? context.l10n.eventsAllTypes
@@ -257,7 +293,7 @@ class _EventsPageState extends State<EventsPage> {
                     regionActive: _filter.region != null,
                     typeActive: _filter.eventType != null,
                     datesActive: !_filter.isDefaultWindow(today),
-                    onPickDates: _pickDates,
+                    onPickDates: _pickPeriod,
                     onPickRegion: () => _pickRegion(availableRegions(inWindow)),
                     onPickType: () => _pickType(availableEventTypes(inWindow)),
                     onReset: _isDefaultView ? null : _resetFilters,
@@ -270,10 +306,11 @@ class _EventsPageState extends State<EventsPage> {
                           ? eventsEmptyMessage(_filter, today)
                           : context.l10n.eventsNoneInCountry,
                     ),
-                    Text(
-                      _scopeNote(context, result.abroadRadiusKm),
-                      style: AppTextStyles.caption,
-                      textAlign: TextAlign.center,
+                    Center(
+                      child: InfoButton(
+                        about: context.l10n.eventsTitle,
+                        text: _scopeNote(context, result.abroadRadiusKm),
+                      ),
                     ),
                   ] else
                     for (final event in visible) ...[
@@ -288,19 +325,58 @@ class _EventsPageState extends State<EventsPage> {
                     textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: visible.isEmpty ? Alignment.center : Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _openSuggest,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                      label: Text(context.l10n.eventsSuggestAction),
-                    ),
-                  ),
+                  if (visible.isEmpty)
+                    Align(child: _SuggestButton(onPressed: _openSuggest))
+                  else
+                    _InviteCard(onSuggest: _openSuggest),
+                  const SizedBox(height: AppSpacing.lg),
+                  OfficialCalendarsCard(onOpen: widget.calendarLauncher, today: today),
                 ],
               ),
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _SuggestButton extends StatelessWidget {
+  const _SuggestButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add_circle_outline_rounded),
+      label: Text(context.l10n.eventsSuggestAction),
+    );
+  }
+}
+
+/// Under the list: «Manca un evento?», one sentence and the button, for owners
+/// and organisers alike. What the form needs is said in the form.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({required this.onSuggest});
+
+  final VoidCallback onSuggest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('events-invite'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.eventsInviteTitle, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.eventsInviteBody, style: AppTextStyles.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          _SuggestButton(onPressed: onSuggest),
+        ],
       ),
     );
   }

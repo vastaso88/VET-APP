@@ -161,6 +161,38 @@ String _text(ArchiveFile file) => utf8.decode(file.content as List<int>);
 void main() {
   final jsonBytes = Uint8List.fromList(utf8.encode(jsonEncode(_hostileExport())));
 
+  test('a reminder says its own day and time, and only the day when it has no time', () {
+    String page(Map<String, dynamic> reminder) => renderExportReadme(
+          export: {
+            'data': {
+              'pet_profiles': [
+                {'id': 'p1', 'name': 'Moka'},
+              ],
+              'reminders': [
+                {'pet_id': 'p1', 'title': 'Visita', 'due_date': '2026-12-25', ...reminder},
+              ],
+            },
+          },
+          labels: _labels(),
+          fileLinks: const {},
+          missingFiles: const [],
+          formatDate: _date,
+        );
+
+    for (final flag in [true, null]) {
+      final html = page({'due_at': '2026-12-25T00:00:00+00:00', 'all_day': flag});
+      expect(html, contains('<dd>25&#47;12&#47;2026</dd>'), reason: '$flag');
+      expect(RegExp(r'\d:\d\d').hasMatch(html), isFalse, reason: '$flag');
+    }
+    // As the owner chose it, whatever the phone's zone; an older row has no flag.
+    for (final flag in [false, null]) {
+      expect(page({'due_at': '2026-12-25T15:30:00+00:00', 'all_day': flag}),
+          contains('<dd>25&#47;12&#47;2026 15:30</dd>'));
+    }
+    expect(page({'due_at': '2026-12-25T00:00:00+00:00', 'all_day': false}),
+        contains('<dd>25&#47;12&#47;2026 0:00</dd>'));
+  });
+
   group('the readable page escapes everything the owner (or anyone) wrote', () {
     late String html;
     setUp(() {

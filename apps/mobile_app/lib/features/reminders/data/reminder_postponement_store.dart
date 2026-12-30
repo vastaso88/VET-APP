@@ -63,13 +63,25 @@ class ReminderPostponementStore extends ChangeNotifier {
       } else {
         await preferences.setString(
           storageKey,
-          jsonEncode({for (final entry in after.entries) entry.key: entry.value.toIso8601String()}),
+          jsonEncode({for (final entry in after.entries) entry.key: _encode(entry.value)}),
         );
       }
     } catch (_) {
       // Best-effort, like the other small stores on the phone.
     }
     notifyListeners();
+  }
+
+  /// The postponed-until time with the phone's offset ("...T15:00:00.000+01:00"):
+  /// after a change of time zone it is still the moment the owner chose.
+  static String _encode(DateTime at) {
+    if (at.isUtc) return at.toIso8601String();
+    final offset = at.timeZoneOffset;
+    final minutes = offset.inMinutes.abs();
+    final sign = offset.isNegative ? '-' : '+';
+    final hh = (minutes ~/ 60).toString().padLeft(2, '0');
+    final mm = (minutes % 60).toString().padLeft(2, '0');
+    return '${at.toIso8601String()}$sign$hh:$mm';
   }
 
   static Future<SharedPreferences?> _preferences() async {
@@ -87,7 +99,9 @@ class ReminderPostponementStore extends ChangeNotifier {
       final byOccurrence = <String, DateTime>{};
       for (final entry in (jsonDecode(raw) as Map<String, dynamic>).entries) {
         final until = DateTime.tryParse(entry.value.toString());
-        if (until != null) byOccurrence[entry.key] = until;
+        // With an offset (written since 22/12) it is one instant, whatever zone the
+        // phone is in now; without (older) it stays the wall-clock time it was.
+        if (until != null) byOccurrence[entry.key] = until.isUtc ? until.toLocal() : until;
       }
       return byOccurrence;
     } catch (_) {

@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../shared/auth/current_user.dart';
 import '../../../shared/config/app_runtime_config_loader.dart';
 import '../domain/billing_models.dart';
+import '../domain/renewal_terms.dart';
 import '../domain/store_subscription.dart';
 import '../domain/subscription_status.dart';
 import 'billing_demo_store.dart';
@@ -119,6 +120,16 @@ class StoreBillingController extends ChangeNotifier {
       if (p.plan == tier.name && p.period == period) return p;
     }
     return null;
+  }
+
+  /// The saving of the year over twelve months, from the store's own prices.
+  int? yearlySavingFor(PlanTier tier) {
+    StorePrice? price(BillingCycle cycle) {
+      final product = productFor(tier, cycle);
+      return product == null ? null : (amount: product.rawPrice, currency: product.currencyCode);
+    }
+
+    return yearlySavingPercent(price(BillingCycle.monthly), price(BillingCycle.yearly));
   }
 
   ProductDetails? productFor(PlanTier tier, BillingCycle cycle) {

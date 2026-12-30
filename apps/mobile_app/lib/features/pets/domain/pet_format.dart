@@ -109,10 +109,6 @@ String petBirthDateDisplayLabel(String? label) {
   return formatAppDate(date, pattern);
 }
 
-/// "1 profilo", "2 profili".
-String petProfilesCountLabel(int count, {AppLocalizations? l10n}) =>
-    (l10n ?? appL10n).petsProfilesCount(count);
-
 /// What an enclosure is called for [species]: "Acquario", "Terrario",
 /// "Voliera" or the generic "Habitat".
 String petHabitatLabel(String? species, [AppLocalizations? l10n]) {

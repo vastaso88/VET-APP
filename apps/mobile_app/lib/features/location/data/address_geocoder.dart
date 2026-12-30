@@ -18,6 +18,12 @@ class GeocodedAddress {
   final String? city;
 }
 
+/// The search could not run (no connection, no session, service down): it says
+/// nothing about the address that was written.
+class GeocodingUnavailable implements Exception {
+  const GeocodingUnavailable();
+}
+
 /// Injectable boundary around a geocoding provider, same pattern as
 /// [LocationSampler] in device_location_service.dart — callers/tests
 /// substitute a fake result instead of hitting the network.
@@ -40,8 +46,9 @@ abstract class AddressGeocoder {
 ///
 /// For a supported country the address is written in that country's order
 /// and the search is limited to it, so "Via Roma" typed for Italy is never
-/// resolved to a street of the same name elsewhere. Returns null without a
-/// backend or a session, on any error, or when nothing matches; never throws.
+/// resolved to a street of the same name elsewhere. Only the city is needed.
+/// Returns null when nothing matches, throws [GeocodingUnavailable] when the
+/// search could not run.
 ///
 /// The name is kept from when the app called Nominatim directly.
 class NominatimAddressGeocoder implements AddressGeocoder {
@@ -83,7 +90,8 @@ class NominatimAddressGeocoder implements AddressGeocoder {
         if (supported != null) 'country_code': supported.nominatimCode,
       },
     );
-    final results = json?['results'];
+    if (json == null) throw const GeocodingUnavailable();
+    final results = json['results'];
     if (results is! List || results.isEmpty || results.first is! Map<String, dynamic>) {
       return null;
     }
@@ -95,14 +103,22 @@ class NominatimAddressGeocoder implements AddressGeocoder {
     }
     final displayName = match['display_name'] as String?;
     final address = match['address'] as Map<String, dynamic>?;
+    final cityFound = AddressParts.fromNominatim(address ?? const {}).city;
     return GeocodedAddress(
       coordinates: Coordinates(latitude: latitude, longitude: longitude),
       countryCode: (address?['country_code'] as String?)?.toUpperCase(),
       city: (address?['city'] ?? address?['town'] ?? address?['village']) as String?,
-      displayLabel: compactAddressLabel(
-        match['address'] as Map<String, dynamic>?,
-        displayName == null || displayName.isEmpty ? query : displayName,
-      ),
+      // Only a city was asked: the label is that city («10121 Torino»), not the
+      // provider's long name with province, region and country.
+      displayLabel: street.trim().isEmpty && cityFound != null
+          ? formatAddress(
+              AddressParts(postcode: postalCode, city: cityFound),
+              address?['country_code'] as String?,
+            )
+          : compactAddressLabel(
+              address,
+              displayName == null || displayName.isEmpty ? query : displayName,
+            ),
     );
   }
 }

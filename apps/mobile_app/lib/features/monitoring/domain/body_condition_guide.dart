@@ -8,10 +8,7 @@ import '../../pets/domain/pet_models.dart';
 enum BodyConditionGuideKind {
   dog,
   cat,
-  rabbit;
-
-  /// The reference the guide is based on, shown at the bottom of the popup.
-  String get sourceKey => name;
+  rabbit,
 }
 
 /// The guide of a species / breed as stored in the pet profile, or null when

@@ -22,22 +22,30 @@
   "commonNo": "Nein",
   "commonLoading": "Wird geladen…",
   "commonContinue": "Fortfahren",
+  "commonExample": "z. B. {value}",
+  "@commonExample": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedLeaveTitle": "Ohne Speichern verlassen?",
+  "unsavedLeave": "Verlassen",
+  "unsavedStay": "Bleiben",
   "commonShare": "Teilen",
+  "commonMoreInfo": "Weitere Informationen",
   "languagePickerTitle": "Wählen Sie Ihre Sprache",
-  "languagePickerSubtitle": "Sie können sie jederzeit in den Einstellungen ändern.",
   "languageSectionTitle": "Sprache",
   "languageSectionHint": "Wenn Sie die Sprache ändern, ändern sich auch die Standard-Maßeinheiten, sofern Sie diese nicht selbst gewählt haben.",
   "authBannerCheckFieldsTitle": "Felder prüfen",
   "authLoginFieldsInvalidMessage": "Bitte geben Sie eine gültige E-Mail-Adresse und ein Passwort mit mindestens 6 Zeichen ein.",
   "authLoginLoadingTitle": "Anmeldung läuft",
   "authLoginLoadingMessage": "Ihre Zugangsdaten werden geprüft.",
-  "authLoginSuccessTitle": "Angemeldet",
-  "authLoginSuccessMessage": "Die Sitzung ist bereit. Sie werden zur Hauptansicht weitergeleitet.",
+  "authLoginSlowMessage": "Der Dienst antwortet langsam. Einen Moment noch.",
   "authLoginFailureTitle": "Anmeldung fehlgeschlagen",
   "authLoginTitle": "Willkommen zurück.",
-  "authLoginSubtitle": "Melden Sie sich an, um Ihre Tiere, Erinnerungen und Dokumente wiederzufinden.",
   "authEmailLabel": "E-Mail",
-  "authEmailHint": "name@domain.de",
   "authEmailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
   "authEmailInvalid": "Ungültige E-Mail-Adresse.",
   "authPasswordLabel": "Passwort",
@@ -73,12 +81,9 @@
   "authRegisterSuccessMessage": "Registrierung abgeschlossen. Sie werden zur Startseite weitergeleitet.",
   "authRegisterFailureTitle": "Konto nicht erstellt",
   "authRegisterTitle": "Erstellen Sie Ihr Profil.",
-  "authRegisterSubtitle": "Nur wenige Angaben, um Ihre Tiere besser zu verstehen und zu betreuen.",
   "authNameLabel": "Name",
-  "authNameHint": "Ihr Name",
   "authNameRequired": "Bitte geben Sie Ihren Namen ein.",
   "authConfirmPasswordLabel": "Passwort bestätigen",
-  "authConfirmPasswordHint": "Passwort wiederholen",
   "authPasswordsMismatch": "Die Passwörter stimmen nicht überein.",
   "authRegisterButton": "Konto erstellen",
   "authHaveAccountLoginLink": "Sie haben schon ein Konto? Anmelden",
@@ -90,23 +95,22 @@
   "authResetSuccessMessage": "Wenn das Konto existiert, erhalten Sie einen Link zur Wiederherstellung des Zugangs.",
   "authResetFailureTitle": "Senden fehlgeschlagen",
   "authResetTitle": "Zugang wiederherstellen.",
-  "authResetSubtitle": "Geben Sie Ihre E-Mail-Adresse ein: Wir senden Ihnen einen Link zum Zurücksetzen des Passworts.",
+  "authResetSubtitle": "Wir senden Ihnen einen Link per E-Mail.",
   "authResetSendButton": "Link senden",
   "authBackToLoginLink": "Zurück zur Anmeldung",
   "authSetPasswordLoadingTitle": "Wird aktualisiert",
   "authSetPasswordLoadingMessage": "Ihr neues Passwort wird gespeichert.",
   "authSetPasswordFailureTitle": "Aktualisierung fehlgeschlagen",
   "authSetPasswordTitle": "Neues Passwort festlegen.",
-  "authSetPasswordSubtitle": "Wählen Sie ein neues Passwort für Ihr Konto.",
   "authNewPasswordLabel": "Neues Passwort",
   "authSetPasswordSaveButton": "Neues Passwort speichern",
   "authLegalShareTooltip": "Teilen oder herunterladen",
   "authLegalLoadError": "Der Text kann gerade nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
+  "authLegalReadFullText": "Vollständigen Text lesen",
+  "authLegalReadFullTextError": "Die Seite konnte nicht geöffnet werden. Bitte versuchen Sie es später noch einmal.",
   "authLegalPreparingNotice": "Der vollständige Text der Datenschutzerklärung wird gerade fertiggestellt und ist hier bald verfügbar, mit der Möglichkeit zum Herunterladen. Vorab in Kürze: Ein Teil Ihrer Daten (Fragen und Text der angehängten Dokumente) wird an Anbieter künstlicher Intelligenz gesendet, die Daten in den Vereinigten Staaten verarbeiten. Über Einstellungen → Kontakt können Sie Auskunft, Berichtigung, Löschung oder eine Kopie Ihrer Daten verlangen. Sie können Ihre Daten außerdem selbst herunterladen (Einstellungen → Konto → Meine Daten herunterladen) oder Ihr Konto löschen. Außerdem können Sie sich bei der Datenschutzaufsichtsbehörde Ihres Landes beschweren (in Italien: der Garante).",
-  "authHubTitle": "Quokka: Ihr Tier verstehen",
-  "authHubSubtitle": "Melden Sie sich in Ihrem Konto an oder erstellen Sie in wenigen Sekunden ein neues.",
-  "authHubCreateAccount": "Neues Konto",
-  "authHubPrivacyNote": "Ihre Daten bleiben privat und werden nur zur Verwaltung des Profils Ihres Tieres verwendet.",
+  "authHubTitle": "Ihr Tier verstehen",
+  "authHubCreateAccount": "Konto erstellen",
   "authDeviceLimitNotice": "Sie wurden auf diesem Gerät abgemeldet: Ihr Konto wurde auf einem anderen Gerät geöffnet, und Ihr Tarif erlaubt nur eine begrenzte Zahl an Geräten. Sie können sich jederzeit wieder anmelden.",
   "authErrorEmailExists": "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Versuchen Sie, sich anzumelden.",
   "authErrorWeakPassword": "Das Passwort ist zu schwach: Verwenden Sie mindestens 6 Zeichen, am besten mit Zahlen oder Großbuchstaben.",
@@ -117,6 +121,7 @@
   "authErrorInvalidCredentials": "E-Mail oder Passwort nicht korrekt.",
   "authErrorEmailNotConfirmed": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse: Sehen Sie in Ihr Postfach und öffnen Sie den Link, den wir Ihnen geschickt haben.",
   "authErrorEmailNotFound": "Mit dieser E-Mail-Adresse existiert kein Konto.",
+  "authErrorServerBusy": "Der Dienst antwortet im Moment nur schleppend. Es liegt nicht an Ihnen: Versuchen Sie es in einer Minute erneut.",
   "authErrorGeneric": "Etwas ist nicht wie erwartet gelaufen. Bitte versuchen Sie es gleich noch einmal.",
   "authNetworkTimeout": "Die Anfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.",
   "authNetworkUnexpected": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -125,7 +130,7 @@
   "billingErrorStatus": "Ihr Abo konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
   "billingErrorSelectPlan": "Der gewählte Tarif konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "billingIncludedPets": "Profile Ihrer Tiere",
-  "billingIncludedAssistant": "Assistent, um Ihr Tier zu verstehen: Verhalten, Haltung, Gesundheit, Pflichten",
+  "billingIncludedAssistant": "Assistent, um Ihr Tier zu verstehen",
   "billingIncludedChatMedia": "PDFs und Sprachdiktat im Chat",
   "billingIncludedReminders": "Erinnerungen",
   "billingIncludedNearbyServices": "Tierservices in der Nähe",
@@ -158,7 +163,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Jeweils ein Gerät (Handy, Tablet oder Computer)} other{Bis zu {count} Geräte}}",
+  "billingLimitDevices": "{count, plural, =1{Jeweils 1 Gerät} other{Bis zu {count} Geräte}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -195,7 +200,6 @@
     }
   },
   "billingPaymentHistory": "Zahlungsverlauf",
-  "billingPaymentHistoryComingSoon": "Ihre Rechnungen und Belege können Sie hier einsehen.",
   "billingComparePlans": "Tarife vergleichen",
   "billingPaymentMethodsSection": "Zahlungsmethoden",
   "billingInvoicingSection": "Abrechnung",
@@ -257,7 +261,6 @@
   "billingExpiryMonthLabel": "Monat",
   "billingExpiryYearLabel": "Jahr",
   "billingPaywallTitle": "Ihre kostenlose Testphase ist beendet.",
-  "billingPaywallSubtitle": "Wählen Sie, wie es mit Quokka weitergeht. Den Tarif können Sie jederzeit in den Einstellungen ändern.",
   "billingPaywallDataTitle": "Ihre Daten",
   "billingPaywallDataBody": "Auch ohne Tarif können Sie Ihre Daten herunterladen oder Ihr Konto löschen.",
   "billingPaywallEmergencyTitle": "Wenn Ihr Tier in Gefahr ist",
@@ -296,7 +299,7 @@
     }
   },
   "billingActionNeedsPlan": "Dafür brauchen Sie einen Tarif. Wählen Sie einen unter Einstellungen → Abo und Zahlungen.",
-  "marketplaceLimitedNotice": "Sie sehen nur Artikel, Preis und Fotos. Mit einem Tarif sehen Sie auch die Beschreibung und die Details und können Anzeigen einstellen. Sie können eine Anzeige auch ohne Tarif melden.",
+  "marketplaceLimitedNotice": "Mit einem Tarif sehen Sie die Details und können Anzeigen einstellen.",
   "marketplaceLimitedSeePlans": "Tarife ansehen",
   "eventsNeedsPlan": "Veranstaltungen sind Teil der Tarife. Wählen Sie einen Tarif, um sie zu sehen.",
   "billingPaywallBrowseMarketplace": "Anzeigen im Gebrauchtmarkt ansehen",
@@ -327,24 +330,24 @@
   "firstRunTrialStartButton": "Testphase starten",
   "firstRunPlanSelectButton": "Wählen",
   "firstRunAddPetTitle": "Fügen Sie Ihr erstes Tier hinzu",
-  "firstRunAddPetBody": "Das dauert nur ein paar Minuten: Name, Tierart und ein paar Details. Sie können es auch später unter Tiere tun.",
+  "firstRunAddPetBody": "Das dauert nur zwei Minuten.",
   "firstRunAddPetNow": "Jetzt hinzufügen",
   "firstRunAddPetLater": "Vorerst überspringen",
   "firstRunNotificationsTitle": "Keine Erinnerung verpassen",
-  "firstRunNotificationsBody": "Aktivieren Sie Benachrichtigungen für fällige Impfungen, Medikamente und Termine. Jederzeit in den Einstellungen änderbar.",
+  "firstRunNotificationsBody": "Wir erinnern Sie an Impfungen, Medikamente und Termine.",
   "firstRunNotificationsEnable": "Benachrichtigungen aktivieren",
   "firstRunNotificationsLater": "Nicht jetzt",
   "firstRunTutorialPetsTitle": "Ein Profil für jedes Tier",
-  "firstRunTutorialPetsBody": "Art, Rasse, Gewicht, Gewohnheiten und Dokumente: alles, was Sie brauchen, um es kennenzulernen, immer griffbereit.",
+  "firstRunTutorialPetsBody": "Alles über Ihr Tier an einem Ort.",
   "firstRunTutorialAssistantTitle": "Verstehen Sie Ihr Tier",
-  "firstRunTutorialAssistantBody": "Fragen Sie, warum es tut, was es tut, wie Sie den Alltag gestalten und wann ein Tierarzt nötig ist: Antworten in einfachen Worten, passend zur Tierart.",
+  "firstRunTutorialAssistantBody": "Fragen Sie, warum es das tut und wie Sie ihm helfen.",
   "firstRunTutorialRemindersTitle": "Keine vergessenen Termine mehr",
-  "firstRunTutorialRemindersBody": "Impfungen, Medikamente und Tierarztbesuche: Legen Sie eine Erinnerung fest, und Quokka benachrichtigt Sie zur richtigen Zeit.",
+  "firstRunTutorialRemindersBody": "Quokka benachrichtigt Sie zur richtigen Zeit.",
   "firstRunTutorialStart": "Los geht's",
   "chatLoadingTitle": "Wir öffnen die Unterhaltung",
   "chatLoadingSubtitle": "Der Verlauf und der letzte verfügbare Kontext werden geladen.",
   "chatEmptyTitle": "Die Unterhaltung ist leer",
-  "chatEmptySubtitle": "Schreiben Sie die erste Nachricht: Sie können fragen, warum es etwas tut, wie Sie damit umgehen oder welche Pflichten Sie haben.",
+  "chatEmptySubtitle": "Schreiben Sie Ihre erste Frage.",
   "chatNotHelpfulButton": "Das hat mir nicht geholfen",
   "chatNotHelpfulSemantics": "Melden, dass diese Antwort nicht geholfen hat",
   "chatNotHelpfulRetry": "Ich versuche es noch einmal genauer: Sagen Sie mir, was nicht hilfreich war.",
@@ -380,7 +383,7 @@
       }
     }
   },
-  "chatNewConversationPrompt": "Schreiben Sie, was Sie beobachten oder verstehen möchten.",
+  "chatNewConversationPrompt": "Was möchten Sie verstehen?",
   "chatExampleBored": "Woran erkenne ich, dass {pet} sich langweilt?",
   "@chatExampleBored": {
     "placeholders": {
@@ -762,14 +765,13 @@
   "marketplacePageTitle": "Gebrauchtmarkt",
   "marketplaceMapAction": "Karte",
   "marketplaceNewListing": "Neue Anzeige",
-  "marketplaceIntro": "Kaufen, verkaufen und verschenken Sie Tierbedarf mit anderen Tierhaltern.",
   "marketplaceRules": "Der Gebrauchtmarkt bietet nur Artikel für Tiere. Tiere dürfen hier in keinem Land verkauft, verschenkt oder getauscht werden.",
   "marketplaceNoAnimalsMessage": "Auf dem Gebrauchtmarkt werden nur Artikel für Tiere verkauft, keine Tiere.",
   "marketplaceNoContactsMessage": "Geben Sie in der Anzeige keine Telefonnummern, E-Mail-Adressen, Websites oder Social-Media-Profile an.",
   "marketplaceNoMedicinesMessage": "Anzeige nicht veröffentlicht: Der Text nennt ein Arzneimittel oder ein Produkt mit Wirkstoffen (zum Beispiel ein Halsband oder eine Pipette gegen Parasiten oder ein medizinisches Shampoo), die auf dem Gebrauchtmarkt nicht erlaubt sind.",
   "marketplaceBackendUnavailable": "Der Gebrauchtmarkt ist gerade nicht erreichbar. Versuchen Sie es gleich noch einmal.",
   "marketplaceEmptyFiltered": "Derzeit keine Anzeigen mit diesen Filtern.",
-  "marketplaceNeedsLocation": "Der Gebrauchtmarkt zeigt nur Anzeigen in Ihrer Nähe. Legen Sie Ihren Standort unter Einstellungen → Standort fest, um sie zu sehen.",
+  "marketplaceNeedsLocation": "Legen Sie Ihren Standort fest, um Anzeigen in Ihrer Nähe zu sehen.",
   "marketplaceSetLocationAction": "Standort festlegen",
   "marketplaceDistanceOther": "Andere",
   "marketplaceDistanceOtherValue": "Andere: {distance}",
@@ -912,7 +914,6 @@
   "marketplaceConditionLabel": "Zustand",
   "marketplaceSpeciesLabel": "Für welche Tiere",
   "marketplaceSpeciesRequired": "Geben Sie an, für welche Tiere es ist, oder wählen Sie „Alle Tierarten“",
-  "marketplaceGiftSubtitle": "Sie schenken es jemandem, der es braucht",
   "marketplaceFieldPrice": "Preis ({currency})",
   "@marketplaceFieldPrice": {
     "placeholders": {
@@ -1029,18 +1030,7 @@
   "medicalUploadSaveLocalOnly": "Nur auf dem Handy speichern",
   "homeGreeting": "Guten Morgen",
   "homeAskQuokka": "Fragen Sie Quokka",
-  "homeAgendaTitle": "Ihr Kalender",
-  "homeAgendaLoadingSubtitle": "Einmalige und wiederkehrende, für alle Tiere.",
-  "homeAgendaSummary": "{count} Aktivitäten in den nächsten 10 Tagen",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Wissenswertes für Ihre Tiere",
-  "homeNewsSubtitle": "Für Sie ausgewählte Neuigkeiten aus der Tierwelt.",
   "homeNewsUnavailable": "Wissenswertes ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
   "homeNewsMore": "Weitere Neuigkeiten entdecken",
   "homeTodayLine": "{count, plural, =0{Heute steht nichts im Kalender} =1{Heute: 1 Sache zu erledigen} other{Heute: {count} Sachen zu erledigen}}",
@@ -1052,7 +1042,22 @@
     }
   },
   "homeTodayAllDone": "Heute: alles erledigt",
+  "homeNextTitle": "Als Nächstes",
+  "homeTodayDoneOf": "{done} von {total} erledigt",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Jetzt",
+  "homeOverdueLabel": "Überfällig",
+  "homeGreetingEvening": "Guten Abend",
+  "remindersSavingLabel": "Wird gespeichert…",
   "homeNowDone": "Erledigt",
   "homeNowTomorrow": "Morgen, {time}",
   "@homeNowTomorrow": {
@@ -1078,7 +1083,6 @@
   "shellTabPets": "Tiere",
   "shellTabActivities": "Aktivitäten",
   "shellTabSettings": "Einstellungen",
-  "shellRailFooter": "Verstehen, jeden Tag",
   "shellInterruptedWalkTitle": "Spaziergang unterbrochen",
   "shellInterruptedWalkBody": "Ein Spaziergang läuft noch ({distance} bisher). Möchten Sie ihn fortsetzen?",
   "@shellInterruptedWalkBody": {
@@ -1109,6 +1113,7 @@
       }
     }
   },
+  "splashMessageUnderstand": "Verstehen heißt lieb haben.",
   "splashMessageWalks": "Zeichnen Sie Ihre Spaziergänge mit Ihrem Hund auf!",
   "splashMessageVet": "Warum macht es das? Fragen Sie den Assistenten, jederzeit",
   "splashMessageReminders": "Nie wieder einen Termin vergessen: Erinnerungen und Kalender",
@@ -1117,7 +1122,6 @@
   "splashMessageNews": "Verfolgen Sie Neuigkeiten aus der Tierwelt",
   "splashMessageProfiles": "Ein Profil für jeden Freund auf vier Pfoten (oder mit Flossen!)",
   "splashMessageHealthBook": "Befunde und Impfungen immer dabei, ohne lose Zettel",
-  "splashMessageUnderstand": "Ihr Tier zu verstehen ist der erste Schritt zu einer guten Beziehung",
   "splashMessageDuties": "Mikrochip, Leine, Reisen: Ihre Pflichten einfach erklärt",
   "splashMessageVaccines": "Impfungen, Entwurmung, Tierarztbesuche: Wir erinnern Sie daran",
   "splashMessageSpecies": "Hund, Katze, Kaninchen, Papagei oder Goldfisch: Hier ist Platz für alle",
@@ -1139,14 +1143,6 @@
   },
   "petsAgeYears": "{count, plural, =1{{count} Jahr} other{{count} Jahre}}",
   "@petsAgeYears": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "petsProfilesCount": "{count, plural, =1{{count} Profil} other{{count} Profile}}",
-  "@petsProfilesCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1218,8 +1214,9 @@
       }
     }
   },
-  "petsEditFormTitle": "Profilentwurf",
+  "petsEditFormTitle": "Profil",
   "petsEditSubmit": "Änderungen speichern",
+  "petsPhotoNotSaved": "Das Foto wurde nicht gespeichert: Fügen Sie es unter „Bearbeiten“ erneut hinzu.",
   "petsEditUnsyncedSnack": "Änderungen auf dem Handy gespeichert, aber nicht auf dem Server. Öffnen Sie das Profil und tippen Sie auf „Erneut versuchen“.",
   "petsEditDeleteTitle": "Dieses Profil entfernen?",
   "petsEditDeleteMessage": "Das Profil von „{name}“ wird endgültig gelöscht, samt aller Daten.",
@@ -1244,15 +1241,14 @@
   "petsIdentityColorCoral": "Koralle",
   "petsIdentityColorOlive": "Olivgrün",
   "petsFormNameLabel": "Name",
-  "petsFormNameHint": "Moka",
+  "petsFormNameHint": "z. B. Moka",
   "petsFormNameError": "Geben Sie den Namen des Tieres ein.",
   "petsFormSpeciesLabel": "Tierart",
-  "petsFormSpeciesHint": "Tierart auswählen",
   "petsFormSpeciesError": "Wählen Sie eine Tierart.",
   "petsFormProfileType": "Was möchten Sie erfassen?",
   "petsFormFishSingleTitle": "Fisch",
-  "petsFormFishSingleBody": "Ein einzelner Fisch, nach Art gewählt (z. B. Kampffisch, Goldfisch)",
-  "petsFormFishAquariumBody": "Ein Becken mit mehreren Arten und mehreren Tieren, Männchen und Weibchen",
+  "petsFormFishSingleBody": "Ein einzelner Fisch.",
+  "petsFormFishAquariumBody": "Mehrere Fische zusammen.",
   "petsFormAquariumPopulation": "Besatz des Aquariums",
   "petsFormNoSpeciesYet": "Noch keine Art hinzugefügt.",
   "petsFormAquariumNeedsSpecies": "Fügen Sie dem Aquarium mindestens eine Art hinzu.",
@@ -1272,7 +1268,6 @@
   "petsFormOtherBreedHint": "z. B. Pudel-Mischling",
   "petsFormOtherSpeciesLabel": "Welche Art?",
   "petsFormOtherSpeciesHint": "z. B. gebräuchlicher oder wissenschaftlicher Name",
-  "petsFormDogSizeHint": "Größe auswählen",
   "petsFormBirthDateLabel": "Geburtsdatum",
   "petsFormBirthDateHint": "TT/MM/JJJJ",
   "petsFormBirthDateRequired": "Wählen Sie das Geburtsdatum aus.",
@@ -1289,7 +1284,7 @@
   "petsFormWeightInvalid": "Geben Sie ein gültiges Gewicht ein.",
   "petsFormWeightPositive": "Das Gewicht muss größer als null sein.",
   "petsFormNotesLabel": "Notizen",
-  "petsFormNotesHint": "Fügen Sie kurze Notizen zu Ernährung, Medikamenten oder Verhalten hinzu.",
+  "petsFormNotesHint": "Ernährung, Medikamente, Charakter",
   "petsFormSaving": "Wird gespeichert…",
   "petsFormPhotoAdd": "Foto hinzufügen",
   "petsFormPhotoChange": "Foto ändern",
@@ -1299,7 +1294,7 @@
   "petsFormHabitatHeight": "Höhe",
   "petsFormHabitatUsGallons": "US-Gallonen",
   "petsFormHabitatLiters": "Liter",
-  "petsFormHabitatVolumeHint": "Aus den Maßen berechnet, änderbar",
+  "petsFormHabitatVolumeHint": "Änderbar",
   "petsFormHabitatTemperature": "Temperatur",
   "petsFormHabitatTemperatureHintF": "z. B. 75-79°F",
   "petsFormHabitatTemperatureHintC": "z. B. 24-26°C",
@@ -1311,7 +1306,6 @@
   "petsDetailGalleryTooltip": "Fotogalerie",
   "petsDetailBackToList": "Zurück zur Liste",
   "petsDetailEmptyTitle": "Kein Tier ausgewählt",
-  "petsDetailEmptySubtitle": "Wählen Sie ein Profil aus der Liste, um Details, Chats und Befunde zu sehen.",
   "petsDetailTabReminders": "Erinnerungen",
   "petsDetailTabChat": "Chat",
   "petsDetailTabRecords": "Befunde",
@@ -1368,8 +1362,16 @@
     }
   },
   "petsDetailChatLimitOk": "Verstanden",
+  "petsDetailChatLimitChoose": "Alten Chat löschen",
+  "petsDetailChatFull": "Sie haben {max} Chats, das Maximum pro Tier: Wischen Sie den nicht mehr benötigten nach links, um ihn zu löschen.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Datei senden",
-  "petsDetailRecordsSendSubtitle": "Wählen Sie ein Dokument, das Sie per E-Mail, WhatsApp oder anderweitig senden möchten.",
   "petsDetailRecordsSend": "Senden",
   "petsDetailRecordsLoadError": "Die Befunde können nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "petsDetailSelectedCount": "{count, plural, =1{{count} ausgewählt} other{{count} ausgewählt}}",
@@ -1445,7 +1447,6 @@
   "petsDetailUnsyncedBanner": "Nicht synchronisiert: Die Änderungen sind nur auf diesem Telefon.",
   "petsDetailUnsyncedRetryFailed": "Noch keine Verbindung zum Server. Versuchen Sie es später erneut.",
   "petsDemoDeleteFailed": "Das Profil konnte nicht gelöscht werden. Versuchen Sie es erneut.",
-  "petsDemoNewProfileNote": "Kürzlich angelegtes Profil, bereit für den nächsten Tierarztbesuch.",
   "petsDemoNextVisitToPlan": "Zu planen",
   "petsValueSpeciesDog": "Hund",
   "petsValueSpeciesCat": "Katze",
@@ -1469,7 +1470,7 @@
   "petsListTitle": "Tiere",
   "petsListErrorDefault": "Die Tierprofile können im Moment nicht geladen werden.",
   "petsListEmptyTitle": "Noch keine Tiere",
-  "petsListEmptySubtitle": "Legen Sie das erste Profil an: Je vollständiger es ist, desto besser meine Antworten.",
+  "petsListEmptySubtitle": "Erstellen Sie das erste Profil.",
   "petsListEmptyAction": "Tier anlegen",
   "petsListFilterEmpty": "Keine Tiere für diesen Filter.",
   "petsMemoriesRemoveTitle": "Das Andenken an {name} für immer löschen?",
@@ -1490,7 +1491,6 @@
   },
   "petsMemoriesRemoveConfirm": "Für immer löschen",
   "petsMemoriesTitle": "Andenken",
-  "petsMemoriesSubtitle": "Die Tiere, die ihren Weg mit Ihnen geteilt haben.",
   "petsMemoriesEmpty": "Hier gibt es noch keine Andenken.",
   "petsMemoriesWithUsUntil": "Bis {date}",
   "@petsMemoriesWithUsUntil": {
@@ -1511,7 +1511,6 @@
       }
     }
   },
-  "petsListMemoriesRowSubtitle": "Die Tiere, die ihren Weg mit Ihnen geteilt haben",
   "petsListEmptyOnlyMemoriesTitle": "Keine Tiere in der Liste",
   "petsListEmptyOnlyMemoriesSubtitle": "Wann immer Sie möchten, können Sie ein neues Profil anlegen.",
   "petsListEmptyOnlyMemoriesAction": "Ein Tier hinzufügen",
@@ -1532,10 +1531,10 @@
     }
   },
   "memorialMoveDateLabel": "Datum des Verlusts",
-  "memorialMoveDateHelp": "Wenn Sie sich nicht an den genauen Tag erinnern, genügt ein ungefähres Datum.",
+  "memorialMoveDateHelp": "Ein ungefähres Datum genügt.",
   "memorialMoveContinue": "Weiter",
   "memorialRemindTitle": "Möchten Sie, dass Quokka Ihnen beim Erinnern hilft?",
-  "memorialRemindBody": "Wenn Sie möchten, schicken wir Ihnen an einigen besonderen Tagen einen Gedanken, mit den Fotos. Sie können es sich jederzeit anders überlegen.",
+  "memorialRemindBody": "Ein Gedanke an besonderen Tagen, mit den Fotos.",
   "memorialRemindBirthday": "Am Geburtstag",
   "memorialRemindBirthdayHelp": "Mit dem Profilfoto und Fotos vergangener Geburtstage.",
   "memorialRemindWalks": "Die Lieblingsspaziergänge",
@@ -1595,7 +1594,7 @@
       }
     }
   },
-  "memorialReadOnlyNote": "Hier bleibt alles, wie es war: Sie können ansehen, herunterladen und senden, aber nichts ändern. Wenn etwas geändert werden muss, holen Sie {name} zuerst zurück zu den Tieren.",
+  "memorialReadOnlyNote": "Das Andenken an {name} können Sie nur ansehen.",
   "@memorialReadOnlyNote": {
     "placeholders": {
       "name": {
@@ -1603,7 +1602,7 @@
       }
     }
   },
-  "memorialChatReadOnly": "{name} ist bei den Andenken: Sie können diese Unterhaltung nachlesen, aber keine neuen Nachrichten schreiben.",
+  "memorialChatReadOnly": "{name} ist bei den Andenken: Diese Unterhaltung können Sie nur nachlesen.",
   "@memorialChatReadOnly": {
     "placeholders": {
       "name": {
@@ -1733,7 +1732,7 @@
   "notificationsChannelMemoriesDescription": "Ein Gedanke an besonderen Tagen der Tiere unter Andenken, nur wenn Sie es gewählt haben.",
   "petsMediaGalleryTitle": "Galerie",
   "petsMediaFoldersLoading": "Ordner werden geladen…",
-  "petsMediaFoldersEmpty": "Fügen Sie ein Tier hinzu, um dafür einen Fotoordner anzulegen.",
+  "petsMediaFoldersEmpty": "Fügen Sie ein Tier hinzu.",
   "petsMediaFolderCounting": "Fotos werden gezählt…",
   "petsMediaCountPhotos": "{count, plural, other{{count} Fotos}}",
   "@petsMediaCountPhotos": {
@@ -1772,7 +1771,6 @@
   "petsMediaDeleteVideoAction": "Video löschen",
   "petsMediaDeletePhotoAction": "Foto löschen",
   "petsMediaImportFromGallery": "Aus Galerie importieren",
-  "petsMediaImportFromGalleryHint": "Fotos und Videos, auch mehrere",
   "petsMediaTakePhoto": "Foto aufnehmen",
   "petsMediaRecordVideo": "Video aufnehmen",
   "petsMediaRecordVideoLimit": "Bis zu {seconds} Sekunden",
@@ -1791,7 +1789,7 @@
       }
     }
   },
-  "petsMediaGalleryEmpty": "Noch keine Fotos oder Videos. Nutzen Sie unten die Schaltfläche \"Hinzufügen\".",
+  "petsMediaGalleryEmpty": "Noch keine Fotos oder Videos.",
   "petsMediaVideoPlaybackFailed": "Dieses Video kann nicht abgespielt werden.",
   "petsMediaVideoLoading": "Video wird geladen...",
   "petsMediaCancelling": "Wird abgebrochen...",
@@ -2213,7 +2211,7 @@
       }
     }
   },
-  "placesRatingPrompt": "Wie ist dieser Hundeauslauf? Tippen Sie auf einen Stern, um zu bewerten.",
+  "placesRatingPrompt": "Bewerten Sie diesen Hundeauslauf.",
   "placesExpiryToday": "Läuft heute ab, wenn niemand bestätigt.",
   "placesExpiryDays": "{days, plural, =1{Läuft in {days} Tag ab, wenn niemand bestätigt.} other{Läuft in {days} Tagen ab, wenn niemand bestätigt.}}",
   "@placesExpiryDays": {
@@ -2282,13 +2280,16 @@
     }
   },
   "placesSourceLicenseLink": "Lizenz und Bedingungen",
+  "placesSourceLicenseTextLink": "Lizenztext",
+  "placesSourcesMunicipalProcessed": "Die Daten der Gemeinden werden von Quokka bearbeitet: Jede Fläche wird als Punkt gezeigt und, wenn sie auch in OpenStreetMap steht, werden die beiden Einträge zusammengeführt.",
+  "placesSourceProcessedByQuokka": "Daten von Quokka bearbeitet",
   "placesSourceOsmDescription": "Freie Karte, von Freiwilligen gepflegt. Quelle der Hundeausläufe und eines Teils der Tierärzte, Geschäfte und weiteren Services, mit den Angaben der Freiwilligen.",
   "placesSourceOvertureDescription": "Offenes Verzeichnis von Unternehmen. Quelle für Tierärzte, Tierpflege, Geschäfte, Tierpensionen und Hundetrainer, die OpenStreetMap nicht kennt.",
   "placesSourceBolognaDescription": "Offizielle Liste der Hundeauslaufflächen der Stadt Bologna.",
   "placesSourceTorinoDescription": "Offizielle Liste der Hundeausläufe der Stadt Turin.",
   "placesSourceMilanoDescription": "Offizielle Liste der Hundeausläufe der Stadt Mailand.",
   "placesSourceBolognaAttribution": "Comune di Bologna, Aree sgambatura cani (opendata.comune.bologna.it), Lizenz CC BY 4.0",
-  "placesSourceTorinoAttribution": "Comune di Torino, Aree Cani (aperto.comune.torino.it), Lizenz CC BY 4.0, Daten von 2019",
+  "placesSourceTorinoAttribution": "Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), Lizenz CC BY 4.0, Daten von 2019",
   "placesSourceMilanoAttribution": "Comune di Milano, Territorio: localizzazione delle aree cani (dati.comune.milano.it), Lizenz CC BY 4.0. Enthält bearbeitete Daten (CC BY 3.0) von dati.gov.it",
   "placesSourceLicenseCcBy": "Creative Commons Namensnennung 4.0 (CC BY 4.0)",
   "placesSourceUsersName": "Quokka-Nutzer",
@@ -2339,7 +2340,7 @@
   "placesReportNameLabel": "Name auf dem Schild",
   "placesReportNameHelper": "Nur der Name: keine Telefonnummern, Adressen oder Personennamen.",
   "placesReportWhere": "Wo befindet es sich?",
-  "placesReportMapHint": "Verschieben Sie die Karte, bis der Marker auf dem Ort liegt. Die Adresse wird aus der Position ermittelt.",
+  "placesReportMapHint": "Verschieben Sie die Karte auf den Ort.",
   "placesReportSubmit": "Meldung senden",
   "placesReportFootnote": "Die Meldung ist für alle als „wartet auf Bestätigung“ sichtbar und wird endgültig, sobald andere Nutzer sie bestätigen. Wenn sie innerhalb von {days} Tagen niemand bestätigt, wird sie automatisch gelöscht. Sie können sie jederzeit in ihrem Eintrag zurückziehen. Ihr Name wird nicht angezeigt.",
   "@placesReportFootnote": {
@@ -2413,6 +2414,10 @@
   "eventsPickRegionTitle": "Region",
   "eventsPickTypeTitle": "Art der Veranstaltung",
   "eventsPickDatesHelp": "Zeitraum wählen",
+  "eventsPeriodToday": "Heute",
+  "eventsPeriodWeekend": "Dieses Wochenende",
+  "eventsPeriodMonth": "Diesen Monat",
+  "eventsPeriodCustom": "Tage auswählen",
   "eventsPickDatesSave": "Übernehmen",
   "eventsStatusCancelled": "Abgesagt",
   "eventsStatusPostponed": "Verschoben",
@@ -2426,7 +2431,7 @@
   },
   "eventsSuggestAction": "Veranstaltung melden",
   "eventsSuggestTitle": "Veranstaltung melden",
-  "eventsSuggestIntro": "Kennen Sie eine Tiermesse oder Tierveranstaltung, die Sie hier nicht finden? Füllen Sie die Angaben aus: Wir prüfen sie auf der Website des Veranstalters, bevor wir sie veröffentlichen.",
+  "eventsSuggestIntro": "Wir prüfen die Veranstaltung, bevor wir sie veröffentlichen.",
   "eventsSuggestPrivacy": "Schreiben Sie nur Angaben zur Veranstaltung: keine Namen von Personen, E-Mail-Adressen oder Telefonnummern.",
   "eventsSuggestFieldTitle": "Name der Veranstaltung",
   "eventsSuggestFieldType": "Art der Veranstaltung",
@@ -2447,6 +2452,10 @@
   "eventsSuggestNeedLogin": "Melden Sie sich an, um eine Veranstaltung zu melden.",
   "eventsSuggestLimit": "Sie haben heute schon Ihre Meldungen gesendet: Versuchen Sie es morgen wieder.",
   "eventsSuggestError": "Die Meldung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
+  "eventsInviteTitle": "Fehlt eine Veranstaltung?",
+  "eventsInviteBody": "Melden Sie sie uns: Wir prüfen und veröffentlichen sie.",
+  "eventsCalendarsTitle": "Wo Sie Veranstaltungen finden",
+  "eventsCalendarsHomeOnly": "Startseite",
   "eventsLoadError": "Ich kann die Veranstaltungen nicht laden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "eventsWindowDefault": "Nächste {days} Tage",
   "@eventsWindowDefault": {
@@ -2503,8 +2512,13 @@
   "localActivitiesKindEvent": "Veranstaltung",
   "localActivitiesKindService": "Service",
   "localEventsTitle": "In meiner Nähe",
+  "localEventsAround": "Suchen in der Nähe von",
+  "localEventsAroundHere": "Mein aktueller Standort",
+  "localEventsAroundAddress": "Eine andere Adresse",
+  "localEventsAroundMap": "Ein Punkt auf der Karte",
+  "localEventsAroundNote": "Gilt nur, solange Sie auf dieser Seite bleiben: Ihr Wohnort ändert sich nicht.",
+  "localEventsAroundSearch": "Hier suchen",
   "localEventsLocating": "Ich suche Ihren Standort…",
-  "localEventsSearchingAround": "Ich suche, was in Ihrer Nähe ist. Beim ersten Mal in einer Gegend kann es bis zu einer Minute dauern.",
   "localEventsConsentTitle": "Ihren Standort verwenden?",
   "localEventsConsentBody": "Um Ihnen zu zeigen, was in der Nähe ist, nutzt Quokka den Standort Ihres Telefons nur, solange Sie die App verwenden. Alternativ können Sie eine Adresse angeben.",
   "localEventsConsentChooseAddress": "Adresse wählen",
@@ -2519,9 +2533,8 @@
   "localEventsMapFullscreen": "Karte im Vollbild öffnen",
   "mapReportError": "Kartenfehler melden",
   "localEventsNoLocationTitle": "Standort festlegen",
-  "localEventsNoLocationBody": "Um Ihnen zu zeigen, was in der Nähe ist, brauchen wir Ihren Standort. Erlauben Sie den Standortzugriff oder geben Sie Ihre Wohnadresse unter Einstellungen → Standort an.",
-  "localEventsOpenSettings": "Einstellungen öffnen",
-  "localEventsSearchingRadius": "Ich suche Services im Umkreis von {radius}. Beim ersten Mal in einer Gegend kann es bis zu einer Minute dauern.",
+  "localEventsNoLocationBody": "Um Ihnen zu zeigen, was in der Nähe ist, brauchen wir Ihren Standort. Erlauben Sie den Standortzugriff oder wählen Sie eine Adresse.",
+  "localEventsSearchingRadius": "Suche im Umkreis von {radius}… Das kann eine Minute dauern.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {
@@ -2624,6 +2637,14 @@
   "remindersKindRecurring": "Wiederholt · {interval}{end}",
   "remindersCourseStarts": "Beginnt {day}",
   "remindersCourseCompleted": "Abgeschlossen",
+  "remindersCourseLastDay": "Letzter Tag: {date}",
+  "@remindersCourseLastDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "remindersCourseDayOf": "Tag {day} von {total}",
   "remindersKindCourse": "Kur · {days} Tage",
   "remindersKindCourseWithTimes": "Kur · {days} Tage · {times}",
@@ -2651,21 +2672,20 @@
   "petNewsCategoryFish": "Fisch",
   "petNewsCategoryOther": "Sonstiges",
   "petNewsCategoryGeneral": "Allgemein",
+  "petNewsForAllAnimals": "Für alle Tiere",
+  "didYouKnowLabel": "Wussten Sie schon?",
+  "didYouKnowSource": "Quelle: {publisher}, „{title}“, gelesen am {date}; Fakten zusammengefasst von Quokka.",
+  "didYouKnowSourceArticle": "Quelle: {authors} ({year}), „{title}“, {journal}, {licence}, gelesen am {date}; Text von Quokka zusammengefasst und übersetzt (geändert).",
+  "didYouKnowOpenSource": "Quelle öffnen",
+  "didYouKnowOpenLicence": "Lizenz lesen",
   "activitiesTitle": "Aktivitäten",
-  "activitiesSubtitle": "Alles rund ums Leben mit Ihren Tieren.",
-  "activitiesNewsSubtitle": "Wissenswertes und Aktuelles über Haustiere.",
   "activitiesNearbyTitle": "In meiner Nähe",
-  "activitiesNearbySubtitle": "Tierärzte, Geschäfte und Hundeauslaufplätze in Ihrer Nähe.",
   "activitiesEventsTitle": "Veranstaltungen",
-  "activitiesEventsSubtitle": "Messen, Ausstellungen und Aktionen für Tiere in Ihrem Land.",
   "activitiesGalleryTitle": "Galerie",
-  "activitiesGallerySubtitle": "Sammeln Sie Fotos und Erinnerungen Ihrer Tiere.",
   "activitiesMarketplaceTitle": "Gebrauchtmarkt",
-  "activitiesMarketplaceSubtitle": "Kaufen, verkaufen und tauschen Sie Tierzubehör.",
   "activitiesPetFriendTitle": "Pet Friend",
-  "activitiesPetFriendSubtitle": "Treffen und Gesellschaft für Tiere und Besitzer.",
   "activitiesComingSoonBadge": "Demnächst",
-  "activitiesPetFriendDescription": "Lernen Sie andere Tierbesitzer kennen und planen Sie Ausflüge für Tiere mit ähnlichem Wesen.",
+  "activitiesPetFriendDescription": "Bald können Sie Ausflüge mit anderen Tierbesitzern planen.",
   "@remindersRelativeInDays": {
     "placeholders": {
       "days": {
@@ -2760,24 +2780,31 @@
     }
   },
   "remindersTitle": "Erinnerungen",
-  "remindersSubtitle": "Impfungen, Behandlungen und Untersuchungen im Blick behalten.",
   "remindersChoosePet": "Für welches Tier?",
+  "remindersChoosePetForNew": "Neue Erinnerung: für wen?",
   "remindersNeedPetFirst": "Fügen Sie zuerst ein Tier hinzu: Jede Erinnerung gehört zu einem Ihrer Tiere.",
   "remindersLoadingTitle": "Erinnerungen werden geladen",
   "remindersSyncErrorTitle": "Synchronisierung der Erinnerungen fehlgeschlagen.",
   "remindersSyncErrorBody": "Die Demo-Quelle ist weiterhin verfügbar. Versuchen Sie es erneut, sobald das Netz wieder da ist.",
-  "remindersEmptyLabel": "Keine Erinnerungen",
-  "remindersEmptyBody": "Legen Sie die erste Erinnerung für eine Impfung oder Behandlung an und behalten Sie den Überblick.",
-  "remindersNoMatchForFilters": "Keine Erinnerung für diese Filter.",
   "remindersFilterAll": "Alle",
   "remindersFilterEvents": "Termine",
+  "remindersFilterRecurring": "Wiederholt",
   "remindersFilterCourses": "Kuren",
-  "remindersViewList": "Liste",
-  "remindersViewCalendar": "Kalender",
-  "remindersNothingThisDay": "Keine Aktivitäten an diesem Tag.",
+  "calendarTitle": "Kalender",
+  "remindersAddOnDay": "{day, select, other{Am {date} hinzufügen}}",
+  "@remindersAddOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNothingThisDay": "Freier Tag",
   "remindersTodayCapitalized": "Heute",
   "remindersEditTitle": "Erinnerung bearbeiten",
-  "remindersEditSubtitle": "Art, Datum und Notizen aktualisieren.",
   "remindersDosePickerHelp": "Uhrzeit der Dosis",
   "remindersDateRequired": "Geben Sie ein Datum ein.",
   "remindersDateInvalid": "Ungültiges Datum (TT/MM/JJJJ).",
@@ -2792,15 +2819,29 @@
   "remindersFieldNextDue": "Nächster Termin",
   "remindersFieldStartDate": "Startdatum",
   "remindersFieldTime": "Uhrzeit",
+  "remindersAllDay": "Ganztägig",
+  "remindersAddTime": "Uhrzeit hinzufügen",
   "remindersRepeats": "Wiederholung",
   "remindersCustomNumberHint": "Anzahl",
   "remindersRecurrenceEndLabel": "Ende der Wiederholung",
   "remindersOccurrenceCountHint": "Anzahl der Wiederholungen",
   "remindersLastDate": "Letztes Datum",
+  "remindersLastDateTooEarly": "Es darf nicht vor dem nächsten Termin liegen.",
+  "remindersNumberRange": "Geben Sie eine Zahl von {min} bis {max} ein.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "remindersCourseDuration": "Dauer der Kur",
   "remindersDoseTimes": "Uhrzeiten der Dosen",
   "remindersAddDoseTime": "Uhrzeit hinzufügen",
-  "remindersNoDoseTimesNote": "Ohne Uhrzeiten erhalten Sie einmal täglich um 9:00 Uhr eine Benachrichtigung.",
+  "remindersNoDoseTimesNote": "Benachrichtigung um 9:00 Uhr.",
   "remindersFormNote": "Notiz",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2850,15 +2891,17 @@
   "remindersNotFoundBody": "Sie wurde möglicherweise gelöscht oder noch nicht synchronisiert.",
   "remindersBackToList": "Zurück zur Liste",
   "remindersDetailTitle": "Erinnerungsdetails",
-  "remindersDetailSubtitle": "Art, Datum und Notiz der Erinnerung.",
-  "remindersNoNote": "Keine Notiz hinzugefügt.",
   "remindersSummaryTitle": "Übersicht der Erinnerung",
   "remindersSummaryPet": "Tier",
   "remindersSummaryStatus": "Status",
+  "remindersSummaryWhen": "Wann",
+  "remindersStatusToDo": "Offen",
+  "remindersMarkToDo": "Als offen markieren",
+  "remindersReopened": "Wieder offen.",
+  "remindersReopenedRecordStays": "Wieder offen. Der bereits erfasste Eintrag bleibt im Verlauf.",
   "remindersDeleteButton": "Erinnerung löschen",
   "remindersCreateTitle": "Erinnerung erstellen",
   "remindersCreateTitleForPet": "Neue Erinnerung für {petName}",
-  "remindersCreateSubtitle": "Wählen Sie Art, Datum und Details.",
   "@remindersCreateTitleForPet": {
     "placeholders": {
       "petName": {
@@ -2880,13 +2923,13 @@
       }
     }
   },
-  "settingsUnitLitersName": "Liter",
   "settingsTextSizeSmall": "Klein",
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Groß",
   "settingsTextSizeExtraLarge": "Sehr groß",
   "settingsLocationPickerTitle": "Auf der Karte wählen",
-  "settingsLocationPickerHint": "Verschieben Sie die Karte, bis die Markierung am richtigen Punkt sitzt, und bestätigen Sie dann.",
+  "settingsLocationPickerHint": "Verschieben Sie die Karte auf den richtigen Punkt.",
+  "mapCenterOnMe": "Auf meinen Standort zentrieren",
   "settingsLocationPickerConfirm": "Diesen Punkt bestätigen",
   "settingsTitle": "Einstellungen",
   "settingsNumericDatePattern": "dd.MM.yyyy",
@@ -2905,16 +2948,19 @@
   },
   "settingsSectionPushNotifications": "Benachrichtigungen",
   "settingsNotificationsToggle": "Benachrichtigungen",
-  "settingsSectionLayout": "Layout",
-  "settingsLayoutWeeksTitle": "Wochen auf der Startseite",
-  "settingsLayoutWeeksSubtitle": "Anzahl der Wochen im Startseiten-Kalender.",
+  "settingsSectionLayout": "Darstellung",
+  "settingsThemeTitle": "Design",
+  "settingsThemePhone": "Wie das Telefon",
+  "settingsThemeLight": "Hell",
+  "settingsThemeDark": "Dunkel",
   "settingsLayoutWeekStartTitle": "Wochenbeginn",
   "settingsLayoutChatTextSizeTitle": "Textgröße im Chat",
   "settingsLayoutChatTextSizePreview": "So sehen Sie die Chat-Nachrichten.",
   "settingsLayoutUnitsTitle": "Maßeinheiten",
+  "settingsFestiveBackgrounds": "Festliche Hintergründe",
   "settingsSectionPhotosVideos": "Fotos und Videos",
   "settingsGallerySaveTitle": "Fotos in der Galerie speichern",
-  "settingsGallerySaveSubtitle": "Fotos und Videos, die Sie mit der Kamera der App aufnehmen, werden in das Album „Quokka“ auf Ihrem Telefon kopiert.",
+  "settingsGallerySaveSubtitle": "Kopiert Fotos und Videos in das Album „Quokka“.",
   "settingsSectionLocation": "Standort",
   "settingsLocationIntro": "Wird verwendet, um Veranstaltungen und News an Ihre Gegend anzupassen.",
   "settingsLocationReferenceTitle": "Referenzstandort",
@@ -2938,7 +2984,7 @@
   "settingsConsentPrivacy": "Datenschutzerklärung",
   "settingsConsentMarketingEmail": "Marketing-E-Mails: Neuigkeiten und Tipps von Quokka",
   "settingsConsentAnalytics": "Nutzungsanalyse",
-  "settingsConsentAccepted": "Akzeptiert v{version} am {date}",
+  "settingsConsentAccepted": "Akzeptiert {version} am {date}",
   "@settingsConsentAccepted": {
     "placeholders": {
       "version": {
@@ -2952,10 +2998,8 @@
   "settingsConsentToConfirm": "Zu bestätigen",
   "settingsClinicalConsentSection": "Krankenakte und Assistent",
   "settingsPrivacyPolicyFullTitle": "Vollständige Datenschutzerklärung",
-  "settingsPrivacyPolicyFullSubtitle": "Text lesen, herunterladen oder teilen",
   "settingsSectionSupport": "Hilfe",
   "settingsHelpCenterTitle": "Hilfe-Center",
-  "settingsHelpCenterComingSoon": "Häufige Fragen und Kurzanleitungen finden Sie bald direkt hier.",
   "settingsContactUs": "Kontakt",
   "settingsContactUnavailable": "Der Kontakt zum Support ist im Moment nicht verfügbar. Bitte versuchen Sie es später erneut.",
   "settingsContactWriteTo": "Schreiben Sie bei Fragen an {email}.",
@@ -2970,7 +3014,6 @@
   "settingsRateAppThanks": "Danke für Ihre Unterstützung! ⭐",
   "settingsSectionInfo": "Info",
   "settingsSourcesLicencesTitle": "Quellen und Lizenzen",
-  "settingsSourcesLicencesSubtitle": "Autorinnen, Autoren und Lizenzen der Dokumente, die Quokka verwendet",
   "settingsDataSourcesTitle": "Datenquellen",
   "settingsDataSourcesSubtitle": "Woher die Orte im Radar stammen",
   "settingsAppVersion": "App-Version",
@@ -2979,11 +3022,10 @@
   "settingsLogoutConfirmBody": "Möchten Sie sich von diesem Konto abmelden?",
   "settingsHomeCountryDefault": "Deutschland",
   "settingsHomeAddressNotFound": "Diese Adresse wurde nicht gefunden. Prüfen Sie die Angaben und versuchen Sie es erneut.",
-  "settingsHomeAddressOrType": "Oder Adresse eingeben:",
-  "settingsHomeAddressStreet": "Adresse",
-  "settingsHomeAddressStreetRequired": "Adresse eingeben",
-  "settingsHomeAddressPostalCode": "PLZ",
-  "settingsHomeAddressPostalCodeRequired": "PLZ eingeben",
+  "settingsHomeAddressUnavailable": "Die Suche geht gerade nicht. Versuchen Sie es gleich noch einmal.",
+  "settingsHomeAddressOrType": "Oder eingeben, die Stadt genügt:",
+  "settingsHomeAddressStreet": "Adresse (optional)",
+  "settingsHomeAddressPostalCode": "PLZ (optional)",
   "settingsHomeAddressCity": "Stadt",
   "settingsHomeAddressCityRequired": "Stadt eingeben",
   "settingsHomeAddressCountry": "Land",
@@ -3003,6 +3045,14 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReminderTodayAllDayBody": "{petName} · heute",
+  "@notificationsReminderTodayAllDayBody": {
+    "placeholders": {
+      "petName": {
         "type": "String"
       }
     }
@@ -3064,6 +3114,14 @@
       },
       "time": {
         "type": "String"
+      }
+    }
+  },
+  "noticesWaiting": "{count, plural, =1{1 Hinweis offen} other{{count} Hinweise offen}}",
+  "@noticesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -3306,7 +3364,6 @@
   "settingsAccountChangeEmail": "E-Mail ändern",
   "settingsAccountChangePassword": "Passwort ändern",
   "settingsAccountSupport": "Support",
-  "settingsAccountSupportSubtitle": "Schreiben Sie uns eine E-Mail",
   "settingsAccountDelete": "Konto löschen",
   "settingsAccountDeleteSubtitle": "Ihr Konto und alle Ihre Daten löschen",
   "settingsAccountExport": "Meine Daten herunterladen",
@@ -3537,7 +3594,6 @@
   "petsFormColorHint": "z. B. grün, gelb",
   "petsFormBodyConditionLabel": "Körperbau",
   "petsFormActivityLabel": "Aktivität",
-  "petsFormActivityHint": "Aktivität auswählen",
   "petsFormDogSizeLabelShort": "Größe",
   "petsWizardNext": "Weiter",
   "petsWizardConfirm": "Bestätigen",
@@ -3554,13 +3610,9 @@
     }
   },
   "petsWizardStep1Title": "Welches Tier ist es?",
-  "petsWizardStep1Subtitle": "Wählen Sie die Tierart und die Rasse oder Art",
-  "petsWizardStep2Title": "Erzählen Sie uns von Ihrem Tier",
-  "petsWizardStep2Subtitle": "Wie heißt es?",
+  "petsWizardStep2Title": "Wie heißt Ihr Tier?",
   "petsWizardStep3Title": "Allgemeine Angaben",
-  "petsWizardStep3Subtitle": "Sagen Sie uns etwas mehr über Ihr Tier",
   "petsWizardStep4Title": "Letzte Angaben",
-  "petsWizardStep4Subtitle": "Fast geschafft!",
   "petsWizardPureBred": "Reinrassig",
   "petsWizardMixedBreed": "Mischling",
   "petsWizardDoneTitle": "Profil erstellt!",
@@ -3583,10 +3635,9 @@
   "petsDataMicrochipMissingDogHint": "Für Hunde ist der Mikrochip Pflicht.",
   "petsDataAddMicrochip": "Mikrochip hinzufügen",
   "petsDataWeightLabel": "Gewicht",
-  "petsDataSummarySterilized": "kastriert/sterilisiert",
   "petsDetailTabMonitoring": "Monitoring",
   "monitoringBcsGuideTitle": "Körperbau einschätzen",
-  "monitoringBcsGuideIntro": "Das Gewicht allein verrät nicht, ob ein Tier zu dünn oder gut genährt ist: Man muss es abtasten und ansehen. Folgen Sie den drei Schritten und wählen Sie die Beschreibung, die {petName} am ehesten ähnelt.",
+  "monitoringBcsGuideIntro": "Wählen Sie die Beschreibung, die {petName} am ehesten ähnelt.",
   "@monitoringBcsGuideIntro": {
     "placeholders": {
       "petName": {
@@ -3718,7 +3769,7 @@
     }
   },
   "monitoringEmptyTitle": "Noch keine Messung",
-  "monitoringEmptyBody": "Erfassen Sie das Gewicht von {petName}, um den Verlauf über die Zeit zu verfolgen.",
+  "monitoringEmptyBody": "Erfassen Sie das erste Gewicht von {petName}.",
   "@monitoringEmptyBody": {
     "placeholders": {
       "petName": {
@@ -3735,7 +3786,6 @@
       }
     }
   },
-  "monitoringBcsNone": "Tippen Sie auf „Körperbau einschätzen“, um ihn hier zu sehen.",
   "monitoringBcsVeryThin": "Sehr mager",
   "monitoringBcsThin": "Mager",
   "monitoringBcsNormal": "Normal",
@@ -3751,7 +3801,7 @@
       }
     }
   },
-  "monitoringChartSinglePoint": "Fügen Sie eine weitere Messung hinzu, um den Verlauf zu sehen.",
+  "monitoringChartSinglePoint": "Für das Diagramm ist eine weitere Messung nötig.",
   "monitoringChartGrowthHintReference": "Das Gewicht von {petName} nach Alter, im Vergleich zum Referenzbereich.",
   "@monitoringChartGrowthHintReference": {
     "placeholders": {
@@ -3787,7 +3837,7 @@
     }
   },
   "monitoringGrowthChange": "Ändern",
-  "monitoringGrowthPromptBody": "Um {petName} mit gesunden Welpen zu vergleichen, brauchen wir das Gewicht als Erwachsener: Wählen Sie die wahrscheinlichste Spanne (Rasse, Elterntiere, Tierarztpraxis).",
+  "monitoringGrowthPromptBody": "Wählen Sie für den Vergleich das Erwachsenengewicht von {petName}.",
   "@monitoringGrowthPromptBody": {
     "placeholders": {
       "petName": {
@@ -3871,6 +3921,14 @@
   "monitoringFieldWeightHintLb": "z. B. 22,5",
   "monitoringFieldNote": "Notiz (optional)",
   "monitoringErrorWeight": "Geben Sie ein gültiges Gewicht größer als null ein.",
+  "monitoringErrorWeightMax": "Das Höchstgewicht ist {weight}: Prüfen Sie die Zahl.",
+  "@monitoringErrorWeightMax": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
   "monitoringWeightJump": "Sie haben {weight} eingegeben; das letzte Gewicht war {last}. Stimmt das?",
   "@monitoringWeightJump": {
     "placeholders": {
@@ -3894,18 +3952,10 @@
   "monitoringSaveFailed": "Die Messung konnte nicht gespeichert werden: Bitte versuchen Sie es erneut.",
   "monitoringDeleteFailed": "Die Messung konnte nicht gelöscht werden: Bitte versuchen Sie es erneut.",
   "monitoringActivityTitle": "Aktivität",
-  "monitoringActivitySubtitle": "Die Spaziergänge von {petName} in den letzten Wochen.",
-  "@monitoringActivitySubtitle": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
   "monitoringActivityDistance": "Strecke",
   "monitoringActivityTime": "Dauer",
   "monitoringActivityStatWalks": "Spaziergänge",
-  "monitoringActivityEmpty": "Keine Spaziergänge in den letzten 3 Monaten. Zeichnen Sie einen Spaziergang im Tab Spaziergänge auf, um hier die Aktivität von {petName} zu sehen.",
+  "monitoringActivityEmpty": "Keine Spaziergänge von {petName} in den letzten 3 Monaten.",
   "@monitoringActivityEmpty": {
     "placeholders": {
       "petName": {
@@ -3965,7 +4015,6 @@
   "medAddAction": "Hinzufügen",
   "medCatConditionOne": "Erkrankung",
   "medHistoryTitle": "Verlauf",
-  "medHistorySubtitle": "Alle erfassten Ereignisse, Monat für Monat.",
   "medHistoryEmpty": "Keine Ereignisse erfasst",
   "medHistoryPrevMonth": "Vorheriger Monat",
   "medHistoryNextMonth": "Nächster Monat",
@@ -3991,7 +4040,6 @@
   },
   "medHistorySend": "Verlauf senden",
   "medHistorySendAll": "Gesamter Verlauf (PDF)",
-  "medHistorySendAllSubtitle": "Ein PDF mit allen Ereignissen in zeitlicher Reihenfolge",
   "petsConsentShort": "Mit „Aktivieren“ kann der Assistent die Krankenakte von {name} lesen: Einträge mit Titel, Datum, Beschreibung und Text der Dokumente, laufende Erkrankungen, Notizen und Erinnerungen (einschließlich Therapien). Was er liest, geht an unsere KI-Anbieter, US-amerikanische Unternehmen, die die Daten in den USA, außerhalb der Europäischen Union, verarbeiten. Das geschieht, nachdem wir die personenbezogenen Daten entfernt haben, die wir erkennen (nicht alle). Wir verwenden diese Daten nur, um Ihnen zu antworten und für die Zusammenfassung für den Tierarzt. Sie können es jederzeit mit einem Fingertipp ausschalten, hier oder in den Einstellungen: Es gilt für spätere Anfragen.",
   "@petsConsentShort": {
     "placeholders": {
@@ -4014,7 +4062,6 @@
   "consentChoicesSave": "Auswahl speichern",
   "consentChoicesNotNow": "Jetzt nicht",
   "medHistorySendAllDocs": "Verlauf und alle Dokumente (ein PDF)",
-  "medHistorySendAllDocsSubtitle": "Ein PDF mit Ereignissen, Fotos und Dokumenten, geeignet für E-Mail und WhatsApp",
   "medHistoryDocsSeparate": "{count, plural, =1{1 Dokument passte nicht ins PDF und wird} other{{count} Dokumente passten nicht ins PDF und werden}} separat angehängt.",
   "@medHistoryDocsSeparate": {
     "placeholders": {
@@ -4080,7 +4127,7 @@
   "medNewDocument": "Neues Dokument",
   "medNewCondition": "Neue Erkrankung",
   "medEmptyVisitTitle": "Kein Besuch erfasst",
-  "medEmptyVisitBody": "Tragen Sie die Besuche von {petName} ein, um Kontrollen und Hinweise der Tierarztpraxis an einem Ort wiederzufinden.",
+  "medEmptyVisitBody": "Tragen Sie die Besuche von {petName} ein.",
   "@medEmptyVisitBody": {
     "placeholders": {
       "petName": {
@@ -4088,9 +4135,8 @@
       }
     }
   },
-  "medEmptyVisitAction": "Ersten Besuch hinzufügen",
   "medEmptyExamTitle": "Keine Untersuchung erfasst",
-  "medEmptyExamBody": "Laden Sie die Untersuchungen von {petName} hoch, etwa Blutuntersuchungen oder Röntgenbilder, um sie immer griffbereit zu haben.",
+  "medEmptyExamBody": "Laden Sie die Untersuchungen von {petName} hoch.",
   "@medEmptyExamBody": {
     "placeholders": {
       "petName": {
@@ -4098,9 +4144,8 @@
       }
     }
   },
-  "medEmptyExamAction": "Erste Untersuchung hinzufügen",
   "medEmptyVaccineTitle": "Keine Impfung erfasst",
-  "medEmptyVaccineBody": "Halten Sie hier die Impfungen und Auffrischungen von {petName} fest, mit dem Datum jeder Verabreichung.",
+  "medEmptyVaccineBody": "Tragen Sie die Impfungen von {petName} ein.",
   "@medEmptyVaccineBody": {
     "placeholders": {
       "petName": {
@@ -4108,9 +4153,8 @@
       }
     }
   },
-  "medEmptyVaccineAction": "Erste Impfung hinzufügen",
   "medEmptyTherapyTitle": "Keine Therapie erfasst",
-  "medEmptyTherapyBody": "Notieren Sie die Therapien von {petName}: Medikamente, Antiparasitika und laufende oder frühere Behandlungen.",
+  "medEmptyTherapyBody": "Notieren Sie die Therapien von {petName}.",
   "@medEmptyTherapyBody": {
     "placeholders": {
       "petName": {
@@ -4118,9 +4162,8 @@
       }
     }
   },
-  "medEmptyTherapyAction": "Erste Therapie hinzufügen",
   "medEmptyDocumentTitle": "Kein Dokument hochgeladen",
-  "medEmptyDocumentBody": "Laden Sie Befunde, Zeugnisse und andere Dokumente von {petName} hoch, um sie mit der Tierarztpraxis zu teilen.",
+  "medEmptyDocumentBody": "Laden Sie die Dokumente von {petName} hoch.",
   "@medEmptyDocumentBody": {
     "placeholders": {
       "petName": {
@@ -4128,9 +4171,8 @@
       }
     }
   },
-  "medEmptyDocumentAction": "Erstes Dokument hinzufügen",
   "medEmptyConditionTitle": "Keine Erkrankung erfasst",
-  "medEmptyConditionBody": "Notieren Sie die Erkrankungen von {petName}, andauernde oder bereits abgeheilte, mit Daten und Therapie.",
+  "medEmptyConditionBody": "Notieren Sie die Erkrankungen von {petName}.",
   "@medEmptyConditionBody": {
     "placeholders": {
       "petName": {
@@ -4138,14 +4180,12 @@
       }
     }
   },
-  "medEmptyConditionAction": "Erste Erkrankung hinzufügen",
   "medFieldTitle": "Titel",
   "medFieldCategory": "Kategorie",
   "medFieldType": "Art",
   "medFieldTypeNone": "Nicht angegeben",
   "medFieldEventDate": "Datum",
   "medFieldNotes": "Notizen",
-  "medFieldNotesHint": "Schreiben Sie eine optionale Notiz.",
   "medFieldFile": "Anhang",
   "medAttachAdd": "Datei hinzufügen",
   "medAttachChange": "Datei ändern",
@@ -4226,7 +4266,7 @@
   "reminderCatGrooming": "Tierpflege",
   "reminderCatOther": "Sonstiges",
   "remindersFormCategory": "Kategorie",
-  "remindersFormSubtype": "Art",
+  "remindersFormSubtype": "Genauer",
   "remindersDoneTitle": "Erledigt?",
   "remindersDoneRecordHint": "Im Verlauf von {pet} erfassen.",
   "@remindersDoneRecordHint": {
@@ -4269,6 +4309,16 @@
       }
     }
   },
+  "remindersCourseEnd": "Kur beenden",
+  "remindersCourseEndBody": "{days, plural, =0{Die restlichen Dosen von heute klingeln nicht mehr.} one{Nach heute bleibt 1 Tag: Er klingelt nicht mehr.} other{Nach heute bleiben {days} Tage: Sie klingeln nicht mehr.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Kur beendet.",
   "remindersDoneTooltip": "Als erledigt markieren",
   "remindersPreviousMonth": "Vorheriger Monat",
   "remindersNextMonth": "Nächster Monat",
@@ -4323,7 +4373,7 @@
   "marketplaceMessagesTitle": "Nachrichten im Gebrauchtmarkt",
   "marketplaceMessagesOpen": "{count, plural, =0{Nachrichten} =1{Nachrichten: 1 ungelesen} other{Nachrichten: {count} ungelesen}}",
   "marketplaceMessagesWriteToSeller": "Nachricht schreiben",
-  "marketplaceMessagesEmpty": "Keine Unterhaltungen. Wenn Sie wegen einer Anzeige schreiben oder jemand Ihnen wegen Ihrer Anzeige schreibt, finden Sie das hier.",
+  "marketplaceMessagesEmpty": "Keine Unterhaltungen.",
   "marketplaceMessagesLoadFailed": "Die Nachrichten konnten nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
   "marketplaceMessagesRoleBuyer": "Mit der anbietenden Person",
   "marketplaceMessagesRoleSeller": "Mit einer interessierten Person",
@@ -4379,7 +4429,7 @@
   "placesCompetenceEvidenceWebsite": "Auf der Website der Praxis",
   "placesCompetenceEvidenceSign": "Auf dem Schild",
   "placesCompetenceEvidenceOther": "Anderswo",
-  "placesCompetenceClaimNote": "Wir zeigen es erst, nachdem wir die öffentliche Seite der Praxis geprüft haben.",
+  "placesCompetenceClaimNote": "Wir zeigen es, nachdem wir die Seite der Praxis geprüft haben.",
   "placesCompetenceClaimSend": "Senden",
   "placesCompetenceClaimSent": "Danke: Wir prüfen es, bevor wir es anzeigen.",
   "placesBackendNamePerson": "Geben Sie den Namen der Einrichtung an, nicht den einer Person.",
@@ -4454,7 +4504,7 @@
   "authHubRecoverAccount": "Konto wiederherstellen",
   "authRecoverTitle": "Ihr Konto wiederherstellen",
   "authRecoverSubtitle": "Haben Sie Ihr Konto gerade erst gelöscht? Sie können es wieder öffnen.",
-  "authRecoverSteps": "Wenn die Wartezeit noch nicht abgelaufen ist, melden Sie sich mit derselben E-Mail-Adresse des gelöschten Kontos an: Falls Sie das Passwort vergessen haben, setzen Sie es mit dem Link zurück, den wir Ihnen per E-Mail schicken. Nach der Anmeldung können Sie die Löschung abbrechen.",
+  "authRecoverSteps": "Melden Sie sich an und brechen Sie die Löschung ab, wenn die Wartezeit noch nicht abgelaufen ist.",
   "authRecoverLogin": "Mit derselben E-Mail anmelden",
   "authRecoverReset": "Passwort zurücksetzen",
   "authRecoverExpired": "Ist die Frist abgelaufen, wurden das Konto und seine Daten gelöscht: Sie können mit derselben E-Mail-Adresse ein neues Konto anlegen.",
@@ -4498,24 +4548,352 @@
   "consentGateBody": "Um Quokka zu nutzen, müssen Sie die Nutzungsbedingungen und die Datenschutzerklärung in der aktuellen Fassung akzeptieren. Sie können sie vor der Zustimmung lesen.",
   "consentGateContinue": "Akzeptieren und fortfahren",
   "consentGateFailed": "Wir konnten Ihre Zustimmung nicht speichern. Bitte versuchen Sie es gleich noch einmal.",
-  "aroundWorldTitle": "Around the world",
-  "aroundWorldActivitySubtitle": "Regeln, Impfungen und Schutz für Reisen mit Ihrem Tier.",
+  "aroundWorldTitle": "Sie verreisen?",
+  "aroundWorldToHint": "Suchen oder aus der Liste wählen",
+  "aroundWorldPickHint": "Hier erscheinen die wichtigsten Hinweise und die offiziellen Websites. Es fehlt noch: {missing}.",
+  "@aroundWorldPickHint": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldMissingWho": "wer mitkommt",
+  "aroundWorldMissingFrom": "von wo Sie abreisen",
+  "aroundWorldMissingTo": "wohin Sie reisen",
+  "aroundWorldThereTitle": "Hinreise: {country}",
+  "@aroundWorldThereTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldBackTitle": "Rückreise: {country}",
+  "@aroundWorldBackTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSitesTitle": "Offizielle Websites zum Nachprüfen",
+  "aroundWorldSiteChecked": "Von uns geöffnet am {date}",
+  "@aroundWorldSiteChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteEu": "Europäische Union",
+  "aroundWorldSiteEuName": "Europäische Kommission",
+  "aroundWorldSiteLeaving": "für die Ausreise aus Großbritannien",
+  "aroundWorldSiteNorthernIreland": "für Nordirland, das eigene Regeln hat",
+  "aroundWorldSiteRecentChange": "Die Regeln dieses Landes haben sich am {date} geändert: Möglicherweise steht das noch nicht auf der Seite. Fragen Sie bei der Behörde nach.",
+  "@aroundWorldSiteRecentChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteNone": "{country}: Wir haben noch keine geprüfte offizielle Website. Fragen Sie vorerst bei den Stellen oben.",
+  "@aroundWorldSiteNone": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesSource": "Verordnungen der Europäischen Union und GOV.UK (Open Government Licence v3.0), gelesen am {date} und in eigenen Worten zusammengefasst.",
+  "@aroundWorldRulesSource": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesTooOld": "Wir haben diese Hinweise zu lange nicht überprüft und zeigen sie vorerst nicht an. Die offiziellen Regeln finden Sie hier:",
+  "aroundWorldPointNationalRules": "Zwischen diesen beiden Ländern gelten deren nationale Regeln, nicht die allgemeinen der Europäischen Union: Fragen Sie in beiden nach.",
+  "aroundWorldPointChip": "Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden, weil die Impfung nur zählt, wenn der Chip schon da war (Regel der Europäischen Union).",
+  "aroundWorldPointRabies": "Gültige Tollwutimpfung. Nach den Regeln der Europäischen Union muss das Tier bei der Impfung mindestens 12 Wochen alt sein, und die Impfung gilt nach mindestens 21 Tagen ab der Grundimpfung. Wurde eine Auffrischung versäumt, fragen Sie Ihre Tierärztin oder Ihren Tierarzt, wie es weitergeht.",
+  "aroundWorldPointPassport": "Europäischer Heimtierausweis, ausgestellt von einer zugelassenen Tierärztin oder einem zugelassenen Tierarzt (EU-Regel). Ältere Ausweise bleiben in bestimmten Fällen gültig: Fragen Sie Ihre Tierarztpraxis. EU-Regel: Können Sie nicht mit dem Tier reisen, darf eine bevollmächtigte Person es mitnehmen, wenn Sie innerhalb von 5 Tagen davor oder danach reisen, mit einer schriftlichen Erklärung im Ausweis.",
+  "aroundWorldPointCertificate": "Gesundheitszeugnis für die Einreise in die Europäische Union: Es wird von einer amtlichen oder zugelassenen Tierärztin oder einem Tierarzt ausgestellt und dann von der zuständigen Behörde beglaubigt. Dazu brauchen Sie Ihre schriftliche Erklärung, dass die Reise nicht gewerblich ist. Regel der Europäischen Union: Das Zeugnis gilt 10 Tage ab Ausstellung bis zur Kontrolle bei der Einreise (länger per Schiff). Die Seite der Europäischen Kommission nennt die Ausnahmen.",
+  "aroundWorldPointEntry": "Bei der Einreise in die Europäische Union aus einem Drittland müssen Sie über eine Grenzkontrollstelle für Reisende einreisen und sich bei der dortigen Behörde für die Dokumenten- und Identitätskontrolle melden. Einige Länder, die die Europäische Kommission auflistet, sind ausgenommen: Prüfen Sie Ihres.",
+  "aroundWorldPointAntibodyNeeded": "Tollwut-Antikörpertest: Bei Einreise aus diesem Land ({country}) ist er nötig. Regel der Europäischen Union: Die Probe nimmt die Tierärztin oder der Tierarzt mindestens 30 Tage nach der Impfung und mindestens 90 Tage vor dem Gesundheitszeugnis, in einem zugelassenen Labor, mit einem Ergebnis von mindestens 0,5 IE/ml. Lassen Sie ihn rechtzeitig einplanen.",
+  "@aroundWorldPointAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyListed": "Tollwut-Antikörpertest: {country} steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise. Wenn Sie auch durch andere Länder reisen, fragen Sie, ob der Test nötig ist.",
+  "@aroundWorldPointAntibodyListed": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyUnclear": "Test auf Tollwut-Antikörper: Fragen Sie für dieses Land ({country}) bei der Veterinärbehörde nach, ob er nötig ist.",
+  "@aroundWorldPointAntibodyUnclear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointTapeworm": "Hund: Wo es verlangt wird (zum Beispiel Finnland, Irland und Malta), behandelt die Tierärztin oder der Tierarzt ihn gegen Bandwurm (Echinococcus) und trägt es ins Reisedokument ein: laut Europäischer Kommission 24 bis 120 Stunden vor der Einreise. Prüfen Sie Ihr Land auf der offiziellen Seite.",
+  "aroundWorldPointPuppies": "Welpen und Kätzchen, die für die Impfung zu jung sind (sie erfolgt ab 12 Wochen): Zwischen EU-Ländern erlauben nur einige die Reise, unter Bedingungen. Für die Einreise in die Union aus einem Drittland nennt die Europäische Kommission diese Ausnahme nicht. Fragen Sie vor der Abreise.",
+  "aroundWorldPointManyAnimals": "EU-Regel: Auf einer nicht gewerblichen Reise höchstens 5 Tiere pro Fahrzeug; mehr nur für Wettbewerbe, Ausstellungen, Sportveranstaltungen oder Training, mit Nachweis der Anmeldung und Tieren über 6 Monaten (alle Bedingungen zusammen). Sonst gelten die Regeln für den gewerblichen Verkehr.",
+  "aroundWorldPointCountryDecides": "Die Regeln legt das Zielland fest ({country}): Es kann ein Zeugnis, eine Einreisegenehmigung, Untersuchungen oder Quarantäne verlangen. Fragen Sie sofort: Manche Schritte dauern Monate, wie lange, hängt vom Land ab. Oben sehen Sie, wen Sie fragen können.",
+  "@aroundWorldPointCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointGbScope": "Diese Hinweise gelten für England, Schottland und Wales. Nordirland hat eigene Regeln: Sehen Sie auf der Website unten nach.",
+  "aroundWorldPointGbRoute": "Für Tiere zugelassene Strecke: Prüfen Sie, ob Ihre Fähre, Ihr Zug oder Ihr Flug dazugehört.",
+  "aroundWorldPointGbDocument": "Vom Tierarzt ausgestelltes Reisedokument: Fragen Sie, welches Sie für Ihre Reise brauchen. Außerdem unterschreiben Sie eine Erklärung, dass Sie das Tier weder verkaufen noch abgeben.",
+  "aroundWorldPointGbBannedDogs": "Einige Hunderassen oder -typen sind in Großbritannien verboten: Fragen Sie vor der Abreise die britische Behörde, ob Ihr Hund einreisen darf.",
+  "aroundWorldPointReturnSame": "Wie auf der Hinreise: Mikrochip, noch gültige Tollwutimpfung und Heimtierausweis.",
+  "aroundWorldPointReturnPassport": "Europäischer Heimtierausweis, mit der Tollwutimpfung vor dem Verlassen der Europäischen Union und bei der Rückkehr noch gültig: Wird die Auffrischung während der Reise fällig, lassen Sie sie vor der Abreise machen.",
+  "aroundWorldPointReturnAntibodyNeeded": "Tollwut-Antikörpertest: Für die Rückkehr aus diesem Land ({country}) ist er nötig. Regel der Europäischen Union: Ist der Test vor dem Verlassen der Union gemacht und im Heimtierausweis eingetragen, entfällt bei der Rückkehr die Wartezeit von 90 Tagen. Probe mindestens 30 Tage nach der Impfung, zugelassenes Labor, Ergebnis von mindestens 0,5 IE/ml. Sonst kann das Gesundheitszeugnis erst mindestens 90 Tage nach der Probe ausgestellt werden.",
+  "@aroundWorldPointReturnAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointReturnCountryDecides": "Die Regeln legt das Land fest, in das Sie zurückkehren ({country}): Prüfen Sie sie vor der Abreise, nicht erst bei der Rückkehr.",
+  "@aroundWorldPointReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointOtherSpecies": "Kaninchen, Nagetiere, Vögel, Reptilien, Amphibien, Fische: Es gelten andere Regeln, die oft jedes Land selbst festlegt. Fragen Sie die Veterinärbehörde des Ziellandes und für die Rückreise die des Landes, aus dem Sie abreisen.",
+  "aroundWorldPointProtectedSpecies": "Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.",
+  "aroundWorldShortNotice": "Eine Orientierungshilfe, keine vollständige Liste: Die Regeln ändern sich. Bestätigen Sie alles bei den Behörden.",
+  "aroundWorldShortNationalRules": "Regeln bei beiden Ländern erfragen",
+  "aroundWorldShortChip": "Mikrochip, vor der Impfung",
+  "aroundWorldShortRabies": "Gültige Tollwutimpfung",
+  "aroundWorldShortPassport": "EU-Heimtierausweis",
+  "aroundWorldShortCertificate": "Gesundheitszeugnis für die Einreise in die EU",
+  "aroundWorldShortEntry": "Einreiseort für Reisende",
+  "aroundWorldShortAntibodyNeeded": "Tollwut-Antikörpertest",
+  "aroundWorldShortAntibodyListed": "Antikörpertest: Liste noch einmal prüfen",
+  "aroundWorldShortAntibodyUnclear": "Antikörpertest: fragen, ob er nötig ist",
+  "aroundWorldShortTapeworm": "Hund: Bandwurmbehandlung, nur wo verlangt",
+  "aroundWorldShortPuppies": "Jungtiere: fragen, ob sie einreisen dürfen",
+  "aroundWorldShortManyAnimals": "Viele Tiere: Höchstzahl prüfen",
+  "aroundWorldShortCountryDecides": "Einreiseregeln erfragen: Veterinärbehörde von {country}",
+  "@aroundWorldShortCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortGbScope": "Hinweise für England, Schottland und Wales",
+  "aroundWorldShortGbRoute": "Für Tiere zugelassene Strecke",
+  "aroundWorldShortGbDocument": "Reisedokument und Erklärung",
+  "aroundWorldShortGbBannedDogs": "Verbotene Rassen: Liste prüfen",
+  "aroundWorldShortReturnSame": "Dieselben Dokumente wie auf der Hinreise",
+  "aroundWorldShortReturnPassport": "Heimtierausweis für die Rückkehr: Impfung (und Test, falls nötig) vor der Abreise",
+  "aroundWorldShortReturnAntibodyNeeded": "Antikörpertest für die Rückreise, vor der Abreise",
+  "aroundWorldShortReturnCountryDecides": "Regeln für die Rückkehr erfragen: Veterinärbehörde von {country}",
+  "@aroundWorldShortReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortOtherSpecies": "Andere Arten: Regeln erfragen",
+  "aroundWorldShortProtectedSpecies": "Geschützte Arten: fragen, ob Genehmigungen nötig sind",
+  "aroundWorldShortFormCertificate": "Amtliches Zeugnis: fragen, welches nötig ist",
+  "aroundWorldShortFormAntibody": "Antikörpertest für die Einreise: fragen, ob er nötig ist",
+  "aroundWorldShortFormPermit": "Einfuhrgenehmigung: fragen, wie man sie bekommt",
+  "aroundWorldShortFormQuarantine": "Quarantäne: fragen, ob sie vorgesehen ist",
+  "aroundWorldShortFormParasites": "Behandlung gegen Parasiten: fragen, welche",
+  "aroundWorldShortFormOtherVaccines": "Weitere Impfungen: fragen, welche",
+  "aroundWorldShortFormOtherTests": "Tests auf andere Krankheiten: fragen, welche",
+  "aroundWorldShortFormExam": "Tierärztliche Untersuchung kurz vor der Abreise",
+  "aroundWorldShortFormBreeds": "Nicht zugelassene Rassen: fragen, welche",
+  "aroundWorldShortVetVisit": "Mit dem Tierarzt über die Reise sprechen",
+  "aroundWorldShortTransport": "Regeln bei Transportunternehmen und Unterkunft erfragen",
+  "aroundWorldShortLastCheck": "Offizielle Websites noch einmal prüfen",
+  "aroundWorldPointFormCertificate": "{country}: Möglicherweise brauchen Sie ein Zeugnis mit der Unterschrift einer amtlichen Tierärztin oder eines amtlichen Tierarztes (nicht bestätigt). Das zu verwendende Muster legt {country} fest: Fragen Sie die Veterinärbehörde.",
+  "@aroundWorldPointFormCertificate": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormAntibody": "{country}: Möglicherweise ist der Tollwut-Antikörpertest nötig (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.",
+  "@aroundWorldPointFormAntibody": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormPermit": "{country}: Möglicherweise brauchen Sie eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.",
+  "@aroundWorldPointFormPermit": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormQuarantine": "{country}: Möglicherweise ist eine Quarantäne vorgesehen (nicht bestätigt). Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.",
+  "@aroundWorldPointFormQuarantine": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormParasites": "{country}: Möglicherweise ist eine Behandlung gegen Parasiten nötig, die im Zeugnis eingetragen wird (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.",
+  "@aroundWorldPointFormParasites": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherVaccines": "{country}: Möglicherweise sind außer der Tollwutimpfung weitere Impfungen nötig (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.",
+  "@aroundWorldPointFormOtherVaccines": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherTests": "{country}: Möglicherweise sind Untersuchungen auf andere Krankheiten nötig (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.",
+  "@aroundWorldPointFormOtherTests": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormExam": "{country}: Möglicherweise ist kurz vor der Abreise eine tierärztliche Untersuchung nötig (nicht bestätigt). Fragen Sie, wie viele Tage vorher.",
+  "@aroundWorldPointFormExam": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormBreeds": "{country}: Bestimmte Rassen oder Kreuzungen dürfen möglicherweise nicht einreisen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.",
+  "@aroundWorldPointFormBreeds": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldFormsSource": "Für viele Länder außerhalb der Europäischen Union lesen wir die Bescheinigung, die die Regierung Sloweniens (gov.si) für Reisende ab Slowenien verwendet, und nennen nur ihre Themen in eigenen Worten: So wissen Sie, wonach Sie fragen sollten.",
+  "aroundWorldSiteForm": "Öffentliches Beispiel eines Zeugnisses für {country} (aus einem anderen EU-Land)",
+  "@aroundWorldSiteForm": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteRead": "Von uns gelesen am {date}",
+  "@aroundWorldSiteRead": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteFormYear": "Öffentliches Beispiel eines Zeugnisses von {year} für {country} (aus einem anderen EU-Land)",
+  "@aroundWorldSiteFormYear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "travelTripsTitle": "Ihre Reisen",
+  "travelTripNew": "Neue Reise",
+  "travelTripsShowAll": "Alle anzeigen ({count})",
+  "@travelTripsShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripsShowLess": "Weniger anzeigen",
+  "travelTripsFull": "Sie haben schon viele gespeicherte Reisen: Löschen Sie eine, um eine neue zu speichern.",
+  "travelTripSave": "Checkliste erstellen",
+  "travelTripOpen": "Liste dieser Reise öffnen",
+  "travelTripSaveAnother": "Neue Liste für dieselbe Reise",
+  "travelTripProgress": "{done} von {total} erledigt",
+  "@travelTripProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripPartLeaving": "In den letzten Tagen",
+  "travelTripPartBack": "Für die Rückreise",
+  "travelTripPartOwn": "Ihre Zeilen",
+  "travelTripAddRow": "Zeile hinzufügen",
+  "travelTripAddRowHint": "Zum Beispiel: Transportbox, Napf",
+  "travelTripRowLabel": "Text der Zeile",
+  "travelTripEditRow": "Zeile bearbeiten",
+  "travelTripRowDeleted": "Zeile gelöscht",
+  "travelTripUndo": "Rückgängig",
+  "travelTripMenu": "Optionen der Reise",
+  "travelTripRename": "Reise benennen",
+  "travelTripNameLabel": "Name der Reise",
+  "travelTripChangeWho": "Ändern, wer mitkommt",
+  "travelTripDelete": "Reise löschen",
+  "travelTripDeleteTitle": "Reise löschen?",
+  "travelTripDeleteBody": "Auch die Liste mit Ihren Zeilen wird gelöscht. Das lässt sich nicht rückgängig machen.",
+  "travelTripNewRow": "Neue Zeile",
+  "travelTripRowsReopened": "Die Zeilen zu {names} sind wieder zu erledigen.",
+  "@travelTripRowsReopened": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "travelTripRulesChanged": "Die Hinweise haben sich seit dem letzten Mal geändert: Sehen Sie sich die neuen Zeilen an.",
+  "travelTripOnlyHere": "Gespeicherte Reisen und ihre Listen bleiben nur auf diesem Gerät: Sie gelangen nicht zu Quokka und werden gelöscht, wenn Sie sich abmelden.",
+  "aroundWorldSpeciesOther": "Anderes Tier",
   "aroundWorldNotice": "Allgemeine Informationen zu den Regeln für Reisen mit Ihrem Tier. Die Regeln ändern sich und jedes Land entscheidet selbst: Prüfen Sie vor der Abreise immer bei den Veterinärbehörden des Herkunfts- und des Ziellandes und beim Transportunternehmen. Quokka übernimmt keine Gewähr für Vollständigkeit oder Aktualität und ermutigt weder dazu, Tiere zu verbringen noch sie einzuführen: Besprechen Sie die Reise mit Ihrer Tierärztin oder Ihrem Tierarzt und denken Sie zuallererst an das Wohl Ihres Tieres.",
   "aroundWorldFromLabel": "Wo Sie abreisen",
   "aroundWorldToLabel": "Wohin Sie reisen",
   "aroundWorldWhoLabel": "Wen Sie mitnehmen",
   "aroundWorldCountryHint": "Land suchen",
-  "aroundWorldCountryNone": "Kein Land gefunden.",
-  "aroundWorldMyPets": "Ihre Tiere",
-  "aroundWorldBySpecies": "Oder wählen Sie eine Tierart",
+  "aroundWorldCountryNone": "Kein Land gefunden. Geben Sie das Land ein, nicht die Stadt, oder nur die ersten Buchstaben.",
   "aroundWorldSpeciesDog": "Hund",
   "aroundWorldSpeciesCat": "Katze",
   "aroundWorldSpeciesFerret": "Frettchen",
-  "aroundWorldShow": "Informationen anzeigen",
-  "aroundWorldPickAll": "Wählen Sie, wo Sie abreisen, wohin Sie reisen und wen Sie mitnehmen.",
   "aroundWorldSameCountry": "Sie haben dasselbe Land für Abreise und Ankunft gewählt: Wählen Sie ein anderes Ziel.",
-  "aroundWorldLoadError": "Die Merkblätter konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-  "aroundWorldRetry": "Erneut versuchen",
   "aroundWorldResultHeader": "{species}: von {from} nach {to}",
   "@aroundWorldResultHeader": {
     "placeholders": {
@@ -4530,7 +4908,6 @@
       }
     }
   },
-  "aroundWorldNoCard": "Für diese Kombination haben wir noch kein geprüftes Merkblatt. Das heißt nicht, dass es keine Regeln gibt: Fragen Sie bei der Veterinärbehörde des Ziellandes und beim amtlichen Veterinärdienst Ihres Landes nach (in Italien bei der ASL).",
   "aroundWorldOldCard": "Dieses Merkblatt wurde am {date} geprüft und könnte sich geändert haben. Prüfen Sie die offizielle Quelle, bevor Sie etwas entscheiden.",
   "@aroundWorldOldCard": {
     "placeholders": {
@@ -4542,13 +4919,12 @@
   "aroundWorldHiddenCard": "Dieses Merkblatt ist nicht mehr aktuell und wird vorerst nicht angezeigt. Die offiziellen Regeln finden Sie hier:",
   "aroundWorldOpenOfficial": "Offizielle Quelle öffnen",
   "aroundWorldNotATrip": "Dieser Bereich betrifft Heimtiere, die ohne gewerblichen Zweck mit ihrem Besitzer reisen. Reist das Tier nicht mit Ihnen, wird es zum Verkauf, zur Adoption oder zur Weitergabe an eine andere Person verbracht oder reisen viele Tiere zusammen, gelten andere, strengere Regeln: Wenden Sie sich an den amtlichen Veterinärdienst Ihres Landes (in Italien die ASL) oder an die Veterinärbehörde des Ziellandes. Hier können wir Ihnen keine Hinweise geben.",
-  "aroundWorldOtherSpecies": "In diesem Fall gelten andere Regeln. Wenden Sie sich an die zuständige Veterinärbehörde: Hier können wir Ihnen keine Hinweise geben.",
   "aroundWorldTransport": "Die Regeln von Transportunternehmen (Flugzeuge, Schiffe, Züge, Busse) und Unterkünften unterscheiden sich von den offiziellen und ändern sich oft: Wir geben sie nicht wieder. Fragen Sie vor dem Buchen immer beim Unternehmen nach. Quokka ist kein Reisebüro und verkauft oder organisiert keine Reisen.",
   "aroundWorldLocalCustoms": "Örtliche Bräuche und Gewohnheiten: Diese behandeln wir hier nicht. Zum Führen von Tieren (Leine, Maulkorb, verbotene Rassen, öffentliche Orte) geben wir nur Regeln mit offizieller Quelle wieder; für alles andere informieren Sie sich bei den Behörden oder Einrichtungen vor Ort.",
   "aroundWorldTimes": "Diese Schritte haben genaue Fristen und manche dauern Wochen oder Monate: Planen Sie sie frühzeitig mit Ihrem Tierarzt und prüfen Sie die Daten bei der Behörde des Ziellandes.",
   "aroundWorldFinal": "Die offiziellen Regeln haben Vorrang vor dieser Zusammenfassung. Prüfen Sie vor der Abreise beim amtlichen Veterinärdienst Ihres Landes (in Italien die ASL), bei der Veterinärbehörde des Ziellandes und beim Transportunternehmen.",
-  "aroundWorldInfoTitle": "Was Around the world leistet und was nicht",
-  "aroundWorldInfoBody": "Es fasst die offiziellen Regeln für Reisen mit Hunden, Katzen und Frettchen zusammen, mit Quelle und Prüfdatum. Es ist keine tierärztliche oder rechtliche Beratung, ersetzt weder den amtlichen Veterinärdienst noch die Behörden des Ziellandes und garantiert nicht, vollständig oder aktuell zu sein. Es nennt keine Arzneimittel oder Dosierungen und deckt weder örtliche Bräuche ohne offizielle Quelle noch Transportunternehmen, Verkauf, Adoption oder mehrere gemeinsam reisende Tiere ab. Wir ermutigen weder dazu, Tiere zu verbringen noch sie einzuführen.",
+  "aroundWorldInfoTitle": "Was diese Seite leistet und was nicht",
+  "aroundWorldInfoBody": "Es fasst die offiziellen Regeln für Reisen mit Hunden, Katzen und Frettchen zusammen, mit Quelle und Prüfdatum. Es ist keine tierärztliche oder rechtliche Beratung, ersetzt weder den amtlichen Veterinärdienst noch die Behörden des Ziellandes und garantiert nicht, vollständig oder aktuell zu sein. Es nennt keine Arzneimittel oder Dosierungen und deckt weder örtliche Bräuche ohne offizielle Quelle noch Transportunternehmen, Verkauf, Adoption oder viele gemeinsam reisende Tiere ab. Wir ermutigen weder dazu, Tiere zu verbringen noch sie einzuführen.",
   "aroundWorldReportError": "Fehler melden",
   "aroundWorldMailSubject": "Fehler in einem Reisemerkblatt ({code})",
   "@aroundWorldMailSubject": {
@@ -4595,6 +4971,14 @@
   "storeBillingPaymentIssue": "Zahlungsproblem: Aktualisieren Sie die Zahlungsmethode im Store",
   "storeBillingTrialDaysLeft": "Kostenlose Testphase: noch {days} Tage",
   "storeBillingPricesFromStore": "Preise, Währung und Steuern sind die vom Store für Ihr Land angezeigten. Das Abo verlängert sich automatisch, bis Sie es im Store kündigen.",
+  "storeBillingYearlySaving": "{percent} % günstiger als monatlich",
+  "@storeBillingYearlySaving": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "renewMonthly": "{price} pro Monat (Steuern gemäß dem Store Ihres Landes). Das Abo verlängert sich automatisch jeden Monat, am {date}, bis Sie es kündigen.",
   "renewYearly": "{price} pro Jahr (Steuern gemäß dem Store Ihres Landes). Das Abo verlängert sich automatisch jedes Jahr, am {date}, bis Sie es kündigen.",
   "renewCancelLine": "Sie können jederzeit kündigen, unter Einstellungen → Abo und Zahlungen oder im Store, und nutzen das Abo bis zum Ende des bereits bezahlten Zeitraums. Zahlung und Verlängerung werden von {store} abgewickelt.",
@@ -4653,5 +5037,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aroundWorldAskHomeVetItaly": "Der Veterinärdienst Ihrer ASL: die Dokumente für die Ausreise und was Ihr Tier braucht.",
+  "aroundWorldAskHomeVet": "Die Veterinärbehörde von {country}, wo Sie abreisen: die Dokumente für die Ausreise.",
+  "@aroundWorldAskHomeVet": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskDestination": "Die Veterinärbehörde von {country}: Sie entscheidet, was für die Einreise nötig ist.",
+  "@aroundWorldAskDestination": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskEmbassy": "Die Botschaft oder das Konsulat von {country} in Ihrem Land: Sie nennen Ihnen die richtige Stelle.",
+  "@aroundWorldAskEmbassy": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldWhoCount": "{chosen} von {total} ausgewählt",
+  "@aroundWorldWhoCount": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripForAll": "Für alle, nur einmal",
+  "travelTripPartFirst": "Sofort: fragen und entscheiden",
+  "travelTripPartPrepare": "Monate oder Wochen vorher: Mikrochip, Impfung, Tests",
+  "aroundWorldWhenVetVisit": "Der erste Schritt, sobald Sie sich zur Reise entschließen",
+  "aroundWorldWhenRabies": "Ab 12 Wochen Alter; gültig nach mindestens 21 Tagen (EU-Regel)",
+  "aroundWorldWhenAntibody": "Von der Impfung bis zum Zeugnis mindestens 4 Monate: Probe nach 30 Tagen, dann 90 Tage (EU-Regel)",
+  "aroundWorldWhenReturnAntibody": "Vor dem Verlassen der EU: Probe mindestens 30 Tage nach der Impfung (EU-Regel)",
+  "aroundWorldWhenCertificate": "Höchstens 10 Tage vor der Kontrolle bei der Einreise (EU-Regel)",
+  "aroundWorldWhenTapeworm": "24 bis 120 Stunden vor der Einreise, wo es verlangt wird (EU-Regel)",
+  "aroundWorldWhenPuppies": "Die Impfung erfolgt ab 12 Wochen Alter (EU-Regel)",
+  "aroundWorldWhenTransport": "Vor der Buchung",
+  "aroundWorldWhenAsk": "Fragen Sie sofort: Die Fristen setzt das Land",
+  "aroundWorldAskTitle": "Wen Sie fragen"
 }

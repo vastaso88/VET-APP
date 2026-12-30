@@ -41,7 +41,8 @@ class ReminderContextRetriever:
     def _course_end(reminder: Reminder) -> date | None:
         if reminder.kind != "course" or not reminder.course_duration_days:
             return None
-        return reminder.due_date + timedelta(days=reminder.course_duration_days)
+        # The first day counts, as in the app's calendar (reminderActiveOnDay).
+        return reminder.due_date + timedelta(days=reminder.course_duration_days - 1)
 
     def _is_relevant(self, reminder: Reminder, today: date) -> bool:
         course_end = self._course_end(reminder)
@@ -55,6 +56,8 @@ class ReminderContextRetriever:
             when = (
                 f"terapia in corso dal {reminder.due_date.isoformat()} al {course_end.isoformat()}"
             )
+        elif course_end is not None and course_end < today:
+            when = f"terapia finita il {course_end.isoformat()}, non segnata come fatta"
         elif reminder.due_date < today:
             when = f"scaduto il {reminder.due_date.isoformat()}"
         else:

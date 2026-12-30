@@ -133,7 +133,7 @@ def test_the_count_is_logged_only_when_asked_with_numbers_only(
             count_tones=asked,
         )
         with caplog.at_level(logging.INFO):
-            service.get()
+            service.refresh_step()
         lines = [r.getMessage() for r in caplog.records if "by tone" in r.getMessage()]
         if not asked:
             assert lines == []
@@ -151,12 +151,15 @@ def test_the_api_sends_the_tone(monkeypatch: pytest.MonkeyPatch) -> None:
 
     class _Container:
         def pet_news_service(self) -> GetPetNewsService:
-            return GetPetNewsService(
-                InMemoryPetNewsCacheRepository(),
-                _Reader([_raw("Cane adottato dopo tre anni in canile")]),
-                ttl=timedelta(hours=2),
-                clock=_Clock(),
-            )
+            return service
+
+    service = GetPetNewsService(
+        InMemoryPetNewsCacheRepository(),
+        _Reader([_raw("Cane adottato dopo tre anni in canile")]),
+        ttl=timedelta(hours=2),
+        clock=_Clock(),
+    )
+    service.refresh_step()
 
     monkeypatch.setattr(news, "get_container", lambda: _Container())
     body = TestClient(app).get("/news", params={"category": "Cane"}).json()

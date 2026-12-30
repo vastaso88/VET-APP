@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'chat_compact_scope.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../shared/widgets/pet_loader.dart';
@@ -33,6 +34,7 @@ class ChatComposer extends StatefulWidget {
     this.allowEmptySend = false,
     this.draftKey,
     this.controller,
+    this.oneRow = false,
   });
 
   final String hintText;
@@ -68,6 +70,9 @@ class ChatComposer extends StatefulWidget {
   /// questions of an empty chat); the page then disposes it.
   final TextEditingController? controller;
 
+  /// The field and its buttons on one row also with the keyboard closed.
+  final bool oneRow;
+
   static String get listeningText => appL10n.chatListeningText;
   static String get transcribingText => appL10n.chatTranscribingText;
   static String get editingLabel => appL10n.chatEditingLabel;
@@ -79,6 +84,11 @@ class ChatComposer extends StatefulWidget {
 class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderStateMixin {
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focusNode = FocusNode();
+
+  /// The field moves into the row of the buttons when the keyboard opens: with a key it stays the
+  /// same field. Rebuilt as a new one it closed the keyboard that had just opened, and nobody
+  /// could write (seen on the emulator, 25 Dec).
+  final GlobalKey _fieldKey = GlobalKey();
 
   /// Drives the pulsing dot and stop button while listening (build 28: it
   /// was not clear the microphone was listening).
@@ -221,56 +231,22 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
         _voiceState == _VoiceState.idle;
     final isEditing = widget.editingText != null;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.borderStrong),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowSoft,
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_pendingImageBytes != null) ...[
-            _PendingAttachmentChip(
-              imageBytes: _pendingImageBytes!,
-              isUploading: _uploadingAttachment,
-              onRemove: _removeAttachment,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (isEditing) ...[
-            _EditingBanner(onCancel: _cancelEditing),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (_voiceState == _VoiceState.listening) ...[
-            _ListeningBanner(
-              pulse: _pulse,
-              elapsedSeconds: _elapsedSeconds,
-              onTap: _toggleDictation,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ] else if (_voiceState == _VoiceState.transcribing) ...[
-            const _TranscribingBanner(),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          ConstrainedBox(
+    // Keyboard open: the room under the list is short, so the field and its buttons share
+    // one row (the field still grows as the owner writes).
+    final compact = widget.oneRow || ChatCompactScope.of(context);
+
+    final addButton = _ComposerIconButton(
+                icon: Icons.add_rounded,
+                tooltip: context.l10n.chatAddPhotoTooltip,
+                // An edited message keeps its original photo.
+                onPressed: _uploadingAttachment || isEditing ? null : _pickAndUploadImage,
+              );
+    final fieldBox = ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: ListenableBuilder(
               listenable: LayoutSettingsStore.instance,
               builder: (context, _) => TextField(
+                key: _fieldKey,
                 controller: _controller,
                 focusNode: _focusNode,
                 inputFormatters: [LengthLimitingTextInputFormatter(chatMaxMessageLength)],
@@ -283,6 +259,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   height: 1.4,
                 ),
                 decoration: InputDecoration(
+                  hintMaxLines: compact ? 1 : null,
                   hintText: _voiceState == _VoiceState.listening
                       ? context.l10n.chatListeningHint
                       : _voiceState == _VoiceState.transcribing
@@ -295,28 +272,11 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   filled: false,
                   isCollapsed: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  hintStyle: TextStyle(color: AppColors.mutedText),
                 ),
               ),
             ),
-          ),
-          if (_atLimit) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.chatInputLimitReached(chatMaxMessageLength),
-              style: TextStyle(color: AppColors.danger, fontSize: 14),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              _ComposerIconButton(
-                icon: Icons.add_rounded,
-                tooltip: context.l10n.chatAddPhotoTooltip,
-                // An edited message keeps its original photo.
-                onPressed: _uploadingAttachment || isEditing ? null : _pickAndUploadImage,
-              ),
-              const Spacer(),
+          );
+    final trailing = <Widget>[
               if (_voiceState == _VoiceState.transcribing)
                 const Padding(
                   padding: EdgeInsets.all(9),
@@ -358,11 +318,83 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   foregroundColor: AppColors.onPrimary,
                   // Beige on beige was all but invisible (X05).
                   disabledForegroundColor: AppColors.secondaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: const CircleBorder(),
                 ),
               ),
-            ],
-          ),
+    ];
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        compact ? AppSpacing.sm : AppSpacing.lg,
+        compact ? AppSpacing.xs : AppSpacing.md,
+        AppSpacing.sm,
+        compact ? AppSpacing.xs : AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.primary, width: compact ? 1 : 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_pendingImageBytes != null) ...[
+            _PendingAttachmentChip(
+              imageBytes: _pendingImageBytes!,
+              isUploading: _uploadingAttachment,
+              onRemove: _removeAttachment,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (isEditing) ...[
+            _EditingBanner(onCancel: _cancelEditing),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (_voiceState == _VoiceState.listening) ...[
+            _ListeningBanner(
+              pulse: _pulse,
+              elapsedSeconds: _elapsedSeconds,
+              onTap: _toggleDictation,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ] else if (_voiceState == _VoiceState.transcribing) ...[
+            const _TranscribingBanner(),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (compact) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                addButton,
+                Expanded(child: fieldBox),
+                ...trailing,
+              ],
+            ),
+            if (_atLimit) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l10n.chatInputLimitReached(chatMaxMessageLength),
+              style: TextStyle(color: AppColors.danger, fontSize: 14),
+            ),
+          ],
+          ] else ...[
+            fieldBox,
+            if (_atLimit) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l10n.chatInputLimitReached(chatMaxMessageLength),
+              style: TextStyle(color: AppColors.danger, fontSize: 14),
+            ),
+          ],
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                addButton,
+                const Spacer(),
+                ...trailing,
+              ],
+            ),
+          ],
         ],
       ),
     );

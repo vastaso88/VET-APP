@@ -111,6 +111,8 @@ class PhoneNumberField extends StatelessWidget {
                   button: true,
                   label: context.l10n.phonePickerSemantics(countryName, format?.dialCode ?? ''),
                   excludeSemantics: true,
+                  enabled: enabled,
+                  onTap: enabled ? () => _pickCountry(context) : null,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadii.medium),
                     onTap: enabled ? () => _pickCountry(context) : null,

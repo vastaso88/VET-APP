@@ -1,47 +1,48 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../account_consents/application/chat_notice.dart';
 import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/presentation/start_chat.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
+import '../../../pet_news/data/did_you_know_repository.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
+import '../../../pet_news/domain/did_you_know.dart';
+import '../../../pet_news/domain/for_all_animals.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/pet_create_refused_message.dart';
-import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
+import '../../../reminders/data/reminder_answers_store.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
 import '../../../reminders/presentation/widgets/reminder_completion_sheet.dart';
-import '../../../settings/data/layout_settings_store.dart';
 import '../../application/home_today.dart';
 import '../widgets/home_ask_quokka_band.dart';
-import '../widgets/home_calendar_section.dart';
 import '../widgets/home_header_band.dart';
+import '../../domain/home_curiosities.dart';
 import '../widgets/home_news_section.dart';
-import '../widgets/home_now_card.dart';
-import '../widgets/home_pets_section.dart';
+import '../widgets/home_no_pets_section.dart';
+import '../widgets/home_surface.dart';
+import '../widgets/home_today_block.dart';
 
-export '../widgets/home_calendar_section.dart'
-    show HomeCalendarSection, HomeDayChip, homeCalendarDays;
-
-/// Home: the owner's animals, the way into the chat, the calendar, the stories.
+/// Home: today on the island and under it, the stories, the way into the chat.
 class HomeDashboardPage extends StatefulWidget {
   const HomeDashboardPage({
     super.key,
     this.petNewsRepository,
+    this.didYouKnow,
     this.remindersRepository,
     this.noticeGate = ChatNotice.ensure,
     this.onOpenNews,
@@ -50,6 +51,9 @@ class HomeDashboardPage extends StatefulWidget {
 
   /// Only for tests, like the rest: the page uses the app's own otherwise.
   final PetNewsRepository? petNewsRepository;
+
+  /// The «Lo sapevi?» cards (tests); null: those inside the app.
+  final DidYouKnowRepository? didYouKnow;
   final RemindersRepository? remindersRepository;
 
   /// Asks, once, that Quokka does not handle emergencies (see [ChatNotice]).
@@ -64,13 +68,16 @@ class HomeDashboardPage extends StatefulWidget {
   State<HomeDashboardPage> createState() => _HomeDashboardPageState();
 }
 
-class _HomeDashboardPageState extends State<HomeDashboardPage> {
+class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindingObserver {
   late final RemindersRepository _remindersRepository =
       widget.remindersRepository ?? RemindersRepository();
   late final PetNewsRepository _petNewsRepository =
       widget.petNewsRepository ?? BackendPetNewsRepository();
 
-  late Future<List<PetNewsItem>> _petNewsFuture;
+  late Future<HomeCuriosities> _petNewsFuture;
+
+  /// The kinds of animal the stories were chosen for; null while they are not known.
+  Set<String>? _newsSpecies;
 
   /// False until the first read of the animals has ended, well or badly: before
   /// that an empty list does not mean "no animal".
@@ -83,15 +90,51 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   /// count for the limit per animal).
   static const _chatsWait = Duration(seconds: 4);
 
+  /// Every ten minutes the sun moves on its way; and just after the next local midnight
+  /// «oggi» and the count move on to the new day with the app left open
+  /// (collaudo 22/12: they stayed on yesterday).
+  Timer? _midnight;
+
+  void _armMidnight() {
+    _midnight?.cancel();
+    final now = widget.clock();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    // A second of margin, so the clock is surely past midnight when it fires.
+    final untilMidnight = nextMidnight.difference(now) + const Duration(seconds: 1);
+    const step = Duration(minutes: 10);
+    _midnight = Timer(untilMidnight < step ? untilMidnight : step, () {
+      if (!mounted) return;
+      setState(() {});
+      _armMidnight();
+    });
+  }
+
+  /// Back in the foreground the day may have changed (screen off across midnight).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    setState(() {});
+    _armMidnight();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    PetDemoStore.changes.removeListener(_newsFollowPets);
+    _midnight?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _armMidnight();
     unawaited(_loadPets());
     _petNewsFuture = _loadPetNews();
-    // Fire-and-forget: LayoutSettingsStore is a ChangeNotifier, so once the
-    // persisted preference finishes loading it notifies the calendar's
-    // ListenableBuilder directly — no need to await it here.
-    unawaited(LayoutSettingsStore.instance.ensureLoaded());
+    PetDemoStore.changes.addListener(_newsFollowPets);
+    // It tells the page when it has read them.
+    unawaited(ReminderAnswersStore.instance.ensureLoaded());
   }
 
   Future<void> _loadPets() async {
@@ -109,20 +152,20 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   /// Always exactly 4 cards when the fetched data allows it: the 3rd slot
   /// is always the cross-species "Generale" story (a fixed, recognizable
   /// "regulatory story" position — not part of the recency ordering), the
-  /// other 3 come from up to 3 owned species, falling back to "Generale"
-  /// for any slot beyond how many species the owner actually has. The 3
-  /// non-generic slots are sorted newest-first by the feed's own pubDate.
+  /// other 3 come from up to 3 owned species (see [homeNewsCategories]),
+  /// falling back to "Generale" for any slot beyond how many of them have
+  /// stories. The 3 non-generic slots are sorted newest-first by the feed's own pubDate.
   ///
   /// Each distinct category is fetched once with a pool bigger than the
   /// single card it needs, so a duplicate-title drop — or two slots both
   /// needing "Generale" — backfills from that same pool instead of the
   /// card count silently shrinking (the previous title-based dedup alone
   /// did that: fewer cards instead of different ones).
-  Future<List<PetNewsItem>> _loadPetNews() async {
+  Future<HomeCuriosities> _loadPetNews() async {
     try {
       return await _loadPetNewsUnguarded();
     } catch (_) {
-      return const <PetNewsItem>[];
+      return const HomeCuriosities();
     }
   }
 
@@ -135,7 +178,20 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     });
   }
 
-  Future<List<PetNewsItem>> _loadPetNewsUnguarded() async {
+  static Set<String> _ownedSpecies() =>
+      {for (final pet in PetDemoStore.instance.list()) pet.species};
+
+  /// The first dog added on this page: its stories, not those of the horse shown while
+  /// there was no animal (emulator, 25 Dec).
+  void _newsFollowPets() {
+    final chosenFor = _newsSpecies;
+    final owned = _ownedSpecies();
+    if (!mounted || chosenFor == null || setEquals(chosenFor, owned)) return;
+    _newsSpecies = owned;
+    _retryPetNews();
+  }
+
+  Future<HomeCuriosities> _loadPetNewsUnguarded() async {
     // The pet list only orders the cards by species: it never holds the news up
     // for more than a few seconds (or fails them).
     try {
@@ -143,48 +199,63 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
           .ensureHydrated()
           .timeout(const Duration(seconds: 4));
     } catch (_) {}
-    final owned =
-        PetDemoStore.instance.list().map((pet) => pet.species).toSet().toList();
+    final owned = _newsSpecies = _ownedSpecies();
 
-    final nonGenericCategories = <String>[
-      for (var i = 0; i < 3; i++) i < owned.length ? owned[i] : 'Generale',
-    ];
-
-    final categoriesToFetch =
-        {...nonGenericCategories, 'Generale'}.toList(growable: false);
+    // Every category comes from the one answer the repository keeps.
+    final categories = {...owned, ...allPetNewsCategories}.toList(growable: false);
     final results = await fetchManyWithLimit(
-      categoriesToFetch
-          .map((c) => () => _petNewsRepository.fetchForSpecies(c,
-              limit: petNewsPoolLimitPerCategory))
-          .toList(),
+      [
+        for (final category in categories)
+          () => _petNewsRepository.fetchForSpecies(category, limit: petNewsPoolLimitPerCategory),
+      ],
+      batchSize: categories.length,
     );
-    final poolByCategory = <String, List<PetNewsItem>>{
-      for (var i = 0; i < categoriesToFetch.length; i++)
-        categoriesToFetch[i]: List<PetNewsItem>.of(results[i]),
+    final everyPool = <String, List<PetNewsItem>>{
+      for (final (i, category) in categories.indexed) category: results[i],
     };
+    final ownPools = {
+      for (final category in {...owned, petNewsGeneralCategory}) category: everyPool[category]!,
+    };
+    // Nothing on these animals nor in general: the stories of the others, each with its name.
+    final poolByCategory =
+        ownPools.values.any((items) => items.isNotEmpty) ? ownPools : everyPool;
 
-    return selectHomeNewsSlots(
-      nonGenericCategories: nonGenericCategories,
+    final stories = selectHomeNewsSlots(
+      nonGenericCategories: homeNewsCategories(
+        owned: owned.toList(),
+        poolByCategory: poolByCategory,
+        today: widget.clock(),
+      ),
       poolByCategory: poolByCategory,
     );
-  }
-
-  Future<void> _openPet(PetProfile pet) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PetDetailPage(pet: pet)),
+    // An animal with few stories, or no story at all (no connection): «Lo sapevi?».
+    final few = [
+      for (final species in owned)
+        if (everyPool[species]!.length < enoughNewsForASpecies) species,
+    ];
+    final deck = await (widget.didYouKnow ?? DidYouKnowRepository(clock: widget.clock)).deck();
+    return HomeCuriosities.of(
+      stories: stories,
+      didYouKnow: deck.next(
+        categories: owned.isEmpty && stories.isEmpty ? allPetNewsCategories : few,
+        pets: PetDemoStore.instance.list(),
+        count: 2,
+      ),
+      owned: owned,
     );
-    _syncHomeWidget();
   }
 
-  Future<void> _addPet() async {
-    await openPetCreateChecked(context);
-    _syncHomeWidget();
-  }
+  void _push(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   /// The phone's home-screen widget lists the animals too (as the Animali page
-  /// does after the same two pages).
-  void _syncHomeWidget() =>
-      unawaited(syncPetsToHomeWidget(PetDemoStore.instance.list()));
+  /// does after the same page).
+  Future<void> _addPet() async {
+    await openPetCreateChecked(context);
+    unawaited(syncPetsToHomeWidget(PetDemoStore.instance.list()));
+  }
+
+  void _openCalendar() => _push(const RemindersCalendarPage());
 
   /// One animal: a new chat about it. More: which one, first.
   Future<void> _askQuokka() async {
@@ -224,8 +295,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank');
   }
 
-  /// One read of the reminders per change of them, shared by the header line,
-  /// «Adesso» and the calendar. A rebuild for any other reason (layout, pets)
+  /// One read of the reminders per change of them, shared by the header
+  /// and the block of today. A rebuild for any other reason (layout, pets)
   /// keeps the same Future, so nothing goes back to the loader on its own.
   /// Home stays alive under the bottom-nav IndexedStack: re-reading on every
   /// tick of [RemindersRepository.changes] keeps it in step with a reminder
@@ -246,7 +317,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     });
   }
 
-  /// "Fatto?" for the reminder of «Adesso»: the same question, and the same
+  /// "Fatto?" for an activity of today: the same question, and the same
   /// path, as the reminders list. Its answer saves the reminder, which ticks
   /// [RemindersRepository.changes] and reads them again.
   Future<void> _markDone(ReminderEntry reminder) async {
@@ -259,9 +330,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       valueListenable: RemindersRepository.changes,
       builder: (context, tick, _) => FutureBuilder<List<ReminderEntry>>(
         future: _remindersFor(tick),
-        builder: (context, snapshot) => ValueListenableBuilder<int>(
-          valueListenable: PetDemoStore.changes,
-          builder: (context, _, __) => _page(context, snapshot),
+        builder: (context, snapshot) => ListenableBuilder(
+          listenable: Listenable.merge([PetDemoStore.changes, ReminderAnswersStore.instance]),
+          builder: (context, _) => _page(context, snapshot),
         ),
       ),
     );
@@ -271,7 +342,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       BuildContext context, AsyncSnapshot<List<ReminderEntry>> reminders) {
     final l10n = context.l10n;
     final ownerName = CurrentUser.firstName(fallback: l10n.sharedGuestName);
-    // A short phone gets a little less air, so the calendar is reached sooner.
+    // A short phone gets a little less air, so today is reached sooner.
     final compact = MediaQuery.sizeOf(context).width <= 375;
     final sectionGap = SizedBox(
         height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
@@ -283,19 +354,23 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     final today = loaded == null
         ? null
         : HomeToday.from(
-            loaded, PetDemoStore.instance.list(includeMemorial: true), now);
-    final failed = loaded == null && reminders.hasError;
-    final next = today?.next;
-    final nextPet =
-        next == null ? null : petOfReminder(PetDemoStore.instance.list(), next);
+            loaded,
+            PetDemoStore.instance.list(includeMemorial: true),
+            now,
+            answers: ReminderAnswersStore.instance.answers,
+          );
+    final pets = PetDemoStore.instance.list();
 
+    // Reminders are about an animal: with none yet, the first thing is to add one.
+    final hasPets = !_petsChecked || pets.isNotEmpty;
+    final allDone = today != null && today.toDoCount == 0 && today.doneToday > 0;
     final String? todayLine;
-    if (today == null) {
+    if (today == null || !hasPets) {
       todayLine = null;
-    } else if (today.todayOpen.isEmpty && today.doneToday > 0) {
+    } else if (allDone) {
       todayLine = l10n.homeTodayAllDone;
     } else {
-      todayLine = l10n.homeTodayLine(today.todayOpen.length);
+      todayLine = l10n.homeTodayLine(today.toDoCount);
     }
 
     return SizedBox.expand(
@@ -303,141 +378,143 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         color: AppColors.background,
         child: SafeArea(
           top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HomeHeaderBand(
-                  date: formatAppWeekdayDayMonth(now),
-                  greeting: l10n.homeGreeting,
-                  name: ownerName,
-                  todayLine: todayLine,
-                  compact: compact,
-                ),
-                // The cards rise over the band's rounded bottom.
-                Transform.translate(
-                  offset: const Offset(0, -HomeHeaderBand.overlap),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _petsAndChat(context),
-                            if (next != null && nextPet != null) ...[
-                              sectionGap,
-                              HomeNowCard(
-                                reminder: next,
-                                pet: nextPet,
-                                now: now,
-                                doneToday: today!.doneToday,
-                                totalToday: today.totalToday,
-                                onDone: () => unawaited(_markDone(next)),
-                              ),
-                            ],
-                            // Reminders are about an animal: with none yet, a
-                            // calendar of empty weeks is only a frame (col-est-artdirector).
-                            if (!_petsChecked ||
-                                PetDemoStore.instance.list().isNotEmpty) ...[
-                              sectionGap,
-                              HomeCalendarSection(
-                                today: today,
-                                failed: failed,
-                                now: now,
-                                onRetry: _retryReminders,
-                                onOpenReminders: () =>
-                                    Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const RemindersListPage()),
-                                ),
-                              ),
-                            ],
+          child: CustomScrollView(
+            slivers: [
+              HomeHeaderBand(
+                now: now,
+                greeting: now.hour >= 18 ? l10n.homeGreetingEvening : l10n.homeGreeting,
+                name: ownerName,
+                todayLine: todayLine,
+                allDone: allDone,
+                events: today == null ? const [] : _arcEvents(today, pets),
+                onOpenCalendar: pets.isEmpty ? null : _openCalendar,
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxxl),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (hasPets)
+                            _today(context, today, pets, now, failed: reminders.hasError)
+                          else
+                            HomeNoPetsSection(
+                              failed: PetDemoStore.instance.lastHydrationFailed,
+                              onlyMemories: PetDemoStore.instance.memorialPets().isNotEmpty,
+                              onAdd: () => unawaited(_addPet()),
+                              onRetry: _retryPets,
+                            ),
+                          sectionGap,
+                          HomeNewsSection(
+                            news: _petNewsFuture,
+                            onRetry: _retryPetNews,
+                            onOpen: _openNews,
+                            onMore: () => _push(const NewsFeedPage()),
+                          ),
+                          // A chat is always about an animal: without one there
+                          // is nothing to open.
+                          if (pets.isNotEmpty) ...[
                             sectionGap,
-                            HomeNewsSection(
-                              news: _petNewsFuture,
-                              onRetry: _retryPetNews,
-                              onOpen: _openNews,
-                              onMore: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => const NewsFeedPage()),
-                              ),
+                            HomeAskQuokkaBand(
+                              opening: _openingChat,
+                              onTap: () => unawaited(_askQuokka()),
                             ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _petsAndChat(BuildContext context) {
-    final store = PetDemoStore.instance;
-    final pets = store.list();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A raised card over the header band: the one shadow on Home.
-        Container(
-          key: const ValueKey('home-pets-card'),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.xl),
-            border: Border.all(color: AppColors.borderStrong),
-            boxShadow: [
-              BoxShadow(
-                  color: AppColors.shadowStrong,
-                  blurRadius: 24,
-                  offset: const Offset(0, 10)),
-            ],
-          ),
-          child: HomePetsSection(
-            pets: pets,
-            loading: !_petsChecked,
-            failed: store.lastHydrationFailed,
-            onlyMemories: store.memorialPets().isNotEmpty,
-            onOpenPet: (pet) => unawaited(_openPet(pet)),
-            onAdd: () => unawaited(_addPet()),
-            onRetry: _retryPets,
-          ),
+  /// What there is to do and what was done today, or what comes next.
+  Widget _today(BuildContext context, HomeToday? today, List<PetProfile> pets, DateTime now,
+      {required bool failed}) {
+    if (today == null && failed) {
+      return HomeSectionNotice(
+        text: Text(context.l10n.remindersSyncErrorTitle, style: AppTextStyles.bodySmall),
+        action: TextButton.icon(
+          key: const ValueKey('home-today-retry'),
+          onPressed: _retryReminders,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(context.l10n.commonRetry),
         ),
-        // A chat is always about an animal: without one there is nothing to open.
-        if (pets.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          HomeAskQuokkaBand(
-            // With one animal there is nothing to choose: the chat opens straight on it.
-            subtitle: pets.length == 1
-                ? context.l10n.chatComposerHint(pets.single.name)
-                : context.l10n.remindersChoosePet,
-            opening: _openingChat,
-            onTap: () => unawaited(_askQuokka()),
-          ),
-        ],
-      ],
+      );
+    }
+    // Only while there is nothing to show yet: a reload keeps what is on screen.
+    if (today == null || pets.isEmpty) return const HomeSectionLoader();
+    return HomeTodayBlock(
+      today: today,
+      pets: pets,
+      now: now,
+      birthdays: petsWithBirthdayOn(pets, DateTime(now.year, now.month, now.day)),
+      onDone: (reminder) => unawaited(_markDone(reminder)),
+      onOpenReminder: (reminder) => unawaited(_openReminder(reminder)),
+      onOpenCalendar: _openCalendar,
     );
+  }
+
+  /// The reminder as it is now: a row of what was done may be a copy of a repeating one
+  /// with its earlier date.
+  Future<void> _openReminder(ReminderEntry shown) async {
+    final all = await _remindersFuture ?? const <ReminderEntry>[];
+    final live = all.where((reminder) => reminder.id == shown.id).firstOrNull;
+    if (live != null && mounted) _push(ReminderDetailPage(reminder: live));
+  }
+
+  /// Today's activities for the way of the sun: what is still to be done and what is
+  /// done, in order of time. One without a time stands where its notification rings.
+  List<HomeArcEvent> _arcEvents(HomeToday today, List<PetProfile> pets) {
+    final next = today.next;
+    HomeArcEvent? event(ReminderEntry reminder, {required bool done}) {
+      final pet = petOfReminder(pets, reminder);
+      if (pet == null) return null;
+      final time = homeTimeLabel(reminder);
+      return HomeArcEvent(
+        pet: pet,
+        minute: homeArcMinute(reminder),
+        done: done,
+        nextTime: reminder.id == next?.id && !done && time.isNotEmpty ? time.split(' ').first : null,
+      );
+    }
+
+    return [
+      for (final reminder in today.todayDone) event(reminder, done: true),
+      for (final reminder in today.todayOpen) event(reminder, done: false),
+    ].nonNulls.toList()
+      ..sort((a, b) => a.minute.compareTo(b.minute));
   }
 }
 
-/// Newest first; an item with no parsed `pubDate` sorts as oldest rather
-/// than guessing a date for it.
-int _compareNewsByRecency(PetNewsItem a, PetNewsItem b) {
-  final aDate = a.publishedAt;
-  final bDate = b.publishedAt;
-  if (aDate == null && bDate == null) return 0;
-  if (aDate == null) return 1;
-  if (bDate == null) return -1;
-  return bDate.compareTo(aDate);
+/// The three categories of the Home's own slots: the species the owner lives with, those that
+/// have stories first; with more than three, a different three each day. «Generale» for the rest.
+List<String> homeNewsCategories({
+  required List<String> owned,
+  required Map<String, List<PetNewsItem>> poolByCategory,
+  required DateTime today,
+}) {
+  bool hasStories(String species) => poolByCategory[species]?.isNotEmpty ?? false;
+  final told = owned.where(hasStories).toList();
+  final first = told.length > 3
+      ? DateTime.utc(today.year, today.month, today.day).millisecondsSinceEpoch ~/
+          Duration.millisecondsPerDay %
+          told.length
+      : 0;
+  return [
+    ...told.skip(first),
+    ...told.take(first),
+    for (var i = 0; i < 3; i++) petNewsGeneralCategory,
+  ].take(3).toList();
 }
 
 /// Picks Home's fixed 4-card news selection from already-fetched pools: 3
@@ -450,7 +527,7 @@ int _compareNewsByRecency(PetNewsItem a, PetNewsItem b) {
 /// invariant never has to race a slow "Generale" fetch).
 ///
 /// [nonGenericCategories] is the 3-entry list (owned species, padded with
-/// "Generale" if the owner has fewer than 3) that decides which pools feed
+/// "Generale" if fewer than 3 have stories) that decides which pools feed
 /// the non-generic slots; [poolByCategory] must contain an entry for every
 /// value in it plus `'Generale'`. Pools don't need to be pre-sorted.
 List<PetNewsItem> selectHomeNewsSlots({
@@ -460,10 +537,10 @@ List<PetNewsItem> selectHomeNewsSlots({
   // Newest first, the positive stories before the others (owner, 13/12/2026).
   final sortedPoolByCategory = <String, List<PetNewsItem>>{
     for (final entry in poolByCategory.entries)
-      entry.key: positiveFirst(List<PetNewsItem>.of(entry.value)..sort(_compareNewsByRecency)),
+      entry.key: positiveFirst(List<PetNewsItem>.of(entry.value)..sort(comparePetNewsByRecency)),
   };
   final allItemsNewestFirst = positiveFirst(
-    poolByCategory.values.expand((items) => items).toList()..sort(_compareNewsByRecency),
+    poolByCategory.values.expand((items) => items).toList()..sort(comparePetNewsByRecency),
   );
 
   final usedTitles = <String>{};
@@ -492,7 +569,7 @@ List<PetNewsItem> selectHomeNewsSlots({
     final item = takeFromCategory(category) ?? takeFromAnyCategory();
     if (item != null) nonGeneric.add(item);
   }
-  nonGeneric.sort(_compareNewsByRecency);
+  nonGeneric.sort(comparePetNewsByRecency);
 
   final result = List<PetNewsItem>.of(nonGeneric);
   if (generic != null) {

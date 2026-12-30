@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../design_system/app_text_scaler.dart';
 import '../design_system/responsive.dart';
+import '../design_system/tokens/app_colors.dart';
 import '../features/language/data/language_store.dart';
+import '../l10n/date_formats.dart';
 import '../l10n/l10n.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -55,14 +58,17 @@ class _VetAppState extends State<VetApp> {
 
   @override
   Widget build(BuildContext context) {
-    // The app follows the phone's light or dark setting (PhonePalette sets the
-    // colours that widgets read through AppColors).
+    // PhonePalette sets the colours that widgets read through AppColors, on the
+    // theme chosen in Settings (like the phone unless chosen otherwise).
     return PhonePalette(builder: (context) => MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      // The theme in use is on the scene of the season too.
+      theme: AppColors.isDark ? AppTheme.light() : AppTheme.of(AppColors.palette),
+      darkTheme: AppColors.isDark ? AppTheme.of(AppColors.palette) : AppTheme.dark(),
+      // Never ThemeMode.system: with a theme chosen in Settings the phone may be
+      // on the other one, and MaterialApp would leave AppColors.
+      themeMode: AppColors.isDark ? ThemeMode.dark : ThemeMode.light,
       // The colours read through AppColors switch at once: the theme too.
       themeAnimationDuration: Duration.zero,
       navigatorKey: AppRouter.navigatorKey,
@@ -81,12 +87,23 @@ class _VetAppState extends State<VetApp> {
         // phone's settings is kept, not replaced: the two multiply, the phone's
         // part up to maxSystemTextScale.
         final mediaQuery = MediaQuery.of(context);
+        // Times follow the phone's 12/24-hour setting where the language allows both.
+        appDevicePrefers24Hour = mediaQuery.alwaysUse24HourFormat;
         final widthFactor = (mediaQuery.size.width / referenceScreenWidth).clamp(0.85, 1.35);
         final body = MediaQuery(
           data: mediaQuery.copyWith(
             textScaler: AppTextScaler(system: mediaQuery.textScaler, appFactor: widthFactor),
           ),
-          child: rawBody,
+          // The phone's bar at the bottom is on the app's theme too; the one at
+          // the top is set by the header of each page (page_header.dart).
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              systemNavigationBarColor: AppColors.background,
+              systemNavigationBarIconBrightness:
+                  AppColors.isDark ? Brightness.light : Brightness.dark,
+            ),
+            child: rawBody,
+          ),
         );
 
         if (bootstrapState.supabaseEnabled) {

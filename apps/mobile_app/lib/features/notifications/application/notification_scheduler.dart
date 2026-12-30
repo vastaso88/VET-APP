@@ -32,6 +32,7 @@ class NotificationScheduler {
     Future<Map<String, List<DateTime>>> Function(List<PetProfile> pets)? loadPhotoDates,
     Future<Map<String, DateTime>> Function(List<ReminderEntry> reminders)? loadPostponements,
     DateTime Function()? now,
+    Future<void> Function()? refreshTimeZone,
     this.debounce = const Duration(milliseconds: 400),
   })  : _gateway = gateway,
         _loadReminders = loadReminders,
@@ -41,7 +42,8 @@ class NotificationScheduler {
         _loadFavouriteWalks = loadFavouriteWalks ?? _noWalks,
         _loadPhotoDates = loadPhotoDates ?? _noPhotos,
         _loadPostponements = loadPostponements ?? _noPostponements,
-        _now = now ?? notificationNow;
+        _now = now ?? notificationNow,
+        _refreshTimeZone = refreshTimeZone;
 
   static Future<Map<String, List<MemoryWalk>>> _noWalks(List<PetProfile> _) async => const {};
   static Future<Map<String, List<DateTime>>> _noPhotos(List<PetProfile> _) async => const {};
@@ -51,6 +53,7 @@ class NotificationScheduler {
 
   static NotificationScheduler get instance => _instance ??= NotificationScheduler(
         gateway: createPlatformNotificationsGateway(),
+        refreshTimeZone: initNotificationTimeZone,
         loadReminders: () => RemindersRepository().loadReminders(),
         // Pets in Ricordi included: their reminders must be recognised to be
         // left out, and their memories planned (docs/product/17).
@@ -69,6 +72,11 @@ class NotificationScheduler {
       );
 
   final LocalNotificationsGateway _gateway;
+  LocalNotificationsGateway get gateway => _gateway;
+
+  /// When the next notifications arrive, earliest first; empty while none may.
+  final ValueNotifier<List<DateTime>> arrivals = ValueNotifier(const []);
+
   final Future<List<ReminderEntry>> Function() _loadReminders;
   final Future<List<PetProfile>> Function() _loadPets;
   final bool Function() _isSignedIn;
@@ -118,6 +126,9 @@ class NotificationScheduler {
     return byPet;
   }
   final DateTime Function() _now;
+
+  /// Reads the phone's time zone again (null: not at all, as in tests).
+  final Future<void> Function()? _refreshTimeZone;
   final Duration debounce;
 
   Timer? _debounceTimer;
@@ -146,11 +157,20 @@ class NotificationScheduler {
     // Back from the phone's settings the permissions may have changed (the
     // notifications', or the exact alarms': what was scheduled inexact is
     // scheduled again exact), and the 60-day window moves forward.
-    final lifecycle = AppLifecycleListener(onResume: requestResync);
+    final lifecycle = AppLifecycleListener(onResume: _onResume);
     _stopListening
       ..add(() => unawaited(authSubscription.cancel()))
       ..add(lifecycle.dispose);
     requestResync();
+  }
+
+  /// Back in the foreground: the phone may have moved to another time zone
+  /// meanwhile (a journey), so reminders, which are clock times of the phone's
+  /// zone, are planned again in the zone it is in now.
+  void _onResume() {
+    final refresh = _refreshTimeZone;
+    if (refresh == null) return requestResync();
+    unawaited(refresh().whenComplete(requestResync));
   }
 
   /// Re-plans after any tick of [triggers] (debounced: one save bumps
@@ -205,6 +225,7 @@ class NotificationScheduler {
     }
     if (!await _gateway.canNotify()) {
       await _gateway.cancelPending();
+      arrivals.value = const [];
       return;
     }
 
@@ -228,6 +249,7 @@ class NotificationScheduler {
       photoDatesByPet: await orEmpty(() => _loadPhotoDates(pets)),
       postponedUntilByReminder: await orEmpty(() => _loadPostponements(reminders)),
     );
+    arrivals.value = [for (final notification in plan) notification.at];
     await _gateway.cancelPending();
     lastScheduleFailures = 0;
     final ids = notificationIds(plan);

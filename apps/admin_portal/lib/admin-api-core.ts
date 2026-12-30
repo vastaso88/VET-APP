@@ -45,6 +45,16 @@ export class AdminApiError extends Error {
   }
 }
 
+/** The API answered with an error, cannot be reached, or took too long. A redirect to
+ * the sign-in page is none of these and must go through. */
+export function isAdminApiUnavailable(error: unknown): boolean {
+  return (
+    error instanceof AdminApiError ||
+    error instanceof TypeError ||
+    (error instanceof DOMException && error.name === "TimeoutError")
+  );
+}
+
 export function isAdminApiStatus(error: unknown, status: number): boolean {
   return error instanceof AdminApiError && error.status === status;
 }
