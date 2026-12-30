@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Gomitolo</title>
+  <path d="M10 51A33 33 0 1 1 76 51A33 33 0 1 1 10 51Z" fill="#2E686A"/>
+  <path d="M23 25Q61 48 66 74M12 43Q38 22 62 26M12 60Q42 36 73 42M22 75Q45 57 75 56" fill="none" stroke="#CADBD0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 83C76 89 65 67 81 72Q95 78 93 68" fill="none" stroke="#213134" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
