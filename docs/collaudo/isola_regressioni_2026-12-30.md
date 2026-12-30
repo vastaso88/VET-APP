@@ -62,4 +62,11 @@ Telefono reale (fluidità, widget, notifiche, lettore di schermo), backend e dat
 ## Immagini
 `reg/img/`: `it_390_*`, `it_320_testo2_*`, `de_360_*`, `dettagli_de_320.png`. Foto singole in `reg/photos/`.
 
-**Stato al 30 dicembre:** nessuna di queste voci è ancora corretta. Le immagini citate erano nella sessione di lavoro e non sono nel repository.
+**Stato dopo le correzioni:** corrette R1–R5 e i link legali della prima pagina.
+
+- R1: per oggi dopo le 9:00 il modulo propone la prossima ora intera. «Tutto il giorno» resta sceglibile, ma in quel caso l'avviso non arriva.
+- R2, R3: sotto il nome dell'animale c'è «Dati animale ›»; per un cane senza microchip al suo posto c'è «Microchip mancante ›». Peso, sesso e sterilizzazione restano solo nei dati.
+- R4, R5: parole intere e testo su due righe.
+- Link legali: fuori dalla parte che scorre, sempre visibili.
+
+Restano aperti gli altri difetti nuovi e i sospetti elencati sopra. Le immagini citate erano nella sessione di lavoro e non sono nel repository.

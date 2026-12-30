@@ -45,6 +45,7 @@ import '../../../reminders/presentation/widgets/pet_calendar_section.dart';
 import '../../../reminders/presentation/widgets/reminder_menu_button.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_photo_repository.dart';
+import '../../domain/pet_details.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
 import '../../../chat/presentation/widgets/chat_conversation_menu.dart';
@@ -165,6 +166,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
 
   Widget _header(BuildContext context, PetProfile pet) {
     final screen = MediaQuery.sizeOf(context);
+    // Mandatory for a dog: said on its page, not only among its data.
+    final chipMissing = isMicrochipMissingForDog(pet);
     return PetCollapsingHeader(
       title: pet.name,
       subtitle: petHeaderSubtitle(pet),
@@ -175,6 +178,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
           MediaQuery.textScalerOf(context).scale(10) <= 14,
       onBack: () => Navigator.of(context).maybePop(),
       animalLabel: context.l10n.petsDataTitle,
+      hint: chipMissing ? context.l10n.petsDataMicrochipMissing : context.l10n.petsDataTitle,
+      hintIsWarning: chipMissing,
       onAnimal: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PetDataPage(petId: pet.id, initialPet: pet),

@@ -25,7 +25,8 @@ void main() {
     setPhone(tester, const Size(320, 568));
     await tester.pumpWidget(phoneApp(PetDetailPage(pet: samplePets.first)));
     await tester.pump(const Duration(milliseconds: 100));
-    final animal = find.bySemanticsLabel('Dati animale');
+    // A dog without a microchip: the label says that too.
+    final animal = find.bySemanticsLabel(RegExp('^Dati animale'));
     final area = tester.getRect(animal);
     expect(area.shortestSide, greaterThanOrEqualTo(48));
     expect(tester.getSemantics(animal).rect.shortestSide, greaterThanOrEqualTo(48));

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -53,8 +54,9 @@ class HomeAskQuokkaBand extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: WholeWordsText(
                               context.l10n.homeAskQuokka,
+                              maxLines: 4,
                               style: AppTextStyles.display
                                   .copyWith(fontSize: 21, height: 1.2, color: AppColors.brandPaper),
                             ),
