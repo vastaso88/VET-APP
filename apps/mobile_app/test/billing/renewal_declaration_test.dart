@@ -27,11 +27,11 @@ AppLocalizations _l10n(String language) => lookupAppLocalizations(Locale(languag
 const _prices = {PlanTier.plus: '45,99 €', PlanTier.pro: '85,99 €', PlanTier.ultra: '155,99 €'};
 
 const _limits = {
-  PlanTier.plus: PlanLimits(maxPets: 2, maxChatsPerPet: 3, monthlyQuestions: 150, weeklyQuestions: 60, maxDevices: 1),
+  PlanTier.plus: PlanLimits(maxPets: 2, maxChatsPerPet: 3, monthlyQuestions: 125, weeklyQuestions: 28, maxDevices: 1),
   PlanTier.pro: PlanLimits(
-      maxPets: 5, maxChatsPerPet: 4, monthlyQuestions: 310, weeklyQuestions: 125, maxDevices: 2),
+      maxPets: 5, maxChatsPerPet: 4, monthlyQuestions: 225, weeklyQuestions: 51, maxDevices: 2),
   PlanTier.ultra: PlanLimits(
-      maxPets: 12, maxChatsPerPet: 6, monthlyQuestions: 750, weeklyQuestions: 300, maxDevices: 5),
+      maxPets: 12, maxChatsPerPet: 6, monthlyQuestions: 375, weeklyQuestions: 86, maxDevices: 5),
 };
 
 StoreSubscription _subscription({String store = 'google', bool grantsAccess = true}) =>
@@ -249,7 +249,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.text(_reviewed['subscribeButton']![language]!), findsNWidgets(3));
           expect(
-            find.text(_l10n(language).billingLimitQuestions(300, 750)),
+            find.text(_l10n(language).billingLimitQuestions(86, 375)),
             findsOneWidget,
           );
           // Whole width on a narrow phone: the button is never squeezed.
@@ -267,19 +267,19 @@ void main() {
       expect(lines(PlanTier.pro, _limits[PlanTier.pro]!), [
         'Fino a 5 animali',
         'Fino a 4 chat per animale',
-        '125 domande a settimana · 310 al mese',
+        '51 domande a settimana · 225 al mese',
         'Fino a 2 dispositivi',
       ]);
       expect(lines(PlanTier.ultra, _limits[PlanTier.ultra]!), [
         'Fino a 12 animali',
         'Fino a 6 chat per animale',
-        '300 domande a settimana · 750 al mese',
+        '86 domande a settimana · 375 al mese',
         'Fino a 5 dispositivi',
       ]);
       expect(lines(PlanTier.plus, _limits[PlanTier.plus]!), [
         'Fino a 2 animali',
         'Fino a 3 chat per animale',
-        '60 domande a settimana · 150 al mese',
+        '28 domande a settimana · 125 al mese',
         '1 dispositivo alla volta',
       ]);
     });

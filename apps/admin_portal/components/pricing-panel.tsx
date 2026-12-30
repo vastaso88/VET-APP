@@ -16,7 +16,8 @@ const plans: PricingPlan[] = ["plus", "pro", "ultra"];
 const featureLabels: { key: PricingFeatureKey; label: string; detail: string }[] = [
   { key: "max_pets", label: "Animali attivi", detail: "I Ricordi non occupano posti" },
   { key: "max_chats_per_pet", label: "Chat per animale", detail: "Numero massimo di conversazioni" },
-
+  { key: "weekly_questions", label: "Domande a settimana", detail: "Da venerdì alle 6:00. Disattivata = nessuna domanda" },
+  { key: "monthly_questions", label: "Domande al mese", detail: "Dal 1° alle 6:00. Disattivata = nessuna domanda" },
   { key: "max_devices", label: "Dispositivi", detail: "Nuove registrazioni" },
 ];
 const currencies = ["EUR", "USD", "GBP", "CHF", "AUD", "CAD"];
