@@ -164,6 +164,8 @@ NOT_PERSONAL_TABLES: dict[str, str] = {
     "external_fetch_state": "pauses, robots.txt and blocks of the sites we read, no user data",
     "external_request_log": "metadata of the backend's own requests to sites, no user data",
     "admin_ingestion_schedules": "team-only ingestion schedule",
+    "event_sources": "library of public event sources, no user data",
+    "event_import_settings": "excluded words of the event import, no user data",
     "llm_usage": "aggregate model usage, no owner column",
     "llm_usage_daily": "aggregate model usage, no owner column",
     "chat_response_report_counters": "aggregate counters, no owner column",

@@ -1,9 +1,9 @@
 name: Events import
 
-# Weekly refresh of the "Eventi" section: the tracked curated files
-# (scripts/events/curated) and the public calendars listed in
-# scripts/events/sources.json (none enabled by default: the step is then a
-# no-op). Uses the same two repository secrets as the radar import:
+# Daily refresh of the "Eventi" section: the tracked curated files
+# (scripts/events/curated) and the sources switched on in the admin portal,
+# "Fonti eventi". How often each source is read is set there: this job only
+# reads the ones that are due. Uses the same two repository secrets as the radar import:
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    the project's secret (service-role) key
 # Without them the job stops at the first step and writes nothing.
@@ -14,8 +14,8 @@ name: Events import
 
 on:
   schedule:
-    # Mondays 05:00 UTC.
-    - cron: "0 5 * * 1"
+    # Every day, 05:00 UTC.
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -61,7 +61,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: uv run python scripts/events/import_curated.py --allow-production
       # robots.txt first, the project's pauses, a log line per request and a
-      # stop on 403/429 (scripts/events/import_feeds.py); today no source.
+      # stop on 403/429 (scripts/events/import_feeds.py).
       - name: Import public calendars
         if: ${{ !inputs.dry_run }}
         run: uv run python scripts/events/import_feeds.py --allow-production

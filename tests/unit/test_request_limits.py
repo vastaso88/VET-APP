@@ -37,6 +37,9 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     # Operator-only (admin token) schedule payload: its keys are validated one by one by
     # `_validated_schedule_payload` before it is stored.
     ("POST /admin/schedules", "body.payload"): "admin only, validated key by key",
+    # Operator-only too: every field has its own limit in `EventSource`, checked before anything
+    # is stored, with a refusal the portal can show in Italian.
+    ("POST /admin/event-sources", "body.source"): "admin only, validated by EventSource",
 }
 
 

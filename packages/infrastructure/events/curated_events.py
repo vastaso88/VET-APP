@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -167,8 +167,11 @@ def _validate_source_url(url: str) -> None:
         )
 
 
-def validate_curated_event(raw: object, *, today: date | None = None) -> CuratedEvent:
-    """Turns one JSON object into a `CuratedEvent` or raises `CuratedEventError`."""
+def validate_curated_event(
+    raw: object, *, today: date | None = None, more_countries: Collection[str] = ()
+) -> CuratedEvent:
+    """Turns one JSON object into a `CuratedEvent` or raises `CuratedEventError`.
+    [more_countries]: those of a source of the portal, beyond the variants of the app."""
     if not isinstance(raw, dict):
         raise CuratedEventError("ogni evento deve essere un oggetto JSON")
     reference_day = today or datetime.now(UTC).date()
@@ -216,7 +219,7 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.
     country = (_text(raw, "country") or DEFAULT_COUNTRY).upper()
-    if country not in COUNTRIES:
+    if country not in COUNTRIES and country not in more_countries:
         raise CuratedEventError(
             f"country non gestito: {country!r} (ammessi: {', '.join(sorted(COUNTRIES))})"
         )
