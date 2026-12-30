@@ -5,17 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
-import 'package:vet_app_mobile/design_system/canvas/canvas_artwork.dart';
+import 'package:vet_app_mobile/design_system/atoms/island_icon.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_tab_bar.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('it'));
 final _tabs = <PetTab>[
-  (name: _l10n.petsDetailTabReminders, art: CanvasArt.calendar),
-  (name: _l10n.petsDetailTabChat, art: CanvasArt.chat),
-  (name: _l10n.petsDetailTabRecords, art: CanvasArt.med),
-  (name: _l10n.petsDetailTabMonitoring, art: CanvasArt.scale),
-  (name: _l10n.petsDetailTabWalks, art: CanvasArt.walk),
+  (name: _l10n.petsDetailTabReminders, art: IslandIcon.calendar),
+  (name: _l10n.petsDetailTabChat, art: IslandIcon.chat),
+  (name: _l10n.petsDetailTabRecords, art: IslandIcon.med),
+  (name: _l10n.petsDetailTabMonitoring, art: IslandIcon.scale),
+  (name: _l10n.petsDetailTabWalks, art: IslandIcon.walk),
 ];
 
 Future<TabController> _pump(WidgetTester tester,
@@ -82,6 +83,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_l10n.petsDetailTabMonitoring), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('by night the drawings stand on paper, by day on the page', (tester) async {
+    addTearDown(() => AppColors.use(AppPalette.light));
+    await _pump(tester);
+    expect(find.byType(IslandIconDisc), findsNothing);
+    AppColors.use(AppPalette.dark);
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester);
+    expect(find.byType(IslandIconDisc), findsNWidgets(5));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('photograph', (tester) async {

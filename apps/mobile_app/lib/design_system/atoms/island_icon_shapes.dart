@@ -22,7 +22,7 @@ enum IslandIcon {
     ('M47 55L68 55', IconInk.petrol, 4),
     ('M17 64L68 64M17 72L60 72', IconInk.petrol, 4),
   ]),
-  /// Attività · Calendario.
+  /// Scheda dell’animale · Promemoria; Attività · Calendario.
   calendar([
     ('M24 16L76 16A14 14 0 0 1 90 30L90 73A14 14 0 0 1 76 87L24 87A14 14 0 0 1 10 73L10 30A14 14 0 0 1 24 16Z', IconInk.sunny, 0),
     ('M20 16L80 16A10 10 0 0 1 90 26L90 30A10 10 0 0 1 80 40L20 40A10 10 0 0 1 10 30L10 26A10 10 0 0 1 20 16Z', IconInk.petrol, 0),
@@ -58,7 +58,22 @@ enum IslandIcon {
     ('M24 39A26 26 0 1 1 76 39A26 26 0 1 1 24 39Z', IconInk.paper, 0),
     ('M50 18L56 32L72 32L60 43L64 59L50 50L36 59L40 43L28 32L44 32Z', IconInk.petrol, 0),
   ]),
-  /// Mercatino · guinzagli e collari.
+  /// Scheda dell’animale · Referti.
+  med([
+    ('M33 26L33 15L67 15L67 26', IconInk.petrol, 7),
+    ('M20 25L80 25A13 13 0 0 1 93 38L93 75A13 13 0 0 1 80 88L20 88A13 13 0 0 1 7 75L7 38A13 13 0 0 1 20 25Z', IconInk.lagoon, 0),
+    ('M34 56L66 56M50 40L50 72', IconInk.paper, 11),
+  ]),
+  /// Scheda dell’animale · Monitoraggio.
+  scale([
+    ('M31 12L69 12A21 21 0 0 1 90 33L90 67A21 21 0 0 1 69 88L31 88A21 21 0 0 1 10 67L10 33A21 21 0 0 1 31 12Z', IconInk.petrol, 0),
+    ('M32 16L68 16A16 16 0 0 1 84 32L84 64A16 16 0 0 1 68 80L32 80A16 16 0 0 1 16 64L16 32A16 16 0 0 1 32 16Z', IconInk.lagoon, 0),
+    ('M26 29Q50 11 74 29L64 47Q49 40 36 47Z', IconInk.paper, 0),
+    ('M50 43L58 27', IconInk.petrol, 4),
+    ('M46 43A4 4 0 1 1 54 43A4 4 0 1 1 46 43Z', IconInk.petrol, 0),
+    ('M30 59L30 69M70 59L70 69', IconInk.paper, 7),
+  ]),
+  /// Scheda dell’animale · Passeggiate; Mercatino · guinzagli e collari.
   walk([
     ('M56 75C59 107 3 83 16 56C26 38 61 82 76 51', IconInk.lagoon, 6),
     ('M78.73 6.29L81.47 7.51A17 17 0 0 1 90.06 29.96L81.49 49.14A17 17 0 0 1 59.04 57.73L56.3 56.51A17 17 0 0 1 47.71 34.05L56.27 14.88A17 17 0 0 1 78.73 6.29Z', IconInk.petrol, 0),
@@ -88,7 +103,7 @@ enum IslandIcon {
     ('M66.97 41.76A3 3 0 1 1 72.06 44.94A3 3 0 1 1 66.97 41.76Z', IconInk.petrol, 0),
     ('M61.13 51.08A3 3 0 1 1 66.21 54.26A3 3 0 1 1 61.13 51.08Z', IconInk.petrol, 0),
   ]),
-  /// Chat · conversazione ancora vuota.
+  /// Scheda dell’animale · Chat; Chat · conversazione ancora vuota.
   chat([
     ('M24 16L76 16A18 18 0 0 1 94 34L94 57A18 18 0 0 1 76 75L24 75A18 18 0 0 1 6 57L6 34A18 18 0 0 1 24 16Z', IconInk.petrol, 0),
     ('M17 66L17 92L43 71Z', IconInk.petrol, 0),

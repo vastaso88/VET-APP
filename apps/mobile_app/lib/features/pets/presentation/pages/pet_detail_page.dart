@@ -7,7 +7,7 @@ import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
-import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -354,11 +354,11 @@ class _PetDetailContentState extends State<_PetDetailContent>
     ];
     // Tab order and count: the restored tab is saved by index.
     final titles = <PetTab>[
-      (name: context.l10n.petsDetailTabReminders, art: CanvasArt.calendar),
-      (name: context.l10n.petsDetailTabChat, art: CanvasArt.chat),
-      (name: context.l10n.petsDetailTabRecords, art: CanvasArt.med),
-      if (_showsMonitoring) (name: context.l10n.petsDetailTabMonitoring, art: CanvasArt.scale),
-      if (_showsWalks) (name: context.l10n.petsDetailTabWalks, art: CanvasArt.walk),
+      (name: context.l10n.petsDetailTabReminders, art: IslandIcon.calendar),
+      (name: context.l10n.petsDetailTabChat, art: IslandIcon.chat),
+      (name: context.l10n.petsDetailTabRecords, art: IslandIcon.med),
+      if (_showsMonitoring) (name: context.l10n.petsDetailTabMonitoring, art: IslandIcon.scale),
+      if (_showsWalks) (name: context.l10n.petsDetailTabWalks, art: IslandIcon.walk),
     ];
     final tabs = [
       () => _RemindersTab(

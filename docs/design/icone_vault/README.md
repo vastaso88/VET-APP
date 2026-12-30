@@ -18,7 +18,9 @@ Calendario. I ritratti restano solo in archivio: Isola ha già i suoi animali.
 ## Regole
 
 - Il petrolio porta la forma, gli altri colori la accompagnano. Un'icona sta sempre su un
-  disco di carta o di un colore delle fasce, mai sul fondo scuro della pagina.
+  disco di carta o di un colore delle fasce, mai sul fondo scuro della pagina: nelle schede
+  dell'animale il disco compare solo di notte.
+- È l'unica fonte dei disegni: niente copie in altri file.
 - I colori sono in `apps/mobile_app/lib/design_system/tokens/icon_inks.dart`.
 - Nell'app entrano solo le icone con un `uso`; le altre aspettano qui.
 

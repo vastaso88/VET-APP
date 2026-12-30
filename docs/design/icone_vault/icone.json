@@ -30,7 +30,7 @@
     "nome": "Calendario",
     "file": "calendar",
     "origine": "backup/roberto-2026-12-30",
-    "uso": "Attività · Calendario",
+    "uso": "Scheda dell’animale · Promemoria; Attività · Calendario",
     "forme": [
       {"d": "M24 16L76 16A14 14 0 0 1 90 30L90 73A14 14 0 0 1 76 87L24 87A14 14 0 0 1 10 73L10 30A14 14 0 0 1 24 16Z", "canvas": "mid", "isola": "sunny"},
       {"d": "M20 16L80 16A10 10 0 0 1 90 26L90 30A10 10 0 0 1 80 40L20 40A10 10 0 0 1 10 30L10 26A10 10 0 0 1 20 16Z", "canvas": "teal", "isola": "petrol"},
@@ -91,7 +91,7 @@
     "nome": "Valigetta",
     "file": "med",
     "origine": "backup/roberto-2026-12-30",
-    "uso": "",
+    "uso": "Scheda dell’animale · Referti",
     "forme": [
       {"d": "M33 26L33 15L67 15L67 26", "canvas": "ink", "isola": "petrol", "tratto": 7.0},
       {"d": "M20 25L80 25A13 13 0 0 1 93 38L93 75A13 13 0 0 1 80 88L20 88A13 13 0 0 1 7 75L7 38A13 13 0 0 1 20 25Z", "canvas": "teal", "isola": "lagoon"},
@@ -102,7 +102,7 @@
     "nome": "Bilancia",
     "file": "scale",
     "origine": "backup/roberto-2026-12-30",
-    "uso": "",
+    "uso": "Scheda dell’animale · Monitoraggio",
     "forme": [
       {"d": "M31 12L69 12A21 21 0 0 1 90 33L90 67A21 21 0 0 1 69 88L31 88A21 21 0 0 1 10 67L10 33A21 21 0 0 1 31 12Z", "canvas": "teal", "isola": "petrol"},
       {"d": "M32 16L68 16A16 16 0 0 1 84 32L84 64A16 16 0 0 1 68 80L32 80A16 16 0 0 1 16 64L16 32A16 16 0 0 1 32 16Z", "canvas": "sage", "isola": "lagoon"},
@@ -116,7 +116,7 @@
     "nome": "Guinzaglio",
     "file": "walk",
     "origine": "backup/roberto-2026-12-30",
-    "uso": "Mercatino · guinzagli e collari",
+    "uso": "Scheda dell’animale · Passeggiate; Mercatino · guinzagli e collari",
     "forme": [
       {"d": "M56 75C59 107 3 83 16 56C26 38 61 82 76 51", "canvas": "sage", "isola": "lagoon", "tratto": 6.0},
       {"d": "M78.73 6.29L81.47 7.51A17 17 0 0 1 90.06 29.96L81.49 49.14A17 17 0 0 1 59.04 57.73L56.3 56.51A17 17 0 0 1 47.71 34.05L56.27 14.88A17 17 0 0 1 78.73 6.29Z", "canvas": "teal", "isola": "petrol"},
@@ -161,7 +161,7 @@
     "nome": "Fumetto",
     "file": "chat",
     "origine": "backup/roberto-2026-12-30",
-    "uso": "Chat · conversazione ancora vuota",
+    "uso": "Scheda dell’animale · Chat; Chat · conversazione ancora vuota",
     "forme": [
       {"d": "M24 16L76 16A18 18 0 0 1 94 34L94 57A18 18 0 0 1 76 75L24 75A18 18 0 0 1 6 57L6 34A18 18 0 0 1 24 16Z", "canvas": "teal", "isola": "petrol"},
       {"d": "M17 66L17 92L43 71Z", "canvas": "teal", "isola": "petrol"},
