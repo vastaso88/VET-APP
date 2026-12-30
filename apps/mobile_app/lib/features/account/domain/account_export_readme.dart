@@ -17,6 +17,7 @@ class ExportReadmeLabels {
     required this.conditions,
     required this.weights,
     required this.reminders,
+    required this.doneEvents,
     required this.walks,
     required this.media,
     required this.chat,
@@ -49,6 +50,7 @@ class ExportReadmeLabels {
   final String conditions;
   final String weights;
   final String reminders;
+  final String doneEvents;
   final String walks;
   final String media;
   final String chat;
@@ -103,6 +105,7 @@ const _hiddenColumns = <String>{
   'id',
   'owner_id',
   'pet_id',
+  'reminder_id',
   'conversation_id',
   'attachment_id',
   'storage_key',
@@ -254,6 +257,7 @@ String renderExportReadme({
   final conditions = take('pet_conditions');
   final weights = take('pet_weight_measurements');
   final reminders = take('reminders').map(_readableReminder).toList();
+  final doneEvents = take('pet_done_events');
   final walks = take('dog_walks');
   final photos = take('pet_photos');
   final petIds = {for (final pet in pets) '${pet['id']}'};
@@ -271,6 +275,7 @@ String renderExportReadme({
       ..write(section(labels.conditions, list(of(conditions, id)), level: 4))
       ..write(section(labels.weights, list(of(weights, id)), level: 4))
       ..write(section(labels.reminders, list(of(reminders, id)), level: 4))
+      ..write(section(labels.doneEvents, list(of(doneEvents, id)), level: 4))
       ..write(section(labels.walks, list(of(walks, id)), level: 4));
     final mediaHtml = of(photos, id)
         .map((photo) => fileNode('${photo['storage_path']}', shownName: name))
@@ -358,7 +363,7 @@ String renderExportReadme({
   }
   // Rows of the known tables whose pet is not in the list would be lost from
   // the page; they stay complete in dati.json and are said to be there.
-  final orphanCount = [events, conditions, weights, reminders, walks, photos]
+  final orphanCount = [events, conditions, weights, reminders, doneEvents, walks, photos]
       .expand((rows) => rows)
       .where((row) => row['pet_id'] != null && !petIds.contains('${row['pet_id']}'))
       .length;

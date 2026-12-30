@@ -7105,6 +7105,40 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String petsDetailCalendarHint(String pet) {
+    return 'Ce qui arrive et tout ce que $pet a déjà fait. Touchez un événement fait pour ajouter une note.';
+  }
+
+  @override
+  String get remindersNoteAdd => 'Ajouter une note';
+
+  @override
+  String get remindersNoteDelete => 'Supprimer la note';
+
+  @override
+  String get remindersNoteSaved => 'Note enregistrée.';
+
+  @override
+  String get remindersNoteDeleted => 'Note supprimée. L\'événement reste.';
+
+  @override
+  String get remindersNoteSaveFailed =>
+      'Je n\'ai pas pu enregistrer la note. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get remindersNoteAlsoInHistory =>
+      'C\'est la même note que dans l\'historique et son PDF.';
+
+  @override
+  String get remindersOpenReminder => 'Ouvrir le rappel';
+
+  @override
+  String get remindersOpenInHistory => 'Ouvrir depuis l\'historique';
+
+  @override
+  String get accountExportReadmeDoneEvents => 'Événements faits';
+
+  @override
   String get remindersDoneMarked => 'Marqué comme fait.';
 
   @override

@@ -16,6 +16,7 @@ CHILD_TABLES = (
     "clinical_events",
     "pet_conditions",
     "reminders",
+    "pet_done_events",
     "dog_walks",
     "pet_weight_measurements",
     "pet_photos",

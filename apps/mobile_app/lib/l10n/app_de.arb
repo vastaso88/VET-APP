@@ -4292,6 +4292,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Was ansteht und alles, was {pet} schon erledigt hat. Tippen Sie auf etwas Erledigtes, um eine Notiz hinzuzufügen.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Notiz hinzufügen",
+  "remindersNoteDelete": "Notiz löschen",
+  "remindersNoteSaved": "Notiz gespeichert.",
+  "remindersNoteDeleted": "Notiz gelöscht. Der Eintrag bleibt.",
+  "remindersNoteSaveFailed": "Die Notiz konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "remindersNoteAlsoInHistory": "Es ist dieselbe Notiz wie im Verlauf und in seinem PDF.",
+  "remindersOpenReminder": "Erinnerung öffnen",
+  "remindersOpenInHistory": "Aus dem Verlauf öffnen",
+  "accountExportReadmeDoneEvents": "Erledigtes",
   "remindersDoneMarked": "Als erledigt markiert.",
   "remindersDoneDismissed": "Als nicht erledigt markiert.",
   "remindersDoneCourseContinues": "Die Kur geht weiter: Die restlichen Tage bleiben geplant.",

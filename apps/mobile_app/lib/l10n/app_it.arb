@@ -4327,6 +4327,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Quello che arriva e tutto quello che {pet} ha già fatto. Tocca un evento fatto per aggiungere una nota.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Aggiungi una nota",
+  "remindersNoteDelete": "Cancella la nota",
+  "remindersNoteSaved": "Nota salvata.",
+  "remindersNoteDeleted": "Nota cancellata. L'evento resta.",
+  "remindersNoteSaveFailed": "Non sono riuscito a salvare la nota. Controlla la connessione e riprova.",
+  "remindersNoteAlsoInHistory": "È la stessa nota dello Storico e del suo PDF.",
+  "remindersOpenReminder": "Apri il promemoria",
+  "remindersOpenInHistory": "Apri dallo Storico",
+  "accountExportReadmeDoneEvents": "Eventi fatti",
   "remindersDoneMarked": "Segnato come fatto.",
   "remindersDoneDismissed": "Segnato come non fatto.",
   "remindersDoneCourseContinues": "Il ciclo continua: i giorni che restano sono ancora in programma.",

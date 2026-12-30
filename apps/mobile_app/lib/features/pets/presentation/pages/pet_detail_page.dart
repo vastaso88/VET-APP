@@ -40,6 +40,7 @@ import '../../../reminders/domain/reminder_completion.dart';
 import '../../../reminders/domain/reminder_presentation.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
 import '../../../reminders/presentation/widgets/kind_sign.dart';
+import '../../../reminders/presentation/widgets/pet_calendar_section.dart';
 import '../../../reminders/presentation/widgets/reminder_menu_button.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_photo_repository.dart';
@@ -362,7 +363,11 @@ class _PetDetailContentState extends State<_PetDetailContent>
       if (_showsWalks) context.l10n.petsDetailTabWalks,
     ];
     final tabs = [
-      () => _RemindersTab(pet: widget.pet, repository: widget.remindersRepository),
+      () => _RemindersTab(
+            pet: widget.pet,
+            repository: widget.remindersRepository,
+            recordsRepository: widget.recordsRepository,
+          ),
       () => _ChatTab(pet: widget.pet),
       () => PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
       if (_showsMonitoring) () => MonitoringTab(pet: widget.pet),
@@ -648,10 +653,12 @@ class _AquariumStockCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _RemindersTab extends StatefulWidget {
-  const _RemindersTab({required this.pet, required this.repository});
+  const _RemindersTab(
+      {required this.pet, required this.repository, required this.recordsRepository});
 
   final PetProfile pet;
   final RemindersRepository repository;
+  final MedicalRecordsRepository recordsRepository;
 
   @override
   State<_RemindersTab> createState() => _RemindersTabState();
@@ -665,11 +672,11 @@ class _RemindersTabState extends State<_RemindersTab> {
     await widget.repository.loadReminders();
   }
 
-  Future<void> _openCreate() async {
+  Future<void> _openCreate({DateTime? day}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-          builder: (_) =>
-              ReminderCreatePage(petName: widget.pet.name, petId: widget.pet.id)),
+          builder: (_) => ReminderCreatePage(
+              petName: widget.pet.name, petId: widget.pet.id, initialDay: day)),
     );
     if (!mounted) return;
     await _reload();
@@ -717,14 +724,12 @@ class _RemindersTabState extends State<_RemindersTab> {
                     .toList()
                   ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
-                if (reminders.isEmpty) {
-                  return _PetEmptyTab(
-                    pet: widget.pet,
-                    text: context.l10n.petsDetailRemindersEmpty(widget.pet.name),
-                  );
-                }
-
-                return ListView.separated(
+                final list = reminders.isEmpty
+                    ? _PetEmptyTab(
+                        pet: widget.pet,
+                        text: context.l10n.petsDetailRemindersEmpty(widget.pet.name),
+                      )
+                    : ListView.separated(
                   shrinkWrap: true,
                   primary: false,
                   padding: EdgeInsets.zero,
@@ -736,6 +741,23 @@ class _RemindersTabState extends State<_RemindersTab> {
                     repository: widget.repository,
                     onTap: () => _openDetail(reminders[index]),
                   ),
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    list,
+                    const SizedBox(height: AppSpacing.xl),
+                    PetCalendarSection(
+                      key: ValueKey('pet-calendar-${widget.pet.id}'),
+                      pet: widget.pet,
+                      reminders: snapshot.data ?? const <ReminderEntry>[],
+                      recordsRepository: widget.recordsRepository,
+                      pinnedAbove: PetCollapsingHeader.barHeight(context) +
+                          // On a phone the tabs take two rows.
+                          2 * PetTabBar.rowHeight,
+                      onAdd: (day) => unawaited(_openCreate(day: day)),
+                    ),
+                  ],
                 );
               },
             ),

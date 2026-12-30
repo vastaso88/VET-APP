@@ -11727,6 +11727,66 @@ abstract class AppLocalizations {
   /// **'Registrato nello storico di {pet}.'**
   String remindersDoneRecorded(String pet);
 
+  /// No description provided for @petsDetailCalendarHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Quello che arriva e tutto quello che {pet} ha già fatto. Tocca un evento fatto per aggiungere una nota.'**
+  String petsDetailCalendarHint(String pet);
+
+  /// No description provided for @remindersNoteAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una nota'**
+  String get remindersNoteAdd;
+
+  /// No description provided for @remindersNoteDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella la nota'**
+  String get remindersNoteDelete;
+
+  /// No description provided for @remindersNoteSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota salvata.'**
+  String get remindersNoteSaved;
+
+  /// No description provided for @remindersNoteDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Nota cancellata. L\'evento resta.'**
+  String get remindersNoteDeleted;
+
+  /// No description provided for @remindersNoteSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare la nota. Controlla la connessione e riprova.'**
+  String get remindersNoteSaveFailed;
+
+  /// No description provided for @remindersNoteAlsoInHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'È la stessa nota dello Storico e del suo PDF.'**
+  String get remindersNoteAlsoInHistory;
+
+  /// No description provided for @remindersOpenReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il promemoria'**
+  String get remindersOpenReminder;
+
+  /// No description provided for @remindersOpenInHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri dallo Storico'**
+  String get remindersOpenInHistory;
+
+  /// No description provided for @accountExportReadmeDoneEvents.
+  ///
+  /// In it, this message translates to:
+  /// **'Eventi fatti'**
+  String get accountExportReadmeDoneEvents;
+
   /// No description provided for @remindersDoneMarked.
   ///
   /// In it, this message translates to:

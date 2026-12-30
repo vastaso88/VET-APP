@@ -7093,6 +7093,40 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String petsDetailCalendarHint(String pet) {
+    return 'Was ansteht und alles, was $pet schon erledigt hat. Tippen Sie auf etwas Erledigtes, um eine Notiz hinzuzufügen.';
+  }
+
+  @override
+  String get remindersNoteAdd => 'Notiz hinzufügen';
+
+  @override
+  String get remindersNoteDelete => 'Notiz löschen';
+
+  @override
+  String get remindersNoteSaved => 'Notiz gespeichert.';
+
+  @override
+  String get remindersNoteDeleted => 'Notiz gelöscht. Der Eintrag bleibt.';
+
+  @override
+  String get remindersNoteSaveFailed =>
+      'Die Notiz konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.';
+
+  @override
+  String get remindersNoteAlsoInHistory =>
+      'Es ist dieselbe Notiz wie im Verlauf und in seinem PDF.';
+
+  @override
+  String get remindersOpenReminder => 'Erinnerung öffnen';
+
+  @override
+  String get remindersOpenInHistory => 'Aus dem Verlauf öffnen';
+
+  @override
+  String get accountExportReadmeDoneEvents => 'Erledigtes';
+
+  @override
   String get remindersDoneMarked => 'Als erledigt markiert.';
 
   @override

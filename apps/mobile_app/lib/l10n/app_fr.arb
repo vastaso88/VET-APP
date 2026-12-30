@@ -4292,6 +4292,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Ce qui arrive et tout ce que {pet} a déjà fait. Touchez un événement fait pour ajouter une note.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Ajouter une note",
+  "remindersNoteDelete": "Supprimer la note",
+  "remindersNoteSaved": "Note enregistrée.",
+  "remindersNoteDeleted": "Note supprimée. L'événement reste.",
+  "remindersNoteSaveFailed": "Je n'ai pas pu enregistrer la note. Vérifiez votre connexion et réessayez.",
+  "remindersNoteAlsoInHistory": "C'est la même note que dans l'historique et son PDF.",
+  "remindersOpenReminder": "Ouvrir le rappel",
+  "remindersOpenInHistory": "Ouvrir depuis l'historique",
+  "accountExportReadmeDoneEvents": "Événements faits",
   "remindersDoneMarked": "Marqué comme fait.",
   "remindersDoneDismissed": "Marqué comme non fait.",
   "remindersDoneCourseContinues": "La cure continue : les jours restants sont toujours prévus.",

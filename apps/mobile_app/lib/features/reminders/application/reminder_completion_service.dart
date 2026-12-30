@@ -1,9 +1,12 @@
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../medical_records/data/medical_records_repository.dart';
+import '../../pets/data/pet_demo_store.dart';
+import '../data/done_events_repository.dart';
 import '../data/reminder_answers_store.dart';
 import '../data/reminder_postponement_store.dart';
 import '../data/reminders_repository.dart';
+import '../domain/done_event.dart';
 import '../domain/reminder_category.dart';
 import '../domain/reminder_completion.dart';
 import '../domain/reminder_postponement.dart';
@@ -13,7 +16,8 @@ import '../domain/reminder_postponement.dart';
 ///
 /// * [confirmDone] - a clinical reminder writes a record (category, type, the
 ///   real date, the owner's notes); then the reminder moves on (next due date
-///   of a repeating one, finished otherwise). A non-clinical one is only ticked.
+///   of a repeating one, finished otherwise). A non-clinical one leaves a done event,
+///   with the notes, for the calendar of its animal.
 ///   On a course with days still to come it records that day and nothing else
 ///   changes.
 /// * [concludeCourse] - "Concludi il ciclo": the owner ends a course early.
@@ -31,22 +35,29 @@ class ReminderCompletionService {
     MedicalRecordsRepository? records,
     ReminderPostponementStore? postponements,
     ReminderAnswersStore? answers,
+    DoneEventsRepository? events,
     DateTime Function()? now,
   })  : _reminders = reminders ?? RemindersRepository(),
         _records = records ?? MedicalRecordsRepository(),
         _postponements = postponements ?? ReminderPostponementStore.instance,
         _answers = answers ?? ReminderAnswersStore.instance,
+        _events = events ?? DoneEventsRepository(),
         _now = now ?? DateTime.now;
 
   final RemindersRepository _reminders;
   final MedicalRecordsRepository _records;
   final ReminderPostponementStore _postponements;
   final ReminderAnswersStore _answers;
+  final DoneEventsRepository _events;
   final DateTime Function() _now;
 
   /// The entries of a course's day written over by a second «Fatto» of the same day (two
   /// doses a day), by id: [undo] puts them back instead of deleting the first one too.
   final Map<String, MedicalRecordEntry> _writtenOver = {};
+
+  /// The done events written through this service, by reminder: what [undo] takes away. The
+  /// second dose of a day is not here, the first one stays.
+  final Map<String, String> _writtenEvents = {};
 
   /// The reminders whose answer, given through this service, is in [_answers].
   final Set<String> _noted = {};
@@ -92,6 +103,16 @@ class ReminderCompletionService {
       );
     }
     final entry = record;
+    final petId = reminder.petId ?? PetDemoStore.instance.byName(reminder.petName)?.id;
+    final event = entry != null || petId == null
+        ? null
+        : DoneEvent.of(
+            reminder.copyWith(category: category),
+            petId: petId,
+            doneAt: now,
+            on: courseGoesOn(reminder, now) ? eventDate : null,
+            notes: notes.trim(),
+          );
 
     final confirmed = reminder.copyWith(
       category: category,
@@ -107,7 +128,7 @@ class ReminderCompletionService {
           : now,
       done: true,
       first: entry == null
-          ? null
+          ? (event == null ? null : () => _recordEvent(reminder, event))
           : () async {
               final sameDay =
                   courseGoesOn(reminder, now) ? await _recordWithId(entry.id) : null;
@@ -117,6 +138,26 @@ class ReminderCompletionService {
     );
     await _forgetPostponement(reminder);
     return record;
+  }
+
+  Future<void> _recordEvent(ReminderEntry reminder, DoneEvent event) async {
+    final already = reminder.kind == EventKind.course &&
+        (await _eventsOf(event.petId)).any((one) => one.id == event.id && one.isDone);
+    await _events.record(event);
+    if (already) {
+      _writtenEvents.remove(reminder.id);
+    } else {
+      _writtenEvents[reminder.id] = event.id;
+    }
+  }
+
+  /// Unread, nothing is known to be there.
+  Future<List<DoneEvent>> _eventsOf(String petId) async {
+    try {
+      return await _events.load(petId: petId);
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// Saves [after] with the answer about [before] noted first: the save tells the
@@ -172,6 +213,9 @@ class ReminderCompletionService {
           ? await _records.deleteRecord(written.id)
           : await _records.saveRecord(earlier);
     }
+    if (_writtenEvents.remove(before.id) case final event?) {
+      await _events.takeBack(event, forGood: true);
+    }
     final all = await _reminders.loadReminders();
     if (all.any((reminder) => reminder.id == before.id)) await _reminders.saveReminder(before);
   }
@@ -191,6 +235,7 @@ class ReminderCompletionService {
   Future<bool> reopen(ReminderEntry reminder) async {
     await _answers.removeLast(reminder.id);
     await _reminders.saveReminder(reminder.copyWith(isDone: false));
+    await _events.takeBack(DoneEvent.idFor(reminder.id, occurrenceDay(reminder)));
     if (!reminder.effectiveCategory.isClinical) return false;
     try {
       final records = await _records.loadRecords();

@@ -4292,6 +4292,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "What's coming up and everything {pet} has already done. Tap something done to add a note.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Add a note",
+  "remindersNoteDelete": "Delete the note",
+  "remindersNoteSaved": "Note saved.",
+  "remindersNoteDeleted": "Note deleted. The event stays.",
+  "remindersNoteSaveFailed": "I couldn't save the note. Check your connection and try again.",
+  "remindersNoteAlsoInHistory": "This is the same note as in the History and its PDF.",
+  "remindersOpenReminder": "Open the reminder",
+  "remindersOpenInHistory": "Open from the History",
+  "accountExportReadmeDoneEvents": "Things done",
   "remindersDoneMarked": "Marked as done.",
   "remindersDoneDismissed": "Marked as not done.",
   "remindersDoneCourseContinues": "The course goes on: the days left are still planned.",
