@@ -126,6 +126,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   /// The opening screen is still up, over a Home that is already loading behind it.
   bool _opening = false;
+
+  /// With the Home in view the party still opens if it is ready this soon.
+  static const _uncoveredPartyWait = Duration(seconds: 2);
   Timer? _openingLimit;
 
   void _endOpening() {
@@ -142,10 +145,16 @@ class _HomeShellPageState extends State<HomeShellPage> {
       await PetDemoStore.instance.ensureHydrated();
       final now = DateTime.now();
       if (mounted && (await birthdaysToGreet(now)).isNotEmpty) {
+        final covered = _opening, waited = Stopwatch()..start();
         await after.catchError((Object _) {});
         final pets = await birthdaysToGreet(now);
-        // Something else is open (a tapped notification, the trial): at the next opening.
-        if (mounted && pets.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        // Too late, the owner is already using the Home; or something else is open (a
+        // tapped notification, the trial): at the next opening.
+        final inTime = covered ? _opening : waited.elapsed < _uncoveredPartyWait;
+        if (mounted &&
+            inTime &&
+            pets.isNotEmpty &&
+            (ModalRoute.of(context)?.isCurrent ?? false)) {
           final party = showBirthdayParty(context, pets, now);
           // Once the party has covered it, so that the Home is not seen in between.
           _openingLimit?.cancel();
