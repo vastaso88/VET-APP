@@ -7,6 +7,8 @@ name: Events import
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    the project's secret (service-role) key
 # Without them the job stops at the first step and writes nothing.
+# A run started by hand is a trial unless "dry_run" is unticked: it validates and counts,
+# needs no secret and writes nothing.
 # A failure opens (or adds a comment to) the issue
 # "Lavoro automatico fallito: Events import".
 
@@ -15,6 +17,11 @@ on:
     # Mondays 05:00 UTC.
     - cron: "0 5 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Prova: legge e conta, non scrive nulla (non servono i segreti)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -33,6 +40,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - name: Check secrets
+        if: ${{ !inputs.dry_run }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "::error::RADAR_SUPABASE_URL and RADAR_SUPABASE_SERVICE_ROLE_KEY are not set"
@@ -46,11 +54,16 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install dependencies
         run: uv sync
+      - name: Try the import (writes nothing)
+        if: ${{ inputs.dry_run }}
+        run: uv run python scripts/events/import_curated.py --dry-run
       - name: Import curated events
+        if: ${{ !inputs.dry_run }}
         run: uv run python scripts/events/import_curated.py --allow-production
       # robots.txt first, the project's pauses, a log line per request and a
       # stop on 403/429 (scripts/events/import_feeds.py); today no source.
       - name: Import public calendars
+        if: ${{ !inputs.dry_run }}
         run: uv run python scripts/events/import_feeds.py --allow-production
       # The request log (time, name, address, outcome; no content) is kept,
       # as the project rule on external sites asks.
@@ -66,7 +79,7 @@ jobs:
       # failure. Only the job name, the date and the link to the run (the
       # repository is public).
       - name: Report the failure
-        if: failure()
+        if: ${{ failure() && !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

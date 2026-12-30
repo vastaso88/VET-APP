@@ -45,7 +45,7 @@ uv run --system-certs --with truststore python -u scripts/radar/import_osm_place
 
 Lo stesso vale per gli altri script della cartella (per Overture si aggiunge `--with duckdb`). Import in produzione del 2026-10-04: Overture 15.852 luoghi, OpenStreetMap Italia 8.069 (20 regioni su 20), Bologna 33, Torino 52, Milano 297.
 
-Con `--dry-run` gli script contano senza scrivere. `.github/workflows/radar-places-import.yml` li esegue il 2 di ogni mese, una volta impostati i segreti `RADAR_SUPABASE_URL` e `RADAR_SUPABASE_SERVICE_ROLE_KEY` nel repository.
+Con `--dry-run` gli script contano senza scrivere. `.github/workflows/radar-places-import.yml` li esegue il 2 di ogni mese, una volta impostati i segreti `RADAR_SUPABASE_URL` e `RADAR_SUPABASE_SERVICE_ROLE_KEY` nel repository. Lanciato a mano è una prova (`dry_run`, attivo in partenza): scarica e conta, non chiede i segreti e non scrive.
 
 Ogni import sostituisce il contenuto della propria tabella, rispetta le esclusioni manuali di `radar_place_overrides` e, per Overture, aggiorna `docs/licenses/overture_places_release.md`. L'import OSM dichiara l'Italia coperta solo se tutte e venti le regioni sono andate a buon fine.
 

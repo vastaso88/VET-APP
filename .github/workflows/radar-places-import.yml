@@ -18,6 +18,8 @@ name: Radar places import
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    a secret key of the project
 # Without them the job stops at the first step and writes nothing.
+# A run started by hand is a trial unless "dry_run" is unticked: it downloads and counts the
+# OpenStreetMap places, needs no secret and writes nothing.
 # The scripts refuse the production project unless --allow-production is
 # given: this job is the decided monthly refresh, so it passes it.
 # A failure opens (or adds a comment to) the issue
@@ -28,6 +30,11 @@ on:
     # 03:00 UTC on the 2nd of each month.
     - cron: "0 3 2 * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Prova: legge e conta, non scrive nulla (non servono i segreti)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -47,10 +54,11 @@ jobs:
       SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
       RADAR_COUNTRIES: ${{ vars.RADAR_COUNTRIES }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Check secrets and countries
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+          if [ "$DRY_RUN" != "true" ] && { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; }; then
             echo "::error::RADAR_SUPABASE_URL and RADAR_SUPABASE_SERVICE_ROLE_KEY are not set"
             exit 1
           fi
@@ -72,21 +80,23 @@ jobs:
       # a node index, then deleted. A 403 or 429 stops the host (exit 4).
       - name: Import OpenStreetMap places (Geofabrik extracts)
         run: |
+          mode="--allow-production"
+          if [ "$DRY_RUN" = "true" ]; then mode="--dry-run"; fi
           for country in ${RADAR_COUNTRIES:-IT}; do
             uv run --extra radar-import python scripts/radar/import_osm_places.py \
-              --country "$country" --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf --allow-production
+              --country "$country" --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf "$mode"
           done
       # Off unless the repository variable RADAR_MUNICIPAL_ENABLED is "true",
       # set by the owner. Torino is the only municipal source still read by
       # program (robots.txt and terms read on 23/12/2026); the script reads
       # each host's robots.txt again before its file (scripts/radar/robots_gate.py).
       - name: Import municipal dog parks
-        if: vars.RADAR_MUNICIPAL_ENABLED == 'true'
+        if: ${{ vars.RADAR_MUNICIPAL_ENABLED == 'true' && !inputs.dry_run }}
         run: uv run python scripts/radar/import_municipal_dog_parks.py --allow-production
       # The retention of the users' reports does not depend on the places: it runs
       # also when an import above failed (the job stays red all the same).
       - name: Apply report retention
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}
         run: uv run python scripts/radar/cleanup_reports.py --allow-production
       # The request log (time, name, address, outcome; no content) is kept,
       # as the project rule on external sites asks.
@@ -102,7 +112,7 @@ jobs:
       # failure. Only the job name, the date and the link to the run (the
       # repository is public).
       - name: Report the failure
-        if: failure()
+        if: ${{ failure() && !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

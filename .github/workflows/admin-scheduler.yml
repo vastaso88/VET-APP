@@ -46,8 +46,8 @@ jobs:
             rm -f "$RESPONSE_FILE"
 
             if [ "$HTTP_CODE" = "404" ]; then
-              echo "::warning::Scheduler endpoint is not deployed yet; skipping this tick."
-              exit 0
+              echo "::error::Scheduler endpoint not found (HTTP 404): no schedule was run"
+              exit 1
             fi
 
             if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then

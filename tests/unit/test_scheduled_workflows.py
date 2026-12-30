@@ -23,7 +23,9 @@ def _step(workflow: str, name: str) -> str:
 def test_the_report_retention_runs_also_when_the_import_of_the_places_failed() -> None:
     step = _step("radar-places-import.yml", "Apply report retention")
     # not `always()` nor a bare `!cancelled()`: without the dependencies it cannot start
-    assert "if: ${{ !cancelled() && steps.install.outcome == 'success' }}\n" in step
+    assert (
+        "if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}\n" in step
+    )
     assert "cleanup_reports.py" in step
     assert "        id: install\n" in _step("radar-places-import.yml", "Install dependencies")
 
@@ -78,3 +80,90 @@ def test_the_scheduled_events_import_may_write_to_production() -> None:
         assert f"scripts/events/{script} --allow-production\n" in workflow
         assert "add_allow_production(parser)" in source
         assert "build_client(allow_production=args.allow_production)" in source
+
+
+@pytest.mark.parametrize("workflow", ["events-import.yml", "radar-places-import.yml"])
+def test_an_import_started_by_hand_is_a_trial_by_default(workflow: str) -> None:
+    text = (WORKFLOWS / workflow).read_text(encoding="utf-8")
+    dispatch = text.split("  workflow_dispatch:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert "      dry_run:\n" in dispatch
+    assert "        default: true" in dispatch
+    assert "if: ${{ failure() && !inputs.dry_run }}\n" in _step(workflow, "Report the failure")
+
+
+def test_a_trial_of_the_events_import_runs_no_step_that_writes() -> None:
+    for name in ("Check secrets", "Import curated events", "Import public calendars"):
+        assert "if: ${{ !inputs.dry_run }}\n" in _step("events-import.yml", name)
+    trial = _step("events-import.yml", "Try the import (writes nothing)")
+    assert "if: ${{ inputs.dry_run }}\n" in trial
+    assert "import_curated.py --dry-run" in trial
+    assert "--allow-production" not in trial
+
+
+def _run_script(workflow: str, name: str) -> str:
+    return textwrap.dedent(_step(workflow, name).split("        run: |\n", 1)[1])
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not shutil.which("bash"), reason="the job runs on a Linux runner"
+)
+@pytest.mark.parametrize(
+    ("dry_run", "key", "code"),
+    [("true", "", 0), ("false", "", 1), ("", "", 1), ("", "k", 0)],
+)
+def test_the_places_import_asks_the_secrets_only_when_it_writes(
+    dry_run: str, key: str, code: int
+) -> None:
+    result = subprocess.run(
+        ["bash", "-ec", _run_script("radar-places-import.yml", "Check secrets and countries")],
+        env={
+            "PATH": os.environ["PATH"],
+            "DRY_RUN": dry_run,
+            "SUPABASE_URL": key,
+            "SUPABASE_SERVICE_ROLE_KEY": key,
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == code, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux" or not shutil.which("bash"), reason="the job runs on a Linux runner"
+)
+@pytest.mark.parametrize(
+    ("dry_run", "flag", "other"),
+    [
+        ("true", "--dry-run", "--allow-production"),
+        ("false", "--allow-production", "--dry-run"),
+        ("", "--allow-production", "--dry-run"),
+    ],
+)
+def test_the_places_import_writes_only_outside_a_trial(
+    tmp_path: Path, dry_run: str, flag: str, other: str
+) -> None:
+    fake = tmp_path / "uv"
+    fake.write_text('#!/usr/bin/env bash\necho "$@"\n', encoding="utf-8")
+    fake.chmod(0o755)
+    name = "Import OpenStreetMap places (Geofabrik extracts)"
+    result = subprocess.run(
+        ["bash", "-ec", _run_script("radar-places-import.yml", name)],
+        env={
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "DRY_RUN": dry_run,
+            "RUNNER_TEMP": str(tmp_path),
+        },
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert flag in result.stdout.split()
+    assert other not in result.stdout.split()
+
+
+def test_a_missing_scheduler_endpoint_turns_the_job_red() -> None:
+    step = _step("admin-scheduler.yml", "Run due admin schedules")
+    missing = step.split('if [ "$HTTP_CODE" = "404" ]; then\n', 1)[1].split("fi\n", 1)[0]
+    assert "::error::" in missing
+    assert "exit 1" in missing

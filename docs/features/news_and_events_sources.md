@@ -271,4 +271,8 @@ Prima di `approve` aprire il link e verificare date e luogo; con un link social 
   attiva, solo service role; due funzioni (`external_fetch_claim`, `external_fetch_release`)
   eseguibili solo dal service role.
 - Segreti per i workflow `events-import.yml` e `news-feeds.yml`: gli stessi `RADAR_SUPABASE_URL` e
-  `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar.
+  `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar. `events-import.yml` lanciato a mano è una
+  prova (`dry_run`, attivo in partenza): valida e conta, non chiede i segreti e non scrive.
+- Il workflow vede solo i file tracciati in `scripts/events/curated/`: gli eventi di
+  `data/events/curated/` (non nel repository) si importano solo dal computer che li ha. Se tra i
+  file letti non c'è nessun evento italiano in programma, l'import lo segnala con un avviso.
