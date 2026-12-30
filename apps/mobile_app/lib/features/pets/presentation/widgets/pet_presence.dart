@@ -85,7 +85,7 @@ class _PetPresenceState extends State<PetPresence> {
                         temperament: avatarTemperamentOf(pet),
                         director: _director,
                         // At night the grounds are as dark as a dark coat.
-                        border: AppColors.isDark ? AppColors.brandPaper : null,
+                        border: AppColors.isDark ? AppColors.text : null,
                       ),
                     ),
                   ),
