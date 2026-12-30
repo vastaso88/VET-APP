@@ -19,6 +19,7 @@ Curated product documents for the MVP now live here instead of the repository ro
 
 ## Launch readiness
 - [22 — Definition of Ready e Definition of Done](22_definition_of_done.md)
+- [23 — Matrice dello scope di lancio](23_matrice_scope_lancio.md) — proposta per la issue #89, da approvare.
 - [Piano di lancio pubblico](../launch/README.md)
 
 I documenti 01–10 conservano la baseline storica; le sezioni di revisione sono proposte da approvare. Il documento 11 resta la decisione di posizionamento già approvata. Il backlog operativo è nelle Issues/Project, non in un secondo registro concorrente. Nessuna funzionalità è Done senza prova. Non pubblicare materiale interno riservato.

@@ -13,11 +13,11 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   shared_preferences: ^2.5.4
-  supabase_flutter: ^2.10.3
+  supabase_flutter: ^2.18.6
   http: ^1.2.0
   # Google Play Billing (Android) and StoreKit 2 (iOS) for subscriptions;
   # the backend verifies every purchase (docs/billing/01_architettura_abbonamenti.md).
-  in_app_purchase: ^3.2.3
+  in_app_purchase: ^3.3.2
   # Resolved by in_app_purchase; imported for the Android plan-change param.
   in_app_purchase_android: any
   url_launcher: ^6.3.3

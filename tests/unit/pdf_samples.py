@@ -50,6 +50,21 @@ def text_pdf(lines: list[str]) -> bytes:
     )
 
 
+def undecodable_pdf(filter_name: str) -> bytes:
+    """A well-formed page whose text is compressed with `filter_name`, which
+    the reader has no decoder for."""
+    return _assemble(
+        [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+            b"/Resources << /Font << /F1 5 0 R >> >> >>",
+            _stream(f"/Filter /{filter_name}", b"\x00\x01compressed"),
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ]
+    )
+
+
 def scanned_pdf(page_image: bytes = JPEG_PAGE_SCAN) -> bytes:
     """One page with no text layer, only an embedded JPEG — what a scanner
     or a phone scanning app produces."""
