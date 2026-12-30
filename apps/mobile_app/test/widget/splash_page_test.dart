@@ -239,6 +239,27 @@ void main() {
     never.complete();
   });
 
+  testWidgets('the animals and the reminders are waited for longer, up to a limit (owner, 30 Dec)',
+      (tester) async {
+    for (final slow in [const Duration(seconds: 6), const Duration(minutes: 1)]) {
+      await tester.pumpWidget(_harness(SplashPage(
+        key: UniqueKey(),
+        restoreSignedIn: () async => true,
+        warmTab: () async => 0,
+        preload: () async {},
+        essentials: () => Future<void>.delayed(slow),
+        resolveDestination: () async => AppRouter.homeShell,
+      )));
+      await tester.pump(const Duration(milliseconds: 5900));
+      expect(find.text('ROUTE:${AppRouter.homeShell}'), findsNothing);
+      await tester.pump(slow < splashLongestWait ? const Duration(milliseconds: 200) : const Duration(milliseconds: 2200));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+    await tester.pump(const Duration(minutes: 1));
+  });
+
   testWidgets('no network: after the cap the Home opens anyway', (tester) async {
     final never = Completer<void>();
     await tester.pumpWidget(

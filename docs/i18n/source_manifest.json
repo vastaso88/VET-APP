@@ -23443,5 +23443,158 @@
       "de": "b6272f4d4c093a45bfa746c919d8709cb11dc5259fe4dd23f8d4f45c909969f9",
       "fr": "e0bdcb4ddc1067e680770282927145323e72f6587d6ffcc415bb35be741aa5d6"
     }
+  },
+  "ui:medHistoryAddPast": {
+    "source": "68614e7a12ba44288e1e9bd0ddf1089b708c931aa6236f8793ce61097bd14e48",
+    "targets": {
+      "en": "a79ec6022ca4b7832b640e9ecc988e01986e813255f7d4acb769acde7875189b",
+      "es": "32a8afcc4fc95ce11ab94750ba7af2122b126242dd74bf3118c2096655e6e073",
+      "de": "647e2d567198081e93966044e3bde4a9b5a28deb5b75ec8eb3bf42a3c6c0bbe6",
+      "fr": "7fa6d9c7e90ec0f73280791a0400d75415e51f71bec34617c2c9d22c82b133bd"
+    }
+  },
+  "ui:medHistoryAddOnDay": {
+    "source": "5567f885b3812143ba87d72fdb4a9c2ab1706fb6e334eae67c3b8bc619a52912",
+    "targets": {
+      "en": "6808503ea349c1ffd5f50a5a69154ec27c9664f2ffa2cc364370b31cae83d393",
+      "es": "a7745f59dba58bdb85f672df364236b54febf1eca5114c1ff1bc95d4fc10b9fc",
+      "de": "a69db865aaa6b22366c9ce6ef37fd3608734280427e47d374c1986aad4f6261e",
+      "fr": "f1714e84908bb69c3409445c3e3e6b61c1a0a292217a5ece15c330c2cab8f20c"
+    }
+  },
+  "ui:medHistoryAddWhen": {
+    "source": "4accabca31607be9caaa079a76e5670f9e307be130b5a2e9cfd781fe0c886fc0",
+    "targets": {
+      "en": "247e3665d41ecb3d42fefa5d86ea191e62413f9237faffd4e24c68d9f34a44be",
+      "es": "fe2eaf0a85b5ad979572b15a57e1556c34849bf0caa86a2059ddeab44417fbb6",
+      "de": "68209c03132e2f911cf04c0d6118c341322be6b0b1c8e430214b1482329a2c40",
+      "fr": "f5a2f639d273f04e53eb6161d68130e540277648da2a0c5b5733af88d3a12243"
+    }
+  },
+  "ui:medFieldTherapyEnd": {
+    "source": "a6a2b77788054563ebf6a37e3d6a61620d260fdc90eb90315098d4c7e83b7fa9",
+    "targets": {
+      "en": "d9ae11e8b47b9a3a225275adfc1750c35511b8b4d9ee5655fc7d645418415728",
+      "es": "4b0c243de1c2a8dc3dfc22e156384c4cfada403f234da2f29e400a22c2e15567",
+      "de": "a0787b1f50fe6831767d438066297faf6868505992aba6687b9f0f2ebc4b714a",
+      "fr": "5005a536fc16dde70f86008d6fffa0992f2d53d1e4bb3cbe1d7b1cf69d4f692d"
+    }
+  },
+  "ui:medTherapyUntil": {
+    "source": "ad9adfb6a1461653e7df887dce72d9e0183ec07266824de18aa0090d9809b7cb",
+    "targets": {
+      "en": "30c59c3a98abb95822c7c1223f414ce54adf68d0f18b298c372a64b0c27bdc26",
+      "es": "0c0aff20ee0deb4cab864c5855250262dc58dca169b16565642350cce8fb7b8a",
+      "de": "a3046b42d0d3a943f8ee145c226669b9fdd8a61117ea848231231beb09fa06a5",
+      "fr": "c4ef95d9cf187eb7703311acac97f565dbd20c36df34cc4c115e236ceb361b3e"
+    }
+  },
+  "ui:medTherapyEndBefore": {
+    "source": "71c23effb3755a65d3ea411ecae6df664c6e71647e3ea106a6a231c5749ff7fb",
+    "targets": {
+      "en": "1c87d5bfadeffe55303d0d360060cd10c43daacc0f63ae46da8dc33413e7297b",
+      "es": "a7f7e4ce34fecde9ab503f600a6d70dbba1568f1e70804744c0ebb97179872b6",
+      "de": "17cfc70c748400751edfa1fe7b5024ddf9bccfb37623b8564ce4573d116be7f3",
+      "fr": "96de5ceaff5c570af14d0b7a8eafbd5386f022261f5f95862f1a75160d9e1e2a"
+    }
+  },
+  "ui:medPeriodTitle": {
+    "source": "54294b6e99ff349fffd3af39775ce37ee107b87df14da3f76a96d5804fad18b5",
+    "targets": {
+      "en": "9e8a5bcd8de234ea9dcd74d2dc56edfa2b9d9f7369bbef80b8b1596329ca5868",
+      "es": "52f17a65c5fb7f7341d1e1f40ceb78a67fff5cdb9cb6b3a1534c2cb6902fd12f",
+      "de": "cd43bfdca6113ca6dd44b7e15c84b51263011bdf2901da3f6e50ac307602f2f1",
+      "fr": "1be8b81ea097018f9769e0f89964c325151e47bf393ed674fc94820c9633bfcf"
+    }
+  },
+  "ui:medPeriodAll": {
+    "source": "ad451cc22081272a40a7f35da99a09785262609bb2e3a4459127d123444c2a03",
+    "targets": {
+      "en": "dd2c7c74c863271712d56ca1977e811898dc2f64eaba037be9529328da3aac35",
+      "es": "761b76864f9494fef04feab5f02c833c08d4a1cc11127c520e2078585baf444f",
+      "de": "3a9f9bf29a807bea03b1336f53dc1aa198493ea5a098246e031e161e74ae885b",
+      "fr": "a082cc9ccc4b6a73939569893ea454e775a0fcb556ef2b4dced256958249a495"
+    }
+  },
+  "ui:medPeriodLastYear": {
+    "source": "4d5eab548e31a710c8cf0f49c5cd6cb918fce6b3830d7e2562aa1202b1252cce",
+    "targets": {
+      "en": "c8f7fc666f7763cbe5c0032d44bcbfd9a460f490631fe86539f364cf030753f3",
+      "es": "3761182ae3c8ae31b725d919f0b9ef131b3f194465674894dafe0e58984b3913",
+      "de": "b03e8babee84b2c0466c373c7ed81f527147014cd719bc322ce9e2156a57a06d",
+      "fr": "d006b5b7bb560f7f0f85064d01c9a37f87500be7d82549ba1e39a5b80d403e24"
+    }
+  },
+  "ui:medPeriodThisYear": {
+    "source": "a996460ee5b236539170d4251d71440aa5f727bd4b0d04d3cea319188f7ef0d1",
+    "targets": {
+      "en": "bfe36b21213740078f2f488ba053f77407bda852c04a0362af074e7f1bc0cf99",
+      "es": "0051be9ef5155c0e98433509fd4bce3807bd3c67c0c50eb96a02333389ae71e0",
+      "de": "839c12ea13176d40ce97e725533f449ff8d47d8cfd45261b909c8b0f9d051846",
+      "fr": "a90c9ff5cec8aca5874beaa910bf7287b834ff1e8820e7fdf9b3bbdd241c698b"
+    }
+  },
+  "ui:medPeriodPick": {
+    "source": "ecb3f2f52ad155189bf69e2d544b2c2b099665b0102d022ec242883f6d4bd72e",
+    "targets": {
+      "en": "c6f574d583eedb7dff2344a98303eaa1eb41d1739e3fea17576093df33a7db41",
+      "es": "e3ded718c2904946c218d2b9b0d2ff503c866143e5a32b3b9d46e8071a623138",
+      "de": "9dd72d4d55d86370aed783e1eac4f44fc0bd8c40867a5678a0fa61405140ad3c",
+      "fr": "5bf7e19ebbb2a9174c5cb6fac8f2f763f0c2c45d1fd3b9faa81499be29b2fd7d"
+    }
+  },
+  "ui:medPdfPeriod": {
+    "source": "b1babed5826af6c78756a8b1af43f52c016407cbd630fcedfb19dbd0981f691c",
+    "targets": {
+      "en": "85f0ea3c427bf54a3376ca3111fa27323543a994173f34016e60f0a0a62eb6fa",
+      "es": "87ed4f0a1c2b74f713ee7b7fcab7f394a5a294ca1e73ea02cbe1faa256b3d81f",
+      "de": "676eaa8f559c81198fb0d14f580e8483394cd960f3525f548cbc831878e899a0",
+      "fr": "5007e5e2d9b1fbfa42e7e3632536a8f81137d990a5f6ad6db9b55a5ff9c770a1"
+    }
+  },
+  "ui:medPdfPeriodFromTo": {
+    "source": "642bd888244356df62587c59b4c9f487e728821bfcce834599bd9c4e4b9dd712",
+    "targets": {
+      "en": "8708c121c85e47cd2fcc35c792ffe7fd5f17d9283e015dfef916dddd9bf550d3",
+      "es": "8708c121c85e47cd2fcc35c792ffe7fd5f17d9283e015dfef916dddd9bf550d3",
+      "de": "8708c121c85e47cd2fcc35c792ffe7fd5f17d9283e015dfef916dddd9bf550d3",
+      "fr": "8708c121c85e47cd2fcc35c792ffe7fd5f17d9283e015dfef916dddd9bf550d3"
+    }
+  },
+  "ui:medPdfMadeWith": {
+    "source": "b66d6e9246e7b0136cd8b3469c0e8da1e4cd14ccc18c1ef127462cd2d4a160bf",
+    "targets": {
+      "en": "e422b69246efba3aef11909796543d1bec263116776f9e5b4c54784a072f1d26",
+      "es": "c63c8aa2a880238f50869a729bbc26188e0e42eecb8bea2aaa127246109a9a49",
+      "de": "e804bbea5fd25cf662d393562f0bc4e80896b4884ebc6e5cc64cab96f9f4e26c",
+      "fr": "f90e70cf3b49f1905f01d51522cdaec29f1e509c11bab940a1395cc11aecfefa"
+    }
+  },
+  "ui:medPdfAbout": {
+    "source": "1f12a8b627e3b6033aa9ecc3162047a6ee0d3b7506c2fd34f1251b2a02a025ab",
+    "targets": {
+      "en": "51f73fb73d7d30544dfab5c2896218199536b89386c5adb2ce9377d183e6be4e",
+      "es": "656d212526a5723e2633261a05f22694590f15adde8e0c9eb6206df7d8294313",
+      "de": "6a49c560d2419513ac2bb8740ce2c6b8b6d1af9324e70da119b66cfd8c41f8fc",
+      "fr": "32afaac189eba88fdbdf286e7751f13096ae349ffd6c3393c75f7f624b79c3a7"
+    }
+  },
+  "ui:medPdfScan": {
+    "source": "ba888397555113e6e25070bb56ee9ccb8f17141d2443c3eea23571c458fa313e",
+    "targets": {
+      "en": "b594346d542add58d77ae89582ba094d73d1870d7a51ea95b20d51dec26b0d6f",
+      "es": "04a9edcafd55dc834f3d84e851a8c9cec044931b6b10cc1cfe745414ec9dfd74",
+      "de": "6e9b1a274d77a848050e8535b3f51091b6f16b440bc5581df9c1bfba0072dc22",
+      "fr": "cc6f321ba7f67ebb53d4b3ae6126d0edd718af52de13924a6b0ce34cfbd9b625"
+    }
+  },
+  "ui:medPdfOwnerData": {
+    "source": "75da8b4ec69ecbca4bd9d5c0ac219eed3c491d922a3f8d191a6f2dc6b24849c5",
+    "targets": {
+      "en": "b822b886339baa731583702835d0ada9d9b8124ef011e133df6a98bd181e11ce",
+      "es": "d7eb9838d5c71788332d3fbd41ae6af8aed4eca1ea205c58bea3ed92775d351b",
+      "de": "2cdc3a3e1d4cf18cd12a94af064a17e14099b9ff47f5453e9520996f60404d71",
+      "fr": "5caa118ed33176f494e9427677c9742f54cd8fdf6e6f607946781e7dac17da91"
+    }
   }
 }

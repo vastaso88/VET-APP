@@ -52,6 +52,7 @@ from packages.core.application.services.medical_record_context_retriever import 
     MedicalRecordContextRetriever,
 )
 from packages.core.domain.common.language import SUPPORTED_LANGUAGES
+from packages.core.domain.conversation.courtesy import is_only_courtesy
 from packages.core.domain.conversation.photo_notice import notice_for
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.llm_usage.models import LlmUsageEvent
@@ -83,6 +84,10 @@ MAX_LAWS_SHOWN = 3
 TURN_SECONDS = 40.0
 MAX_SECONDS = 30.0
 MAX_SILENCE_SECONDS = 12.0
+# Greetings and thanks answered every day without counting them as questions. The counter is
+# the «followup» one of the daily ledger, which nothing else uses since 13 Dec 2026.
+MAX_FREE_COURTESIES = 10
+COURTESY_KIND = "followup"
 # With less than this left nothing useful can be written.
 MIN_SECONDS = 5.0
 # A provider that said no at once deserves one more try; one that kept us waiting does not.
@@ -143,6 +148,7 @@ class NewChatAnswerer:
             text = translate("new_chat_too_long", data.language, limit=MAX_MESSAGE_CHARS)
             return self._not_answered(data, text)
 
+        counted = not self._free_courtesy(data, words)
         if self._budget is not None:
             denial = self._budget.admit(
                 owner_id=data.owner_id,
@@ -151,6 +157,7 @@ class NewChatAnswerer:
                 user_daily_limit=data.user_daily_limit,
                 user_monthly_limit=data.user_monthly_limit,
                 user_weekly_limit=data.user_weekly_limit,
+                counts_as_question=counted,
             )
             if denial is not None:
                 return self._echo(ChatOrchestrator._quota_result(data, denial), data)
@@ -171,7 +178,21 @@ class NewChatAnswerer:
         if notice is not None:
             text = f"{notice}\n\n{text}"
         return self._result(
-            data, text, ai_generated=True, model=self._engine.model, question_counted=True
+            data, text, ai_generated=True, model=self._engine.model, question_counted=counted
+        )
+
+    def _free_courtesy(self, data: ChatOrchestratorInput, words: str) -> bool:
+        """A message that only greets or thanks is answered and not counted (owner,
+        30 Dec 2026), up to [MAX_FREE_COURTESIES] a day: each one still has its cost."""
+        if self._budget is None or data.quota_exempt or data.photo_context is not None:
+            return False
+        if 0 in (data.user_monthly_limit, data.user_weekly_limit, data.user_daily_limit):
+            return False  # no questions at all in this plan: nothing is free either
+        return is_only_courtesy(words) and (
+            self._budget.admit_feature(
+                owner_id=data.owner_id, kind=COURTESY_KIND, limit=MAX_FREE_COURTESIES
+            )
+            is None
         )
 
     # --- the call ---------------------------------------------------------------------------

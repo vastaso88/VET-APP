@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -9,6 +11,7 @@ import '../../location/domain/coordinates.dart';
 import '../domain/wall_clock_time.dart';
 import '../domain/walk_retention.dart';
 import '../domain/walk_session.dart';
+import 'active_walk_recovery_store.dart';
 
 /// Surfaces a failed Supabase write instead of only swallowing it (owner
 /// report, 2026-10-01: a silently-failed upsert/delete looked like the app
@@ -58,9 +61,33 @@ List<WalkSession> mergeRemoteAndLocalWalks({
 /// session-lifetime local list as demo/no-backend fallback, defensive
 /// row parsing that skips anything malformed rather than crashing.
 class DogWalksRepository {
-  DogWalksRepository({SupabaseClient? client}) : _client = client;
+  DogWalksRepository({
+    SupabaseClient? client,
+    @visibleForTesting Future<void> Function(Map<String, dynamic> row)? writeRow,
+    DateTime Function() now = DateTime.now,
+  })  : _client = client,
+        _writeRow = writeRow,
+        _now = now;
 
   final SupabaseClient? _client;
+  final Future<void> Function(Map<String, dynamic> row)? _writeRow;
+  final DateTime Function() _now;
+
+  /// How often the walk under way is sent to the account. Every write carries the WHOLE
+  /// route, and one per GPS fix (every 3 s), without waiting for the one before, piled up on
+  /// the same row until the database stopped answering the photos too (30 Dec 2026). The
+  /// phone keeps every fix (ActiveWalkRecoveryStore): this copy may be a minute behind.
+  static const progressInterval = Duration(minutes: 1);
+
+  /// A server that does not answer never keeps the owner on «Termina»: the walk stays on
+  /// the phone and is sent again (ActiveWalkController.sendUnsentWalk).
+  static const _writeWait = Duration(seconds: 20);
+
+  static final Map<String, DateTime> _progressSentAt = {};
+
+  /// The write under way for each walk: the next one waits for it, so that an older
+  /// version of the walk never lands on a newer one.
+  static final Map<String, Future<void>> _writing = {};
 
   static final List<WalkSession> _localWalks = List<WalkSession>.of(_seedWalks);
 
@@ -161,16 +188,11 @@ class DogWalksRepository {
       return true;
     }
 
-    final index = _localWalks.indexWhere((item) => item.id == walk.id);
-    if (index == -1) {
-      _localWalks.insert(0, walk);
-    } else {
-      _localWalks[index] = walk;
-    }
+    _keepLocally(walk);
     _pendingDeleteIds.remove(walk.id);
 
-    final client = _resolveClient();
-    if (client == null) {
+    final write = _remoteWrite();
+    if (write == null) {
       // No remote configured at all - the local copy above is the only
       // copy that will ever exist, so there's nothing to be "unsynced"
       // relative to.
@@ -188,8 +210,12 @@ class DogWalksRepository {
     _announceChange(walk);
 
     try {
-      await client.from('dog_walks').upsert(toRow(walk));
-      _unsyncedIds.remove(walk.id);
+      await _inTurn(walk.id, () => write(toRow(walk)));
+      // A newer version saved meanwhile is still on its way.
+      if (!_writing.containsKey(walk.id)) _unsyncedIds.remove(walk.id);
+      if (walk.status != WalkStatus.inProgress) {
+        unawaited(const ActiveWalkRecoveryStore().forget(walk.id));
+      }
       return true;
     } catch (error) {
       // The local list above already applied for this session; loadWalks
@@ -198,6 +224,58 @@ class DogWalksRepository {
       return false;
     } finally {
       _inFlightRemote.clear();
+    }
+  }
+
+  /// The walk under way after a GPS fix: kept on the phone at once, sent to the account
+  /// at most every [progressInterval] and never while a write of it is still under way.
+  /// Nothing is said when it fails: the next one carries everything.
+  Future<void> saveProgress(WalkSession walk) async {
+    if (_deletedKeys.contains((walk.ownerId, walk.id))) return;
+    _keepLocally(walk);
+    final write = _remoteWrite();
+    if (write == null) return;
+    _unsyncedIds.add(walk.id);
+    final sentAt = _progressSentAt[walk.id];
+    final now = _now();
+    if (_writing.containsKey(walk.id) ||
+        (sentAt != null && now.difference(sentAt) < progressInterval)) {
+      return;
+    }
+    _progressSentAt[walk.id] = now;
+    try {
+      await _inTurn(walk.id, () => write(toRow(walk)));
+    } catch (error) {
+      _notifySyncFailure('saving walk ${walk.id} under way', error, showMessage: false);
+    }
+  }
+
+  static void _keepLocally(WalkSession walk) {
+    final index = _localWalks.indexWhere((item) => item.id == walk.id);
+    if (index == -1) {
+      _localWalks.insert(0, walk);
+    } else {
+      _localWalks[index] = walk;
+    }
+  }
+
+  /// Null when there is no account to write to.
+  Future<void> Function(Map<String, dynamic> row)? _remoteWrite() {
+    if (_writeRow != null) return _writeRow;
+    final client = _resolveClient();
+    return client == null ? null : (row) => client.from('dog_walks').upsert(row);
+  }
+
+  static Future<void> _inTurn(String walkId, Future<void> Function() write) async {
+    final before = _writing[walkId];
+    final done = Completer<void>();
+    _writing[walkId] = done.future;
+    try {
+      await before?.timeout(_writeWait, onTimeout: () {});
+      await write().timeout(_writeWait);
+    } finally {
+      if (identical(_writing[walkId], done.future)) _writing.remove(walkId);
+      done.complete();
     }
   }
 
@@ -240,6 +318,7 @@ class DogWalksRepository {
     _deletedKeys.add((ownerId, walkId));
     _localWalks.removeWhere((walk) => walk.id == walkId && walk.ownerId == ownerId);
     _unsyncedIds.remove(walkId);
+    unawaited(const ActiveWalkRecoveryStore().forget(walkId));
     changes.value++;
 
     final client = _resolveClient();

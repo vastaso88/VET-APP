@@ -55,7 +55,7 @@ void main() {
     expect(entry.args, {'petId': 'p1', 'tab': 2});
 
     // The Chat card (index 1): the saved tab follows what the owner picks.
-    await tester.tap(find.byType(Tab).at(1));
+    await tester.tap(find.byTooltip('Chat'));
     await tester.pumpAndSettle();
     expect(RouteRestoration.instance.snapshot().single.args['tab'], 1);
 

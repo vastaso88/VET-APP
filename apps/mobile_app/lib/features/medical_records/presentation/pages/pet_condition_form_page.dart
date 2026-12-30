@@ -27,10 +27,13 @@ import '../../../../design_system/atoms/outline_icon_button.dart';
 /// resolved (and when it ended), the therapy, notes and an optional file
 /// (a prescription, a report) uploaded like the referti.
 class PetConditionFormPage extends StatefulWidget {
-  const PetConditionFormPage({required this.pet, this.existing, super.key});
+  const PetConditionFormPage({required this.pet, this.existing, this.initialDate, super.key});
 
   final PetProfile pet;
   final PetConditionEntry? existing;
+
+  /// The day a new illness started, when it is already known (a day of the Storico).
+  final DateTime? initialDate;
 
   @override
   State<PetConditionFormPage> createState() => _PetConditionFormPageState();
@@ -65,6 +68,9 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> with OpenFo
   void initState() {
     super.initState();
     final existing = widget.existing;
+    if (existing == null && widget.initialDate != null) {
+      _startedController.text = formatDateForInput(widget.initialDate!);
+    }
     if (existing != null) {
       _nameController.text = existing.name;
       final started = existing.startedOn;

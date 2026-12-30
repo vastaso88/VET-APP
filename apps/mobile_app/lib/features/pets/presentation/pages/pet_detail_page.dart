@@ -7,6 +7,7 @@ import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -293,14 +294,6 @@ class _PetDetailContentState extends State<_PetDetailContent>
     setState(() => _tab = _tabController.index);
   }
 
-  /// A swipe to the side opens the tab next to this one.
-  void _swiped(DragEndDetails details) {
-    final speed = details.primaryVelocity ?? 0;
-    if (speed.abs() < 300) return;
-    final next = _tab + (speed < 0 ? 1 : -1);
-    if (next >= 0 && next < _tabCount) _tabController.animateTo(next);
-  }
-
   @override
   void initState() {
     super.initState();
@@ -355,12 +348,12 @@ class _PetDetailContentState extends State<_PetDetailContent>
       ],
     ];
     // Tab order and count: the restored tab is saved by index.
-    final labels = [
-      context.l10n.petsDetailTabReminders,
-      context.l10n.petsDetailTabChat,
-      context.l10n.petsDetailTabRecords,
-      if (_showsMonitoring) context.l10n.petsDetailTabMonitoring,
-      if (_showsWalks) context.l10n.petsDetailTabWalks,
+    final titles = <PetTab>[
+      (name: context.l10n.petsDetailTabReminders, art: CanvasArt.calendar),
+      (name: context.l10n.petsDetailTabChat, art: CanvasArt.chat),
+      (name: context.l10n.petsDetailTabRecords, art: CanvasArt.med),
+      if (_showsMonitoring) (name: context.l10n.petsDetailTabMonitoring, art: CanvasArt.scale),
+      if (_showsWalks) (name: context.l10n.petsDetailTabWalks, art: CanvasArt.walk),
     ];
     final tabs = [
       () => _RemindersTab(
@@ -380,7 +373,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
       color: AppColors.background,
       child: _framed(PetTabBar(
         controller: _tabController,
-        labels: labels,
+        tabs: titles,
         waiting: (notices) => notices.ofPet(widget.pet.id),
       )),
     );
@@ -394,9 +387,8 @@ class _PetDetailContentState extends State<_PetDetailContent>
         SliverLayoutBuilder(
           builder: (context, constraints) {
             _tabsStart = constraints.precedingScrollExtent;
-            // With large text on a small phone they would take the page: they go up too.
-            final rows = PetTabBar.rowCount(context, labels, _roomOf(constraints.crossAxisExtent));
-            return rows * PetTabBar.rowHeight <= constraints.viewportMainAxisExtent / 5
+            // On a phone on its side they would take the page: they go up too.
+            return PetTabBar.height <= constraints.viewportMainAxisExtent / 5
                 ? PinnedHeaderSliver(child: bar)
                 : SliverToBoxAdapter(child: bar);
           },
@@ -409,18 +401,14 @@ class _PetDetailContentState extends State<_PetDetailContent>
                 PetCollapsingHeader.barHeight(context) -
                 tabsHeight;
             return SliverToBoxAdapter(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragEnd: _swiped,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: math.max(0, tallest)),
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: AppSpacing.md,
-                      bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom,
-                    ),
-                    child: tab,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: math.max(0, tallest)),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: AppSpacing.md,
+                    bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom,
                   ),
+                  child: tab,
                 ),
               ),
             );
@@ -442,9 +430,6 @@ class _PetDetailContentState extends State<_PetDetailContent>
           ),
         ),
       );
-
-  double _roomOf(double screen) => math.min(ContentWidth.max,
-      screen - MediaQuery.paddingOf(context).horizontal - 2 * AppSpacing.page);
 }
 
 /// Shared "sure you want to delete this?" prompt — reused by the
@@ -752,9 +737,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                       pet: widget.pet,
                       reminders: snapshot.data ?? const <ReminderEntry>[],
                       recordsRepository: widget.recordsRepository,
-                      pinnedAbove: PetCollapsingHeader.barHeight(context) +
-                          // On a phone the tabs take two rows.
-                          2 * PetTabBar.rowHeight,
+                      pinnedAbove: PetCollapsingHeader.barHeight(context) + PetTabBar.height,
                       onAdd: (day) => unawaited(_openCreate(day: day)),
                     ),
                   ],

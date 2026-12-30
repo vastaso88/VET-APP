@@ -141,6 +141,33 @@ void main() {
     expect(dealtWith([given(8), given(18)]), [notice]);
   });
 
+  test('tapped in the shade or opened, a dose still waits; postponed, it comes back', () {
+    expect(read(reminders: [course]).notices, {of('cure', _today)});
+    final early = DateTime(2026, 12, 28, 7);
+    expect(read(reminders: [course], now: early).notices, isEmpty);
+    final put = {'cure': DateTime(2026, 12, 28, 21)};
+    expect(read(reminders: [course], postponedUntil: put).notices, isEmpty);
+    expect(
+        read(reminders: [course], postponedUntil: put, now: DateTime(2026, 12, 28, 21)).notices,
+        {of('cure', _today)});
+  });
+
+  test('postponed before its own time, the mark comes at the moment chosen', () {
+    // Tapped «Domani: visita» and postponed to this evening.
+    final visit = activity('r4', DateTime(2026, 12, 29, 10));
+    final put = {'r4': DateTime(2026, 12, 28, 20)};
+    final notice = shown('reminder:r4');
+    expect(read(reminders: [visit], postponedUntil: put).notices, isEmpty);
+    final evening = read(
+        shade: [notice],
+        reminders: [visit],
+        postponedUntil: put,
+        now: DateTime(2026, 12, 28, 20, 0, 5));
+    expect(evening.notices, {of('r4', _today)});
+    expect(evening.dealtWith, isEmpty, reason: 'its notification stays in the shade too');
+    expect(momentsOfNotices([visit], put, _now), [put['r4'], visit.dueAt]);
+  });
+
   test('a birthday and one from an older version lead to the animal', () {
     final result = read(shade: [shown('birthday'), shown(null)]);
     expect(result.notices, {of(null)});

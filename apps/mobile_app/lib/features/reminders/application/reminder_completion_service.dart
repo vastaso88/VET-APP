@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../medical_records/data/medical_records_repository.dart';
@@ -127,8 +129,9 @@ class ReminderCompletionService {
           ? DateTime(eventDate.year, eventDate.month, eventDate.day, now.hour, now.minute)
           : now,
       done: true,
+      doneOn: entry?.eventDate,
       first: entry == null
-          ? (event == null ? null : () => _recordEvent(reminder, event))
+          ? (event == null ? null : () => _noteEvent(reminder, event))
           : () async {
               final sameDay =
                   courseGoesOn(reminder, now) ? await _recordWithId(entry.id) : null;
@@ -138,6 +141,16 @@ class ReminderCompletionService {
     );
     await _forgetPostponement(reminder);
     return record;
+  }
+
+  /// The mark on the animal's calendar never stands between the owner and «Fatto»: should
+  /// the server refuse it or not answer, the reminder is done all the same.
+  Future<void> _noteEvent(ReminderEntry reminder, DoneEvent event) async {
+    try {
+      await _recordEvent(reminder, event);
+    } catch (error) {
+      debugPrint('done event not recorded: $error');
+    }
   }
 
   Future<void> _recordEvent(ReminderEntry reminder, DoneEvent event) async {
@@ -164,9 +177,9 @@ class ReminderCompletionService {
   /// pages at once, and Home would lose sight of what was just done.
   /// [first]: see [RemindersRepository.saveReminder].
   Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime at,
-      {required bool done, Future<void> Function()? first}) async {
+      {required bool done, DateTime? doneOn, Future<void> Function()? first}) async {
     await _answers.add(AnsweredOccurrence(
-        reminderId: before.id, dueAt: before.dueAt, at: at, done: done));
+        reminderId: before.id, dueAt: before.dueAt, at: at, done: done, doneOn: doneOn));
     _noted.add(before.id);
     try {
       await _reminders.saveReminder(after, first: first);
@@ -186,6 +199,9 @@ class ReminderCompletionService {
   Future<bool> dismiss(ReminderEntry reminder) async {
     final now = _now();
     if (keepsRunningWhenNotDone(reminder, now)) {
+      // The dose of now was answered: its red mark goes.
+      await _answers.add(AnsweredOccurrence(
+          reminderId: reminder.id, dueAt: reminder.dueAt, at: now, done: false));
       await _forgetPostponement(reminder);
       return false;
     }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
+import '../../shared/auth/current_user.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/unsaved_guard.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
@@ -35,6 +36,8 @@ import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
+import '../splash/birthday_opening.dart';
+import '../splash/opening_screen.dart';
 import '../launch/route_restoration.dart';
 import '../../features/notifications/presentation/notice_mark.dart';
 import 'shell_bottom_bar.dart';
@@ -76,6 +79,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   @override
   void initState() {
     super.initState();
+    _opening = BirthdayOpening.take();
+    if (_opening) _openingLimit = Timer(BirthdayOpening.longest, _endOpening);
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
@@ -87,6 +92,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
       // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
       // it again (at most one call: a read of the last 10 s is reused).
       if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
+      unawaited(ActiveWalkController.instance.sendUnsentWalk(CurrentUser.get()?.id));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreOpenPages());
@@ -118,6 +124,14 @@ class _HomeShellPageState extends State<HomeShellPage> {
   bool _ready = false;
   bool _greeting = false;
 
+  /// The opening screen is still up, over a Home that is already loading behind it.
+  bool _opening = false;
+  Timer? _openingLimit;
+
+  void _endOpening() {
+    if (_opening && mounted) setState(() => _opening = false);
+  }
+
   /// On an animal's birthday its party opens first, once [after] is over: nothing is
   /// celebrated over a page the account must answer. Then the reminders that fell due,
   /// which on every other day do not wait for [after].
@@ -132,13 +146,18 @@ class _HomeShellPageState extends State<HomeShellPage> {
         final pets = await birthdaysToGreet(now);
         // Something else is open (a tapped notification, the trial): at the next opening.
         if (mounted && pets.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
-          await showBirthdayParty(context, pets, now);
+          final party = showBirthdayParty(context, pets, now);
+          // Once the party has covered it, so that the Home is not seen in between.
+          _openingLimit?.cancel();
+          _openingLimit = Timer(const Duration(milliseconds: 600), _endOpening);
+          await party;
         }
       }
     } catch (_) {
       // The reminders below never depend on a party.
     } finally {
       _greeting = false;
+      _endOpening();
     }
     if (mounted) await ReminderCompletionPrompter.instance.checkDue();
   }
@@ -206,6 +225,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
+    _openingLimit?.cancel();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -315,7 +335,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (ActiveWalkController.instance.isActive) return;
 
     final recovered = await const ActiveWalkRecoveryStore().load();
-    if (recovered == null || !mounted) return;
+    if (recovered == null) {
+      unawaited(ActiveWalkController.instance.sendUnsentWalk(CurrentUser.get()?.id));
+      return;
+    }
+    if (!mounted) return;
 
     final shouldResume = await showDialog<bool>(
       context: context,
@@ -369,7 +393,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         if (didPop) return;
         _handleSystemBack();
       },
-      child: Scaffold(
+      child: _underOpening(Scaffold(
         backgroundColor: AppColors.background,
         body: Column(
           children: [
@@ -418,9 +442,21 @@ class _HomeShellPageState extends State<HomeShellPage> {
             );
           },
         ),
-      ),
+      )),
     );
   }
+
+  Widget _underOpening(Widget shell) => Stack(
+        children: [
+          shell,
+          if (_opening)
+            const Positioned.fill(
+              child: BlockSemantics(
+                child: AbsorbPointer(child: OpeningScreen(arriving: false)),
+              ),
+            ),
+        ],
+      );
 
   Widget _buildTabsArea(BuildContext context) {
     return LayoutBuilder(
