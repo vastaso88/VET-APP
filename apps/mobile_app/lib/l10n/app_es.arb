@@ -1041,6 +1041,7 @@
       }
     }
   },
+  "homeArcLabel": "Actividades de hoy",
   "homeTodayAllDone": "Hoy: todo hecho",
   "homeNextTitle": "Próximo",
   "homeTodayDoneOf": "{done} de {total} {total, plural, one{hecha} other{hechas}}",
@@ -1130,7 +1131,6 @@
   "sharedLoadingLabel": "Carga",
   "sharedAttachmentTooLarge": "El archivo es demasiado grande (máximo 4 MB).",
   "sharedAttachmentInvalidPdf": "Este archivo no parece un PDF válido.",
-  "sharedAiGenerated": "Generado por IA",
   "sharedAiNotReviewed": "Respuesta automática, no revisada",
   "petsAgeLessThanMonth": "Menos de un mes",
   "petsAgeMonths": "{count, plural, =1{1 mes} other{{count} meses}}",
@@ -5028,7 +5028,10 @@
   "emergencyNoticeFullLink": "Lee el texto completo en los Términos del servicio",
   "emergencyNoticeDecline": "No acepto",
   "emergencyNoticeDeclineTitle": "Sin esta confirmación no puedes usar el chat. El resto de la aplicación sigue disponible.",
-  "chatFixedLine": "Responde una IA y puede equivocarse. No sustituye al veterinario ni gestiona urgencias: ante la duda, llámalo. No escribas datos sobre tu salud.",
+  "chatFixedLine": "Responde una IA y puede cometer errores.",
+  "chatFixedLineMore": "Más información",
+  "chatLinkWord": "enlace",
+  "chatExportNotice": "Responde una IA y puede equivocarse. No sustituye al veterinario ni gestiona urgencias: ante la duda, llámalo. No escribas datos sobre tu salud.",
   "authRegisterCheckEmailTitle": "Revisa tu correo",
   "authRegisterCheckEmailMessage": "Te hemos enviado un enlace de confirmación a {email}. Ábrelo para activar la cuenta y luego inicia sesión. Si no lo encuentras, mira también en spam.",
   "@authRegisterCheckEmailMessage": {

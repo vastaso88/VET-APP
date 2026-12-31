@@ -40,6 +40,9 @@ Uri? legalSitePage(String consentKey) {
   return Uri.parse('$base/${legalSiteLanguage()}/$segment/');
 }
 
+/// «Avviso sull'intelligenza artificiale»: online since 29 December 2026, in Italian.
+final Uri aiNoticeSitePage = Uri.parse('https://quokkapet.net/it/avviso-ia/');
+
 /// The languages the site has pages in. Add one here once the site has it; any other app
 /// language opens the Italian page (a missing folder would be a 404).
 const Set<String> _siteLanguages = {'it'};

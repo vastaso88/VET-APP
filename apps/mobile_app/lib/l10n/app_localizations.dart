@@ -3164,6 +3164,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}'**
   String homeTodayLine(int count);
 
+  /// No description provided for @homeArcLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Attività di oggi'**
+  String get homeArcLabel;
+
   /// No description provided for @homeTodayAllDone.
   ///
   /// In it, this message translates to:
@@ -3391,12 +3397,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questo file non sembra un PDF valido.'**
   String get sharedAttachmentInvalidPdf;
-
-  /// No description provided for @sharedAiGenerated.
-  ///
-  /// In it, this message translates to:
-  /// **'Generato da IA'**
-  String get sharedAiGenerated;
 
   /// No description provided for @sharedAiNotReviewed.
   ///
@@ -14232,8 +14232,26 @@ abstract class AppLocalizations {
   /// No description provided for @chatFixedLine.
   ///
   /// In it, this message translates to:
-  /// **'Risponde un\'IA e può sbagliare. Non sostituisce il veterinario e non gestisce le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.'**
+  /// **'Risponde un\'IA e può fare errori.'**
   String get chatFixedLine;
+
+  /// No description provided for @chatFixedLineMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi di più'**
+  String get chatFixedLineMore;
+
+  /// No description provided for @chatLinkWord.
+  ///
+  /// In it, this message translates to:
+  /// **'link'**
+  String get chatLinkWord;
+
+  /// No description provided for @chatExportNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Risponde un\'IA e può sbagliare. Non sostituisce il veterinario e non gestisce le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.'**
+  String get chatExportNotice;
 
   /// No description provided for @authRegisterCheckEmailTitle.
   ///

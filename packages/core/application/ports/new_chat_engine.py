@@ -90,9 +90,9 @@ class NewChatLaw:
     """A law the answer speaks of, with its page at the official source."""
 
     name: str
+    # The page of each article, never one that only leads near it. The sentence some sites ask
+    # for is on the page «Fonti e licenze», not in the answer (owner, 31 Dec 2026).
     links: tuple[str, ...] = ()
-    # The sentence on the source some sites ask to show next to the link.
-    notice: str = ""
 
 
 @dataclass(frozen=True)

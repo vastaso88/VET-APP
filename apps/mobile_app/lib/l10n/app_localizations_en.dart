@@ -1831,6 +1831,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeArcLabel => 'Today\'s activities';
+
+  @override
   String get homeTodayAllDone => 'Today: all done';
 
   @override
@@ -1969,9 +1972,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sharedAttachmentInvalidPdf =>
       'This file does not look like a valid PDF.';
-
-  @override
-  String get sharedAiGenerated => 'AI-generated';
 
   @override
   String get sharedAiNotReviewed => 'Automatic reply, not reviewed';
@@ -8595,6 +8595,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatFixedLine =>
+      'Answers come from an AI, which can make mistakes.';
+
+  @override
+  String get chatFixedLineMore => 'Learn more';
+
+  @override
+  String get chatLinkWord => 'link';
+
+  @override
+  String get chatExportNotice =>
       'Answers come from an AI, which can make mistakes. It does not replace the vet and does not handle emergencies: if in doubt, call the vet. Do not write details about your own health.';
 
   @override

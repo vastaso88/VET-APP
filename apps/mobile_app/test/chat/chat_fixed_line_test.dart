@@ -12,11 +12,10 @@ import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_composer.
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_fixed_line.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
-/// docs/compliance/22 §2: under the writing field, always, the line that says an AI
-/// answers and can be wrong and that the app does not handle emergencies.
+/// Under the writing field, always, the line that says an AI answers and can be wrong, with
+/// the page that says the rest (owner, 31 December 2026).
 void main() {
-  const line = "Risponde un'IA e può sbagliare. Non sostituisce il veterinario e non gestisce "
-      'le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.';
+  const line = "Risponde un'IA e può fare errori. Leggi di più";
 
   testWidgets('with the keyboard open, on the narrowest phone, it is still 12 or more',
       (tester) async {
@@ -80,11 +79,10 @@ void main() {
     // With something to read above, the field and its buttons share one row.
     expect(tester.getSize(find.byType(ChatComposer)).height, lessThan(72));
 
-    // Still there while the owner types: not about the person's own health (Anthropic's rules
-    // for products minors may use, docs/compliance/08 point 57).
+    // Still there while the owner types.
     await tester.enterText(find.byType(TextField), 'ho mal di testa');
     await tester.pump();
-    expect(find.textContaining('dati sulla tua salute'), findsOneWidget);
+    expect(find.text(line), findsOneWidget);
   });
 
   testWidgets('where there is no writing field there is no line under it', (tester) async {
@@ -150,7 +148,21 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('nicht für Notfälle zuständig'), findsOneWidget);
+    expect(find.textContaining('Eine KI antwortet'), findsOneWidget);
     expect(find.text(line), findsNothing);
+  });
+
+  testWidgets('a tap opens the page on the artificial intelligence', (tester) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ChatFixedLine(openPage: (page) async {
+          opened.add(page);
+          return true;
+        }),
+      ),
+    ));
+    await tester.tap(find.byType(ChatFixedLine));
+    expect(opened, [Uri.parse('https://quokkapet.net/it/avviso-ia/')]);
   });
 }

@@ -1855,6 +1855,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get homeArcLabel => 'Activités du jour';
+
+  @override
   String get homeTodayAllDone => 'Aujourd\'hui : tout est fait';
 
   @override
@@ -2004,9 +2007,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sharedAttachmentInvalidPdf =>
       'Ce fichier ne semble pas être un PDF valide.';
-
-  @override
-  String get sharedAiGenerated => 'Généré par l\'IA';
 
   @override
   String get sharedAiNotReviewed => 'Réponse automatique, non relue';
@@ -8690,6 +8690,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatFixedLine =>
+      'C\'est une IA qui répond, et elle peut faire des erreurs.';
+
+  @override
+  String get chatFixedLineMore => 'En savoir plus';
+
+  @override
+  String get chatLinkWord => 'lien';
+
+  @override
+  String get chatExportNotice =>
       'C\'est une IA qui répond, et elle peut se tromper. Elle ne remplace pas le vétérinaire et ne gère pas les urgences : dans le doute, appelez-le. N\'écrivez pas d\'informations sur votre propre santé.';
 
   @override

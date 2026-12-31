@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/ai_disclosure_badge.dart';
 import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -46,7 +45,6 @@ class ChatMessageBubble extends StatelessWidget {
     final isUser = message.author == ChatMessageAuthor.user;
     final backgroundColor = isUser ? AppColors.primary : AppColors.secondarySoft;
     final foregroundColor = isUser ? AppColors.onPrimary : AppColors.text;
-    final showAiDisclosure = !isUser && message.aiGenerated;
 
     final sender = isUser ? context.l10n.chatSenderYou : context.l10n.chatSenderAssistant;
     final bubble = Row(
@@ -105,12 +103,8 @@ class ChatMessageBubble extends StatelessWidget {
                             color: foregroundColor,
                           ),
                         ),
-                  // A reply says only that an AI wrote it: no date, no time (owner decision
-                  // of 25 November 2026).
-                  if (showAiDisclosure) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    const AiDisclosureBadge(),
-                  ],
+                  // A reply carries nothing under it, no time either: that an AI wrote it is
+                  // said once, under the writing field (owner, 31 December 2026).
                   if (isUser) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Row(

@@ -23,15 +23,14 @@ Future<void> _show(WidgetTester tester, ChatMessageAuthor author, {bool ai = fal
     ));
 
 void main() {
-  testWidgets('a reply carries only "Generato da IA": no date, no time', (tester) async {
+  testWidgets('a reply carries nothing under it: no AI label, no date, no time', (tester) async {
     await _show(tester, ChatMessageAuthor.assistant, ai: true);
-    expect(find.text('Generato da IA'), findsOneWidget);
+    expect(find.textContaining('IA'), findsNothing);
     expect(find.text('ieri'), findsNothing);
   });
 
   testWidgets('the owner keeps the time of their own messages', (tester) async {
     await _show(tester, ChatMessageAuthor.user);
     expect(find.text('ieri'), findsOneWidget);
-    expect(find.text('Generato da IA'), findsNothing);
   });
 }
