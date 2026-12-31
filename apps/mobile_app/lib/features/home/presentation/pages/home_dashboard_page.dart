@@ -22,6 +22,7 @@ import '../../../pet_news/presentation/pages/news_feed_page.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/pet_create_refused_message.dart';
+import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
 import '../../../reminders/data/reminder_answers_store.dart';
 import '../../../reminders/data/reminders_repository.dart';
@@ -34,6 +35,7 @@ import '../widgets/home_header_band.dart';
 import '../../domain/home_curiosities.dart';
 import '../widgets/home_news_section.dart';
 import '../widgets/home_no_pets_section.dart';
+import '../widgets/home_pets_yard.dart';
 import '../widgets/home_surface.dart';
 import '../widgets/home_today_block.dart';
 
@@ -408,6 +410,12 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                               onAdd: () => unawaited(_addPet()),
                               onRetry: _retryPets,
                             ),
+                          HomePetsYard(
+                            pets: pets,
+                            today: now,
+                            gap: sectionGap,
+                            onOpen: (pet) => _push(PetDetailPage(pet: pet)),
+                          ),
                           sectionGap,
                           HomeNewsSection(
                             news: _petNewsFuture,

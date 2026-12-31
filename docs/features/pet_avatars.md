@@ -41,6 +41,8 @@ disegni del laboratorio nel browser; il test fallisce se l'app disegna qualcosa 
 - **Dove vive** (`PetPresence`): intestazione della scheda (scorrendo torna il volto nell'anello), lista Animali e festa di
   compleanno. Nella lista si muovono fino a tre animali; da quattro in su stanno fermi. Qui non cammina e non arriva la pallina,
   che passerebbe sulle scritte. Senza avatar resta l'anello con la foto. Di notte ha un bordo chiaro.
+- **Cortile in Home** (`home_pets_yard.dart`): gli animali con un avatar insieme, tra gli impegni e le notizie; un tocco apre la
+  scheda. Al massimo quattro: se sono di più fanno a turno, un giorno ciascuno. Senza avatar il cortile non c'è.
 - **Dati**: tabella `pet_avatars`, una riga per animale collegata a `pet_profiles`. La raggiunge solo il proprietario;
   sparisce con l'animale e con l'account ed è nell'esportazione. Valgono le regole delle altre tabelle dell'animale:
   piano, Ricordi in sola lettura, account in chiusura.
