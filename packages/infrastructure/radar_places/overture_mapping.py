@@ -40,6 +40,7 @@ OVERTURE_CATEGORIES: dict[str, str] = {
     "pet_store": "shop",
     "aquatic_pet_store": "shop",
     "reptile_store": "shop",
+    "bird_store": "shop",
     "pet_boarding": "hotel",
     "pet_sitting": "pet_sitting",
     "dog_walker": "pet_sitting",
@@ -53,6 +54,13 @@ OVERTURE_CATEGORIES: dict[str, str] = {
     "animal_or_pet_service": "pet_sitting",
     "pet_care_service": "pet_sitting",
 }
+
+# In the release of 16/12/2026 almost every "pet hospice" of the United States and of Great Britain
+# was a hospice for people, or its charity shop (1,060 of 1,075): never a veterinarian on the map
+# unless the name says it is about animals.
+_ANIMAL_HOSPICE = re.compile(
+    r"\b(pets?|animals?|cats?|dogs?|vets?|veterinar\w*|tier\w*|animau?x|mascotas)\b"
+)
 
 # Catch-all categories: the type above is only the fallback, a name that
 # plainly states one kind of business (a groomer, a shop, ...) wins.
@@ -122,6 +130,8 @@ def overture_row_to_place(
         if category_type and name
         else None
     )
+    if category == "pet_hospice" and not _ANIMAL_HOSPICE.search(fold(name or "")):
+        return None
     # Never a person (possibly at a home address), unless a veterinarian.
     if is_hidden_person(name, place_type):
         return None

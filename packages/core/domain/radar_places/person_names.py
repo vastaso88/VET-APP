@@ -134,6 +134,7 @@ _TRADE = re.compile(
     r"equi|hippo|dressage|agility|osteo|\bthe\b|\bfor\b|\bof\b|\band\b|\bwith\b|\bnv\b|\bbv\b|bvba|"
     r"veterinary\b|veterinaires\b|veterinarians\b|tierarzte|specialist|medical|medikal|foods?\b|felin|"
     r"piensos|pescad|comercial|fauna|universit|sebeszet|\bverde\b|\bcan\b|\bcani\b|\bbar\b|wholesale|"
+    r"societ|\bspca\b|doodle|pound\b|creek\b|acres|shepherd|retriever|poodle|arabians|photograph|boarding|sitting|"
     r"\bvof\b|\basbl\b|\bllp\b|\bhumane\b|"
     # Polish, Czech, Slovak.
     r"lecznic|przychodn|hodowl|stajni|stadnin|sklep|szkol|fryzjer|zwierz|\bpsi|\bpso|\bpies|\bkot\b|"
@@ -211,6 +212,8 @@ def is_person_only(name: str | None) -> bool:
     if text and _is_european_person(text) and not _FACILITY.search(text):
         return True
     if not text or _FACILITY.search(text) or any(char.isdigit() for char in text):
+        return False
+    if _TRADE.search(_fold(text)) and not _TITLE.match(text):
         return False
     titled = bool(_TITLE.match(text)) or bool(_INNER_TITLE.search(f" {text} "))
     rest = _INNER_TITLE.sub(" ", f" {_TITLE.sub('', text, count=1)} ").strip(" .,-")

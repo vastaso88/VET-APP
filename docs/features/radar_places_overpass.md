@@ -244,7 +244,7 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
 - **Un paese intero, non le zone, per i luoghi**: il file si scarica e si legge comunque tutto.
 - **Zone**: centro e raggio, senza massimo. Servono agli eventi; con una fonte importano anche i luoghi. Senza
   utenti si saltano.
-- **Fonte in uso: Overture Maps** (dal 31/12/2026). Una riga per paese in «Fonti luoghi» (`place_sources`), 54 di
+- **Fonte in uso: Overture Maps** (dal 31/12/2026). Una riga per paese in «Fonti luoghi» (`place_sources`), 57 di
   partenza. Overture pubblica una versione per tutto il pianeta (13 GB, 16 file): si scarica **una volta per
   versione**, un file alla volta, e le righe dei luoghi per animali restano divise per paese nel bucket privato
   `place-extracts`. Ogni paese si scrive poi nel suo giorno, senza altri download; se versione e affidabilità non
@@ -252,6 +252,12 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
 - **Misure del 30/12/2026** (versione 2026-12-16.0, letta per intero in 32 minuti, senza scrivere): circa 200.000
   luoghi e 120 MB per tutti i paesi di partenza tranne gli Stati Uniti; altri 160.000 circa (95 MB) per gli Stati
   Uniti. Paesi più ricchi: GB 43.000, DE 28.000, FR 19.000, IT 19.000, ES 13.000, TR 8.000, NL 7.700, PL 7.200.
+- **Stati Uniti** (stessa versione, letti il 31/12/2026): 159.000 luoghi, 43.000 veterinari. Entro 50 km dal centro:
+  New York 4.500, Los Angeles 3.650, Dallas 2.300, Billings 110. Porto Rico (490), Guam e Isole Vergini hanno una
+  riga propria. Categorie controllate: aggiunto `bird_store`; restano fuori cavalli, zoo, cimiteri e trasporto.
+- **Hospice per persone**: Overture li mette quasi tutti in `pet_hospice` (circa 1.000 negli Stati Uniti e 58 negozi
+  solidali nel Regno Unito) e sarebbero comparsi come veterinari. Si tengono solo quelli che nel nome parlano di
+  animali.
 - **Nomi di persone**: su quegli stessi dati la regola (`person_names.py`) è stata estesa alle altre lingue
   d'Europa; toglie circa 1.500 voci che sono solo un nome e cognome. I circa
   2.500 veterinari a proprio nome restano (decisione del 31/12/2026). Vale per

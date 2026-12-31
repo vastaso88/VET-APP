@@ -64,7 +64,7 @@ assert.equal(await one("select count(*)::int from public.radar_places_osm"), 2);
 assert.equal(await one("select place_count from public.data_sources"), 8069);
 
 assert.equal(await one("select public from storage.buckets where id = 'place-extracts'"), false);
-assert.equal(await one("select count(*)::int from public.place_sources where kind = 'overture' and enabled"), 54);
+assert.equal(await one("select count(*)::int from public.place_sources where kind = 'overture' and enabled"), 57);
 assert.equal(await one("select min_confidence from public.place_import_settings"), 0.7);
 
 // The bubble goes on only when it is complete, and only one live source at a time.

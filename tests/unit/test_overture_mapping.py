@@ -159,7 +159,7 @@ def test_categories_added_on_2026_11_26() -> None:
     )
     assert park is not None and park.place_type == "dog_park" and park.species == ["dog"]
     hospice = overture_row_to_place(
-        _row(category="pet_hospice", name="Example"), release="r", min_confidence=0.7
+        _row(category="pet_hospice", name="Example Pet Hospice"), release="r", min_confidence=0.7
     )
     assert hospice is not None and hospice.place_type == "veterinary"
     # Generic "pet service": the name decides when it states one kind.
@@ -189,3 +189,12 @@ def test_categories_added_on_2026_11_26() -> None:
         "horse_riding",
     ):
         assert category not in OVERTURE_CATEGORIES
+
+
+def test_a_hospice_for_people_is_never_a_veterinarian() -> None:
+    for name in ("Example Home Health Care", "St. Example Hospice Shop", "Petersburg Hospice"):
+        row = _row(category="pet_hospice", name=name)
+        assert overture_row_to_place(row, release="r", min_confidence=0.7) is None
+    vet = _row(category="pet_hospice", name="Example Veterinary Home Hospice")
+    place = overture_row_to_place(vet, release="r", min_confidence=0.7)
+    assert place is not None and place.place_type == "veterinary"

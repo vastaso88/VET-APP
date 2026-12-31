@@ -226,6 +226,8 @@ def test_people_are_recognised_in_the_other_languages_of_europe(name: str) -> No
         "Peluquería Canina Marian",
         "Catalina Veterinary Specialists",
         "Urban Paws",
+        "Lucy Example Humane Society",
+        "Walter Example Park",
         "Karma Vet",
     ],
 )
