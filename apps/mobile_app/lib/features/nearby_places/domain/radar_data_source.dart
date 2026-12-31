@@ -104,10 +104,19 @@ class RadarSourceInfo {
     }
   }
 
+  /// Part of the data comes from Foursquare, with a notice of its own.
+  bool get includesFoursquare => source == 'overture';
+
   /// The municipalities' data are changed by Quokka (an area becomes one point, merged with
   /// OpenStreetMap when both have it): CC BY 4.0 asks to say so (Normativa, 22/12/2026).
   bool get processedByQuokka => source.startsWith('comune_');
 }
+
+/// Overture includes places of Foursquare, whose Apache License 2.0 asks to keep this line, the
+/// license and a word on the changes made (docs/licenses/FOURSQUARE_NOTICE.txt).
+const foursquareCopyright = 'Copyright 2024 Foursquare Labs, Inc. All rights reserved.';
+const foursquareNoticeUrl = 'https://opensource.foursquare.com/places-notice-txt/';
+const apacheLicenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0';
 
 const _userSource = 'vetapp_users';
 

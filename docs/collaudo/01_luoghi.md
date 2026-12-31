@@ -17,7 +17,7 @@ dello scheduler, controlla il risultato e lo rilegge come fa l'app. Il gemello �
 
 ## Prova
 
-GitHub → Actions → «Radar places import» → Run workflow, sul ramo da provare, con `twin_country` = `IT`. Circa 40
+GitHub → Actions → «Radar places import» → Run workflow, sul ramo da provare, con `twin_country` = `IT`. Circa 20
 minuti: 13 GB da leggere, un file alla volta. Poi `US`: pochi minuti, perché la versione è già divisa per paese.
 
 Dal PC, con gli stessi nomi nel `.env`:
@@ -33,6 +33,17 @@ Dal PC, con gli stessi nomi nel `.env`:
 - un secondo import senza novità non riscrive nulla.
 
 Il rapporto (solo numeri) è nel registro del lavoro. Non prova la bolla, gli eventi e la pagina del pannello.
+
+## Prova sul gemello del 31/12/2026
+
+| | Italia | Stati Uniti |
+| --- | --- | --- |
+| Luoghi (veterinari) | 19.387 (5.285) | 159.507 (42.679) |
+| Import | 16 minuti, download compreso | 3,1 minuti |
+| Ricerche a 10 / 25 / 50 km nella zona più densa, da GitHub | 1,9 / 1,4 / 1,9 s | 1,7 / 1,9 / 2,4 s |
+| Secondo import senza novità | 38 s, nulla riscritto | 40 s, nulla riscritto |
+
+Tutte le verifiche superate (esecuzioni 52936439511 e 52939159659, commit 524eeb0).
 
 ## Prova generale del 31/12/2026
 

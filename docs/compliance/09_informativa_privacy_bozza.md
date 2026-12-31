@@ -102,7 +102,7 @@ Questa informativa può cambiare. Ti avvisiamo nell'app [modalità da definire].
 ## Note per il revisore (da eliminare prima della pubblicazione)
 
 1. Non dichiarare anonimizzazione completa, pagamenti attivi o analisi d'uso: il filtro a regole (default in produzione) è una riduzione del rischio, non una garanzia; non ci sono pagamenti reali; `pubspec.yaml` non contiene SDK di analisi.
-2. Foursquare: aggiungerlo alla tabella 4 solo se e quando il dato viene importato (registro, punto 19).
+2. Foursquare: il dato è importato, dentro Overture (registro, punto 19): da aggiungere alla tabella 4.
 3. Il link all'informativa dalle Impostazioni e dalla registrazione è un prerequisito del primo invito.
 4. Trasferimenti extra-UE (Vercel, Google; Groq è tolto dal 25 novembre 2026): verificare le garanzie, per esempio le clausole contrattuali standard.
 5. Il contatto privacy è un segnaposto: vedi registro, punto 9.

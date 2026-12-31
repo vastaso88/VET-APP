@@ -17,7 +17,7 @@ Registro, aggiornato 2026-10-28 (verificati nel codice i punti 25, 27 e 28, ora 
 | Radar da OpenStreetMap | Attivo in produzione | Sì: tile e Overpass (punti 1–2) |
 | Dati dei Comuni di Milano, Bologna, Torino | Attivi, con attribuzioni applicate | Sì: licenza CC BY 3.0 IT (Milano); avviso di data per Torino (dataset ultimo aggiornamento 2019-06-05) |
 | Overture Maps | Attivo: 15.852 luoghi in `radar_places_open`, serviti da `main` 6bbd3bb | Sì, vedi sotto |
-| Foursquare | Non confermato come importato | Sì: applicabilità di Apache 2.0 ai dati (diritto sui generis UE) |
+| Foursquare | **Importato dentro Overture** (31/12/2026: 882 luoghi in Italia, 22.824 negli Stati Uniti); avviso e licenza in «Fonti dati» e in `docs/licenses/FOURSQUARE_NOTICE.txt`, da confrontare con l'avviso originale | Sì: applicabilità di Apache 2.0 ai dati (diritto sui generis UE) |
 | Stelle sulle aree cani pubbliche | Attive | No (rischio basso) |
 | Canale di rettifica e opposizione per i titolari | Attivo, con il contatto provvisorio | Sì, punto 9 |
 | Segnalazione «luogo chiuso» | Attiva: contata, non visibile; a 5 conferme il luogo sparisce | Sì |

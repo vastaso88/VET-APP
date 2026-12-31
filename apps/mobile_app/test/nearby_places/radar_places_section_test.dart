@@ -492,6 +492,11 @@ void main() {
         find.textContaining('Versione 2026-09-23.1, importata il 4 ottobre 2026'), findsOneWidget);
     // The contact shown is the one the backend configures, never a hardcoded one.
     expect(find.textContaining('Scrivi a aiuto@esempio.example'), findsOneWidget);
+    // Apache 2.0: the part of Overture that comes from Foursquare keeps its notice and license.
+    expect(find.text(foursquareCopyright), findsOneWidget);
+    expect(find.textContaining('Quokka li ha modificati'), findsOneWidget);
+    expect(find.text('Avviso di Foursquare'), findsOneWidget);
+    expect(find.text('Testo della licenza Apache 2.0'), findsOneWidget);
     // CC BY 4.0: the municipalities' data say they were changed, and link the license text.
     expect(find.textContaining('elaborati da Quokka'), findsWidgets);
     expect(find.text('Testo della licenza', skipOffstage: false), findsWidgets);
