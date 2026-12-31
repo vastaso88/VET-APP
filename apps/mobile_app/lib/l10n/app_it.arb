@@ -4109,6 +4109,54 @@
   "medHistoryPreparing": "Preparo il PDF…",
   "medHistoryExportFailed": "Non sono riuscito a preparare il PDF. Riprova.",
   "medHistoryConditionsMissing": "Non sono riuscito a leggere le patologie: nel PDF non ci sono.",
+  "medHistoryAddPast": "Aggiungi un evento passato",
+  "medHistoryAddOnDay": "Aggiungi un evento il {date}",
+  "@medHistoryAddOnDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medHistoryAddWhen": "Quando è successo?",
+  "medFieldTherapyEnd": "Ultimo giorno, se è finita (facoltativo)",
+  "medTherapyUntil": "Fino al {date}",
+  "@medTherapyUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medTherapyEndBefore": "È prima dell’inizio",
+  "medPeriodTitle": "Quale periodo?",
+  "medPeriodAll": "Tutto lo storico",
+  "medPeriodLastYear": "Ultimi 12 mesi",
+  "medPeriodThisYear": "Quest’anno ({year})",
+  "@medPeriodThisYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "medPeriodPick": "Scegli le date",
+  "medPdfPeriod": "Periodo",
+  "medPdfPeriodFromTo": "{from} – {to}",
+  "@medPdfPeriodFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "medPdfMadeWith": "Preparato con Quokka",
+  "medPdfAbout": "L’app che ti aiuta a capire il tuo animale e a gestirlo ogni giorno: referti, vaccini, promemoria e peso in un posto solo.",
+  "medPdfScan": "Inquadra il codice o vai su quokkapet.net",
+  "medPdfOwnerData": "I dati di questo documento sono inseriti dal proprietario dell’animale: Quokka non li verifica.",
   "medPdfTitle": "Storico clinico di {petName}",
   "@medPdfTitle": {
     "placeholders": {
@@ -4327,6 +4375,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "Quello che arriva e tutto quello che {pet} ha già fatto. Tocca un evento fatto per aggiungere una nota.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Aggiungi una nota",
+  "remindersNoteDelete": "Cancella la nota",
+  "remindersNoteSaved": "Nota salvata.",
+  "remindersNoteDeleted": "Nota cancellata. L'evento resta.",
+  "remindersNoteSaveFailed": "Non sono riuscito a salvare la nota. Controlla la connessione e riprova.",
+  "remindersNoteAlsoInHistory": "È la stessa nota dello Storico e del suo PDF.",
+  "remindersOpenReminder": "Apri il promemoria",
+  "remindersOpenInHistory": "Apri dallo Storico",
+  "accountExportReadmeDoneEvents": "Eventi fatti",
   "remindersDoneMarked": "Segnato come fatto.",
   "remindersDoneDismissed": "Segnato come non fatto.",
   "remindersDoneCourseContinues": "Il ciclo continua: i giorni che restano sono ancora in programma.",

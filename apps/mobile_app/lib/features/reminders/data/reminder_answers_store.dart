@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ class AnsweredOccurrence {
     required this.dueAt,
     required this.at,
     required this.done,
+    this.doneOn,
   });
 
   final String reminderId;
@@ -23,6 +25,9 @@ class AnsweredOccurrence {
 
   /// False for "Non fatto".
   final bool done;
+
+  /// The day the owner said it was done, when it was asked; null otherwise.
+  final DateTime? doneOn;
 }
 
 /// The answers of the last [_kept], on this phone (private storage): a repeating
@@ -64,6 +69,7 @@ class ReminderAnswersStore extends ChangeNotifier {
             dueAt: DateTime.parse(item['due'] as String),
             at: DateTime.parse(item['at'] as String),
             done: item['done'] as bool,
+            doneOn: DateTime.tryParse(item['on'] as String? ?? ''),
           ),
       ];
       if (_answers.isNotEmpty) notifyListeners();
@@ -90,8 +96,14 @@ class ReminderAnswersStore extends ChangeNotifier {
         return last == -1 ? before : ([...before]..removeAt(last));
       });
 
-  /// Sign-out.
-  Future<void> clear() => _change((_) => const []);
+  /// Sign-out: complete when nothing is left on the phone.
+  Future<void> clear() async {
+    await ensureLoaded();
+    if (_answers.isEmpty) return;
+    _answers = const [];
+    notifyListeners();
+    await _write(_answers);
+  }
 
   Future<void> _change(
       List<AnsweredOccurrence> Function(List<AnsweredOccurrence> before) change) async {
@@ -100,6 +112,12 @@ class ReminderAnswersStore extends ChangeNotifier {
     if (identical(after, _answers)) return;
     _answers = after;
     notifyListeners();
+    // The pages do not wait for the phone's storage, busy while it plans the notifications.
+    // Two writes keep their order: both start from the same instance of the storage.
+    unawaited(_write(after));
+  }
+
+  Future<void> _write(List<AnsweredOccurrence> after) async {
     try {
       final preferences = await SharedPreferences.getInstance();
       if (after.isEmpty) {
@@ -114,6 +132,7 @@ class ReminderAnswersStore extends ChangeNotifier {
                 'due': one.dueAt.toIso8601String(),
                 'at': one.at.toIso8601String(),
                 'done': one.done,
+                if (one.doneOn case final day?) 'on': day.toIso8601String(),
               },
           ]),
         );

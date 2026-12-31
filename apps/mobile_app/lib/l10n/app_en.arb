@@ -4074,6 +4074,23 @@
   "medHistoryPreparing": "Preparing the PDF…",
   "medHistoryExportFailed": "I couldn't prepare the PDF. Try again.",
   "medHistoryConditionsMissing": "I couldn't read the conditions: they are not in the PDF.",
+  "medHistoryAddPast": "Add a past event",
+  "medHistoryAddOnDay": "Add an event on {date}",
+  "medHistoryAddWhen": "When did it happen?",
+  "medFieldTherapyEnd": "Last day, if it is over (optional)",
+  "medTherapyUntil": "Until {date}",
+  "medTherapyEndBefore": "It is before the start",
+  "medPeriodTitle": "Which period?",
+  "medPeriodAll": "The whole history",
+  "medPeriodLastYear": "Last 12 months",
+  "medPeriodThisYear": "This year ({year})",
+  "medPeriodPick": "Choose the dates",
+  "medPdfPeriod": "Period",
+  "medPdfPeriodFromTo": "{from} – {to}",
+  "medPdfMadeWith": "Made with Quokka",
+  "medPdfAbout": "The app that helps you understand your animal and manage daily life together: records, vaccines, reminders and weight in one place.",
+  "medPdfScan": "Scan the code or go to quokkapet.net",
+  "medPdfOwnerData": "The data in this document is entered by the animal’s owner: Quokka does not check it.",
   "medPdfTitle": "Clinical history of {petName}",
   "@medPdfTitle": {
     "placeholders": {
@@ -4292,6 +4309,23 @@
       }
     }
   },
+  "petsDetailCalendarHint": "What's coming up and everything {pet} has already done. Tap something done to add a note.",
+  "@petsDetailCalendarHint": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoteAdd": "Add a note",
+  "remindersNoteDelete": "Delete the note",
+  "remindersNoteSaved": "Note saved.",
+  "remindersNoteDeleted": "Note deleted. The event stays.",
+  "remindersNoteSaveFailed": "I couldn't save the note. Check your connection and try again.",
+  "remindersNoteAlsoInHistory": "This is the same note as in the History and its PDF.",
+  "remindersOpenReminder": "Open the reminder",
+  "remindersOpenInHistory": "Open from the History",
+  "accountExportReadmeDoneEvents": "Things done",
   "remindersDoneMarked": "Marked as done.",
   "remindersDoneDismissed": "Marked as not done.",
   "remindersDoneCourseContinues": "The course goes on: the days left are still planned.",

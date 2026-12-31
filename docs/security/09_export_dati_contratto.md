@@ -38,6 +38,7 @@ UI/UX; questo documento descrive cosa riceve.
     "chat_attachments": [ ... ],
     "chat_response_reports": [ ... ],
     "reminders": [ ... ],
+    "pet_done_events": [ ... ],
     "dog_walks": [ ... ],
     "user_locations": [ ... ],
     "account_consents": [ ... ],

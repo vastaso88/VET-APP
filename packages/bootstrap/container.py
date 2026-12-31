@@ -483,6 +483,7 @@ class ApplicationContainer(
             reminders=self.reminder_repository,
             weighings=self.weight_measurement_repository,
             locations=self.user_location_repository,
+            minors=self.chat_orchestrator,
             budget=self.llm_budget,
             usage=self.llm_usage_repository,
         )

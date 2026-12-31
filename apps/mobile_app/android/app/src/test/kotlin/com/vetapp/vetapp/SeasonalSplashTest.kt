@@ -12,6 +12,7 @@ class SeasonalSplashTest {
         "christmas_in_summer" to "santa",
         "new_year" to "party",
         "new_year_in_summer" to "party",
+        "birthday" to "party",
         "easter" to "daisy",
         "easter_in_autumn" to "daisy",
         "halloween" to "witch",

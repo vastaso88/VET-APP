@@ -6795,6 +6795,67 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Erkrankungen konnten nicht gelesen werden: Im PDF fehlen sie.';
 
   @override
+  String get medHistoryAddPast => 'Vergangenes Ereignis hinzufügen';
+
+  @override
+  String medHistoryAddOnDay(String date) {
+    return 'Ereignis am $date hinzufügen';
+  }
+
+  @override
+  String get medHistoryAddWhen => 'Wann war das?';
+
+  @override
+  String get medFieldTherapyEnd => 'Letzter Tag, falls beendet (optional)';
+
+  @override
+  String medTherapyUntil(String date) {
+    return 'Bis $date';
+  }
+
+  @override
+  String get medTherapyEndBefore => 'Liegt vor dem Beginn';
+
+  @override
+  String get medPeriodTitle => 'Welcher Zeitraum?';
+
+  @override
+  String get medPeriodAll => 'Gesamter Verlauf';
+
+  @override
+  String get medPeriodLastYear => 'Letzte 12 Monate';
+
+  @override
+  String medPeriodThisYear(String year) {
+    return 'Dieses Jahr ($year)';
+  }
+
+  @override
+  String get medPeriodPick => 'Zeitraum selbst wählen';
+
+  @override
+  String get medPdfPeriod => 'Zeitraum';
+
+  @override
+  String medPdfPeriodFromTo(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get medPdfMadeWith => 'Erstellt mit Quokka';
+
+  @override
+  String get medPdfAbout =>
+      'Die App, mit der Sie Ihr Tier besser verstehen und den Alltag organisieren: Befunde, Impfungen, Erinnerungen und Gewicht an einem Ort.';
+
+  @override
+  String get medPdfScan => 'Code scannen oder quokkapet.net öffnen';
+
+  @override
+  String get medPdfOwnerData =>
+      'Die Daten in diesem Dokument stammen vom Tierhalter: Quokka prüft sie nicht.';
+
+  @override
   String medPdfTitle(String petName) {
     return 'Krankengeschichte von $petName';
   }
@@ -7091,6 +7152,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String remindersDoneRecorded(String pet) {
     return 'Im Verlauf von $pet erfasst.';
   }
+
+  @override
+  String petsDetailCalendarHint(String pet) {
+    return 'Was ansteht und alles, was $pet schon erledigt hat. Tippen Sie auf etwas Erledigtes, um eine Notiz hinzuzufügen.';
+  }
+
+  @override
+  String get remindersNoteAdd => 'Notiz hinzufügen';
+
+  @override
+  String get remindersNoteDelete => 'Notiz löschen';
+
+  @override
+  String get remindersNoteSaved => 'Notiz gespeichert.';
+
+  @override
+  String get remindersNoteDeleted => 'Notiz gelöscht. Der Eintrag bleibt.';
+
+  @override
+  String get remindersNoteSaveFailed =>
+      'Die Notiz konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.';
+
+  @override
+  String get remindersNoteAlsoInHistory =>
+      'Es ist dieselbe Notiz wie im Verlauf und in seinem PDF.';
+
+  @override
+  String get remindersOpenReminder => 'Erinnerung öffnen';
+
+  @override
+  String get remindersOpenInHistory => 'Aus dem Verlauf öffnen';
+
+  @override
+  String get accountExportReadmeDoneEvents => 'Erledigtes';
 
   @override
   String get remindersDoneMarked => 'Als erledigt markiert.';

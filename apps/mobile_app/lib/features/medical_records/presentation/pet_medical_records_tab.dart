@@ -16,6 +16,7 @@ import '../domain/history_event.dart';
 import '../domain/pet_condition.dart';
 import '../domain/record_category.dart';
 import 'history_export.dart';
+import 'history_period_sheet.dart';
 import 'medical_records_controller.dart';
 import 'pages/medical_record_upload_page.dart';
 import 'pages/pet_condition_form_page.dart';
@@ -82,13 +83,14 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
 
   // Saving, editing or deleting anything bumps the repositories' `changes`,
   // which the controller listens to: no reload is needed when coming back.
-  Future<void> _addEntry(RecordCategory category) async {
+  Future<void> _addEntry(RecordCategory category, {DateTime? day}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<MedicalRecordEntry>(
         builder: (_) => MedicalRecordUploadPage(
           petName: widget.pet.name,
           petId: widget.pet.id,
           initialCategory: category,
+          initialDate: day,
         ),
       ),
     );
@@ -115,23 +117,29 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
           .where((record) => recordIsOfPet(record, widget.pet))
           .toList(growable: false);
 
-  Future<void> _exportHistory({bool includeDocuments = false}) => exportPetHistory(
-        context,
-        pet: widget.pet,
-        records: _petRecords,
-        conditions: _controller.conditions,
-        includeDocuments: includeDocuments,
-      );
+  Future<void> _exportHistory({bool includeDocuments = false}) async {
+    final period = await askHistoryPeriod(context);
+    if (period == null || !mounted) return;
+    await exportPetHistory(
+      context,
+      pet: widget.pet,
+      records: _petRecords,
+      conditions: _controller.conditions,
+      period: period,
+      includeDocuments: includeDocuments,
+    );
+  }
 
-  Future<void> _addCondition() async {
+  Future<void> _addCondition({DateTime? day}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PetConditionFormPage(pet: widget.pet),
+        builder: (_) => PetConditionFormPage(pet: widget.pet, initialDate: day),
       ),
     );
   }
 
-  Future<void> _showAddSheet() async {
+  /// [day] is when it happened, when it was already chosen in the Storico.
+  Future<void> _showAddSheet({DateTime? day}) async {
     final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
@@ -160,7 +168,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                     title: Text(category.singularLabel(l10n)),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
-                      unawaited(_addEntry(category));
+                      unawaited(_addEntry(category, day: day));
                     },
                   ),
               ListTile(
@@ -168,7 +176,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                 title: Text(l10n.medCatCondition),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  unawaited(_addCondition());
+                  unawaited(_addCondition(day: day));
                 },
               ),
             ],
@@ -408,6 +416,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
           ),
           onOpenEvent: _openEvent,
           onExport: _exportHistory,
+          onAdd: _readOnly ? null : (day) => unawaited(_showAddSheet(day: day)),
         ),
       ],
     );

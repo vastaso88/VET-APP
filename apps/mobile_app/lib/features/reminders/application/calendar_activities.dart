@@ -7,9 +7,9 @@ import '../domain/reminder_completion.dart';
 /// day with a tick (owner, 25 Dec). «Non fatto» leaves nothing.
 ///
 /// A reminder keeps only its current state, so the days already done come from the
-/// [answers] kept on this phone and, for the clinical ones, from the ids of the
-/// entries they left in the animal's history (see [completedRecordId]), which every
-/// phone of the owner reads.
+/// [answers] kept on this phone and from the ids of what they left on the account, which
+/// every phone of the owner reads: the entries of the animal's history for the clinical
+/// ones (see [completedRecordId]), the done events for the others (DoneEvent.idFor).
 class CalendarActivities {
   const CalendarActivities._(this.entries, this._courseDays);
 
@@ -26,10 +26,8 @@ class CalendarActivities {
     }
     final recordedById = <String, Set<DateTime>>{};
     for (final id in recordIds) {
-      final match = _recordId.firstMatch(id);
-      if (match == null) continue;
-      final day = DateTime.parse(match.group(2)!);
-      (recordedById[match.group(1)!] ??= {}).add(day);
+      final done = parseDoneId(id);
+      if (done != null) (recordedById[done.reminderId] ??= {}).add(done.day);
     }
 
     final open = <ReminderEntry>[];
@@ -89,8 +87,16 @@ class CalendarActivities {
     return CalendarActivities._([...open..sort(byTime), ...done..sort(byTime)], courseDays);
   }
 
-  /// `reminder-<id>-<yyyymmdd>`.
-  static final _recordId = RegExp(r'^reminder-(.+)-(\d{8})$');
+  /// `reminder-<id>-<yyyymmdd>` (an entry of the history) or `done-<id>-<yyyymmdd>`.
+  static final _doneId = RegExp(r'^(?:reminder|done)-(.+)-(\d{8})$');
+
+  /// The reminder and the day such an id is about; null for any other id.
+  static ({String reminderId, DateTime day})? parseDoneId(String id) {
+    final match = _doneId.firstMatch(id);
+    return match == null
+        ? null
+        : (reminderId: match.group(1)!, day: DateTime.parse(match.group(2)!));
+  }
 
   /// Those to do first, then those done ([ReminderEntry.isDone]): of a repeating one, a
   /// copy for each day it was done, with that date. Open the real one by its id.

@@ -147,6 +147,11 @@ create trigger ricordi_10_read_only
 before insert or update on public.reminders
 for each row execute function public.ricordi_child_read_only();
 
+drop trigger if exists ricordi_10_read_only on public.pet_done_events;
+create trigger ricordi_10_read_only
+before insert or update on public.pet_done_events
+for each row execute function public.ricordi_child_read_only();
+
 drop trigger if exists ricordi_10_read_only on public.dog_walks;
 create trigger ricordi_10_read_only
 before insert or update on public.dog_walks

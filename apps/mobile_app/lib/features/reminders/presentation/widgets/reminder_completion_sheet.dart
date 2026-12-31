@@ -16,6 +16,7 @@ import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../application/reminder_completion_service.dart';
 import '../../data/reminders_repository.dart';
+import '../../domain/done_event.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
 import 'reminder_category_picker.dart';
@@ -422,18 +423,19 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                     },
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldNotes,
-                  child: TextField(
-                    controller: _notes,
-                    minLines: 1,
-                    maxLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _decoration(),
-                  ),
-                ),
               ],
+              const SizedBox(height: AppSpacing.md),
+              AppField(
+                label: l10n.remindersDoneFieldNotes,
+                child: TextField(
+                  controller: _notes,
+                  maxLength: clinical ? null : DoneEvent.maxNotes,
+                  minLines: 1,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoration(),
+                ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 width: double.infinity,

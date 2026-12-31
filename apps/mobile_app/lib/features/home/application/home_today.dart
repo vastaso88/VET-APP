@@ -82,8 +82,9 @@ class HomeToday {
   }
 
   /// [reminder] as it was done today, given today's [answers] about it; null when it was
-  /// not. One done on a day that was not its own (late, or early) stands at the time it
-  /// was done.
+  /// not. One of an earlier day ticked today belongs to that day, not to today (owner,
+  /// 30 Dec), unless the owner said it was done today. One done on a day that was not its
+  /// own stands at the time it was done.
   static ReminderEntry? _doneToday(
     ReminderEntry reminder,
     List<AnsweredOccurrence> answers,
@@ -100,7 +101,7 @@ class HomeToday {
       return reminder.isDone && reminderActiveOnDay(reminder, today) ? reminder : null;
     }
     final answer = answers.where((answer) => answer.done).lastOrNull;
-    if (answer == null) return null;
+    if (answer == null || dayOnly(answer.doneOn ?? answer.dueAt).isBefore(today)) return null;
     return reminder.copyWith(
       isDone: true,
       dueAt: isSameDay(answer.dueAt, today) ? answer.dueAt : answer.at,

@@ -13,12 +13,16 @@ class FakeNotificationsGateway implements LocalNotificationsGateway {
   bool permission = true;
   final Map<int, PlannedNotification> scheduled = {};
   int cancelAllCalls = 0;
+  int scheduleCalls = 0;
 
   @override
   Future<bool> canNotify() async => permission;
 
   @override
   Future<void> cancelPending() async => scheduled.clear();
+
+  @override
+  Future<void> cancelScheduled(int id) async => scheduled.remove(id);
 
   @override
   Future<void> cancelAll() async {
@@ -39,6 +43,7 @@ class FakeNotificationsGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> schedule(int id, PlannedNotification notification) async {
+    scheduleCalls++;
     scheduled[id] = notification;
   }
 
@@ -110,6 +115,37 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     await scheduler.resync();
     expect(gateway.titles, contains('Controllo peso'));
+  });
+
+  test('after a change only what differs is written again on the phone', () async {
+    final changes = ValueNotifier<int>(0);
+    scheduler.listenTo(changes);
+    Future<void> change(List<ReminderEntry> after) async {
+      reminders = after;
+      changes.value++;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    final kept = visit('r1', 'Vaccino', DateTime(2026, 10, 9, 9));
+    final done = visit('r2', 'Controllo peso', DateTime(2026, 10, 8, 17));
+    await change([kept, done]);
+    final whole = {...gateway.scheduled};
+    gateway.scheduleCalls = 0;
+
+    await change([kept, done.copyWith(isDone: true)]);
+    expect(gateway.scheduleCalls, 0);
+    expect(gateway.titles, isNot(contains('Controllo peso')));
+    expect(gateway.titles, contains('Vaccino'));
+
+    await change([kept, done]);
+    expect(gateway.scheduleCalls, lessThan(whole.length));
+    expect(gateway.scheduled.keys.toSet(), whole.keys.toSet());
+
+    // Back in the foreground everything is written again.
+    gateway.scheduleCalls = 0;
+    scheduler.requestResync();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(gateway.scheduleCalls, whole.length);
   });
 
   test('switched-off category and missing permission', () async {

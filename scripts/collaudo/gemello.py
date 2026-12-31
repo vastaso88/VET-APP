@@ -72,6 +72,8 @@ ORDINE_SCHEMA: tuple[str, ...] = (
     "scripts/setup/events_abroad.sql",
     # A deactivated account (deletion asked) writes nothing straight into the database.
     "scripts/setup/account_closing_writes.sql",
+    # The done activities of an animal and their notes, for the calendar of its page.
+    "scripts/setup/pet_done_events.sql",
 )
 MIGRATIONS_DIR = "supabase/migrations"
 PIANO_COLLAUDO = "pro"

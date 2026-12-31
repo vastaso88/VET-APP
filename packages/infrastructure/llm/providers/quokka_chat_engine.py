@@ -13,6 +13,7 @@ import inspect
 import logging
 import threading
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 from packages.core.application.ports.new_chat_engine import (
@@ -29,6 +30,7 @@ from packages.infrastructure.llm.providers.quokka_chat_record import pet_sheet
 logger = logging.getLogger(__name__)
 
 PACKAGE = "quokka_chat"
+KEEP_WARM_SECONDS = 20.0
 
 # The package's error classes by name: importing them here would need the package.
 _KINDS: dict[str, NewChatFailureKind] = {
@@ -119,6 +121,47 @@ class QuokkaChatEngine:
             ),
         )
 
+    def keep_warm(self) -> NewChatUsage:
+        """The provider forgets the instructions an hour after their last use, and the next
+        question pays them in full. The request is made by the package itself, for an animal that
+        does not exist, and only its first block is kept: it is the same as in a real question,
+        to the letter. No words are asked back (`max_tokens` 0), so none is paid."""
+        try:
+            whole = self._package.ingresso.componi(
+                "ciao",
+                {"nome": "Quokka", "specie": "cane"},
+                [],
+                None,
+                "it",
+                None,
+                (),
+                datetime.now(UTC).date(),
+                self._inference_geo,
+            )["richiesta"]
+            request = {
+                **whole,
+                "max_tokens": 0,
+                "system": whole["system"][:1],
+                "messages": [{"role": "user", "content": "ping"}],
+            }
+            client = (self._client_factory or _client)(self._api_key, KEEP_WARM_SECONDS)
+            with client:
+                counted = client.messages.create(**request).usage
+        except Exception as error:  # noqa: BLE001 - a missed call only costs a dearer question
+            logger.warning("new chat: not kept warm (%s)", type(error).__name__)
+            raise NewChatError("busy") from None
+        written = counted.cache_creation_input_tokens or 0
+        usage = self._usage(
+            {
+                "ingresso": counted.input_tokens,
+                "scritti_in_memoria": written,
+                "scritti_un_ora": written,
+                "letti_da_memoria": counted.cache_read_input_tokens or 0,
+                "uscita": counted.output_tokens,
+            }
+        )
+        return usage or NewChatUsage(model=self._model)
+
     def _usage(self, tokens: dict[str, int] | None) -> NewChatUsage | None:
         """Always under the name the daily cap prices: the provider may answer with a dated one."""
         if not tokens:
@@ -133,6 +176,12 @@ class QuokkaChatEngine:
             cache_read_tokens=tokens.get("letti_da_memoria", 0),
             output_tokens=tokens.get("uscita", 0),
         )
+
+
+def _client(api_key: str, seconds: float) -> Any:
+    import anthropic
+
+    return anthropic.Anthropic(api_key=api_key, max_retries=0, timeout=seconds)
 
 
 def _kind_of(error: BaseException) -> NewChatFailureKind:

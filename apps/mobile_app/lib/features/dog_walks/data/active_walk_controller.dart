@@ -334,7 +334,7 @@ class ActiveWalkController extends ChangeNotifier {
     );
     _walk = updated;
     notifyListeners();
-    unawaited(_repository.saveWalk(updated));
+    unawaited(_repository.saveProgress(updated));
     unawaited(_recoveryStore.save(updated));
     unawaited(_foregroundService.update(updated));
   }
@@ -361,8 +361,21 @@ class ActiveWalkController extends ChangeNotifier {
     _walk = updated;
     _headingDegrees = null;
     notifyListeners();
-    await _repository.saveWalk(updated);
-    await _recoveryStore.clear();
+    // Kept on the phone until the account has it: the app sends it again at the next
+    // opening (see [sendUnsentWalk]).
+    await _recoveryStore.save(updated);
+    if (await _repository.saveWalk(updated)) await _recoveryStore.forget(updated.id);
+  }
+
+  /// The finished walk the account did not get (no network, a server that does not
+  /// answer): sent again without a word. Kept for the next time if it fails.
+  Future<void> sendUnsentWalk(String? ownerId) async {
+    if (isActive) return;
+    final unsent = await _recoveryStore.loadUnsent();
+    if (unsent == null || unsent.ownerId != ownerId) return;
+    if (await _repository.saveWalk(unsent, notifyFailure: false)) {
+      await _recoveryStore.forget(unsent.id);
+    }
   }
 
   @override

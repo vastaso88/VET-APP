@@ -951,7 +951,7 @@ void main() {
       _size(tester, _tall);
       _seedPets([_lilla]);
       await ReminderAnswersStore.instance.add(AnsweredOccurrence(
-          reminderId: 'weekly', dueAt: DateTime(2026, 11, 18, 9), at: _now, done: true));
+          reminderId: 'weekly', dueAt: DateTime(2026, 11, 25, 9), at: _now, done: true));
       await tester.pumpWidget(_home(
           reminders: _Reminders(() async => [
                 weekly(DateTime(2026, 11, 25, 18)),
