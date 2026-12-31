@@ -18,7 +18,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = "quokka_chat"
 # What the server needs to run, and nothing else.
-CODE = ("app.py", "pyproject.toml", "uv.lock", "README.md", "apps/api", "packages", "data/manuale")
+CODE = (
+    "app.py",
+    "pyproject.toml",
+    "uv.lock",
+    "README.md",
+    "apps/api",
+    "packages",
+    "data/manuale",
+    # The build step named in pyproject.toml.
+    "scripts/release/fetch_new_chat.py",
+    "scripts/release/new_chat_package.json",
+)
 
 
 def build(package_parent: Path, target: Path) -> int:

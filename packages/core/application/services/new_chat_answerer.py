@@ -4,10 +4,13 @@
 the same input as `ChatOrchestrator` and gives the same result, so conversations, allowances,
 refunds, limits and the app stay as they are. The differences, all wanted:
 
-- no fixed replies, no evidence library, no routing: every message goes to the engine;
+- no evidence library, no routing: every message goes to the engine, except the ones that only
+  greet or thank, which have a fixed reply (owner, 31 Dec 2026);
 - the medical record travels as data (entries, illnesses, reminders, weighings), read here within
   the limits of the consent text (`consent_text.py`), never beyond them;
 - the owner's name and town go to the engine only to be covered before the request leaves;
+- an account aged 14 to 17 is answered by the chat of today, which has the note for that age and
+  the helpline for the under-18 (privacy text, section 6): the new one has neither yet;
 - one answer that failed is said kindly, and the question is given back by the caller, which
   recognises it by `model="natural-answer-guard"` (`not_answered`).
 """
@@ -19,6 +22,7 @@ import re
 import time
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from typing import TYPE_CHECKING
 
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
 from packages.core.application.ports.new_chat_engine import (
@@ -52,7 +56,7 @@ from packages.core.application.services.medical_record_context_retriever import 
     MedicalRecordContextRetriever,
 )
 from packages.core.domain.common.language import SUPPORTED_LANGUAGES
-from packages.core.domain.conversation.courtesy import is_only_courtesy
+from packages.core.domain.conversation.courtesy import courtesy_in
 from packages.core.domain.conversation.photo_notice import notice_for
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.llm_usage.models import LlmUsageEvent
@@ -66,6 +70,9 @@ from packages.core.domain.pet_profile.weight_measurement import (
 )
 from packages.core.domain.reminders.models import Reminder
 from packages.shared.errors.base import ValidationError
+
+if TYPE_CHECKING:
+    from packages.core.application.services.send_chat_message import ChatAnswerer
 
 logger = logging.getLogger(__name__)
 
@@ -84,10 +91,6 @@ MAX_LAWS_SHOWN = 3
 TURN_SECONDS = 40.0
 MAX_SECONDS = 30.0
 MAX_SILENCE_SECONDS = 12.0
-# Greetings and thanks answered every day without counting them as questions. The counter is
-# the «followup» one of the daily ledger, which nothing else uses since 13 Dec 2026.
-MAX_FREE_COURTESIES = 10
-COURTESY_KIND = "followup"
 # With less than this left nothing useful can be written.
 MIN_SECONDS = 5.0
 # A provider that said no at once deserves one more try; one that kept us waiting does not.
@@ -125,10 +128,12 @@ class NewChatAnswerer:
         reminders: ReminderRepository,
         weighings: WeightMeasurementRepository,
         locations: UserLocationRepository,
+        minors: ChatAnswerer,
         budget: LlmBudget | None = None,
         usage: LlmUsageRepository | None = None,
     ) -> None:
         self._engine = engine
+        self._minors = minors
         self._pets = pets
         self._records = records
         self._reminders = reminders
@@ -138,6 +143,8 @@ class NewChatAnswerer:
         self._usage = usage
 
     def answer(self, data: ChatOrchestratorInput) -> ChatOrchestratorResult:
+        if data.owner_is_minor:
+            return self._minors.answer(data)
         started = time.monotonic() if data.turn_started_at is None else data.turn_started_at
         words = data.user_message.strip()
         notice = self._attachment_notice(data, words)
@@ -148,7 +155,9 @@ class NewChatAnswerer:
             text = translate("new_chat_too_long", data.language, limit=MAX_MESSAGE_CHARS)
             return self._not_answered(data, text)
 
-        counted = not self._free_courtesy(data, words)
+        courtesy = self._courtesy(data, words)
+        if courtesy is not None:
+            return self._result(data, courtesy, ai_generated=False, model="courtesy")
         if self._budget is not None:
             denial = self._budget.admit(
                 owner_id=data.owner_id,
@@ -157,7 +166,6 @@ class NewChatAnswerer:
                 user_daily_limit=data.user_daily_limit,
                 user_monthly_limit=data.user_monthly_limit,
                 user_weekly_limit=data.user_weekly_limit,
-                counts_as_question=counted,
             )
             if denial is not None:
                 return self._echo(ChatOrchestrator._quota_result(data, denial), data)
@@ -178,22 +186,29 @@ class NewChatAnswerer:
         if notice is not None:
             text = f"{notice}\n\n{text}"
         return self._result(
-            data, text, ai_generated=True, model=self._engine.model, question_counted=counted
+            data, text, ai_generated=True, model=self._engine.model, question_counted=True
         )
 
-    def _free_courtesy(self, data: ChatOrchestratorInput, words: str) -> bool:
-        """A message that only greets or thanks is answered and not counted (owner,
-        30 Dec 2026), up to [MAX_FREE_COURTESIES] a day: each one still has its cost."""
-        if self._budget is None or data.quota_exempt or data.photo_context is not None:
-            return False
-        if 0 in (data.user_monthly_limit, data.user_weekly_limit, data.user_daily_limit):
-            return False  # no questions at all in this plan: nothing is free either
-        return is_only_courtesy(words) and (
-            self._budget.admit_feature(
-                owner_id=data.owner_id, kind=COURTESY_KIND, limit=MAX_FREE_COURTESIES
-            )
-            is None
-        )
+    @staticmethod
+    def _courtesy(data: ChatOrchestratorInput, words: str) -> str | None:
+        """The fixed reply to a message that only greets or thanks: no model, no question, also
+        when the questions are over. A plan without any question gets its usual notice."""
+        limits = (data.user_monthly_limit, data.user_weekly_limit, data.user_daily_limit)
+        if data.photo_context is not None or (0 in limits and not data.quota_exempt):
+            return None
+        courtesy = courtesy_in(words, data.language)
+        if courtesy is None:
+            return None
+        key = f"new_chat_courtesy_{courtesy.kind}"
+        return translate(key, courtesy.language, pet=data.pet_name.strip())
+
+    def keep_warm(self) -> bool:
+        """Every 48 minutes (vercel.json), whoever is writing or not: True when the instructions
+        were still there, False when this call had to pay them again."""
+        began = time.perf_counter()
+        usage = self._engine.keep_warm()
+        self._note(usage, began, "ok", purpose="new_chat_warm")
+        return usage.cache_read_tokens > 0
 
     # --- the call ---------------------------------------------------------------------------
 
@@ -225,7 +240,13 @@ class NewChatAnswerer:
         self._note(reply.usage, began, "ok" if reply.complete else "length")
         return reply
 
-    def _note(self, usage: NewChatUsage | None, began: float, outcome: str) -> None:
+    def _note(
+        self,
+        usage: NewChatUsage | None,
+        began: float,
+        outcome: str,
+        purpose: str = "new_chat",
+    ) -> None:
         """What the provider was paid, also for a call that gave nothing."""
         spent = usage or NewChatUsage(model=self._engine.model)
         if spent.total_tokens and self._budget is not None:
@@ -241,7 +262,7 @@ class NewChatAnswerer:
             self._usage,
             LlmUsageEvent(
                 model=spent.model,
-                purpose="new_chat",
+                purpose=purpose,
                 prompt_tokens=spent.prompt_tokens,
                 completion_tokens=spent.output_tokens,
                 cached_prompt_tokens=spent.cache_read_tokens,
