@@ -162,5 +162,4 @@ def test_the_answer_says_whether_the_instructions_were_still_there(
     monkeypatch.setattr(get_container(), "chat_answerer", Answerer())
     assert _call(client).json() == {"new_chat": True, "was_warm": True}
     monkeypatch.setattr(get_container(), "chat_answerer", Answerer(error=True))
-    answer = _call(client)
-    assert (answer.status_code, answer.json()) == (200, {"new_chat": True, "failed": True})
+    assert _call(client).status_code == 502

@@ -46,15 +46,19 @@ first question after that pays them in full (about 2 cents instead of half a cen
 (`crons` in `vercel.json`, only on the main server) calls `GET /admin/lifecycle/keep-chat-warm` every
 48 minutes, day and night: five lines, because one line cannot say «every 48 minutes» across the hours.
 The call sends that block alone and the word «ping», with `max_tokens` 0: no answer is written, nothing
-of any person is read or sent. Tried for real on 31 December 2026: the question after it read all the
-4,117 tokens from the cache, and a second call read them again.
+of any person is read or sent. Tried for real on 31 December 2026, a few seconds apart: the question after it read all the 4,117
+tokens from the cache, and a second call read them again. That a read also starts a new hour is what
+the provider's documentation says; the log of the main server is the proof: with nobody writing, the
+second call after a pause must have `cache_write_tokens` 0. If it has not, stop the timer.
 
 - About 0.05 cents of a dollar a call, 30 calls a day. It is in the usage ledger as `new_chat_warm`
   and in the day's cap.
 - The timer proves who it is with `CRON_SECRET` (Vercel sends it by itself). Without it the route
   answers 503 and the chat works as before, only dearer after a pause.
+- New version of the package: the block sent must still be the first of a real question (the engine
+  asks the package's own `ingresso.componi` for it).
 - `was_warm: false` in the answer: the instructions had gone and that call paid them again. A missed
-  call is not repeated; the next one repairs it.
+  call answers 502 and is not repeated; the next one repairs it.
 - To stop it: Vercel, `vet-app`, Settings, Cron Jobs, Disable. No longer needed once somebody writes
   every hour.
 

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Query, Response
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
 from apps.api.dependencies.container import get_container
@@ -108,7 +108,8 @@ def keep_chat_warm(authorization: str | None = Header(default=None)) -> dict[str
     try:
         return {"new_chat": True, "was_warm": answerer.keep_warm()}
     except NewChatError:
-        return {"new_chat": True, "failed": True}
+        # Not a 200: the page of Vercel's timers is the only place where a missed call shows.
+        raise HTTPException(status_code=502, detail="The chat was not kept warm") from None
 
 
 @router.post("/sweep-media-storage")
