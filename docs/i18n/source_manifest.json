@@ -23623,5 +23623,32 @@
       "de": "ba08fb1a438a5023150352f2bf74c62cf5ef613e3d224758786d61ceb52cdb29",
       "fr": "3d1c8a8fc2affc6140d7ccacc3e876ddf34a564945a01b8fad53a679d51b0669"
     }
+  },
+  "ui:placesSourceFoursquareNotice": {
+    "source": "ba0b69d35cce19c3414a37eedc5b204e0f960c52590c6b83cdc3955de8bb0406",
+    "targets": {
+      "en": "bed6bf4f34de757ba85b62874ba24f85c8dca49e3738da5839bdc09ef12fdd7d",
+      "es": "1a3b4c068f334b48c99e378981e8d880ba3e83c4d7ceb837f95cdec0734d585d",
+      "de": "da3f61f88fdd15424e41469f0bdfc7241dd33ddd5f8cb23897eeb3dfa796d6a3",
+      "fr": "4366bf3435eefa97f1d47a3a8c631d90402cc716efeec2738881cac10affad62"
+    }
+  },
+  "ui:placesSourceFoursquareLink": {
+    "source": "a3c4d17807a09deafcb1b2dd0711f7f98e69fabc7273054372e422d62c73ba57",
+    "targets": {
+      "en": "911ff8ead5519323879ec5247205afb053873ab620799ce8a5ee8aebac29d80e",
+      "es": "b2d50e477a5055d1c4628771a2bc935248f4b3e1bc9dba706113b43d03849911",
+      "de": "8e878386d550cbf472c3f82e979efaab4db73c3246424b45aa666e648c8a6162",
+      "fr": "a7595543437e22221659d0d1ce863b7db4442384129d3d4e50ee4dd5fbf0addf"
+    }
+  },
+  "ui:placesSourceApacheLink": {
+    "source": "b25a8d25700d488880fcc27ee8bd229d04083addd405ab6f8ffc744490f1d93d",
+    "targets": {
+      "en": "9c4e8df474c6b425b78ed8d4a77a9129f0f1476d91d4594ee8525270897af10f",
+      "es": "6b05ceed8a714fcac459bea1452347a9fc376fca08e3c6413dbc7a2562b70acd",
+      "de": "af124a166c73634b9c49714f6e2e909f230a9605ce4b16e78cce21e61245cdb5",
+      "fr": "732640ba4c4590ce25305b818a2aad59f1cc9838f9d9963d14c12d67ed1bc510"
+    }
   }
 }
