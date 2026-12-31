@@ -36,6 +36,9 @@ void main() {
       'creativecommons.org',
       'opendatacommons.org',
       'cdla.dev',
+      // Apache License 2.0 and the notice of Foursquare, part of Overture's places: the same.
+      'www.apache.org',
+      'opensource.foursquare.com',
       // Subscription management: links handed to the system (App Store, Google Play
       // and the Quokka account page), nothing is sent to them by the app.
       'apps.apple.com',
