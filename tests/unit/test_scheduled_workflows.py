@@ -165,6 +165,15 @@ def test_the_places_import_writes_only_outside_a_trial(
     assert every & set(result.stdout.split()) == flags
 
 
+def test_the_trial_on_the_twin_never_gets_the_way_into_production() -> None:
+    step = _step("radar-places-import.yml", "Try a country on the collaudo twin")
+    assert "scripts.collaudo.luoghi prova" in step and "inputs.twin_country != ''" in step
+    assert "--allow-production" not in step and "RADAR_SUPABASE" not in step
+    assert "--allow-production" not in (
+        WORKFLOWS.parents[1] / "scripts/collaudo/luoghi.py"
+    ).read_text(encoding="utf-8").replace("without `--allow-production`", "")
+
+
 def test_the_scheduler_starts_the_import_of_the_zones_for_real() -> None:
     step = _step("admin-scheduler.yml", "Start the import of the zones that are due")
     assert "steps.tick.outputs.places_due == 'true'" in step
@@ -172,7 +181,7 @@ def test_the_scheduler_starts_the_import_of_the_zones_for_real() -> None:
     assert "places_due=" in _step("admin-scheduler.yml", "Run due admin schedules")
     zones = _step("radar-places-import.yml", "Import the zones that are due")
     # The monthly run is for the retention of the reports: it imports nothing.
-    assert "if: ${{ github.event_name == 'workflow_dispatch' }}\n" in zones
+    assert "github.event_name == 'workflow_dispatch' && inputs.twin_country == ''" in zones
 
 
 def test_a_missing_scheduler_endpoint_turns_the_job_red() -> None:

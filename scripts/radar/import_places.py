@@ -163,29 +163,34 @@ def save_outcome(client: Any, schedule: dict[str, Any], status: str, **values: A
     ).eq("id", schedule["id"]).execute()
 
 
-def save_run(client: Any, schedule: dict[str, Any], source: PlaceSource, count: int) -> str:
-    """The line of the history in «Ingestion jobs»."""
+def save_run(client: Any, schedule: dict[str, Any], source: PlaceSource, count: int) -> str | None:
+    """The line of the history in «Ingestion jobs». No script of the repository creates its table
+    (production has it, a new project does not): the places are already in, so it is not needed."""
     run_id, now = str(uuid4()), now_iso()
     radius = schedule["payload"].get("radius_km")
-    client.table("scrape_runs").insert(
-        {
-            "id": run_id,
-            "job_id": run_id,
-            "engine": "admin_places",
-            "owner_id": f"schedule:{schedule['id']}",
-            "coverage_key": f"{'zone' if radius else 'file'}:{schedule['id']}",
-            "status": "completed",
-            "search_radius_km": radius,
-            "ingestion_radius_km": radius,
-            "source_names": [source.key],
-            "place_count": count,
-            "requested_at": now,
-            "started_at": now,
-            "finished_at": now,
-            "created_at": now,
-            "updated_at": now,
-        }
-    ).execute()
+    try:
+        client.table("scrape_runs").insert(
+            {
+                "id": run_id,
+                "job_id": run_id,
+                "engine": "admin_places",
+                "owner_id": f"schedule:{schedule['id']}",
+                "coverage_key": f"{'zone' if radius else 'file'}:{schedule['id']}",
+                "status": "completed",
+                "search_radius_km": radius,
+                "ingestion_radius_km": radius,
+                "source_names": [source.key],
+                "place_count": count,
+                "requested_at": now,
+                "started_at": now,
+                "finished_at": now,
+                "created_at": now,
+                "updated_at": now,
+            }
+        ).execute()
+    except Exception as exc:  # noqa: BLE001
+        print(f"storico non scritto ({type(exc).__name__})", file=sys.stderr)
+        return None
     return run_id
 
 

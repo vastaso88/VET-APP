@@ -78,6 +78,9 @@ def test_the_guard_allows_only_the_twin_and_refuses_production() -> None:
     assert "@example.com" in guard and "'production'" in guard
 
 
+PLACES_WORKFLOW = ROOT / ".github/workflows/radar-places-import.yml"
+
+
 def test_normal_builds_and_their_distribution_never_name_the_collaudo_entry_point() -> None:
     offenders = []
     for place in NORMAL_BUILD_PLACES:
@@ -90,6 +93,12 @@ def test_normal_builds_and_their_distribution_never_name_the_collaudo_entry_poin
             if "collaudo" in path.relative_to(ROOT).parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
+            if path == PLACES_WORKFLOW:
+                # It builds no app: it may name the twin's keys, for the trial of the places
+                # (docs/collaudo/01_luoghi.md), and nothing of a build.
+                if "main_collaudo" in text or "flutter" in text.lower():
+                    offenders.append(str(path.relative_to(ROOT)))
+                continue
             if "main_collaudo" in text or "COLLAUDO_" in text:
                 offenders.append(str(path.relative_to(ROOT)))
     makefile = ROOT / "Makefile"

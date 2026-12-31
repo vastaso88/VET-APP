@@ -13,6 +13,8 @@ name: Radar places import
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    a secret key of the project
 # A run started by hand is a trial unless "dry_run" is unticked: it reads what is due
 # and writes nothing. With "check_file" it only tries that file, and needs no secret.
+# With "twin_country" it imports that country on the collaudo twin and checks it, from the secrets
+# COLLAUDO_SUPABASE_REF, _URL, _ANON_KEY and _SERVICE_ROLE_KEY.
 # The scripts refuse the production project unless --allow-production is given.
 # A failure opens (or adds a comment to) the issue
 # "Lavoro automatico fallito: Radar places import".
@@ -29,6 +31,10 @@ on:
         default: true
       check_file:
         description: "Prova un solo file .osm.pbf (indirizzo https), senza database"
+        type: string
+        default: ""
+      twin_country:
+        description: "Prova un paese sul gemello di collaudo (sigla, es. IT); mai la produzione"
         type: string
         default: ""
 
@@ -50,10 +56,11 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
       DRY_RUN: ${{ inputs.dry_run }}
       CHECK_FILE: ${{ inputs.check_file }}
+      TWIN_COUNTRY: ${{ inputs.twin_country }}
     steps:
       - name: Check secrets
         run: |
-          if [ -z "$CHECK_FILE" ] && { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; }; then
+          if [ -z "$CHECK_FILE$TWIN_COUNTRY" ] && { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; }; then
             echo "::error::RADAR_SUPABASE_URL and RADAR_SUPABASE_SERVICE_ROLE_KEY are not set"
             exit 1
           fi
@@ -69,7 +76,7 @@ jobs:
       # robots.txt first, one logged request per file; a 403 or 429 switches the source off
       # in the portal (exit 4).
       - name: Import the zones that are due
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.twin_country == '' }}
         run: |
           args=(--files-dir "$RUNNER_TEMP/files" --delete-files)
           if [ -n "$CHECK_FILE" ]; then
@@ -79,6 +86,17 @@ jobs:
             if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           fi
           uv run --extra radar-import python scripts/radar/import_places.py "${args[@]}"
+      # docs/collaudo/01_luoghi.md. The names are the twin's own; the script refuses production.
+      - name: Try a country on the collaudo twin
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.twin_country != '' }}
+        env:
+          COLLAUDO_SUPABASE_REF: ${{ secrets.COLLAUDO_SUPABASE_REF }}
+          COLLAUDO_SUPABASE_URL: ${{ secrets.COLLAUDO_SUPABASE_URL }}
+          COLLAUDO_SUPABASE_ANON_KEY: ${{ secrets.COLLAUDO_SUPABASE_ANON_KEY }}
+          COLLAUDO_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.COLLAUDO_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          uv run --extra radar-import python -m scripts.collaudo.luoghi prova "$TWIN_COUNTRY" \
+            --files-dir "$RUNNER_TEMP/files"
       # Off unless the repository variable RADAR_MUNICIPAL_ENABLED is "true",
       # set by the owner. Torino is the only municipal source still read by
       # program (robots.txt and terms read on 23/12/2026); the script reads

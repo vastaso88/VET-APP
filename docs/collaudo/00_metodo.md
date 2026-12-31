@@ -54,6 +54,7 @@ documento descrive come si prova; le regole operative per i tester sono nelle sk
 |---|---|
 | `config.py` | dove sta il gemello, rifiuto della produzione |
 | `gemello.py` | schema in un file, confronto dei nomi, account Pro, azzeramento, controllo prima di partire |
+| `luoghi.py` | un paese intero di luoghi importato e verificato sul gemello ([01_luoghi.md](01_luoghi.md)) |
 | `client.py` | le chiamate dei tester (server e database come l'app), tempi, tempo di lettura, segnalazioni |
 | `segnalazioni.py` | formato di una segnalazione |
 | `lettura.py` | tempo di lettura per lingua (parole al minuto, studio IReST 2012) |
