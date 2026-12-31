@@ -1,33 +1,53 @@
 """A message that only greets or thanks: «ok, grazie!», «ciao Quokka».
 
-It asks nothing, so it is not a question of the plan (owner, 30 Dec 2026). The whole message
-must be made of these words: one word more («grazie, e se vomita?») and it is a question.
-A bare «ok» or «sì» is not here: it may answer something the chat asked.
+It asks nothing, so it is not a question of the plan (owner, 30 Dec 2026) and a fixed reply
+answers it, without the model (owner, 31 Dec 2026). The whole message must be made of these
+words: one word more («grazie, e se vomita?») and it is a question. A bare «ok» or «sì» is not
+here: it may answer something the chat asked.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+from typing import Literal
 
 _MAX_WORDS = 8
 
-# One of these must be there.
-_COURTESY = frozenset(
-    "grazie ciao buongiorno buonasera buonanotte salve arrivederci "  # it
-    "thanks thank thx cheers hi hello hey bye goodbye "  # en
-    "gracias hola adiós adios "  # es
-    "danke dankeschön hallo tschüss tschüs servus "  # de
-    "merci bonjour bonsoir salut coucou".split()  # fr
-)
-# Two words that greet only together.
-_PHRASES = (
-    r"a (?:dopo|domani|presto)|buon(?:a)? (?:giorno|giornata|sera|serata|notte)",
-    r"good (?:morning|afternoon|evening|night)|see you(?: soon| later)?|have a (?:nice|good) day",
-    r"buenos días|buenas (?:tardes|noches)|hasta (?:luego|pronto|mañana)",
-    r"guten (?:morgen|tag|abend)|gute nacht|auf wiedersehen|vielen dank|bis (?:bald|dann|morgen)",
-    r"au revoir|bonne (?:journée|soirée|nuit)|à (?:bientôt|demain)",
-)
-_PHRASE = re.compile(r"\b(?:" + "|".join(_PHRASES) + r")\b")
+CourtesyKind = Literal["thanks", "bye", "hello"]
+
+# One of these must be there. With more than one kind the first of the list is answered.
+# «Ciao», «salut» and «servus» greet and take leave: they are under "hello", whose reply is good
+# for both.
+_COURTESIES: dict[CourtesyKind, dict[str, str]] = {
+    "thanks": {
+        "it": r"grazie",
+        "en": r"thanks|thank|thx|cheers",
+        "es": r"gracias",
+        "de": r"danke|dankeschön|vielen dank",
+        "fr": r"merci",
+    },
+    "bye": {
+        "it": r"arrivederci|buonanotte|a (?:dopo|domani|presto)"
+        r"|buon(?:a)? (?:giornata|serata|notte)",
+        "en": r"bye|goodbye|good night|see you(?: soon| later)?|have a (?:nice|good) day",
+        "es": r"adiós|adios|hasta (?:luego|pronto|mañana)",
+        "de": r"tschüss|tschüs|gute nacht|auf wiedersehen|bis (?:bald|dann|morgen)",
+        "fr": r"au revoir|bonne (?:journée|soirée|nuit)|à (?:bientôt|demain)",
+    },
+    "hello": {
+        "it": r"ciao|buongiorno|buonasera|salve|buon(?:a)? (?:giorno|sera)",
+        "en": r"hi|hello|hey|good (?:morning|afternoon|evening)",
+        "es": r"hola|buenos días|buenas (?:tardes|noches)",
+        "de": r"hallo|servus|guten (?:morgen|tag|abend)",
+        "fr": r"bonjour|bonsoir|salut|coucou",
+    },
+}
+_PATTERNS = [
+    (kind, language, re.compile(rf"\b(?:{words})\b"))
+    for kind, languages in _COURTESIES.items()
+    for language, words in languages.items()
+]
 # Allowed around them, never enough alone.
 _FILLERS = frozenset(
     "ok okay okey va bene perfetto perfect perfecto perfekt parfait mille tante molte infinite "
@@ -40,14 +60,30 @@ _FILLERS = frozenset(
 _WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
 
 
-def is_only_courtesy(message: str) -> bool:
+@dataclass(frozen=True)
+class Courtesy:
+    kind: CourtesyKind
+    # The language it is written in: the app's own when the words exist there.
+    language: str
+
+
+def courtesy_in(message: str, language: str = "it") -> Courtesy | None:
+    """None when the message may ask something. [language]: the app's."""
     text = message.strip().lower().replace("’", "'")
     if "?" in text or any(character.isdigit() for character in text):
-        return False
-    without_phrases = _PHRASE.sub(" ", text)
-    words = _WORD.findall(without_phrases)
-    if len(words) > _MAX_WORDS:
-        return False
-    if any(word not in _COURTESY and word not in _FILLERS for word in words):
-        return False
-    return without_phrases != text or any(word in _COURTESY for word in words)
+        return None
+    rest, found = text, []
+    for kind, spoken, pattern in _PATTERNS:
+        rest, times = pattern.subn(" ", rest)
+        found += [Courtesy(kind, spoken)] * times
+    others = _WORD.findall(rest)
+    if not found or len(found) + len(others) > _MAX_WORDS:
+        return None
+    if any(word not in _FILLERS for word in others):
+        return None
+    same_kind = [courtesy for courtesy in found if courtesy.kind == found[0].kind]
+    return next((c for c in same_kind if c.language == language), same_kind[0])
+
+
+def is_only_courtesy(message: str) -> bool:
+    return courtesy_in(message) is not None

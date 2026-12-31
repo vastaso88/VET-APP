@@ -80,6 +80,16 @@ def _parse_datetime(value: Any) -> datetime | None:
         return None
 
 
+def _require_cron_secret(authorization: str | None) -> None:
+    """Vercel's timer: `Authorization: Bearer <CRON_SECRET>`."""
+    expected = get_container().settings.cron_secret.strip()
+    if not expected:
+        raise HTTPException(status_code=503, detail="Scheduler is not configured")
+    given = (authorization or "").encode()
+    if not hmac.compare_digest(given, f"Bearer {expected}".encode()):
+        raise HTTPException(status_code=403, detail="Invalid scheduler token")
+
+
 def _require_scheduler_token(value: str | None) -> None:
     settings = get_container().settings
     # Preferred: a dedicated secret (ADMIN_SCHEDULER_SECRET), rotatable on

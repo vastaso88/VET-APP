@@ -7,5 +7,27 @@
     "deploymentEnabled": {
       "Francesco": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/admin/lifecycle/keep-chat-warm",
+      "schedule": "0 0,4,8,12,16,20 * * *"
+    },
+    {
+      "path": "/admin/lifecycle/keep-chat-warm",
+      "schedule": "48 0,4,8,12,16,20 * * *"
+    },
+    {
+      "path": "/admin/lifecycle/keep-chat-warm",
+      "schedule": "36 1,5,9,13,17,21 * * *"
+    },
+    {
+      "path": "/admin/lifecycle/keep-chat-warm",
+      "schedule": "24 2,6,10,14,18,22 * * *"
+    },
+    {
+      "path": "/admin/lifecycle/keep-chat-warm",
+      "schedule": "12 3,7,11,15,19,23 * * *"
+    }
+  ]
 }

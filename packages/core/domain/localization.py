@@ -1006,6 +1006,27 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Ihre Nachricht enthält noch personenbezogene Angaben (zum Beispiel einen Namen, eine Adresse oder eine Telefonnummer), deshalb habe ich sie sicherheitshalber nicht gesendet. Schreiben Sie sie bitte ohne diese Angabe noch einmal: Diese Frage wird nicht gezählt.",
         "fr": "Votre message contient encore une donnée personnelle (par exemple un nom, une adresse ou un numéro de téléphone) ; par sécurité, je ne l'ai donc pas envoyé. Réécrivez-le sans cette donnée : cette question n'est pas comptée.",
     },
+    "new_chat_courtesy_hello": {
+        "it": "Ciao! Sono qui per ogni domanda su {pet}.",
+        "en": "Hi! I'm here for any question about {pet}.",
+        "es": "¡Hola! Estoy aquí para cualquier pregunta sobre {pet}.",
+        "de": "Hallo! Ich bin für alle Fragen zu {pet} da.",
+        "fr": "Bonjour ! Je suis là pour toute question sur {pet}.",
+    },
+    "new_chat_courtesy_thanks": {
+        "it": "Prego! Se hai altri dubbi su {pet}, sono qui.",
+        "en": "You're welcome! If you have more questions about {pet}, I'm here.",
+        "es": "¡De nada! Si tienes más dudas sobre {pet}, aquí estoy.",
+        "de": "Gern geschehen! Wenn Sie weitere Fragen zu {pet} haben, bin ich da.",
+        "fr": "Avec plaisir ! Si vous avez d'autres questions sur {pet}, je suis là.",
+    },
+    "new_chat_courtesy_bye": {
+        "it": "A presto! Un saluto a {pet}.",
+        "en": "See you soon! Say hello to {pet} for me.",
+        "es": "¡Hasta pronto! Un saludo para {pet}.",
+        "de": "Bis bald! Viele Grüße an {pet}.",
+        "fr": "À bientôt ! Saluez {pet} de ma part.",
+    },
     "new_chat_refused": {
         "it": "A questa domanda non riesco a rispondere. Prova a scriverla con altre parole; se il tuo animale sta male, contatta il veterinario. Questa domanda non viene contata.",
         "en": "I cannot answer this question. Try writing it in other words; if your animal is unwell, contact your veterinarian. This question is not counted.",

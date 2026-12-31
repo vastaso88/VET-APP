@@ -134,3 +134,8 @@ class NewChatEngine(Protocol):
     def answer(self, request: NewChatRequest) -> NewChatReply:
         """One paid call, never repeated by the engine. Raises NewChatError."""
         ...
+
+    def keep_warm(self) -> NewChatUsage:
+        """Reads again the instructions common to everybody, and nothing of anybody, so the
+        provider keeps them for another hour. Raises NewChatError."""
+        ...

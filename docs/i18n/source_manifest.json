@@ -23596,5 +23596,32 @@
       "de": "2cdc3a3e1d4cf18cd12a94af064a17e14099b9ff47f5453e9520996f60404d71",
       "fr": "5caa118ed33176f494e9427677c9742f54cd8fdf6e6f607946781e7dac17da91"
     }
+  },
+  "backend:new_chat_courtesy_hello": {
+    "source": "50cf3c0d92d435ad1716860e92b29834fd73267f851f11dcb2ad3295dfeefc7e",
+    "targets": {
+      "en": "c9a050b2d8fd826b70952b20ea2b02eed2aee63d6837e212908d250f0a722bba",
+      "es": "67c2a91603f13c10b97878c7f5ebcbe57b8e2db904e9e057d8f08d32edeb52ed",
+      "de": "b8517b3c19657a4287efcb59c9e163225dca5e8cbf390b1ac2bbd4084ab8f0dd",
+      "fr": "cc4d0a8c6dfbb257be46f625469c36a37566799f139f360dbac38106584e4d12"
+    }
+  },
+  "backend:new_chat_courtesy_thanks": {
+    "source": "c4967bc60b02c8d20551b8df9612ce913c2411c8e0185617b1afa087aeab5d2c",
+    "targets": {
+      "en": "cb530749c071147b72f15d5eab4b757c8147fa167d217223a805b10e23da6ee5",
+      "es": "c199093424a34111cf43f72621515cec07b6b5f9682334b49da99e879592c84d",
+      "de": "dec95d1cc81d8098d9ef041f1c476bdd30069ad7c253d752368b3c11ecdad5a0",
+      "fr": "d7685bd916ed31a6e6d6a4d1abaa3ff882024e91e39a988dac8c37d213b39057"
+    }
+  },
+  "backend:new_chat_courtesy_bye": {
+    "source": "90604e260719bdc5f857b3b8011d79f9312fc66c7aff313733ac11195eb181cd",
+    "targets": {
+      "en": "04b8a17ec18d1f8e06cb89f57f18df25667897e55af9be9e8b0ea2cfd6f1780c",
+      "es": "ecae3460d0a3ecc70d076c353eb46a62880553cb8e07ebe17cd1cf028b7dacd8",
+      "de": "ba08fb1a438a5023150352f2bf74c62cf5ef613e3d224758786d61ceb52cdb29",
+      "fr": "3d1c8a8fc2affc6140d7ccacc3e876ddf34a564945a01b8fad53a679d51b0669"
+    }
   }
 }
