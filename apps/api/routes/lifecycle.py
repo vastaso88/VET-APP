@@ -4,7 +4,9 @@ from fastapi import APIRouter, Header, Query, Response
 from fastapi.responses import JSONResponse
 
 from apps.api.dependencies.container import get_container
-from apps.api.routes.admin_common import _require_scheduler_token
+from apps.api.routes.admin_common import _require_cron_secret, _require_scheduler_token
+from packages.core.application.ports.new_chat_engine import NewChatError
+from packages.core.application.services.new_chat_answerer import NewChatAnswerer
 from packages.core.application.services.prune_chat_message_keys import (
     PruneChatMessageKeysService,
 )
@@ -92,6 +94,21 @@ def scheduled_chat_maintenance(
     and used by nothing, the usage counters. Counts only; scheduler token, no user session."""
     _require_scheduler_token(x_vetapp_scheduler)
     return get_container().chat_usage_maintenance_service().run().model_dump(mode="json")
+
+
+@router.get("/keep-chat-warm")
+def keep_chat_warm(authorization: str | None = Header(default=None)) -> dict[str, object]:
+    """Every 48 minutes, called by Vercel's timer (vercel.json): the instructions of the new chat,
+    the same for everybody, stay with the provider and the first question after a pause does not
+    pay them in full (docs/features/new_chat.md). Nothing of any person is read or sent."""
+    _require_cron_secret(authorization)
+    answerer = get_container().chat_answerer
+    if not isinstance(answerer, NewChatAnswerer):
+        return {"new_chat": False}
+    try:
+        return {"new_chat": True, "was_warm": answerer.keep_warm()}
+    except NewChatError:
+        return {"new_chat": True, "failed": True}
 
 
 @router.post("/sweep-media-storage")

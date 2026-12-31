@@ -205,6 +205,14 @@ class NewChatAnswerer:
             is None
         )
 
+    def keep_warm(self) -> bool:
+        """Every 48 minutes (vercel.json), whoever is writing or not: True when the instructions
+        were still there, False when this call had to pay them again."""
+        began = time.perf_counter()
+        usage = self._engine.keep_warm()
+        self._note(usage, began, "ok", purpose="new_chat_warm")
+        return usage.cache_read_tokens > 0
+
     # --- the call ---------------------------------------------------------------------------
 
     def _ask(
@@ -235,7 +243,13 @@ class NewChatAnswerer:
         self._note(reply.usage, began, "ok" if reply.complete else "length")
         return reply
 
-    def _note(self, usage: NewChatUsage | None, began: float, outcome: str) -> None:
+    def _note(
+        self,
+        usage: NewChatUsage | None,
+        began: float,
+        outcome: str,
+        purpose: str = "new_chat",
+    ) -> None:
         """What the provider was paid, also for a call that gave nothing."""
         spent = usage or NewChatUsage(model=self._engine.model)
         if spent.total_tokens and self._budget is not None:
@@ -251,7 +265,7 @@ class NewChatAnswerer:
             self._usage,
             LlmUsageEvent(
                 model=spent.model,
-                purpose="new_chat",
+                purpose=purpose,
                 prompt_tokens=spent.prompt_tokens,
                 completion_tokens=spent.output_tokens,
                 cached_prompt_tokens=spent.cache_read_tokens,

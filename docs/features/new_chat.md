@@ -39,6 +39,25 @@ says; a package that cannot choose the region is refused at start.
 - Every call, also a failed one that was paid, is in the usage ledger and in the day's cap in euros
   (`LLM_DAILY_BUDGET_EUR`, model `claude-sonnet-5-6` in `pricing.py`).
 
+## Kept warm
+
+The instructions, the same for everybody, stay with the provider for an hour after their last use; the
+first question after that pays them in full (about 2 cents instead of half a cent). Vercel's timer
+(`crons` in `vercel.json`, only on the main server) calls `GET /admin/lifecycle/keep-chat-warm` every
+48 minutes, day and night: five lines, because one line cannot say «every 48 minutes» across the hours.
+The call sends that block alone and the word «ping», with `max_tokens` 0: no answer is written, nothing
+of any person is read or sent. Tried for real on 31 December 2026: the question after it read all the
+4,117 tokens from the cache, and a second call read them again.
+
+- About 0.05 cents of a dollar a call, 30 calls a day. It is in the usage ledger as `new_chat_warm`
+  and in the day's cap.
+- The timer proves who it is with `CRON_SECRET` (Vercel sends it by itself). Without it the route
+  answers 503 and the chat works as before, only dearer after a pause.
+- `was_warm: false` in the answer: the instructions had gone and that call paid them again. A missed
+  call is not repeated; the next one repairs it.
+- To stop it: Vercel, `vet-app`, Settings, Cron Jobs, Disable. No longer needed once somebody writes
+  every hour.
+
 ## Switching it on
 
 **Main server** (`vet-app`, built by Vercel from `main` at every push):

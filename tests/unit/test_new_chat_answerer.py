@@ -89,6 +89,10 @@ class FakeEngine:
     def __init__(self, *outcomes: NewChatReply | NewChatError) -> None:
         self.outcomes = list(outcomes) or [NewChatReply("Ti rispondo.", USAGE)]
         self.requests: list[NewChatRequest] = []
+        self.warm = NewChatUsage(model=MODEL, input_tokens=8, cache_read_tokens=4117)
+
+    def keep_warm(self) -> NewChatUsage:
+        return self.warm
 
     def answer(self, request: NewChatRequest) -> NewChatReply:
         self.requests.append(request)
@@ -210,6 +214,19 @@ def test_an_account_aged_14_to_17_is_answered_by_the_chat_of_today() -> None:
     _ask(world)
     assert len(world.minors.asked) == 1
     assert len(world.engine.requests) == 1
+
+
+@pytest.mark.parametrize(("read", "written"), [(4117, 0), (0, 6587)])
+def test_kept_warm_it_is_counted_apart_from_the_questions(read: int, written: int) -> None:
+    world = World()
+    world.engine.warm = NewChatUsage(
+        model=MODEL, input_tokens=8, cache_read_tokens=read, cache_write_tokens=written
+    )
+    assert world.answerer().keep_warm() is (read > 0)
+    (event,) = world.usage.events
+    assert (event.purpose, event.completion_tokens) == ("new_chat_warm", 0)
+    assert (event.cached_prompt_tokens, event.cache_write_tokens) == (read, written)
+    assert world.engine.requests == []
 
 
 # --- what the engine may read ------------------------------------------------------------------
