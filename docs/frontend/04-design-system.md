@@ -76,3 +76,18 @@ Per ogni componente servono:
 - token usati
 - comportamento atteso
 - note per accessibilità
+
+## Isola di notte (30 dicembre 2026)
+
+Nel tema scuro i colori di Isola non si spengono: restano quelli del giorno e cambia il
+fondo.
+
+- **Fasce** (Animali, Attività): fondo della pagina, testo chiaro; il colore disegna la
+  cresta dell'onda e il disco a destra (`IslandBand`).
+- **Dischi degli animali e paesaggio**: identici al giorno.
+- **Cielo**: solo il cielo, ciò che sta lontano e il filo dei palloncini diventano notte
+  (`_nightSky` in `scene_palettes.dart`), uguali in ogni stagione.
+- Dopo una modifica alla tavolozza rifare le immagini dei widget Android:
+  `flutter test tool/android_island/make_pictures_test.dart`.
+
+Le icone disegnate sono in [docs/design/icone_vault](../design/icone_vault/README.md).

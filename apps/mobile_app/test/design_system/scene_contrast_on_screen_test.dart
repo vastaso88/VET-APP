@@ -201,6 +201,7 @@ void main() {
               onBack: () {},
               onAnimal: () {},
               animalLabel: 'Dati animale',
+              hint: 'Dati animale',
               actions: const [],
             ),
           ]),

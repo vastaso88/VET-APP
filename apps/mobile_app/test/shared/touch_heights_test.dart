@@ -25,7 +25,8 @@ void main() {
     setPhone(tester, const Size(320, 568));
     await tester.pumpWidget(phoneApp(PetDetailPage(pet: samplePets.first)));
     await tester.pump(const Duration(milliseconds: 100));
-    final animal = find.bySemanticsLabel('Dati animale');
+    // A dog without a microchip: the label says that too.
+    final animal = find.bySemanticsLabel(RegExp('^Dati animale'));
     final area = tester.getRect(animal);
     expect(area.shortestSide, greaterThanOrEqualTo(48));
     expect(tester.getSemantics(animal).rect.shortestSide, greaterThanOrEqualTo(48));
@@ -71,5 +72,18 @@ void main() {
     await tester.tapAt(Offset(x, row.top + 1));
     await tester.tapAt(Offset(x, row.bottom - 1));
     expect(taps, 2);
+  });
+
+  testWidgets('the choices of a reminder, also for the screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    setPhone(tester, const Size(390, 844));
+    await tester.pumpWidget(phoneApp(Scaffold(
+      body: Center(
+        child: ReminderKindChip(label: 'Tutto il giorno', selected: true, onTap: () {}),
+      ),
+    )));
+    final chip = find.bySemanticsLabel('Tutto il giorno');
+    expect(tester.getSemantics(chip).rect.height, greaterThanOrEqualTo(48));
+    handle.dispose();
   });
 }

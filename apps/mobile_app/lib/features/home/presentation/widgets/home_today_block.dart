@@ -387,7 +387,7 @@ class HomeTodayProgress extends StatelessWidget {
           Flexible(
             child: Text(
               context.l10n.homeTodayDoneOf(done, total),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.bodySmall
                   .copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink),

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Pianta</title>
+  <path d="M50 65Q50 40 44 28" fill="none" stroke="#2E686A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 45C25 49 12 30 13 13C36 8 51 24 46 45Z" fill="#6E9482"/>
+  <path d="M50 42C52 16 75 8 89 13C89 35 69 51 50 42Z" fill="#CADBD0"/>
+  <path d="M30 60L71 60L65 91L36 91Z" fill="#2E686A"/>
+  <path d="M30 58L71 58A3 3 0 0 1 74 61L74 63A3 3 0 0 1 71 66L30 66A3 3 0 0 1 27 63L27 61A3 3 0 0 1 30 58Z" fill="#213134"/>
+</svg>

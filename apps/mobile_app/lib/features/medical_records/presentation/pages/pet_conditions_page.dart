@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -101,8 +102,8 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
             final conditions = snapshot.data ?? const <PetConditionEntry>[];
             if (conditions.isEmpty) {
               return CenteredPageState(
-                child: EmptyState.icon(
-                  icon: conditionIcon,
+                child: EmptyState.drawing(
+                  icon: IslandIcon.condition,
                   title: l10n.medEmptyConditionTitle,
                   text: l10n.medEmptyConditionBody(widget.pet.name),
                   // No button here: the "Aggiungi" button floating over the page is the one.

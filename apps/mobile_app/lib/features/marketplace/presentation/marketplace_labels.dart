@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design_system/atoms/island_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/regional_defaults.dart';
 import '../../location/presentation/distance_label.dart';
@@ -31,6 +32,16 @@ String listingCategoryLabel(ListingCategory category) {
       return appL10n.marketplaceOther;
   }
 }
+
+/// The drawing of a category, where there is one: in place of the photo of an ad
+/// that has none. Elsewhere [listingCategoryIcon].
+IslandIcon? listingCategoryDrawing(ListingCategory category) => switch (category) {
+      ListingCategory.leashesCollars => IslandIcon.walk,
+      ListingCategory.toys => IslandIcon.ball,
+      ListingCategory.feeding => IslandIcon.bowl,
+      ListingCategory.hygieneGrooming => IslandIcon.brush,
+      _ => null,
+    };
 
 IconData listingCategoryIcon(ListingCategory category) {
   switch (category) {

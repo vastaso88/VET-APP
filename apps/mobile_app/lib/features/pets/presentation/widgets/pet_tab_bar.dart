@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -10,7 +10,7 @@ import '../../../notifications/presentation/notice_mark.dart';
 
 /// One tab of the animal's page: its drawing, and the name said by the screen reader and
 /// shown by holding the finger on it.
-typedef PetTab = ({String name, CanvasArt art});
+typedef PetTab = ({String name, IslandIcon art});
 
 /// The tabs of the animal's page, all on one row whatever the phone, the language or the
 /// size of the text: drawings instead of titles (owner, 30 Dec).
@@ -25,6 +25,7 @@ class PetTabBar extends StatelessWidget {
 
   static const height = 48.0;
   static const _drawing = 32.0;
+  static const _disc = 38.0;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -47,7 +48,11 @@ class PetTabBar extends StatelessWidget {
 
   Widget _tab(BuildContext context, int index, {required bool selected}) {
     final tab = tabs[index];
-    final drawing = CanvasArtwork(tab.art, size: _drawing);
+    // The petrol of the drawings is not seen on the night of the page: there they
+    // stand on their disc of paper.
+    final drawing = AppColors.isDark
+        ? IslandIconDisc(tab.art, size: _disc)
+        : IslandIconPicture(tab.art, size: _drawing);
     return MergeSemantics(
       child: Semantics(
         role: SemanticsRole.tab,

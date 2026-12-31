@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Valigetta</title>
+  <path d="M33 26L33 15L67 15L67 26" fill="none" stroke="#213134" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 25L80 25A13 13 0 0 1 93 38L93 75A13 13 0 0 1 80 88L20 88A13 13 0 0 1 7 75L7 38A13 13 0 0 1 20 25Z" fill="#2E686A"/>
+  <path d="M34 56L66 56M50 40L50 72" fill="none" stroke="#FCFAF7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

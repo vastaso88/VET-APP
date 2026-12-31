@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Guinzaglio</title>
+  <path d="M56 75C59 107 3 83 16 56C26 38 61 82 76 51" fill="none" stroke="#6E9482" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78.73 6.29L81.47 7.51A17 17 0 0 1 90.06 29.96L81.49 49.14A17 17 0 0 1 59.04 57.73L56.3 56.51A17 17 0 0 1 47.71 34.05L56.27 14.88A17 17 0 0 1 78.73 6.29Z" fill="#2E686A"/>
+  <path d="M76.38 14L77.29 14.41A9 9 0 0 1 81.84 26.29L76.95 37.25A9 9 0 0 1 65.06 41.8L64.15 41.39A9 9 0 0 1 59.6 29.5L64.49 18.55A9 9 0 0 1 76.38 14Z" fill="#FCFAF7"/>
+  <path d="M58.53 56.41L53.64 67.37" fill="none" stroke="#2E686A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 73A9 9 0 1 1 63 73A9 9 0 1 1 45 73Z" fill="#2E686A"/>
+  <path d="M50 73A4 4 0 1 1 58 73A4 4 0 1 1 50 73Z" fill="#FCFAF7"/>
+</svg>

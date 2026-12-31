@@ -27,6 +27,8 @@ class PetCollapsingHeader extends StatelessWidget {
     required this.onBack,
     required this.onAnimal,
     required this.animalLabel,
+    required this.hint,
+    this.hintIsWarning = false,
     required this.actions,
   });
 
@@ -42,6 +44,26 @@ class PetCollapsingHeader extends StatelessWidget {
 
   /// What a screen reader says of [onAnimal].
   final String animalLabel;
+
+  /// Under the words, with an arrow: what [onAnimal] opens, or what is missing there.
+  final String hint;
+  final bool hintIsWarning;
+
+  /// Icons as letters: measured and wrapped with the words.
+  TextSpan _hintSpan(TextStyle style) {
+    TextSpan icon(IconData icon) => TextSpan(
+          text: String.fromCharCode(icon.codePoint),
+          style: TextStyle(fontFamily: icon.fontFamily, fontSize: 18, fontWeight: FontWeight.w400),
+        );
+    return TextSpan(
+      style: style.copyWith(fontWeight: FontWeight.w700),
+      children: [
+        if (hintIsWarning) ...[icon(Icons.info_outline_rounded), const TextSpan(text: ' ')],
+        TextSpan(text: hint),
+        icon(Icons.chevron_right_rounded),
+      ],
+    );
+  }
   final List<Widget> actions;
 
   /// The animal when all is open, in front of the sun.
@@ -109,6 +131,13 @@ class PetCollapsingHeader extends StatelessWidget {
       open += AppSpacing.xs + painter.height;
       painter.dispose();
     }
+    final hintPainter = TextPainter(
+      text: _hintSpan(subtitleStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: math.max(0, words));
+    open += AppSpacing.xs + hintPainter.height;
+    hintPainter.dispose();
     open += large ? _sea + AppSpacing.sm : _wave;
     if (large) {
       // The animal never touches the round commands above it.
@@ -229,6 +258,16 @@ class PetCollapsingHeader extends StatelessWidget {
                         const SizedBox(height: AppSpacing.xs),
                         Text(subtitle, style: subtitleStyle),
                       ],
+                      const SizedBox(height: AppSpacing.xs),
+                      // For the eyes: a screen reader has it on the animal.
+                      ExcludeSemantics(
+                        child: GestureDetector(
+                          key: const ValueKey('pet-header-hint'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onAnimal,
+                          child: Text.rich(_hintSpan(subtitleStyle), style: subtitleStyle),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -273,7 +312,7 @@ class PetCollapsingHeader extends StatelessWidget {
               rect: at.inflate((_command - _small) / 2),
               child: Semantics(
                 button: true,
-                label: animalLabel,
+                label: hintIsWarning ? '$animalLabel, $hint' : animalLabel,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onAnimal,
