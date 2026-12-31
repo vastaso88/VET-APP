@@ -61,14 +61,14 @@ def test_a_facility_is_not_a_person(name: str) -> None:
 NOW = datetime(2026, 11, 8, tzinfo=UTC)
 
 
-def _osm(name: str) -> object:
+def _osm(name: str, amenity: str = "veterinary") -> object:
     return map_osm_element(
         {
             "type": "node",
             "id": 1,
             "lat": 45.46,
             "lon": 9.19,
-            "tags": {"amenity": "veterinary", "name": name},
+            "tags": {"amenity": amenity, "name": name},
         },
         owner_id="",
         coverage_key="catalog",
@@ -76,17 +76,18 @@ def _osm(name: str) -> object:
     )
 
 
-def test_openstreetmap_import_and_live_cache_drop_people() -> None:
-    assert _osm("Dott. Mario Esempi") is None
+def test_openstreetmap_drops_people_but_not_veterinarians() -> None:
+    assert _osm("Mario Esempi", "animal_training") is None
+    assert _osm("Dott. Mario Esempi") is not None
     assert _osm("Ambulatorio Veterinario Esempio") is not None
 
 
-def _overture(name: str) -> object:
+def _overture(name: str, category: str = "veterinarian") -> object:
     return overture_row_to_place(
         {
             "id": "ov-1",
             "name": name,
-            "category": "veterinarian",
+            "category": category,
             "confidence": 0.9,
             "latitude": 45.46,
             "longitude": 9.19,
@@ -96,8 +97,10 @@ def _overture(name: str) -> object:
     )
 
 
-def test_overture_import_drops_people() -> None:
-    assert _overture("Esempio Dr. Mario") is None
+def test_overture_import_drops_people_but_not_veterinarians() -> None:
+    assert _overture("Esempio Dr. Mario", "dog_trainer") is None
+    # Owner's decision of 31/12/2026: a veterinarian under their own name is a practice.
+    assert _overture("Esempio Dr. Mario") is not None
     assert _overture("Clinica Veterinaria Esempio") is not None
 
 
@@ -145,14 +148,18 @@ def test_rows_already_stored_are_never_served() -> None:
     catalog.osm_places = [
         RadarPlace(
             coverage_key="catalog",
-            place_type="veterinary",
+            place_type=place_type,
             name=name,
             latitude=45.4642,
             longitude=9.19,
             source_name="openstreetmap_overpass",
             source_external_id=name,
         )
-        for name in ("Dott. Mario Esempi", "Clinica Veterinaria Esempio")
+        for name, place_type in (
+            ("Mario Esempi", "school"),
+            ("Dott. Mario Esempi", "veterinary"),
+            ("Clinica Veterinaria Esempio", "veterinary"),
+        )
     ]
     cells = InMemoryRadarPlacesRepository()
     service = ListNearbyRadarPlacesService(
@@ -165,7 +172,10 @@ def test_rows_already_stored_are_never_served() -> None:
 
     result = service.execute(ListNearbyRadarPlacesInput(latitude=45.4642, longitude=9.19))
 
-    assert [item.place.name for item in result.places] == ["Clinica Veterinaria Esempio"]
+    assert [item.place.name for item in result.places] == [
+        "Dott. Mario Esempi",
+        "Clinica Veterinaria Esempio",
+    ]
 
 
 def test_exotic_competence_from_names_is_on_by_default() -> None:

@@ -670,7 +670,7 @@ class _Overture:
             "DE": [
                 _row("a", "Tierarztpraxis Nord"),
                 _row("b", "Tierklinik Ost", 0.5, 52.6),
-                _row("c", "Dr. Max Beispiel", latitude=52.7),
+                {**_row("c", "Dr. Max Beispiel", latitude=52.7), "category": "dog_trainer"},
             ],
             "NL": [_row("n", "Dierenkliniek Voorbeeld")],
         }

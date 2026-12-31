@@ -253,8 +253,8 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
   luoghi e 120 MB per tutti i paesi di partenza tranne gli Stati Uniti; altri 160.000 circa (95 MB) per gli Stati
   Uniti. Paesi più ricchi: GB 43.000, DE 28.000, FR 19.000, IT 19.000, ES 13.000, TR 8.000, NL 7.700, PL 7.200.
 - **Nomi di persone**: su quegli stessi dati la regola (`person_names.py`) è stata estesa alle altre lingue
-  d'Europa; toglie circa 4.000 voci (2.500 sono veterinari, soprattutto in
-  Germania, Francia e Belgio) che sono solo un nome e cognome, anche con la professione davanti. Vale per
+  d'Europa; toglie circa 1.500 voci che sono solo un nome e cognome. I circa
+  2.500 veterinari a proprio nome restano (decisione del 31/12/2026). Vale per
   l'import e per ogni risposta dell'app, quindi anche per i dati già presenti. Qualche insegna simile a un nome può
   essere tolta per errore, e qualche persona può sfuggire: si corregge a mano come prima.
 - **Affidabilità minima**: il voto di Overture sotto cui un luogo non si importa, nel pannello (partenza 0,7).
@@ -374,7 +374,12 @@ Una competenza si segna solo se il **sito ufficiale** della struttura dichiara c
 
 Sulla scheda compare "Dichiarato sulla pagina della struttura, controllato il …" con il link alla pagina.
 
-### Solo strutture, mai persone (decisione del proprietario, 2026-11-08)
+### Mai persone, tranne i veterinari (decisioni del proprietario, 2026-11-08 e 2026-12-31)
+
+**Dal 31/12/2026 i veterinari che esercitano a proprio nome restano sulla mappa** (`is_hidden_person`): vale per i luoghi
+classificati come veterinari in Overture e OpenStreetMap. Per tutte le altre categorie (educatori, pet sitter,
+toelettature, allevamenti…) la regola qui sotto non cambia, e nemmeno per le segnalazioni degli utenti. Chi chiede di
+essere tolto si toglie con `scripts/radar/remove_reported_place.py`.
 
 Un elemento che è solo una persona ("Dott. Mario Rossi", "Rossi Maria", "Mario Rossi Veterinario": un professionista senza struttura, forse all'indirizzo di casa) non compare mai: viene scartato all'import (OSM e Overture), nella cache per celle, in ogni risposta dell'API e nelle segnalazioni "manca un luogo" ("Scrivi il nome della struttura, non quello di una persona"). Regola in `packages/core/domain/radar_places/person_names.py`:
 
