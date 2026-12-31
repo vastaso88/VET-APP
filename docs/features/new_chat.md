@@ -39,6 +39,12 @@ says; a package that cannot choose the region is refused at start.
 - Every call, also a failed one that was paid, is in the usage ledger and in the day's cap in euros
   (`LLM_DAILY_BUDGET_EUR`, model `claude-sonnet-5-6` in `pricing.py`).
 
+## Greetings and thanks
+
+A message made only of greetings or thanks («ciao», «ok, grazie!», `conversation/courtesy.py`) has a
+fixed reply in the language it is written in: no model, no cost, not counted as a question, also when
+the questions are over. One word more, a question mark, a number or a file, and the model answers.
+
 ## Kept warm
 
 The instructions, the same for everybody, stay with the provider for an hour after their last use; the
