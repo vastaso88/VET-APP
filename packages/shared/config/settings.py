@@ -234,6 +234,9 @@ class Settings(BaseSettings):
     # admin-scheduler.yml). Random, 32+ bytes, rotated on its own; when
     # empty the route falls back to the legacy digest of the service key.
     admin_scheduler_secret: str = Field(default="", alias="ADMIN_SCHEDULER_SECRET")
+    # What Vercel's own timer sends with each scheduled call (vercel.json, "crons"). Random,
+    # 32+ letters and digits; empty = the scheduled calls are refused.
+    cron_secret: str = Field(default="", alias="CRON_SECRET")
     # Browser origins allowed to call the API in production (the Flutter
     # web app's origin). Empty = no cross-origin browser access.
     cors_allowed_origins: StringList = Field(default=[], alias="CORS_ALLOWED_ORIGINS")

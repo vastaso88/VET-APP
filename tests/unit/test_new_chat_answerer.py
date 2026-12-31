@@ -89,6 +89,10 @@ class FakeEngine:
     def __init__(self, *outcomes: NewChatReply | NewChatError) -> None:
         self.outcomes = list(outcomes) or [NewChatReply("Ti rispondo.", USAGE)]
         self.requests: list[NewChatRequest] = []
+        self.warm = NewChatUsage(model=MODEL, input_tokens=8, cache_read_tokens=4117)
+
+    def keep_warm(self) -> NewChatUsage:
+        return self.warm
 
     def answer(self, request: NewChatRequest) -> NewChatReply:
         self.requests.append(request)
@@ -210,6 +214,19 @@ def test_an_account_aged_14_to_17_is_answered_by_the_chat_of_today() -> None:
     _ask(world)
     assert len(world.minors.asked) == 1
     assert len(world.engine.requests) == 1
+
+
+@pytest.mark.parametrize(("read", "written"), [(4117, 0), (0, 6587)])
+def test_kept_warm_it_is_counted_apart_from_the_questions(read: int, written: int) -> None:
+    world = World()
+    world.engine.warm = NewChatUsage(
+        model=MODEL, input_tokens=8, cache_read_tokens=read, cache_write_tokens=written
+    )
+    assert world.answerer().keep_warm() is (read > 0)
+    (event,) = world.usage.events
+    assert (event.purpose, event.completion_tokens) == ("new_chat_warm", 0)
+    assert (event.cached_prompt_tokens, event.cache_write_tokens) == (read, written)
+    assert world.engine.requests == []
 
 
 # --- what the engine may read ------------------------------------------------------------------
@@ -526,6 +543,9 @@ def test_every_new_sentence_exists_in_the_five_languages() -> None:
     for key in (
         "new_chat_personal_data",
         "new_chat_refused",
+        "new_chat_courtesy_hello",
+        "new_chat_courtesy_thanks",
+        "new_chat_courtesy_bye",
         "new_chat_too_long",
         "new_chat_official_text",
         "new_chat_document_text",
@@ -537,7 +557,7 @@ def test_every_new_sentence_exists_in_the_five_languages() -> None:
 
 
 @pytest.mark.usefixtures("one_request")
-def test_a_thank_you_is_answered_and_not_counted_even_at_the_limit() -> None:
+def test_a_thank_you_is_answered_without_the_model_even_at_the_limit() -> None:
     world = World()
     service = world.service(_limits(weekly=1, monthly=1))
 
@@ -548,20 +568,39 @@ def test_a_thank_you_is_answered_and_not_counted_even_at_the_limit() -> None:
     send("Perché tira al guinzaglio?")
     assert send("ok, grazie!") != "user_limit_reached"
     assert send("E come lo abituo?") == "user_limit_reached"
-    assert len(world.engine.requests) == 2
+    assert len(world.engine.requests) == 1
     stored = [m for c in world.conversations.list_by_pet("pet-1") for m in c.messages]
     assert [m.content for m in stored if m.counted_as_question] == ["Perché tira al guinzaglio?"]
 
 
-def test_greetings_are_free_only_so_many_times_a_day_and_never_without_a_plan() -> None:
+@pytest.mark.parametrize(
+    ("words", "language", "reply"),
+    [
+        ("Ciao Quokka!", "it", "Ciao! Sono qui per ogni domanda su Milo."),
+        ("ok, grazie mille 🙏", "it", "Prego! Se hai altri dubbi su Milo, sono qui."),
+        ("Grazie, buona serata", "it", "Prego! Se hai altri dubbi su Milo, sono qui."),
+        ("Buonanotte", "it", "A presto! Un saluto a Milo."),
+        ("Thank you so much!", "it", "You're welcome! If you have more questions about Milo, "),
+        ("Vielen Dank", "de", "Gern geschehen! "),
+    ],
+)
+def test_greetings_and_thanks_have_a_fixed_reply(words: str, language: str, reply: str) -> None:
     world = World()
-    plan = {"user_weekly_limit": 5, "user_monthly_limit": 5}
-    results = [
-        _ask(world, "grazie!", **plan).question_counted
-        for _ in range(module.MAX_FREE_COURTESIES + 1)
-    ]
-    assert results == [False] * module.MAX_FREE_COURTESIES + [True]
+    result = _ask(world, words, language=language)
+    assert result.answer.startswith(reply)
+    assert (result.ai_generated, result.question_counted) == (False, False)
+    assert world.engine.requests == []
+    assert world.usage.events == []
 
+
+def test_with_a_file_or_a_question_the_model_answers() -> None:
+    world = World()
+    _ask(world, "grazie!", photo_context="Emocromo nella norma")
+    _ask(world, "grazie, e se vomita?")
+    assert len(world.engine.requests) == 2
+
+
+def test_a_plan_without_questions_gets_its_notice_also_for_a_thank_you() -> None:
     without = World()
     denied = _ask(without, "grazie!", user_weekly_limit=0, user_monthly_limit=0)
     assert denied.mode == "user_limit_reached"
