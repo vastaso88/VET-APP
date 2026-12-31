@@ -12,6 +12,7 @@ import '../../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../l10n/regional_defaults.dart';
 import '../../../../shared/date/calendar_days.dart';
+import '../../../notifications/domain/notification_plan.dart' show kDefaultNotificationHour;
 import '../../../pets/data/pet_demo_store.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/clock_time.dart';
@@ -35,6 +36,7 @@ class ReminderForm extends StatefulWidget {
     this.initialDay,
     required this.onSave,
     required this.onCancel,
+    this.clock = DateTime.now,
   });
 
   final String petName;
@@ -48,6 +50,9 @@ class ReminderForm extends StatefulWidget {
   final DateTime? initialDay;
   final FutureOr<void> Function(ReminderEntry) onSave;
   final VoidCallback onCancel;
+
+  /// The time now, for the time proposed: tests give their own.
+  final DateTime Function() clock;
 
   @override
   State<ReminderForm> createState() => _ReminderFormState();
@@ -98,9 +103,37 @@ class _ReminderFormState extends State<ReminderForm> {
   );
   // The time of day lives apart from the typed date: changing the date keeps it.
   // Null = all day, what a new reminder is until the owner adds a time.
-  late TimeOfDay? _time = widget.initial == null || widget.initial!.isAllDay
-      ? null
-      : TimeOfDay.fromDateTime(widget.initial!.dueAt);
+  late TimeOfDay? _time = widget.initial == null
+      ? _startingTime()
+      : widget.initial!.isAllDay
+          ? null
+          : TimeOfDay.fromDateTime(widget.initial!.dueAt);
+
+  /// The owner chose the time, or all day: it is no longer proposed.
+  bool _timeChosen = false;
+
+  /// All day rings at 09:00: made for today after that, it would never ring, so
+  /// the next full hour is proposed instead.
+  TimeOfDay? _startingTime() {
+    final now = widget.clock();
+    final day = parseStrictDate(_dateController.text.trim());
+    return day != null && isSameDay(day, now) && now.hour >= kDefaultNotificationHour
+        ? _proposedTime()
+        : null;
+  }
+
+  /// The day has changed: the proposal follows it.
+  void _dayChanged() {
+    if (widget.initial != null || _timeChosen) return;
+    final time = _startingTime();
+    if (time != _time) setState(() => _time = time);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _dateController.addListener(_dayChanged);
+  }
   late final List<String> _doseTimes = [...?widget.initial?.doseTimes];
   late IntervalUnit _intervalUnit =
       widget.initial?.intervalUnit ?? IntervalUnit.days;
@@ -148,7 +181,7 @@ class _ReminderFormState extends State<ReminderForm> {
   /// Where the clock opens when a time is added: 09:00, or the next full hour
   /// when the day is today and that has gone.
   TimeOfDay _proposedTime() {
-    final now = DateTime.now();
+    final now = widget.clock();
     final day = parseStrictDate(_dateController.text);
     if (day == null || !isSameDay(day, now) || now.hour < 8) {
       return const TimeOfDay(hour: 9, minute: 0);
@@ -189,7 +222,10 @@ class _ReminderFormState extends State<ReminderForm> {
       initialTime: _time ?? _proposedTime(),
     );
     if (picked != null) {
-      setState(() => _time = picked);
+      setState(() {
+        _time = picked;
+        _timeChosen = true;
+      });
     }
   }
 
@@ -403,7 +439,10 @@ class _ReminderFormState extends State<ReminderForm> {
                     key: const ValueKey('reminder-all-day'),
                     label: context.l10n.remindersAllDay,
                     selected: _time == null,
-                    onTap: () => setState(() => _time = null),
+                    onTap: () => setState(() {
+                      _time = null;
+                      _timeChosen = true;
+                    }),
                   ),
                   ReminderKindChip(
                     key: const ValueKey('reminder-time'),
