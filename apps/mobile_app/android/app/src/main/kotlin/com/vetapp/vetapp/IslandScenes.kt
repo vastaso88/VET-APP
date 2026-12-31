@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The scene of the island on a day, read from the table the app writes
+ * The scene of the island at a moment, read from the table the app writes
  * (lib/features/phone_surfaces/domain/scene_days.dart): the calendar of seasons and holidays, the
  * country and the owner's switch are all applied there, so no rule is repeated here.
  */
@@ -17,23 +17,24 @@ object IslandScenes {
   const val BASE = "base"
 
   /**
-   * The scene [table] gives to [day] (`2026-12-24`); [BASE] before its first day, after its last
-   * one, and for anything it cannot read.
+   * The scene [table] gives to [moment] (`2026-12-24T09`, see [isoHour]); [BASE] before its first
+   * day, after its last one, and for anything it cannot read. They compare as text, and a day alone
+   * (`2026-12-24`) comes before all its hours.
    */
-  fun sceneOn(table: String?, day: String): String {
+  fun sceneOn(table: String?, moment: String): String {
     var scene = BASE
     for (row in table.orEmpty().split(',')) {
       val from = row.substringBefore(':', "")
       if (from.isEmpty()) continue
-      if (from > day) break
+      if (from > moment) break
       scene = row.substringAfter(':')
     }
     return if (SCENE_NAME.matches(scene)) scene else BASE
   }
 
-  /** Today's scene, or [BASE] when this build has no pictures of it yet. */
+  /** The scene of now, or [BASE] when this build has no pictures of it yet. */
   fun today(context: Context, data: SharedPreferences, now: Date = Date()): String {
-    val scene = sceneOn(data.getString(KEY_SCENE_DAYS, null), isoDay(now))
+    val scene = sceneOn(data.getString(KEY_SCENE_DAYS, null), isoHour(now))
     return if (find(context, "drawable", "isola_strip_$scene") != 0) scene else BASE
   }
 
@@ -53,6 +54,10 @@ object IslandScenes {
 
   /** The way the table writes a day; digits only, whatever the phone's language. */
   fun isoDay(date: Date): String = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(date)
+
+  /** The day and the hour, from 00 to 23. */
+  fun isoHour(date: Date): String =
+      SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.ROOT).format(date)
 
   private fun resource(context: Context, type: String, part: String, scene: String): Int {
     val id = find(context, type, "isola_${part}_$scene")

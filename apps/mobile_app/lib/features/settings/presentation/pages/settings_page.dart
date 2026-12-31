@@ -35,6 +35,7 @@ import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/home_address_dialog.dart';
 import '../../../location/presentation/location_failure_message.dart';
 import '../../../notifications/application/notification_scheduler.dart';
+import '../../../notifications/data/exact_alarms.dart';
 import '../../../notifications/data/notification_preferences_store.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
 import '../../../nearby_places/data/reverse_geocoder.dart';
@@ -622,6 +623,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     // The browser can't receive scheduled notifications.
                     if (!kIsWeb) const _NotificationCategoryToggles(),
+                    if (!kIsWeb && _notifications) const _ExactAlarmsRow(),
                   ],
                 ),
                 LanguageSettingsSection(
@@ -1137,6 +1139,55 @@ class _NotificationCategoryToggles extends StatelessWidget {
       },
     );
   }
+}
+
+/// Only while Android may deliver the reminders up to an hour late: the way to the access
+/// that makes them exact, for who said no (or was not asked) when saving the first one.
+class _ExactAlarmsRow extends StatefulWidget {
+  const _ExactAlarmsRow();
+
+  @override
+  State<_ExactAlarmsRow> createState() => _ExactAlarmsRowState();
+}
+
+class _ExactAlarmsRowState extends State<_ExactAlarmsRow> {
+  bool _missing = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_look()));
+    unawaited(_look());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _look() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final missing = !await const ExactAlarms().allowed();
+    if (mounted && missing != _missing) setState(() => _missing = missing);
+  }
+
+  Future<void> _ask() async {
+    if (!await explainPermission(context, PermissionPurpose.exactAlarms)) return;
+    if (await const ExactAlarms().request()) NotificationScheduler.instance.requestResync();
+    await _look();
+  }
+
+  @override
+  Widget build(BuildContext context) => _missing
+      ? _Row(
+          icon: Icons.alarm_rounded,
+          iconColor: AppColors.warning,
+          title: context.l10n.permExactAlarmsTitle,
+          onTap: () => unawaited(_ask()),
+        )
+      : const SizedBox.shrink();
 }
 
 class _ChoiceRow extends StatelessWidget {

@@ -10,7 +10,7 @@ import android.content.Intent
 import java.util.Calendar
 
 /**
- * Redraws the home-screen widgets when the day changes, and the «Oggi» one along the day, so that
+ * Redraws the home-screen widgets when the day changes, at noon (New Year begins then), and the «Oggi» one along the day, so that
  * its sun moves.
  *
  * With an inexact alarm that never wakes the phone: a widget nobody looks at can wait, and no
@@ -63,7 +63,7 @@ object IslandRefresh {
   }
 
   /**
-   * Just after midnight or, with the sun to move, half an hour from now if that comes first. Before
+   * Just after midnight or noon or, with the sun to move, half an hour from now if that comes first. Before
    * 6 and after 22 the sun waits at the ends of its arc.
    */
   fun nextRefresh(now: Calendar, sunMoves: Boolean): Calendar {
@@ -76,6 +76,7 @@ object IslandRefresh {
     }
     val hour = now.get(Calendar.HOUR_OF_DAY)
     return when {
+      !sunMoves && hour < 12 -> at(day = 0, hour = 12)
       !sunMoves || hour >= 22 -> at(day = 1, hour = 0)
       hour < 6 -> at(day = 0, hour = 6)
       else -> (now.clone() as Calendar).apply { add(Calendar.MINUTE, SUN_STEP_MINUTES) }

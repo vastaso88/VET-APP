@@ -8,25 +8,35 @@ import org.junit.Test
 /** The rules of the widgets that need no phone. The scenes themselves are decided and tested in Dart. */
 class PhoneSurfacesTest {
   private val table =
-      "2026-12-24:christmas,2026-12-31:new_year,2027-01-02:christmas,2027-01-07:winter," +
+      "2026-12-24:christmas,2026-12-31T12:new_year,2027-01-02:christmas,2027-01-07:winter," +
           "2027-03-01:base,2028-01-28:-"
 
   @Test
   fun `the scene of a day is the last one the table names before it`() {
-    assertEquals("christmas", IslandScenes.sceneOn(table, "2026-12-24"))
-    assertEquals("christmas", IslandScenes.sceneOn(table, "2026-12-30"))
-    assertEquals("new_year", IslandScenes.sceneOn(table, "2027-01-01"))
-    assertEquals("winter", IslandScenes.sceneOn(table, "2027-02-28"))
-    assertEquals("base", IslandScenes.sceneOn(table, "2027-06-01"))
+    assertEquals("christmas", IslandScenes.sceneOn(table, "2026-12-24T00"))
+    assertEquals("christmas", IslandScenes.sceneOn(table, "2026-12-31T11"))
+    assertEquals("new_year", IslandScenes.sceneOn(table, "2026-12-31T12"))
+    assertEquals("new_year", IslandScenes.sceneOn(table, "2027-01-01T23"))
+    assertEquals("christmas", IslandScenes.sceneOn(table, "2027-01-02T00"))
+    assertEquals("winter", IslandScenes.sceneOn(table, "2027-02-28T09"))
+    assertEquals("base", IslandScenes.sceneOn(table, "2027-06-01T09"))
+  }
+
+  @Test
+  fun `the hour of the phone is written as in the table`() {
+    val noon = GregorianCalendar(2026, Calendar.DECEMBER, 31, 12, 5).time
+    assertEquals("2026-12-31T12", IslandScenes.isoHour(noon))
+    val night = GregorianCalendar(2027, Calendar.JANUARY, 1, 0, 0).time
+    assertEquals("2027-01-01T00", IslandScenes.isoHour(night))
   }
 
   @Test
   fun `outside the table, or with none, the island is the neutral one`() {
     for (broken in listOf(null, "", "nonsense", "2026-12-24", "2026-12-24:../x")) {
-      assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(broken, "2026-12-25"))
+      assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(broken, "2026-12-25T09"))
     }
-    assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(table, "2026-12-23"))
-    assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(table, "2028-02-01"))
+    assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(table, "2026-12-23T23"))
+    assertEquals(IslandScenes.BASE, IslandScenes.sceneOn(table, "2028-02-01T09"))
   }
 
   @Test
@@ -95,7 +105,8 @@ class PhoneSurfacesTest {
   }
 
   @Test
-  fun `the widgets are drawn again at midnight, and along the day for the sun`() {
+  fun `the widgets are drawn again at midnight and at noon, and along the day for the sun`() {
+    assertEquals("2026-12-31 12:00", next(0, 0, sunMoves = false))
     assertEquals("2027-01-01 00:00", next(15, 0, sunMoves = false))
     assertEquals("2026-12-31 15:30", next(15, 0, sunMoves = true))
     assertEquals("2026-12-31 06:00", next(0, 0, sunMoves = true))

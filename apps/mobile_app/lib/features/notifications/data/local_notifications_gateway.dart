@@ -26,6 +26,12 @@ abstract class LocalNotificationsGateway {
   /// Removes scheduled notifications not shown yet.
   Future<void> cancelPending();
 
+  /// The ids of those scheduled that have not rung yet, late ones included.
+  Future<Set<int>> pending();
+
+  /// Rings one of those at once, instead of when it was scheduled.
+  Future<void> ringNow(int id, PlannedNotification notification);
+
   /// Removes one of those scheduled; what is in the shade stays.
   Future<void> cancelScheduled(int id);
 
@@ -86,6 +92,12 @@ class NoopNotificationsGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> cancelPending() async {}
+
+  @override
+  Future<Set<int>> pending() async => const {};
+
+  @override
+  Future<void> ringNow(int id, PlannedNotification notification) async {}
 
   @override
   Future<void> cancelScheduled(int id) async {}
@@ -203,6 +215,24 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
   }
 
   @override
+  Future<Set<int>> pending() async {
+    await _ensureInitialized();
+    return {for (final request in await _plugin.pendingNotificationRequests()) request.id};
+  }
+
+  @override
+  Future<void> ringNow(int id, PlannedNotification notification) async {
+    await cancelScheduled(id);
+    await _withPictures(notification, (details) => _plugin.show(
+          id: id,
+          title: notification.title,
+          body: notification.body,
+          payload: notification.payload,
+          notificationDetails: details,
+        ));
+  }
+
+  @override
   Future<void> cancelScheduled(int id) async {
     await _ensureInitialized();
     // Those shown carry a tag ([notificationTag]): without it only the alarm goes.
@@ -255,19 +285,27 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
     int id,
     PlannedNotification notification,
     AndroidScheduleMode mode,
+  ) =>
+      _withPictures(notification, (details) => _plugin.zonedSchedule(
+            id: id,
+            scheduledDate: notificationInstant(notification.at),
+            title: notification.title,
+            body: notification.body,
+            payload: notification.payload,
+            androidScheduleMode: mode,
+            notificationDetails: details,
+          ));
+
+  /// [put] with how [notification] looks.
+  Future<void> _withPictures(
+    PlannedNotification notification,
+    Future<void> Function(NotificationDetails details) put,
   ) async {
     final channel = _channels[notification.category]!;
     // A memory is a quiet thought, not an alert: no pop-up over the screen.
     final gentle = notification.category == NotificationCategory.memories;
     final l10n = appL10n;
-    Future<void> put({required bool pictures}) => _plugin.zonedSchedule(
-      id: id,
-      scheduledDate: notificationInstant(notification.at),
-      title: notification.title,
-      body: notification.body,
-      payload: notification.payload,
-      androidScheduleMode: mode,
-      notificationDetails: NotificationDetails(
+    NotificationDetails details({required bool pictures}) => NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,
           channel.name,
@@ -299,14 +337,13 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
                 ]
               : null,
         ),
-      ),
-    );
+      );
     try {
-      await put(pictures: true);
+      await put(details(pictures: true));
     } on PlatformException catch (error) {
       // A picture the phone does not find must never cost the reminder.
       if (!const {'invalid_large_icon', 'invalid_big_picture'}.contains(error.code)) rethrow;
-      await put(pictures: false);
+      await put(details(pictures: false));
     }
   }
 

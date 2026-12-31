@@ -8,7 +8,7 @@ import '../tokens/scene_palettes.dart';
 /// (features/pets/application/birthday_scene.dart). From midnight to midnight it
 /// wins over every other holiday, and like them it goes with [holidays] off.
 ///
-/// Only the date of the phone, the country the owner chose in the app and that
+/// Only the date and hour of the phone, the country the owner chose in the app and that
 /// are read. The result stays on the phone: it is not sent, counted or logged.
 IslandScene islandSceneFor(
   DateTime day, {
@@ -60,10 +60,14 @@ const _calendar = <_Row>[
   _Days(IslandScene.autumn, (9, 1), (11, 30), rank: 0),
   _Days(IslandScene.winter, (12, 1), (2, 29), rank: 0),
   _Days(IslandScene.christmas, (12, 8), (1, 6), rank: 1, holiday: true),
-  _Days(IslandScene.newYear, (12, 31), (1, 1), rank: 2, holiday: true),
+  // From noon of the 31st (owner, 31 Dec).
+  _Days(IslandScene.newYear, (12, 31), (1, 1), fromHour: 12, rank: 2, holiday: true),
   _Days(IslandScene.halloween, (10, 25), (10, 31), rank: 2, holiday: true),
   _AroundEaster(IslandScene.easter, before: 3, after: 1, rank: 2),
 ];
+
+/// When the scene may change along a day: at midnight and, for New Year, at noon.
+const sceneHours = [0, 12];
 
 /// Month and day in one number that keeps their order.
 int _dayOfYear(int month, int day) => month * 100 + day;
@@ -83,17 +87,22 @@ sealed class _Row {
 
 /// The same days every year.
 class _Days extends _Row {
-  const _Days(super.scene, this.from, this.to, {required super.rank, super.holiday = false});
+  const _Days(super.scene, this.from, this.to,
+      {this.fromHour = 0, required super.rank, super.holiday = false});
 
   /// First and last day, as (month, day); across New Year when [to] comes first.
   final (int, int) from;
   final (int, int) to;
+
+  /// The hour it begins at on its first day: one of [sceneHours].
+  final int fromHour;
 
   @override
   bool includes(DateTime day, int monthsLater) {
     int moved((int, int) day) => _dayOfYear((day.$1 - 1 + monthsLater) % 12 + 1, day.$2);
     final today = _dayOfYear(day.month, day.day);
     final first = moved(from);
+    if (today == first && day.hour < fromHour) return false;
     // A season closes with its month, however long: moved, it closes on the 31st.
     final last = monthsLater == 0 || to.$2 < 28 ? moved(to) : moved((to.$1, 31));
     return first <= last ? today >= first && today <= last : today >= first || today <= last;

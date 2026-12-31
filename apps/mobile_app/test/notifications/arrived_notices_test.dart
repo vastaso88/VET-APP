@@ -165,7 +165,26 @@ void main() {
         now: DateTime(2026, 12, 28, 20, 0, 5));
     expect(evening.notices, {of('r4', _today)});
     expect(evening.dealtWith, isEmpty, reason: 'its notification stays in the shade too');
-    expect(momentsOfNotices([visit], put, _now), [put['r4'], visit.dueAt]);
+    expect(momentsOfNotices([visit], put, _now), [_tomorrow, put['r4'], visit.dueAt]);
+  });
+
+  test('a course without hours waits from the hour it rings at, until answered', () {
+    final plain = ReminderEntry(
+      id: course.id,
+      petName: course.petName,
+      petId: course.petId,
+      title: course.title,
+      kind: course.kind,
+      dueAt: course.dueAt,
+      courseDurationDays: course.courseDurationDays,
+    );
+    expect(read(reminders: [plain], now: DateTime(2026, 12, 28, 7, 30)).notices, isEmpty);
+    expect(read(reminders: [plain], now: DateTime(2026, 12, 28, 8)).notices, {of('cure', _today)});
+    final given = AnsweredOccurrence(
+        reminderId: 'cure', dueAt: plain.dueAt, at: DateTime(2026, 12, 28, 9), done: true);
+    expect(read(reminders: [plain], answers: [given]).notices, isEmpty);
+    expect(momentsOfNotices([plain], const {}, DateTime(2026, 12, 28, 7)),
+        contains(DateTime(2026, 12, 28, 8)));
   });
 
   test('a birthday and one from an older version lead to the animal', () {

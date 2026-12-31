@@ -4,6 +4,7 @@ import 'package:vet_app_mobile/features/notifications/application/notification_s
 import 'package:vet_app_mobile/features/notifications/data/local_notifications_gateway.dart';
 import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 
 import 'notification_test_data.dart';
@@ -18,11 +19,33 @@ class FakeNotificationsGateway implements LocalNotificationsGateway {
   @override
   Future<bool> canNotify() async => permission;
 
-  @override
-  Future<void> cancelPending() async => scheduled.clear();
+  /// What was rung at once, being late.
+  final List<PlannedNotification> rung = [];
+  int cancelPendingCalls = 0;
+
+  /// The least there was on the phone since the first plan: never a moment without.
+  int fewest = 1 << 30;
 
   @override
-  Future<void> cancelScheduled(int id) async => scheduled.remove(id);
+  Future<void> cancelPending() async {
+    cancelPendingCalls++;
+    scheduled.clear();
+  }
+
+  @override
+  Future<Set<int>> pending() async => scheduled.keys.toSet();
+
+  @override
+  Future<void> ringNow(int id, PlannedNotification notification) async {
+    scheduled.remove(id);
+    rung.add(notification);
+  }
+
+  @override
+  Future<void> cancelScheduled(int id) async {
+    scheduled.remove(id);
+    if (scheduled.length < fewest) fewest = scheduled.length;
+  }
 
   @override
   Future<void> cancelAll() async {
@@ -167,6 +190,115 @@ void main() {
     signedIn = false;
     await scheduler.resync();
     expect(gateway.scheduled, isEmpty);
+  });
+
+  group('the antibiotic of 8:00 and 20:00 (owner, 31 Dec: no notification, but in the list)', () {
+    late DateTime now;
+    late List<AnsweredOccurrence> answers;
+    late bool readable;
+    final antibiotic = ReminderEntry(
+      id: 'cure',
+      petName: 'Moka',
+      title: 'Antibiotico',
+      kind: EventKind.course,
+      dueAt: DateTime(2026, 10, 7, 8),
+      courseDurationDays: 3,
+      doseTimes: const ['08:00', '20:00'],
+    );
+    final first = DateTime(2026, 10, 7, 8), second = DateTime(2026, 10, 7, 20);
+    AnsweredOccurrence given(DateTime at) => AnsweredOccurrence(
+        reminderId: 'cure', dueAt: antibiotic.dueAt, at: at, done: true);
+    List<DateTime> onPhone() => [for (final n in gateway.scheduled.values) n.at]..sort();
+
+    /// Every opening of the app is a scheduler that remembers nothing.
+    Future<void> openAppAt(DateTime moment) async {
+      now = moment;
+      final opened = NotificationScheduler(
+        gateway: gateway,
+        loadReminders: () async =>
+            readable ? [antibiotic] : throw const ReminderSyncException('offline'),
+        loadPets: () async => [testPet('Moka')],
+        isSignedIn: () => true,
+        loadPreferences: () async => preferences,
+        loadAnswers: () async => answers,
+        now: () => now,
+        debounce: Duration.zero,
+      );
+      await opened.resync();
+      opened.stop();
+    }
+
+    setUp(() {
+      answers = [];
+      readable = true;
+    });
+
+    test('late on the phone, opening the app rings it instead of losing it', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      expect(onPhone(), contains(first));
+      // Android has not rung it yet (no exact alarms): the app is opened at 8:20.
+      await openAppAt(DateTime(2026, 10, 7, 8, 20));
+      expect([for (final n in gateway.rung) n.at], [first]);
+      expect(gateway.rung.single.payload, 'course:cure');
+      expect(onPhone().first, second);
+      // Once only.
+      await openAppAt(DateTime(2026, 10, 7, 8, 25));
+      expect(gateway.rung, hasLength(1));
+    });
+
+    test('one that rang by itself does not ring again', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      gateway.scheduled.removeWhere((_, n) => n.at == first);
+      await openAppAt(DateTime(2026, 10, 7, 8, 20));
+      expect(gateway.rung, isEmpty);
+    });
+
+    test('in its own minute it is left to the phone', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      await openAppAt(DateTime(2026, 10, 7, 8, 0, 30));
+      expect(gateway.rung, isEmpty);
+      expect(onPhone(), contains(first));
+    });
+
+    test('given already, or hours old, it does not ring', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      answers = [given(DateTime(2026, 10, 7, 7, 50))];
+      await openAppAt(DateTime(2026, 10, 7, 8, 20));
+      expect(gateway.rung, isEmpty);
+      expect(onPhone().first, second);
+
+      answers = [];
+      gateway.scheduled.clear();
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      await openAppAt(DateTime(2026, 10, 7, 12));
+      expect(gateway.rung, isEmpty);
+      expect(onPhone().first, second);
+    });
+
+    test('«Fatto» a little early silences that dose and no other', () async {
+      answers = [given(DateTime(2026, 10, 7, 7, 40))];
+      await openAppAt(DateTime(2026, 10, 7, 7, 41));
+      expect(onPhone().take(2), [second, DateTime(2026, 10, 8, 8)]);
+    });
+
+    test('reminders that cannot be read leave the phone as it is', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      final before = onPhone();
+      readable = false;
+      try {
+        await openAppAt(DateTime(2026, 10, 7, 7, 30));
+      } catch (_) {}
+      expect(onPhone(), before);
+    });
+
+    test('planning again never empties the phone', () async {
+      await openAppAt(DateTime(2026, 10, 7, 7));
+      gateway.fewest = 1 << 30;
+      await openAppAt(DateTime(2026, 10, 7, 20, 30));
+      expect(gateway.cancelPendingCalls, 0);
+      expect(gateway.fewest, greaterThan(0));
+      expect(onPhone(), everyElement(predicate<DateTime>((at) => at.isAfter(now))));
+    });
   });
 
   test('web: the no-op gateway accepts every call silently', () async {
