@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Giornale</title>
+  <path d="M22 11L78 11A6 6 0 0 1 84 17L84 81A6 6 0 0 1 78 87L22 87A6 6 0 0 1 16 81L16 17A6 6 0 0 1 22 11Z" fill="#0E3B47"/>
+  <path d="M16 7L70 7A6 6 0 0 1 76 13L76 75A6 6 0 0 1 70 81L16 81A6 6 0 0 1 10 75L10 13A6 6 0 0 1 16 7Z" fill="#FFFCF5"/>
+  <path d="M19 14L67 14A3 3 0 0 1 70 17L70 25A3 3 0 0 1 67 28L19 28A3 3 0 0 1 16 25L16 17A3 3 0 0 1 19 14Z" fill="#0E3B47"/>
+  <path d="M20 34L37 34A3 3 0 0 1 40 37L40 54A3 3 0 0 1 37 57L20 57A3 3 0 0 1 17 54L17 37A3 3 0 0 1 20 34Z" fill="#2CC5D2"/>
+  <path d="M47 37L68 37" fill="none" stroke="#0E3B47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 46L68 46" fill="none" stroke="#0E3B47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 55L68 55" fill="none" stroke="#0E3B47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 64L68 64M17 72L60 72" fill="none" stroke="#0E3B47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

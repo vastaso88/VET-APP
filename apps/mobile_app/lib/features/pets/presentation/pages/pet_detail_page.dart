@@ -7,7 +7,7 @@ import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
-import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -45,6 +45,7 @@ import '../../../reminders/presentation/widgets/pet_calendar_section.dart';
 import '../../../reminders/presentation/widgets/reminder_menu_button.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_photo_repository.dart';
+import '../../domain/pet_details.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
 import '../../../chat/presentation/widgets/chat_conversation_menu.dart';
@@ -165,6 +166,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
 
   Widget _header(BuildContext context, PetProfile pet) {
     final screen = MediaQuery.sizeOf(context);
+    // Mandatory for a dog: said on its page, not only among its data.
+    final chipMissing = isMicrochipMissingForDog(pet);
     return PetCollapsingHeader(
       title: pet.name,
       subtitle: petHeaderSubtitle(pet),
@@ -175,6 +178,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
           MediaQuery.textScalerOf(context).scale(10) <= 14,
       onBack: () => Navigator.of(context).maybePop(),
       animalLabel: context.l10n.petsDataTitle,
+      hint: chipMissing ? context.l10n.petsDataMicrochipMissing : context.l10n.petsDataTitle,
+      hintIsWarning: chipMissing,
       onAnimal: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PetDataPage(petId: pet.id, initialPet: pet),
@@ -349,11 +354,11 @@ class _PetDetailContentState extends State<_PetDetailContent>
     ];
     // Tab order and count: the restored tab is saved by index.
     final titles = <PetTab>[
-      (name: context.l10n.petsDetailTabReminders, art: CanvasArt.calendar),
-      (name: context.l10n.petsDetailTabChat, art: CanvasArt.chat),
-      (name: context.l10n.petsDetailTabRecords, art: CanvasArt.med),
-      if (_showsMonitoring) (name: context.l10n.petsDetailTabMonitoring, art: CanvasArt.scale),
-      if (_showsWalks) (name: context.l10n.petsDetailTabWalks, art: CanvasArt.walk),
+      (name: context.l10n.petsDetailTabReminders, art: IslandIcon.calendar),
+      (name: context.l10n.petsDetailTabChat, art: IslandIcon.chat),
+      (name: context.l10n.petsDetailTabRecords, art: IslandIcon.med),
+      if (_showsMonitoring) (name: context.l10n.petsDetailTabMonitoring, art: IslandIcon.scale),
+      if (_showsWalks) (name: context.l10n.petsDetailTabWalks, art: IslandIcon.walk),
     ];
     final tabs = [
       () => _RemindersTab(

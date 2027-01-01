@@ -39,7 +39,7 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
   static const _maxWidth = 420.0;
 
   /// What the texts and the buttons under the logo take.
-  static const _words = 350.0;
+  static const _words = 302.0;
 
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -78,7 +78,8 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
               bottom: _shore,
               child: SafeArea(
                 bottom: false,
-                child: LayoutBuilder(
+                child: Column(children: [
+                  Expanded(child: LayoutBuilder(
                   builder: (context, box) {
                     // A tall hat needs room under the language button.
                     final hat = QuokkaHat.of(scene);
@@ -168,15 +169,6 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                                           color: AppColors.brandPaper, fontWeight: FontWeight.w700),
                                     ),
                                   ),
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    children: [
-                                      _legalLink(AccountConsentKeys.privacyPolicy,
-                                          l10n.authPrivacyPolicyLabel),
-                                      _legalLink(AccountConsentKeys.termsOfService,
-                                          l10n.authTermsOfServiceLabel),
-                                    ],
-                                  ),
                                 ],
                               ),
                             ),
@@ -185,7 +177,16 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                       ),
                     );
                   },
-                ),
+                  )),
+                  // Outside what scrolls: in sight on every phone.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      _legalLink(AccountConsentKeys.privacyPolicy, l10n.authPrivacyPolicyLabel),
+                      _legalLink(AccountConsentKeys.termsOfService, l10n.authTermsOfServiceLabel),
+                    ],
+                  ),
+                ]),
               ),
             ),
           ],

@@ -14,6 +14,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 
 import '../../../../design_system/app_text_scaler.dart';
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -225,8 +226,8 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
                           children: [
                             Expanded(
                               child: CenteredPageState(
-                                child: EmptyState.icon(
-                                  icon: Icons.forum_outlined,
+                                child: EmptyState.drawing(
+                                  icon: IslandIcon.chat,
                                   title: context.l10n.chatEmptyTitle,
                                   text: context.l10n.chatEmptySubtitle,
                                   action: FilledButton(

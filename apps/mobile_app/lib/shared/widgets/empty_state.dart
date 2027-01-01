@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design_system/atoms/island_icon.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/tokens/app_text_styles.dart';
@@ -35,6 +36,17 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.padding = defaultPadding,
   })  : figure = StateIcon(icon),
+        assert(title != null || text != null);
+
+  /// Nothing to show yet of one kind of thing: its drawing, no mascot.
+  EmptyState.drawing({
+    super.key,
+    required IslandIcon icon,
+    this.title,
+    this.text,
+    this.action,
+    this.padding = defaultPadding,
+  })  : figure = IslandIconDisc(icon, size: figureSize),
         assert(title != null || text != null);
 
   static const figureSize = 72.0;

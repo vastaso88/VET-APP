@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ciotola</title>
+  <path d="M13 40L24 78Q50 91 76 78L87 40Z" fill="#2E686A"/>
+  <path d="M13 40A37 16 0 1 1 87 40A37 16 0 1 1 13 40Z" fill="#6E9482"/>
+  <path d="M22 40A28 9 0 1 1 78 40A28 9 0 1 1 22 40Z" fill="#FCFAF7"/>
+  <path d="M34 41A5 5 0 1 1 44 41A5 5 0 1 1 34 41Z" fill="#CADBD0"/>
+  <path d="M47 38A5 5 0 1 1 57 38A5 5 0 1 1 47 38Z" fill="#CADBD0"/>
+  <path d="M58 42A5 5 0 1 1 68 42A5 5 0 1 1 58 42Z" fill="#CADBD0"/>
+  <path d="M45 63L55 63A4 4 0 0 1 59 67L59 67A4 4 0 0 1 55 71L45 71A4 4 0 0 1 41 67L41 67A4 4 0 0 1 45 63Z" fill="#CADBD0"/>
+</svg>

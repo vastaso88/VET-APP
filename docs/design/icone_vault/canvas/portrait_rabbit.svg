@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ritratto di coniglio</title>
+  <path d="M26 50C-8 -8 30 -10 44 43L55 43C64 -13 100 0 76 48C113 103 -13 103 26 50Z" fill="#CADBD0"/>
+  <path d="M30 34Q8 1 23 14L39 37M62 36Q82 -1 77 19L72 37Z" fill="#6E9482"/>
+  <path d="M28 58A5 5 0 1 1 38 58A5 5 0 1 1 28 58Z" fill="#CADBD0"/>
+  <path d="M63 58A5 5 0 1 1 73 58A5 5 0 1 1 63 58Z" fill="#CADBD0"/>
+  <path d="M31.3 58A2.7 2.7 0 1 1 36.7 58A2.7 2.7 0 1 1 31.3 58Z" fill="#213134"/>
+  <path d="M64.3 58A2.7 2.7 0 1 1 69.7 58A2.7 2.7 0 1 1 64.3 58Z" fill="#213134"/>
+  <path d="M44 60Q51 57 57 60Q55 67 50 67Q45 67 44 60Z" fill="#213134"/>
+  <path d="M50 67Q46 73 42 69M50 67Q54 73 58 69" fill="none" stroke="#213134" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Bilancia</title>
+  <path d="M31 12L69 12A21 21 0 0 1 90 33L90 67A21 21 0 0 1 69 88L31 88A21 21 0 0 1 10 67L10 33A21 21 0 0 1 31 12Z" fill="#0E3B47"/>
+  <path d="M32 16L68 16A16 16 0 0 1 84 32L84 64A16 16 0 0 1 68 80L32 80A16 16 0 0 1 16 64L16 32A16 16 0 0 1 32 16Z" fill="#2CC5D2"/>
+  <path d="M26 29Q50 11 74 29L64 47Q49 40 36 47Z" fill="#FFFCF5"/>
+  <path d="M50 43L58 27" fill="none" stroke="#0E3B47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 43A4 4 0 1 1 54 43A4 4 0 1 1 46 43Z" fill="#0E3B47"/>
+  <path d="M30 59L30 69M70 59L70 69" fill="none" stroke="#FFFCF5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

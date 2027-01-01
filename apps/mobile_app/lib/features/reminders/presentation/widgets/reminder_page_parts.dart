@@ -100,7 +100,9 @@ class ReminderChoicePill extends StatelessWidget {
   final Widget? leading;
 
   @override
-  Widget build(BuildContext context) => MinTapTarget(
+  Widget build(BuildContext context) => MergeSemantics(
+        // Drawn 44 high, 48 to touch: the screen reader has the 48 too.
+        child: MinTapTarget(
         onTap: onTap,
         child: Semantics(
           selected: selected,
@@ -131,6 +133,7 @@ class ReminderChoicePill extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       );
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../app/launch/restorable_pages.dart';
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/island/island_band.dart';
 import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
@@ -37,21 +38,21 @@ class ActivitiesPage extends StatelessWidget {
     final l10n = context.l10n;
     final entries = <_Entry>[
       _Entry(
-        color: AppBandColors.shown(AppBandColors.coral),
-        icon: Icons.calendar_month_outlined,
+        color: AppBandColors.coral,
+        icon: IslandIcon.calendar,
         title: l10n.calendarTitle,
         onTap: () => open('calendar'),
         face: true,
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.lagoon),
-        icon: Icons.place_outlined,
+        color: AppBandColors.lagoon,
+        icon: IslandIcon.pin,
         title: l10n.activitiesNearbyTitle,
         onTap: () => open('local_events'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.sunny),
-        icon: Icons.event_outlined,
+        color: AppBandColors.sunny,
+        icon: IslandIcon.event,
         title: l10n.activitiesEventsTitle,
         onTap: () => open('events'),
       ),
@@ -59,20 +60,20 @@ class ActivitiesPage extends StatelessWidget {
         color: AppColors.background,
         on: AppColors.text,
         disc: AppColors.secondarySoft,
-        onDisc: AppColors.text,
-        icon: Icons.newspaper_outlined,
+        night: AppColors.onInk,
+        icon: IslandIcon.news,
         title: l10n.petNewsTitle,
         onTap: () => open('news_feed'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.leaf),
-        icon: Icons.photo_library_outlined,
+        color: AppBandColors.leaf,
+        icon: IslandIcon.gallery,
         title: l10n.activitiesGalleryTitle,
         onTap: () => open('gallery_folders'),
       ),
       _Entry(
-        color: AppBandColors.shown(AppBandColors.coral),
-        icon: Icons.storefront_outlined,
+        color: AppBandColors.coral,
+        icon: IslandIcon.bag,
         title: l10n.activitiesMarketplaceTitle,
         onTap: () => open('marketplace'),
       ),
@@ -80,7 +81,8 @@ class ActivitiesPage extends StatelessWidget {
         color: AppColors.brandBand,
         on: AppColors.onInk,
         disc: AppBandColors.sunny,
-        icon: Icons.public,
+        night: AppBandColors.sunny,
+        icon: IslandIcon.plane,
         title: l10n.aroundWorldTitle,
         onTap: () => push(TravelGuidePage(repository: travelCardsRepository)),
       ),
@@ -89,7 +91,7 @@ class ActivitiesPage extends StatelessWidget {
         _Entry(
           color: AppColors.background,
           on: AppColors.text,
-          icon: Icons.favorite_outline,
+          icon: IslandIcon.guardianHeart,
           title: l10n.activitiesPetFriendTitle,
           subtitle: l10n.activitiesComingSoonBadge,
           onTap: () => push(ComingSoonPage(
@@ -104,7 +106,7 @@ class ActivitiesPage extends StatelessWidget {
         title: l10n.activitiesTitle,
         root: true,
         showBack: false,
-        waveColor: entries.first.color,
+        waveColor: IslandBand.groundOf(entries.first.color),
       ),
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -134,6 +136,7 @@ class ActivitiesPage extends StatelessWidget {
         for (final (index, entry) in entries.indexed)
           IslandBand(
             color: entry.color,
+            edge: entry.crest,
             on: entry.on ?? AppBandColors.on,
             next: index + 1 < entries.length ? entries[index + 1].color : AppColors.background,
             waveSecond: index.isEven,
@@ -152,10 +155,11 @@ class ActivitiesPage extends StatelessWidget {
                     width: between(40, 58),
                   )
                 : null,
-            trailing: CircleAvatar(
-              radius: radius,
-              backgroundColor: entry.disc ?? AppColors.onInk,
-              child: Icon(entry.icon, size: radius * 0.96, color: entry.onDisc ?? AppColors.ink),
+            trailing: IslandIconDisc(
+              entry.icon,
+              size: radius * 2,
+              // By night the disc carries the colour of the band.
+              color: AppColors.isDark ? entry.crest : entry.disc,
             ),
           ),
       ],
@@ -172,15 +176,18 @@ class _Entry {
     this.subtitle,
     this.on,
     this.disc,
-    this.onDisc,
+    this.night,
     this.face = false,
   });
 
   final Color color;
   final Color? on;
   final Color? disc;
-  final Color? onDisc;
-  final IconData icon;
+
+  /// Crest and disc in the dark theme, when [color] is not one of the bands.
+  final Color? night;
+  Color get crest => night ?? color;
+  final IslandIcon icon;
   final String title;
   final String? subtitle;
   final bool face;

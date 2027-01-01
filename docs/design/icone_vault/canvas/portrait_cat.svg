@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ritratto di gatto</title>
+  <path d="M13 46L14 10Q15 6 20 10L37 24Q51 19 64 24L84 10Q89 6 89 13L88 47Q102 85 51 86Q-2 85 13 46Z" fill="#2E686A"/>
+  <path d="M50 32Q55 54 68 61C88 77 56 91 37 83Q14 74 32 61Q47 54 50 32Z" fill="#FCFAF7"/>
+  <path d="M20 19L31 27L20 32ZM82 19L82 32L72 27Z" fill="#6E9482"/>
+  <path d="M23 60L4 56M23 65L6 68M77 60L96 56M77 65L94 68" fill="none" stroke="#213134" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 49A5 5 0 1 1 38 49A5 5 0 1 1 28 49Z" fill="#CADBD0"/>
+  <path d="M63 49A5 5 0 1 1 73 49A5 5 0 1 1 63 49Z" fill="#CADBD0"/>
+  <path d="M31.3 49A2.7 2.7 0 1 1 36.7 49A2.7 2.7 0 1 1 31.3 49Z" fill="#213134"/>
+  <path d="M64.3 49A2.7 2.7 0 1 1 69.7 49A2.7 2.7 0 1 1 64.3 49Z" fill="#213134"/>
+  <path d="M44 60Q51 57 57 60Q55 67 50 67Q45 67 44 60Z" fill="#213134"/>
+  <path d="M50 67Q46 73 42 69M50 67Q54 73 58 69" fill="none" stroke="#213134" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
