@@ -1,4 +1,4 @@
-# The new chat («Forte 120»)
+# The new chat («Forte 120», with less reasoning)
 
 Status: connected to the server, off by default (`NEW_CHAT_ENABLED=false`): the chat of today answers
 wherever the switch is off. Owner's order of 31 December 2026: on also on the main server (before, from
@@ -32,6 +32,13 @@ Everything is covered by the package before leaving; if something personal is st
 is sent and the person is asked to write it again. The model runs where `ANTHROPIC_INFERENCE_GEO`
 says; a package that cannot choose the region is refused at start.
 
+## Version online
+
+`v3.8.1`, chosen by the owner on 31 December 2026 after a blind comparison on 500 questions in five
+languages: the same instructions with one more line at the very end that asks for less hidden
+reasoning. About 0.68 euros every 100 questions instead of 0.79 and about a second less to wait, with
+as many wrong answers. The first block, the one kept warm, has not changed.
+
 ## Failures and money
 
 - Every failure gets a kind sentence in the owner's language, the question is given back.
@@ -53,9 +60,8 @@ first question after that pays them in full (about 2 cents instead of half a cen
 48 minutes, day and night: five lines, because one line cannot say «every 48 minutes» across the hours.
 The call sends that block alone and the word «ping», with `max_tokens` 0: no answer is written, nothing
 of any person is read or sent. Tried for real on 31 December 2026, a few seconds apart: the question after it read all the 4,117
-tokens from the cache, and a second call read them again. That a read also starts a new hour is what
-the provider's documentation says; the log of the main server is the proof: with nobody writing, the
-second call after a pause must have `cache_write_tokens` 0. If it has not, stop the timer.
+tokens from the cache, and a second call read them again. That a read also starts a new hour was seen
+in the log of the main server the same night: after a pause, `cache_write_tokens` 0.
 
 - About 0.05 cents of a dollar a call, 30 calls a day. It is in the usage ledger as `new_chat_warm`
   and in the day's cap.

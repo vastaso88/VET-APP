@@ -222,6 +222,24 @@ def test_the_sheet_speaks_the_words_of_the_package() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("stored", "told"),
+    [
+        ("Maschio", "maschio"),
+        ("Femmina sterilizzata", "femmina"),
+        ("Maschio intero", "maschio"),
+        ("Sconosciuto", "sconosciuto"),
+        (None, None),
+    ],
+)
+def test_the_sex_is_the_exact_word_the_package_looks_for(
+    stored: str | None, told: str | None
+) -> None:
+    pet = PetProfile(owner_id="user-1", name="Milo", species="Cane", sex=stored)
+
+    assert pet_sheet(NewChatRecord(pet=pet, record_allowed=False))["sesso"] == told
+
+
 def test_without_consent_the_sheet_says_so_and_carries_no_record() -> None:
     pet = PetProfile(owner_id="user-1", name="Milo", species="Cane", weight_label="17,8 kg")
     sheet = pet_sheet(NewChatRecord(pet=pet))
