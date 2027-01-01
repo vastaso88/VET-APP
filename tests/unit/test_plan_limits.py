@@ -71,15 +71,15 @@ def test_every_limit_grows_from_plus_to_ultra() -> None:
 
     assert plus.max_pets < pro.max_pets < ultra.max_pets
     assert plus.max_chats_per_pet < pro.max_chats_per_pet < ultra.max_chats_per_pet
-    # Questions a month (cost sheet) and a week (owner, 2026-12-13): account 150 / 310 / 750 and
-    # 60 / 125 / 300. No daily cap, no cap per chat.
+    # Questions a month and a week (both maintainers, 2026-12-30): account
+    # 125 / 225 / 375 and 34 / 63 / 107. No daily cap, no cap per chat.
     assert plus.monthly_questions < pro.monthly_questions < ultra.monthly_questions
     assert (plus.monthly_questions, pro.monthly_questions, ultra.monthly_questions) == (
-        150,
-        310,
-        750,
+        125,
+        225,
+        375,
     )
-    assert (plus.weekly_questions, pro.weekly_questions, ultra.weekly_questions) == (60, 125, 300)
+    assert (plus.weekly_questions, pro.weekly_questions, ultra.weekly_questions) == (34, 63, 107)
     # Devices: 1 / 2 / 5. Pets 2 / 5 / 12, chats per pet 3 / 4 / 6.
     assert (plus.max_pets, pro.max_pets, ultra.max_pets) == (2, 5, 12)
     assert (plus.max_chats_per_pet, pro.max_chats_per_pet, ultra.max_chats_per_pet) == (3, 4, 6)
@@ -135,7 +135,7 @@ def test_status_carries_the_limits_and_the_catalogue() -> None:
     assert result.limits == TRIAL_LIMITS
     assert result.plan_limits == LIMITS_BY_PLAN
     dumped = result.model_dump()
-    assert dumped["plan_limits"]["ultra"]["monthly_questions"] == 750
+    assert dumped["plan_limits"]["ultra"]["monthly_questions"] == 375
 
 
 # --- pets -------------------------------------------------------------------

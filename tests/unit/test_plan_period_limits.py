@@ -148,12 +148,12 @@ def test_the_plans_numbers_are_the_cost_sheets_and_the_owners_weekly_ones() -> N
     plus, pro, ultra = (LIMITS_BY_PLAN[p] for p in ("plus", "pro", "ultra"))
 
     assert (plus.monthly_questions, pro.monthly_questions, ultra.monthly_questions) == (
-        150,
-        310,
-        750,
+        125,
+        225,
+        375,
     )
-    assert (plus.weekly_questions, pro.weekly_questions, ultra.weekly_questions) == (60, 125, 300)
-    assert WEEKLY_QUESTIONS == {"plus": 60, "pro": 125, "ultra": 300}
+    assert (plus.weekly_questions, pro.weekly_questions, ultra.weekly_questions) == (34, 63, 107)
+    assert WEEKLY_QUESTIONS == {"plus": 34, "pro": 63, "ultra": 107}
     assert (plus.monthly_sonnet_answers, pro.monthly_sonnet_answers) == (20, 45)
     assert ultra.monthly_sonnet_answers == 100
     assert [(p.max_pets, p.max_devices, p.max_chats_per_pet) for p in (plus, pro, ultra)] == [
@@ -194,15 +194,15 @@ def test_the_trial_is_like_pro_and_no_access_allows_nothing() -> None:
 def test_the_status_reports_the_limits_and_the_usage_meter() -> None:
     body = TestClient(app).get("/subscription/status").json()
 
-    assert body["limits"]["weekly_questions"] == 125  # the public test reports Pro
-    assert body["plan_limits"]["ultra"]["monthly_questions"] == 750
+    assert body["limits"]["weekly_questions"] == 63  # the public test reports Pro
+    assert body["plan_limits"]["ultra"]["monthly_questions"] == 375
     # compat: apps installed before 13/12/2026 require an int `daily_questions` (the weekly cap)
-    assert body["limits"]["daily_questions"] == body["limits"]["weekly_questions"] == 125
+    assert body["limits"]["daily_questions"] == body["limits"]["weekly_questions"] == 63
     for plan, limits in body["plan_limits"].items():
         assert limits["daily_questions"] == LIMITS_BY_PLAN[plan].weekly_questions
     usage = body["usage"]
-    assert usage["questions_week"]["limit"] == 125 and usage["questions_week"]["used"] == 0
-    assert usage["questions_month"]["limit"] == 310
+    assert usage["questions_week"]["limit"] == 63 and usage["questions_week"]["used"] == 0
+    assert usage["questions_month"]["limit"] == 225
     assert usage["deep_answers_month"]["limit"] == 45
     assert usage["questions_week"]["resets_at"].endswith("+00:00")
     date.fromisoformat(usage["questions_month"]["resets_on"])

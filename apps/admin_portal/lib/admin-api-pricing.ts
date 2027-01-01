@@ -5,10 +5,10 @@ export type PricingPlan = "plus" | "pro" | "ultra";
 export type PricingStore = "apple" | "google";
 export type PricingPeriod = "monthly" | "yearly";
 export type PricingFeatureKey =
-  "max_pets" | "max_chats_per_pet" | "max_devices";
+  "max_pets" | "max_chats_per_pet" | "max_devices" | "weekly_questions" | "monthly_questions";
 export type PricingFeature = {
   plan: PricingPlan; feature: PricingFeatureKey; enabled: boolean;
-  quota: number; updated_at: string;
+  quota: number; updated_at: string | null;
 };
 export type PricingPrice = {
   country_code: string; store: PricingStore; plan: PricingPlan;

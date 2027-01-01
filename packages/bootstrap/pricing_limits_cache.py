@@ -12,7 +12,11 @@ import time
 from typing import cast
 
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN, PlanLimits
-from packages.core.domain.subscription.pricing import FEATURE_KEYS, configured_plan_limits
+from packages.core.domain.subscription.pricing import (
+    FEATURE_KEYS,
+    catalogue_is_complete,
+    configured_plan_limits,
+)
 from packages.shared.config.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -62,7 +66,9 @@ class PricingLimitsCache:
                     .execute()
                 )
                 rows = response.data or []
-                if len(rows) != 15 or not all(isinstance(row, dict) for row in rows):
+                if not all(isinstance(row, dict) for row in rows) or not catalogue_is_complete(
+                    cast(list[dict[str, object]], rows)
+                ):
                     raise ValueError("Incomplete pricing feature catalogue")
                 # Unedited rows were seeded by an older pricing migration.
                 # Apply only intentional edits to quotas still enforced by main.

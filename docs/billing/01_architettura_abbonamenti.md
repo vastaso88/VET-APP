@@ -77,12 +77,12 @@ Il foglio dei costi è l'unica fonte dei numeri; il codice li tiene in `packages
 
 | Piano | domande/settimana | domande/mese | risposte approfondite (Sonnet)/mese | animali | dispositivi | chat per animale |
 |---|---|---|---|---|---|---|
-| Plus | 60 | 150 | 20 | 2 | 1 | 3 |
-| Pro (e prova) | 125 | 310 | 45 | 5 | 2 | 4 |
-| Ultra | 300 | 750 | 100 | 12 | 5 | 6 |
+| Plus | 34 | 125 | 20 | 2 | 1 | 3 |
+| Pro (e prova) | 63 | 225 | 45 | 5 | 2 | 4 |
+| Ultra | 107 | 375 | 100 | 12 | 5 | 6 |
 
 - Ogni messaggio dell'utente è una domanda, anche la risposta a un chiarimento della chat (lo dice la pagina dei piani).
 - Settimana: da venerdì 6:00 al venerdì dopo alle 6:00; mese: dal 1° alle 6:00; sull'orologio dell'utente (scarto dal telefono). I contatori giornalieri cominciano alle 6:00 (`quota_day`), così i confini sono esatti con un solo contatore.
-- I numeri settimanali sono in un solo blocco (`WEEKLY_QUESTIONS`), approvati dal proprietario il 13/12/2026.
+- I numeri settimanali sono in un solo blocco (`WEEKLY_QUESTIONS`). Settimanali e mensili sono stati approvati da entrambi i maintainer il 30/12/2026 e sono valori predefiniti: il portale admin (Pricing) può cambiarli per ogni piano.
 - Il contatore dei consumi (`usage` in `/subscription/status`): domande della settimana e del mese, risposte approfondite del mese, ciascuna con tetto e giorno di azzeramento; l'app lo mostra in Impostazioni > Abbonamento e, a parte, come riga discreta nella chat oltre l'80%.
 - SQL da eseguire su gemello e produzione prima del rilascio: `scripts/setup/plan_access_rules.sql` (rigenerato: animali 2/5/12) e `scripts/setup/chat_usage_monthly_retention.sql` (contatori tenuti 35 giorni).
