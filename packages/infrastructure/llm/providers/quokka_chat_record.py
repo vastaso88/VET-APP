@@ -51,13 +51,21 @@ _YEAR = re.compile(r"\b(19|20)\d{2}\b")
 _WEIGHT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|g)\b", re.IGNORECASE)
 
 
+def _sex(pet: PetProfile) -> str | None:
+    """Old profiles keep sex and neutering in one value («Femmina sterilizzata»): the package
+    writes its line on he or she only for the exact word."""
+    written = (pet.sex or "").strip().lower()
+    first = written.split(" ")[0]
+    return first if first in ("maschio", "femmina") else written or None
+
+
 def pet_sheet(record: NewChatRecord) -> dict[str, Any]:
     pet = record.pet
     sheet: dict[str, Any] = {
         "nome": pet.name,
         "specie": _species(pet),
         "razza": pet.breed,
-        "sesso": (pet.sex or "").strip().lower() or None,
+        "sesso": _sex(pet),
         "sterilizzato": pet.is_sterilized,
         "data_di_nascita": _birth(pet),
         "taglia": (pet.dog_size_category or "").strip().lower() or None,
