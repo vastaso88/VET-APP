@@ -121,6 +121,22 @@ void main() {
           if (RegExp(r'[^.A-Za-z]EmptyState\(').hasMatch(text) || text.contains('QuokkaHead')) path,
       ];
       expect(offenders, isEmpty, reason: 'EmptyState.icon or EmptyState.figure there');
+
+      // The face of the island is Quokka itself: only where it speaks, on the plans
+      // and in the calendar.
+      const faces = [
+        'chat_message_bubble.dart',
+        'store_plan_offers.dart',
+        'reminders_calendar_page.dart',
+      ];
+      expect(
+        [
+          for (final (path, text) in files)
+            if (text.contains('QuokkaFace(') && !faces.any(path.endsWith)) path,
+        ],
+        isEmpty,
+        reason: 'no mascot in health, Ricordi and the other pages of reminders',
+      );
     });
   });
 

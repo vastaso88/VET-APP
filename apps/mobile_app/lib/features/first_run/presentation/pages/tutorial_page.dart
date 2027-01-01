@@ -205,7 +205,11 @@ class _Island extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 child: TextButton(
                   onPressed: onSkip,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.onSky),
+                  // On the sky's own colour: with large text it comes down to the trees.
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.onSky,
+                    backgroundColor: AppColors.sky,
+                  ),
                   child: Text(context.l10n.commonSkip),
                 ),
               ),

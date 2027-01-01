@@ -7,10 +7,14 @@ import 'app_colors.dart';
 /// (test/design_system/bundled_fonts_test.dart).
 class AppTextStyles {
   static const String serif = 'Fraunces';
+
+  /// Fraunces has no arrow («Italia → Francia»): Figtree draws it.
+  static const serifFallback = <String>[sans];
   static const String sans = 'Figtree';
 
   static TextStyle get display => TextStyle(
         fontFamily: serif,
+        fontFamilyFallback: serifFallback,
         fontSize: 36,
         height: 1.12,
         fontWeight: FontWeight.w600,
@@ -20,6 +24,7 @@ class AppTextStyles {
 
   static TextStyle get heading => TextStyle(
         fontFamily: serif,
+        fontFamilyFallback: serifFallback,
         fontSize: 24,
         height: 1.2,
         fontWeight: FontWeight.w600,
@@ -29,6 +34,7 @@ class AppTextStyles {
 
   static TextStyle get title => TextStyle(
         fontFamily: serif,
+        fontFamilyFallback: serifFallback,
         fontSize: 20,
         height: 1.3,
         fontWeight: FontWeight.w600,

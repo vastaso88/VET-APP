@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -397,10 +398,17 @@ class _ListingRow extends StatelessWidget {
           child: listing.photoUrls.isNotEmpty
               ? ListingPhoto(url: listing.photoUrls.first)
               : ColoredBox(
-                  color: AppColors.warning.withValues(alpha: 0.14),
-                  child: Icon(
-                    listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                    color: AppColors.warning,
+                  color: AppBandColors.sunny,
+                  child: Center(
+                    child: switch (listing.isLimited ? null : listingCategoryDrawing(listing.category)) {
+                      final drawing? => IslandIconPicture(drawing, size: 38),
+                      null => Icon(
+                          listing.isLimited
+                              ? Icons.sell_outlined
+                              : listingCategoryIcon(listing.category),
+                          color: AppBandColors.on,
+                        ),
+                    },
                   ),
                 ),
         ),

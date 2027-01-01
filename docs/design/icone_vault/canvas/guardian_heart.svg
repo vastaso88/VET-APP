@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Cuore</title>
+  <path d="M50 91C29 73 4 52 4 31C4 8 31 2 50 24C69 2 96 8 96 31C96 52 71 73 50 91Z" fill="#2E686A"/>
+  <path d="M18 49L39 49L45 34L55 63L62 49L82 49" fill="none" stroke="#FCFAF7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

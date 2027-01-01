@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Calendario</title>
+  <path d="M24 16L76 16A14 14 0 0 1 90 30L90 73A14 14 0 0 1 76 87L24 87A14 14 0 0 1 10 73L10 30A14 14 0 0 1 24 16Z" fill="#CADBD0"/>
+  <path d="M20 16L80 16A10 10 0 0 1 90 26L90 30A10 10 0 0 1 80 40L20 40A10 10 0 0 1 10 30L10 26A10 10 0 0 1 20 16Z" fill="#2E686A"/>
+  <path d="M31 10L31 27M69 10L69 27" fill="none" stroke="#213134" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 59L44 70L67 49" fill="none" stroke="#2E686A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

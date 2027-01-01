@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-/// The colours of the drawn portraits: the animals keep them in every theme, on
-/// the coloured disc that changes with it (`AppBandColors`).
+/// The colours of the drawn portraits: the animals keep them in every theme, and
+/// so does the coloured disc behind them (`AppBandColors`).
 enum PortraitInk {
   catCoat(Color(0xFF8E9CA7)),
   white(Color(0xFFFFFDF8)),

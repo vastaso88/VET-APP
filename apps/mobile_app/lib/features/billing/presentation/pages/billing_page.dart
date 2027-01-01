@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/billing_account_panel.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -411,11 +412,10 @@ class _CurrentPlanCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                plan == null ? Icons.spa_outlined : Icons.workspace_premium_outlined,
-                color: AppColors.onPrimary,
-                size: 32,
-              ),
+              if (plan == null)
+                Icon(Icons.spa_outlined, color: AppColors.onPrimary, size: 32)
+              else
+                const IslandIconDisc(IslandIcon.award, size: 48, color: AppBandColors.lagoon),
             ],
           ),
           if (renewal != null) ...[

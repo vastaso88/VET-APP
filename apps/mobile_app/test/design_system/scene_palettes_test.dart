@@ -4,7 +4,8 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 
-/// The values of the designer's source (scene.py, `tavolozza`), day and dark theme.
+/// The values of the designer's source (scene.py, `tavolozza`): the day, and the
+/// New Year, that is night in both themes. The other nights follow one rule, below.
 const _source = <(IslandScene, bool), Map<SceneInk, int>>{
   (IslandScene.base, false): {
     SceneInk.sky: 0xFFCFF3F4,
@@ -27,29 +28,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.lamp: 0xFF0E3B47,
     SceneInk.cloud: 0xFFFFFFFF,
   },
-  (IslandScene.base, true): {
-    SceneInk.sky: 0xFF314962,
-    SceneInk.glow: 0xFF364B62,
-    SceneInk.far: 0xFF446378,
-    SceneInk.farther: 0xFF446378,
-    SceneInk.water: 0xFF146C83,
-    SceneInk.shore: 0xFF0A556F,
-    SceneInk.gleam: 0xFF608495,
-    SceneInk.hill: 0xFF19554A,
-    SceneInk.hillShade: 0xFF144B43,
-    SceneInk.front: 0xFF98907A,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF4E5F6B,
-    SceneInk.accent: 0xFF1FBFCF,
-    SceneInk.quiet: 0xFF165263,
-    SceneInk.deep: 0xFF0A5A73,
-    SceneInk.white: 0xFF98A0A9,
-    SceneInk.red: 0xFF732B35,
-    SceneInk.lamp: 0xFFFFE7A3,
-    SceneInk.cloud: 0xFF98A1AE,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-  },
   (IslandScene.winter, false): {
     SceneInk.sky: 0xFFFFDDE6,
     SceneInk.glow: 0xFFFFEEDB,
@@ -69,29 +47,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.snow: 0xFFFFFFFF,
     SceneInk.snowShade: 0xFFD5E4F4,
     SceneInk.trunk: 0xFF5C4636,
-  },
-  (IslandScene.winter, true): {
-    SceneInk.sky: 0xFF3B455F,
-    SceneInk.glow: 0xFF3B485D,
-    SceneInk.far: 0xFF5A667D,
-    SceneInk.farther: 0xFF56607A,
-    SceneInk.water: 0xFF567A95,
-    SceneInk.shore: 0xFF426B8D,
-    SceneInk.gleam: 0xFF808B9A,
-    SceneInk.hill: 0xFF143D49,
-    SceneInk.hillShade: 0xFF103441,
-    SceneInk.front: 0xFF98A1AE,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF565C69,
-    SceneInk.accent: 0xFF9AD4F7,
-    SceneInk.quiet: 0xFF205467,
-    SceneInk.deep: 0xFF22557E,
-    SceneInk.snow: 0xFF98A1AE,
-    SceneInk.snowShade: 0xFF8091A7,
-    SceneInk.trunk: 0xFF31323A,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
   },
   (IslandScene.christmas, false): {
     SceneInk.sky: 0xFFB9DAEE,
@@ -118,35 +73,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.light: 0xFFFFD45C,
     SceneInk.door: 0xFF5C3524,
     SceneInk.flake: 0xFFFFFFFF,
-  },
-  (IslandScene.christmas, true): {
-    SceneInk.sky: 0xFF2D4460,
-    SceneInk.glow: 0xFF324762,
-    SceneInk.far: 0xFF56677D,
-    SceneInk.farther: 0xFF4F637B,
-    SceneInk.water: 0xFF647B94,
-    SceneInk.shore: 0xFF516E8B,
-    SceneInk.gleam: 0xFF808B9A,
-    SceneInk.hill: 0xFF103E43,
-    SceneInk.hillShade: 0xFF0D343B,
-    SceneInk.front: 0xFF98A1AE,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF4A5B69,
-    SceneInk.accent: 0xFFFF8473,
-    SceneInk.quiet: 0xFF284E5C,
-    SceneInk.deep: 0xFF103E43,
-    SceneInk.snow: 0xFF98A1AE,
-    SceneInk.snowShade: 0xFF798EA4,
-    SceneInk.trunk: 0xFF31323A,
-    SceneInk.wallRed: 0xFF652F36,
-    SceneInk.wallBrown: 0xFF483434,
-    SceneInk.wallBlue: 0xFF194D63,
-    SceneInk.light: 0xFFFFD45C,
-    SceneInk.door: 0xFF312A31,
-    SceneInk.flake: 0xFF98A1AE,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
   },
   (IslandScene.newYear, false): {
     SceneInk.sky: 0xFF172A54,
@@ -214,31 +140,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.white: 0xFFFFFFFF,
     SceneInk.yellow: 0xFFFFC531,
   },
-  (IslandScene.spring, true): {
-    SceneInk.sky: 0xFF334964,
-    SceneInk.glow: 0xFF3B4761,
-    SceneInk.far: 0xFF4A646A,
-    SceneInk.farther: 0xFF526771,
-    SceneInk.water: 0xFF3A6E93,
-    SceneInk.shore: 0xFF235B84,
-    SceneInk.gleam: 0xFF6D849A,
-    SceneInk.hill: 0xFF225846,
-    SceneInk.hillShade: 0xFF1C4E41,
-    SceneInk.front: 0xFF1F5742,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF505F6D,
-    SceneInk.accent: 0xFFFF9EC0,
-    SceneInk.quiet: 0xFF285062,
-    SceneInk.deep: 0xFF6D3862,
-    SceneInk.blossom: 0xFF805578,
-    SceneInk.blossomLight: 0xFF806E88,
-    SceneInk.trunk: 0xFF39343C,
-    SceneInk.white: 0xFF98A1AE,
-    SceneInk.yellow: 0xFF806F37,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
-  },
   (IslandScene.autumn, false): {
     SceneInk.sky: 0xFFFFE9CA,
     SceneInk.glow: 0xFFFFF5E3,
@@ -261,32 +162,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.yellowDark: 0xFFE39A12,
     SceneInk.trunk: 0xFF5C3524,
     SceneInk.mist: 0xFFFFF6E8,
-  },
-  (IslandScene.autumn, true): {
-    SceneInk.sky: 0xFF3B4759,
-    SceneInk.glow: 0xFF3B4A5E,
-    SceneInk.far: 0xFF595A5C,
-    SceneInk.farther: 0xFF5B5F65,
-    SceneInk.water: 0xFF715043,
-    SceneInk.shore: 0xFF5E3E34,
-    SceneInk.gleam: 0xFF807870,
-    SceneInk.hill: 0xFF622C30,
-    SceneInk.hillShade: 0xFF56292F,
-    SceneInk.front: 0xFF8B482C,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF565D63,
-    SceneInk.accent: 0xFFFFA24D,
-    SceneInk.quiet: 0xFF285059,
-    SceneInk.deep: 0xFF5C372F,
-    SceneInk.soil: 0xFF483434,
-    SceneInk.orange: 0xFF75412F,
-    SceneInk.yellow: 0xFF79652E,
-    SceneInk.yellowDark: 0xFF725A28,
-    SceneInk.trunk: 0xFF312A31,
-    SceneInk.mist: 0xFF80868F,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
   },
   (IslandScene.easter, false): {
     SceneInk.sky: 0xFFE9E1FF,
@@ -314,35 +189,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.egg4: 0xFF37C6D0,
     SceneInk.egg5: 0xFFFF9A6B,
   },
-  (IslandScene.easter, true): {
-    SceneInk.sky: 0xFF374664,
-    SceneInk.glow: 0xFF394964,
-    SceneInk.far: 0xFF4C547B,
-    SceneInk.farther: 0xFF4D6467,
-    SceneInk.water: 0xFF40724B,
-    SceneInk.shore: 0xFF326741,
-    SceneInk.gleam: 0xFF557C62,
-    SceneInk.hill: 0xFF225846,
-    SceneInk.hillShade: 0xFF1C4E41,
-    SceneInk.front: 0xFF1F5742,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF535D6D,
-    SceneInk.accent: 0xFFC7B5FF,
-    SceneInk.quiet: 0xFF235267,
-    SceneInk.deep: 0xFF403C86,
-    SceneInk.meadow: 0xFF2F664B,
-    SceneInk.rabbit: 0xFF474040,
-    SceneInk.white: 0xFF98A1AE,
-    SceneInk.yellow: 0xFF806F37,
-    SceneInk.egg1: 0xFF805578,
-    SceneInk.egg2: 0xFF5D5B9A,
-    SceneInk.egg3: 0xFF80764C,
-    SceneInk.egg4: 0xFF206F84,
-    SceneInk.egg5: 0xFF805A53,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
-  },
   (IslandScene.halloween, false): {
     SceneInk.sky: 0xFFFFCF9E,
     SceneInk.glow: 0xFFFFBD80,
@@ -366,32 +212,6 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.stem: 0xFF3E9A4A,
     SceneInk.bat: 0xFF5B2A86,
   },
-  (IslandScene.halloween, true): {
-    SceneInk.sky: 0xFF3B4250,
-    SceneInk.glow: 0xFF3B3F4A,
-    SceneInk.far: 0xFF52557A,
-    SceneInk.farther: 0xFF4C4C76,
-    SceneInk.water: 0xFF403174,
-    SceneInk.shore: 0xFF312460,
-    SceneInk.gleam: 0xFF4F4381,
-    SceneInk.hill: 0xFF29215A,
-    SceneInk.hillShade: 0xFF211D4E,
-    SceneInk.front: 0xFF261C51,
-    SceneInk.sun: 0xFFFFE7A3,
-    SceneInk.halo: 0xFF56595C,
-    SceneInk.accent: 0xFFFFA552,
-    SceneInk.quiet: 0xFF285059,
-    SceneInk.deep: 0xFF312460,
-    SceneInk.farHill: 0xFF312460,
-    SceneInk.branch: 0xFF1B1A47,
-    SceneInk.pumpkin: 0xFF80522F,
-    SceneInk.pumpkinShade: 0xFF714327,
-    SceneInk.stem: 0xFF235A43,
-    SceneInk.bat: 0xFF312460,
-    SceneInk.crater: 0xFFEBCB78,
-    SceneInk.star: 0xFFF5F1E6,
-    SceneInk.lamp: 0xFFFFE7A3,
-  },
 };
 
 double _contrast(Color a, Color b) {
@@ -410,6 +230,30 @@ void main() {
         }
       });
     });
+  });
+
+  test('by night the island keeps its colours of the day: only the sky turns to night', () {
+    const night = {
+      SceneInk.sky: Color(0xFF0B2745),
+      SceneInk.glow: Color(0xFF12385C),
+      SceneInk.far: Color(0xFF1C4F78),
+      SceneInk.farther: Color(0xFF16426A),
+      SceneInk.mist: Color(0xFF173F66),
+      SceneInk.wire: Color(0xFF5E6F9E),
+      // The moon for the sun, and the control of the dark theme.
+      SceneInk.sun: Color(0xFFFFE7A3),
+      SceneInk.lamp: Color(0xFFFFE7A3),
+    };
+    for (final scene in IslandScene.values) {
+      final day = ScenePalette.of(scene, dark: false);
+      if (day.night) continue;
+      final dark = ScenePalette.of(scene, dark: true);
+      expect(dark.night, isTrue);
+      for (final ink in SceneInk.values.where(day.has)) {
+        if (ink == SceneInk.quiet || ink == SceneInk.halo) continue;
+        expect(dark[ink], night[ink] ?? day[ink], reason: '${scene.name} ${ink.name}');
+      }
+    }
   });
 
   test('the palettes of the app start from the neutral island', () {
@@ -494,14 +338,11 @@ void main() {
     }
   });
 
-  test('the bands of the animals carry their text, by day and by night', () {
-    addTearDown(() => AppColors.use(AppPalette.light));
-    for (final palette in [AppPalette.light, AppPalette.dark]) {
-      AppColors.use(palette);
-      for (final band in AppBandColors.animals) {
-        expect(_contrast(AppBandColors.on, AppBandColors.shown(band)), greaterThanOrEqualTo(4.5),
-            reason: '$band, ${palette.brightness}');
-      }
+  test('the colours of the bands: the text by day, the crest and the disc by night', () {
+    for (final band in AppBandColors.animals) {
+      expect(_contrast(AppBandColors.on, band), greaterThanOrEqualTo(4.5), reason: '$band, day');
+      expect(_contrast(band, AppPalette.dark.background), greaterThanOrEqualTo(3),
+          reason: '$band, night');
     }
   });
 }

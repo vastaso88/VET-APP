@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/island_icon.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -63,8 +64,8 @@ class _PetMemoriesPageState extends State<PetMemoriesPage> {
       onBack: () => Navigator.of(context).maybePop(),
       body: _pets.isEmpty
           ? CenteredPageState(
-              child: EmptyState.icon(
-                icon: Icons.auto_awesome_outlined,
+              child: EmptyState.drawing(
+                icon: IslandIcon.memoryPlant,
                 text: context.l10n.petsMemoriesEmpty,
                 padding: EmptyState.insidePage,
               ),
