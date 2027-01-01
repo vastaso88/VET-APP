@@ -34,7 +34,8 @@ says; a package that cannot choose the region is refused at start.
 
 ## Version online
 
-`v3.8.1`, chosen by the owner on 31 December 2026 after a blind comparison on 500 questions in five
+`v3.8.2`: `v3.8.1` with exact links to the articles of the laws.
+`v3.8.1` was chosen by the owner on 31 December 2026 after a blind comparison on 500 questions in five
 languages: the same instructions with one more line at the very end that asks for less hidden
 reasoning. About 0.68 euros every 100 questions instead of 0.79 and about a second less to wait, with
 as many wrong answers. The first block, the one kept warm, has not changed.

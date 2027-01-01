@@ -19539,12 +19539,12 @@
     }
   },
   "ui:chatFixedLine": {
-    "source": "4a6095706a4fe909e22155d1f367197df2c805694a815eb5ffbeee7fe3da0eb4",
+    "source": "5652f63b14e53da24308d5efbea127530b91017211a67e5fa656f1bcbf31716c",
     "targets": {
-      "en": "fa1e6c91ef35ed94f064aa34e2eee6bf9f77514bd4139e0941900fc4c8c1b280",
-      "es": "970f4ca2ab0b44b5e849df7f020b24de7d5fd0ebe4d1890da1d96417668553fe",
-      "de": "07a0d08d447617c0e631ac2f3d8eb4ba6479233093b0194fb1c1eaa9824ca7dd",
-      "fr": "f10ff87a4907f57bd8e34cfe856e7f6daee8e464770acd01a2ba14f36c0306f2"
+      "en": "7286da7fbdaef88e8bed0d6b5fa23256d1ed28fdc6ad00389b5f281f82cfc553",
+      "es": "4846a2c0261212176e23428e2cd928b7503d8b9c93206f58905f4354801d95c2",
+      "de": "563779ef22a72065f124a573930ecd5d0552aada0c93fd78782e3c2f351fe15d",
+      "fr": "25bccddb9ad31e0bce4d8d9c8a79549f3524a9ba7f32c4ccb634b912f5e71256"
     }
   },
   "ui:marketplaceContentFoodTitle": {
@@ -23622,6 +23622,42 @@
       "es": "ecae3460d0a3ecc70d076c353eb46a62880553cb8e07ebe17cd1cf028b7dacd8",
       "de": "ba08fb1a438a5023150352f2bf74c62cf5ef613e3d224758786d61ceb52cdb29",
       "fr": "3d1c8a8fc2affc6140d7ccacc3e876ddf34a564945a01b8fad53a679d51b0669"
+    }
+  },
+  "ui:chatExportNotice": {
+    "source": "4a6095706a4fe909e22155d1f367197df2c805694a815eb5ffbeee7fe3da0eb4",
+    "targets": {
+      "en": "fa1e6c91ef35ed94f064aa34e2eee6bf9f77514bd4139e0941900fc4c8c1b280",
+      "es": "970f4ca2ab0b44b5e849df7f020b24de7d5fd0ebe4d1890da1d96417668553fe",
+      "de": "07a0d08d447617c0e631ac2f3d8eb4ba6479233093b0194fb1c1eaa9824ca7dd",
+      "fr": "f10ff87a4907f57bd8e34cfe856e7f6daee8e464770acd01a2ba14f36c0306f2"
+    }
+  },
+  "ui:homeArcLabel": {
+    "source": "72b70915145a2cc3a801deace4a17019f9103f6b9ba0b0b036c53bdc3768c96a",
+    "targets": {
+      "en": "e7472ae2ec05423e95b7cbc65820a00569b89dd294b41525db9968e02bc0dafe",
+      "es": "d13b990a3bc42ce8afa4a9069cab27b79e34d52e4955f25ce8a0c121dac02435",
+      "de": "f31177801f39c4b13fa01e0ecb437c274746a63c5b3eb519452bf47887557343",
+      "fr": "3587a129ccb3ddd16a1862e37e90543186b248af0961ac156a10b7ef0b440ddc"
+    }
+  },
+  "ui:chatFixedLineMore": {
+    "source": "93e50d0ca8376ab3cb36bfc08e4ed70e520feddf94f3c7453f7fa0ab83a59048",
+    "targets": {
+      "en": "ea5bec5da536ec25d92e77e4ce1ca123ad570b468452dbb454ef742848fd1350",
+      "es": "33c170116ec7e8091611d4de67a5c551f927d941d20076880f0e3dbeb8672fec",
+      "de": "6fa364cdf4c7af6853045b294aefda9a91ad44f725c4d06a75b84cb3ca18c1b8",
+      "fr": "e2e0f10acedd06518742d2070af873bac69bf9f81273ae43564d00ba3e59fe68"
+    }
+  },
+  "ui:chatLinkWord": {
+    "source": "c4c5871bcf52c76328c9eade29549e24fafe5088c8f6f875af972298f204c962",
+    "targets": {
+      "en": "6efec98683cc8a510eed3cef394bc29ac75d238b37525f77035541e142b7ee45",
+      "es": "cefdfea04a8333a1e57f5d1159061292caa22ab7d6721b47e9eecc225e52cf22",
+      "de": "ba77c0610a63bb2b938e3442a1dafe4be8cd8d19b3de76a18d9f75bbf8f91df1",
+      "fr": "ec9168c7776d1fa58b5b96d55c104ee950679167a684ab96f90967720fd4c6d9"
     }
   }
 }

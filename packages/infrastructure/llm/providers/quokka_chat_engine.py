@@ -115,7 +115,7 @@ class QuokkaChatEngine:
             usage=self._usage(end.gettoni) or NewChatUsage(model=self._model),
             complete=end.completa,
             laws=tuple(
-                NewChatLaw(name=law.nome, links=tuple(law.collegamenti), notice=law.dicitura)
+                NewChatLaw(name=law.nome, links=tuple(law.collegamenti))
                 for law in end.leggi
                 if law.citata
             ),

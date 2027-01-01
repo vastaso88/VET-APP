@@ -3,6 +3,7 @@ import '../../../l10n/l10n.dart';
 import '../../pets/domain/pet_format.dart';
 import '../../pets/domain/pet_models.dart';
 import '../../pets/domain/pet_figure.dart';
+import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
@@ -206,6 +207,7 @@ List<PlannedNotification> planNotifications({
   Map<String, List<MemoryWalk>> favouriteWalksByPet = const {},
   Map<String, List<DateTime>> photoDatesByPet = const {},
   Map<String, DateTime> postponedUntilByReminder = const {},
+  List<AnsweredOccurrence> answers = const [],
 }) {
   // A calendar horizon: `now.add(Duration)` would count 24-hour days and slip an
   // hour across the summer-time change.
@@ -219,7 +221,7 @@ List<PlannedNotification> planNotifications({
     if (reminder.isDone) continue;
     final petId = reminder.petId ?? _petIdByName(pets, reminder.petName);
     final own = reminder.kind == EventKind.course
-        ? _courseNotifications(reminder, now, until, petId).toList()
+        ? _courseNotifications(reminder, now, until, petId, answers).toList()
         : _eventNotifications(reminder, now, until, petId).toList();
     final postponedUntil = postponedUntilByReminder[reminder.id];
     if (postponedUntil != null) {
@@ -227,6 +229,11 @@ List<PlannedNotification> planNotifications({
       // Not twice in the same minute: a daily reminder postponed to tomorrow at
       // its own hour would ring there anyway.
       own.removeWhere((n) => n.payload == again.payload && n.at == again.at);
+      // Nor before the moment chosen: put off at 8:30, what was due at 9 waits for it.
+      if (reminder.kind != EventKind.course) {
+        final due = reminderTime(reminder);
+        own.removeWhere((n) => !n.at.isAfter(due) && n.at.isBefore(postponedUntil));
+      }
       postponed.add(again);
     }
     planned.addAll(own);
@@ -374,6 +381,21 @@ PlannedNotification _postponedNotification(ReminderEntry reminder, DateTime at, 
   );
 }
 
+/// The hours of [course]'s doses on each of its days, earliest first; without any, the
+/// one hour it rings at.
+List<({int hour, int minute})> doseTimesOf(ReminderEntry course) {
+  final times = course.doseTimes.map(parseClockTime).nonNulls.toList()
+    ..sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+  if (times.isNotEmpty) return times;
+  final start = reminderTime(course);
+  return [(hour: start.hour, minute: start.minute)];
+}
+
+/// How many doses of [course] were answered about on [day].
+int answersOnDay(List<AnsweredOccurrence> answers, ReminderEntry course, DateTime day) => answers
+    .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, day))
+    .length;
+
 /// One notification per dose time on every day of the course, or one a day
 /// at the course's time when no dose time was set. A tap opens the course's
 /// page (see [kCoursePayloadPrefix]).
@@ -382,17 +404,21 @@ Iterable<PlannedNotification> _courseNotifications(
   DateTime now,
   DateTime until,
   String? petId,
+  List<AnsweredOccurrence> answers,
 ) sync* {
   final l10n = appL10n;
   final start = reminderTime(course);
   final days = course.courseDurationDays ?? 1;
-  final times = course.doseTimes.map(parseClockTime).whereType<({int hour, int minute})>().toList();
-  if (times.isEmpty) times.add((hour: start.hour, minute: start.minute));
+  final times = doseTimesOf(course);
 
   for (var day = 0; day < days; day++) {
-    for (final time in times) {
-      final at = DateTime(start.year, start.month, start.day + day, time.hour, time.minute);
+    final date = DateTime(start.year, start.month, start.day + day);
+    final given = answersOnDay(answers, course, date);
+    for (final (index, time) in times.indexed) {
+      final at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
       if (at.isAfter(until)) return;
+      // Already given, a little early: ringing for it would invite a second one.
+      if (index < given) continue;
       yield PlannedNotification(
         at: at,
         title: l10n.notificationsMedicineTitle(course.petName),

@@ -10,7 +10,6 @@ import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminder_postponement_store.dart';
 import '../../reminders/data/reminders_repository.dart';
-import '../../reminders/domain/clock_time.dart';
 import '../../reminders/domain/reminder_calendar.dart';
 import '../../reminders/domain/reminder_completion.dart';
 import '../data/local_notifications_gateway.dart';
@@ -229,17 +228,18 @@ class ArrivedNotices extends ChangeNotifier {
 }
 
 /// The moments of [today] and later when a mark comes by itself: an activity's time, a dose
-/// of today, the moment something was postponed to.
+/// of today, the moment something was postponed to; and midnight, when the day changes.
 @visibleForTesting
 List<DateTime> momentsOfNotices(
         List<ReminderEntry> reminders, Map<String, DateTime> postponedUntil, DateTime now) =>
     [
+      DateTime(now.year, now.month, now.day + 1),
       for (final reminder in openReminders(reminders)) ...[
         if (postponedUntil[reminder.id] case final until?) until,
         if (reminder.kind != EventKind.course)
           completionDueAt(reminder)
         else if (reminderActiveOnDay(reminder, dayOnly(now)))
-          for (final time in reminder.doseTimes.map(parseClockTime).nonNulls)
+          for (final time in doseTimesOf(reminder))
             DateTime(now.year, now.month, now.day, time.hour, time.minute),
       ],
     ];
@@ -260,23 +260,16 @@ List<DateTime> momentsOfNotices(
   // or the notification would leave the shade in the seconds between the two.
   final endOfMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute, 59, 999);
 
-  /// The doses of today whose time has come were all answered.
-  bool answeredToday(ReminderEntry course) {
-    final given = answers
-        .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, now))
-        .length;
-    return given > 0 && given >= _dosesCome(course, now);
-  }
-
   // Postponed, it waits from the moment chosen, also when its own time is still ahead.
   bool waits(ReminderEntry reminder) {
     final until = postponedUntil[reminder.id];
-    if (until != null && until.isAfter(endOfMinute)) return false;
+    final onHold = until != null && until.isAfter(endOfMinute);
     if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
-      if (!reminderActiveOnDay(reminder, today)) return false;
+      if (onHold || !reminderActiveOnDay(reminder, today)) return false;
       return (until != null && isSameDay(until, now)) ||
-          (_dosesCome(reminder, now) > 0 && !answeredToday(reminder));
+          _dosesCome(reminder, now) > answersOnDay(answers, reminder, now);
     }
+    if (onHold) return false;
     return until != null || isAwaitingConfirmation(reminder, endOfMinute);
   }
   ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
@@ -301,8 +294,10 @@ List<DateTime> momentsOfNotices(
       final reminder = open[id];
       if (reminder == null) return null;
       if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
-        if (postponedUntil[id]?.isAfter(endOfMinute) ?? false) return null;
-        return waits(reminder) || !answeredToday(reminder) ? about(reminder, today) : null;
+        final onHold = postponedUntil[id]?.isAfter(endOfMinute) ?? false;
+        // That of yesterday stays, with nothing answered today, before the first dose.
+        final stays = !onHold && answersOnDay(answers, reminder, now) == 0;
+        return waits(reminder) || stays ? about(reminder, today) : null;
       }
       return waits(reminder) ? about(reminder, today) : null;
     }
@@ -321,8 +316,6 @@ List<DateTime> momentsOfNotices(
   return (notices: notices, dealtWith: dealtWith);
 }
 
-int _dosesCome(ReminderEntry course, DateTime now) => course.doseTimes
-    .map(parseClockTime)
-    .nonNulls
+int _dosesCome(ReminderEntry course, DateTime now) => doseTimesOf(course)
     .where((time) => time.hour * 60 + time.minute <= now.hour * 60 + now.minute)
     .length;

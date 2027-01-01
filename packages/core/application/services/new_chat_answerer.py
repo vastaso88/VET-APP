@@ -56,7 +56,6 @@ from packages.core.application.services.medical_record_context_retriever import 
     MedicalRecordContextRetriever,
 )
 from packages.core.domain.common.language import SUPPORTED_LANGUAGES
-from packages.core.domain.conversation.courtesy import courtesy_in
 from packages.core.domain.conversation.photo_notice import notice_for
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.llm_usage.models import LlmUsageEvent
@@ -85,6 +84,7 @@ MAX_REMINDERS = 12
 OVERDUE_WINDOW = timedelta(days=90)
 UPCOMING_WINDOW = timedelta(days=60)
 MAX_LAWS_SHOWN = 3
+MAX_LINKS_OF_A_LAW = 3
 
 # The whole turn stays under the 45 seconds a duplicate of the message waits for
 # (send_chat_message.DUPLICATE_WAIT_SECONDS): the engine may overrun its own ceiling by its silence.
@@ -155,9 +155,6 @@ class NewChatAnswerer:
             text = translate("new_chat_too_long", data.language, limit=MAX_MESSAGE_CHARS)
             return self._not_answered(data, text)
 
-        courtesy = self._courtesy(data, words)
-        if courtesy is not None:
-            return self._result(data, courtesy, ai_generated=False, model="courtesy")
         if self._budget is not None:
             denial = self._budget.admit(
                 owner_id=data.owner_id,
@@ -188,19 +185,6 @@ class NewChatAnswerer:
         return self._result(
             data, text, ai_generated=True, model=self._engine.model, question_counted=True
         )
-
-    @staticmethod
-    def _courtesy(data: ChatOrchestratorInput, words: str) -> str | None:
-        """The fixed reply to a message that only greets or thanks: no model, no question, also
-        when the questions are over. A plan without any question gets its usual notice."""
-        limits = (data.user_monthly_limit, data.user_weekly_limit, data.user_daily_limit)
-        if data.photo_context is not None or (0 in limits and not data.quota_exempt):
-            return None
-        courtesy = courtesy_in(words, data.language)
-        if courtesy is None:
-            return None
-        key = f"new_chat_courtesy_{courtesy.kind}"
-        return translate(key, courtesy.language, pet=data.pet_name.strip())
 
     def keep_warm(self) -> bool:
         """Every 48 minutes (vercel.json), whoever is writing or not: True when the instructions
@@ -396,8 +380,12 @@ class NewChatAnswerer:
     @staticmethod
     def _laws_shown(reply: NewChatReply, language: str) -> str:
         """The official pages of the laws the answer speaks of, when it does not already carry
-        them (the app has no list of sources)."""
-        lines = [_law_line(law) for law in reply.laws if not _already_linked(law, reply.text)]
+        them. A law whose exact page is not known is left out (owner, 31 Dec 2026)."""
+        lines = [
+            _law_line(law)
+            for law in reply.laws
+            if law.links and not any(link in reply.text for link in law.links)
+        ]
         if not lines:
             return ""
         heading = translate("new_chat_official_text", language)
@@ -488,11 +476,6 @@ def _is_active(reminder: Reminder, today: date) -> bool:
     return today - OVERDUE_WINDOW <= reminder.due_date <= today + UPCOMING_WINDOW
 
 
-def _already_linked(law: NewChatLaw, text: str) -> bool:
-    return not law.notice and any(link in text for link in law.links)
-
-
 def _law_line(law: NewChatLaw) -> str:
-    link = f": {law.links[0]}" if law.links else ""
-    notice = f" ({law.notice})" if law.notice else ""
-    return f"- {law.name}{link}{notice}"
+    """One page for each article: the app writes only «link» for each."""
+    return f"- {law.name}: {', '.join(law.links[:MAX_LINKS_OF_A_LAW])}"

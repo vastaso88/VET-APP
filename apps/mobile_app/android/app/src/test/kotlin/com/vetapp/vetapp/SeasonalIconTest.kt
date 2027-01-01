@@ -5,14 +5,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeasonalIconTest {
-  private val icons = listOf("IconEveryDay", "IconChristmas", "IconEaster", "IconHalloween")
+  private val icons = listOf("IconEveryDay", "IconChristmas", "IconParty", "IconEaster", "IconHalloween")
 
   private fun states(vararg on: String) = icons.associateWith { it in on }
 
   @Test
   fun `each holiday has its icon, every other scene the usual one`() {
-    for (scene in listOf("christmas", "christmas_in_summer", "new_year")) {
+    for (scene in listOf("christmas", "christmas_in_summer")) {
       assertEquals("IconChristmas", SeasonalIcon.iconFor(scene))
+    }
+    for (scene in listOf("new_year", "new_year_in_summer", "birthday")) {
+      assertEquals("IconParty", SeasonalIcon.iconFor(scene))
     }
     assertEquals("IconEaster", SeasonalIcon.iconFor("easter"))
     assertEquals("IconHalloween", SeasonalIcon.iconFor("halloween"))

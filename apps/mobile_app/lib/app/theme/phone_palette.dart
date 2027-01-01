@@ -55,7 +55,7 @@ class _PhonePaletteState extends State<PhonePalette>
 
   AppPalette? _palette;
   IslandScene? _scene;
-  Timer? _midnight;
+  Timer? _nextScene;
 
   /// Running while the app is still on the last scene seen, not on today's.
   Timer? _departure;
@@ -131,12 +131,12 @@ class _PhonePaletteState extends State<PhonePalette>
         _departure = Timer(_pause, _depart);
       });
     }
-    _armMidnight();
+    _armNextScene();
   }
 
   @override
   void dispose() {
-    _midnight?.cancel();
+    _nextScene?.cancel();
     _departure?.cancel();
     SceneArrival.instance
       ..forget()
@@ -172,17 +172,18 @@ class _PhonePaletteState extends State<PhonePalette>
       ..scheduleFrame();
   }
 
-  void _armMidnight() {
-    _midnight?.cancel();
+  void _armNextScene() {
+    _nextScene?.cancel();
     final now = _now();
-    final next = DateTime(now.year, now.month, now.day + 1);
-    // A second of margin, so the clock is surely past midnight when it fires.
-    _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
+    final hour = sceneHours.where((hour) => hour > now.hour).firstOrNull ?? 24;
+    final next = DateTime(now.year, now.month, now.day, hour);
+    // A second of margin, so the clock is surely past the hour when it fires.
+    _nextScene = Timer(next.difference(now) + const Duration(seconds: 1), () {
       if (!mounted) return;
       // With the app out of sight the change waits for its return.
       final state = WidgetsBinding.instance.lifecycleState;
       if (state == null || state == AppLifecycleState.resumed) _refresh();
-      _armMidnight();
+      _armNextScene();
     });
   }
 
@@ -194,7 +195,7 @@ class _PhonePaletteState extends State<PhonePalette>
     if (state != AppLifecycleState.resumed || !mounted) return;
     _petsKnown = true;
     _refresh();
-    _armMidnight();
+    _armNextScene();
   }
 
   void _refresh() {

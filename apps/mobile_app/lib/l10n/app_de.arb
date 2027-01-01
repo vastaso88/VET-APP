@@ -1041,6 +1041,7 @@
       }
     }
   },
+  "homeArcLabel": "Heutige Aktivitäten",
   "homeTodayAllDone": "Heute: alles erledigt",
   "homeNextTitle": "Als Nächstes",
   "homeTodayDoneOf": "{done} von {total} erledigt",
@@ -1130,7 +1131,6 @@
   "sharedLoadingLabel": "Wird geladen",
   "sharedAttachmentTooLarge": "Die Datei ist zu groß (max. 4 MB).",
   "sharedAttachmentInvalidPdf": "Diese Datei scheint kein gültiges PDF zu sein.",
-  "sharedAiGenerated": "KI-generiert",
   "sharedAiNotReviewed": "Automatische Antwort, nicht geprüft",
   "petsAgeLessThanMonth": "Weniger als ein Monat",
   "petsAgeMonths": "{count, plural, =1{{count} Monat} other{{count} Monate}}",
@@ -5028,7 +5028,10 @@
   "emergencyNoticeFullLink": "Den vollständigen Text in den Nutzungsbedingungen lesen",
   "emergencyNoticeDecline": "Ich stimme nicht zu",
   "emergencyNoticeDeclineTitle": "Ohne diese Bestätigung können Sie den Chat nicht nutzen. Der Rest der App bleibt verfügbar.",
-  "chatFixedLine": "Eine KI antwortet und kann sich irren. Sie ersetzt die Tierärztin oder den Tierarzt nicht und ist nicht für Notfälle zuständig: Rufen Sie im Zweifel die Tierarztpraxis an. Schreiben Sie keine Angaben zu Ihrer eigenen Gesundheit.",
+  "chatFixedLine": "Eine KI antwortet und kann Fehler machen.",
+  "chatFixedLineMore": "Mehr erfahren",
+  "chatLinkWord": "Link",
+  "chatExportNotice": "Eine KI antwortet und kann sich irren. Sie ersetzt die Tierärztin oder den Tierarzt nicht und ist nicht für Notfälle zuständig: Rufen Sie im Zweifel die Tierarztpraxis an. Schreiben Sie keine Angaben zu Ihrer eigenen Gesundheit.",
   "authRegisterCheckEmailTitle": "Prüfen Sie Ihr Postfach",
   "authRegisterCheckEmailMessage": "Wir haben einen Bestätigungslink an {email} geschickt. Öffnen Sie ihn, um das Konto zu aktivieren, und melden Sie sich dann an. Wenn Sie ihn nicht finden, sehen Sie auch im Spam-Ordner nach.",
   "@authRegisterCheckEmailMessage": {

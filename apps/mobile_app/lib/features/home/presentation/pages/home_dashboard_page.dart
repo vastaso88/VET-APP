@@ -7,12 +7,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../account_consents/application/chat_notice.dart';
 import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/presentation/start_chat.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
+import '../../../notifications/domain/notification_plan.dart';
 import '../../../pet_news/data/did_you_know_repository.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/did_you_know.dart';
@@ -30,6 +32,7 @@ import '../../../reminders/presentation/pages/reminders_pages.dart';
 import '../../../reminders/presentation/widgets/reminder_completion_sheet.dart';
 import '../../application/home_today.dart';
 import '../widgets/home_ask_quokka_band.dart';
+import '../widgets/home_day_popup.dart';
 import '../widgets/home_header_band.dart';
 import '../../domain/home_curiosities.dart';
 import '../widgets/home_news_section.dart';
@@ -373,6 +376,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
       todayLine = l10n.homeTodayLine(today.toDoCount);
     }
 
+    final events = today == null ? const <HomeArcEvent>[] : _arcEvents(today, pets);
+
     return SizedBox.expand(
       child: ColoredBox(
         color: AppColors.background,
@@ -386,7 +391,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                 name: ownerName,
                 todayLine: todayLine,
                 allDone: allDone,
-                events: today == null ? const [] : _arcEvents(today, pets),
+                events: events,
+                onOpenArc: () => unawaited(showHomeDayPopup(context, events)),
                 onOpenCalendar: pets.isEmpty ? null : _openCalendar,
               ),
               SliverPadding(
@@ -474,24 +480,45 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
 
   /// Today's activities for the way of the sun: what is still to be done and what is
   /// done, in order of time. One without a time stands where its notification rings.
+  ///
+  /// Everything the pop-up of the arc says is here too.
   List<HomeArcEvent> _arcEvents(HomeToday today, List<PetProfile> pets) {
     final next = today.next;
-    HomeArcEvent? event(ReminderEntry reminder, {required bool done}) {
+    Iterable<HomeArcEvent> eventsOf(ReminderEntry reminder, {required bool done}) sync* {
       final pet = petOfReminder(pets, reminder);
-      if (pet == null) return null;
+      if (pet == null) return;
       final time = homeTimeLabel(reminder);
-      return HomeArcEvent(
-        pet: pet,
-        minute: homeArcMinute(reminder),
-        done: done,
-        nextTime: reminder.id == next?.id && !done && time.isNotEmpty ? time.split(' ').first : null,
-      );
+      if (reminder.kind != EventKind.course) {
+        yield HomeArcEvent(
+          pet: pet,
+          minute: homeArcMinute(reminder),
+          done: done,
+          time: time.isEmpty ? context.l10n.remindersAllDay : time,
+          title: reminder.title,
+          note: reminder.note,
+          nextTime:
+              reminder.id == next?.id && !done && time.isNotEmpty ? time.split(' ').first : null,
+        );
+        return;
+      }
+      // A medicine given twice a day stands there twice (owner, 31 December 2026).
+      final given = today.dosesGiven[reminder.id] ?? 0;
+      for (final (index, dose) in doseTimesOf(reminder).indexed) {
+        yield HomeArcEvent(
+          pet: pet,
+          minute: dose.hour * 60 + dose.minute,
+          done: done || index < given,
+          time: time.isEmpty ? context.l10n.remindersAllDay : formatDisplayTime(dose.hour, dose.minute),
+          title: reminder.title,
+          note: reminder.note,
+        );
+      }
     }
 
     return [
-      for (final reminder in today.todayDone) event(reminder, done: true),
-      for (final reminder in today.todayOpen) event(reminder, done: false),
-    ].nonNulls.toList()
+      for (final reminder in today.todayDone) ...eventsOf(reminder, done: true),
+      for (final reminder in today.todayOpen) ...eventsOf(reminder, done: false),
+    ]
       ..sort((a, b) => a.minute.compareTo(b.minute));
   }
 }

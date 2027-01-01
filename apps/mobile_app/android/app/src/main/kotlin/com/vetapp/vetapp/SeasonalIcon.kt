@@ -17,17 +17,19 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 object SeasonalIcon {
   const val EVERY_DAY = "IconEveryDay"
   private const val CHRISTMAS = "IconChristmas"
+  private const val PARTY = "IconParty"
   private const val EASTER = "IconEaster"
   private const val HALLOWEEN = "IconHalloween"
 
-  private val ALL = listOf(EVERY_DAY, CHRISTMAS, EASTER, HALLOWEEN)
+  private val ALL = listOf(EVERY_DAY, CHRISTMAS, PARTY, EASTER, HALLOWEEN)
 
   /**
    * The icon for a scene of the island (IslandScenes.kt). By the first word, so that the scene of a
    * holiday that is still to be drawn, or its southern one, finds its icon by itself.
    */
   fun iconFor(scene: String): String = when {
-    scene.startsWith("christmas") || scene.startsWith("new_year") -> CHRISTMAS
+    scene.startsWith("christmas") -> CHRISTMAS
+    scene.startsWith("new_year") || scene.startsWith("birthday") -> PARTY
     scene.startsWith("easter") -> EASTER
     scene.startsWith("halloween") -> HALLOWEEN
     else -> EVERY_DAY
@@ -56,7 +58,7 @@ object SeasonalIcon {
       if (EVERY_DAY !in states) return
       val scene = IslandScenes.sceneOn(
           HomeWidgetPlugin.getData(context).getString(IslandScenes.KEY_SCENE_DAYS, null),
-          IslandScenes.isoDay(java.util.Date()),
+          IslandScenes.isoHour(java.util.Date()),
       )
       val changes = changes(iconFor(scene), states)
       if (changes.isEmpty()) return

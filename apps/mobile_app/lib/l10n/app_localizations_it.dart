@@ -1845,6 +1845,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get homeArcLabel => 'Attività di oggi';
+
+  @override
   String get homeTodayAllDone => 'Oggi: tutto fatto';
 
   @override
@@ -1990,9 +1993,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sharedAttachmentInvalidPdf =>
       'Questo file non sembra un PDF valido.';
-
-  @override
-  String get sharedAiGenerated => 'Generato da IA';
 
   @override
   String get sharedAiNotReviewed => 'Risposta automatica, non revisionata';
@@ -8646,7 +8646,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza questa conferma non puoi usare la chat. Il resto dell\'app resta disponibile.';
 
   @override
-  String get chatFixedLine =>
+  String get chatFixedLine => 'Risponde un\'IA e può fare errori.';
+
+  @override
+  String get chatFixedLineMore => 'Leggi di più';
+
+  @override
+  String get chatLinkWord => 'link';
+
+  @override
+  String get chatExportNotice =>
       'Risponde un\'IA e può sbagliare. Non sostituisce il veterinario e non gestisce le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.';
 
   @override

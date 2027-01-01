@@ -62,7 +62,9 @@ void main() {
             .lastWhere((row) =>
                 row.$1.$1 < day.month || (row.$1.$1 == day.month && row.$1.$2 <= day.day))
             .$2;
-        expect(islandSceneFor(day, countryCode: country), expected, reason: '$country $day');
+        // At noon: New Year begins then.
+        final noon = DateTime(day.year, day.month, day.day, 12);
+        expect(islandSceneFor(noon, countryCode: country), expected, reason: '$country $day');
         days++;
       }
     });
@@ -111,13 +113,22 @@ void main() {
 
   test('a short holiday over a long one, a holiday over the season', () {
     expect(on(2026, 12, 30), IslandScene.christmas);
-    expect(on(2026, 12, 31), IslandScene.newYear);
+    expect(islandSceneFor(DateTime(2026, 12, 31, 12), countryCode: 'IT'), IslandScene.newYear);
     expect(on(2027, 1, 2), IslandScene.christmas);
     expect(on(2027, 10, 24), IslandScene.autumn);
     expect(on(2027, 10, 31), IslandScene.halloween);
   });
 
-  test('the hour of the day changes nothing', () {
+  test('New Year is from noon of the 31st to the end of the 1st (owner, 31 Dec)', () {
+    IslandScene at(DateTime moment) => islandSceneFor(moment, countryCode: 'IT');
+    expect(at(DateTime(2026, 12, 31, 11, 59, 59)), IslandScene.christmas);
+    expect(at(DateTime(2026, 12, 31, 12)), IslandScene.newYear);
+    expect(at(DateTime(2027, 1, 1)), IslandScene.newYear);
+    expect(at(DateTime(2027, 1, 1, 23, 59, 59)), IslandScene.newYear);
+    expect(at(DateTime(2027, 1, 2)), IslandScene.christmas);
+  });
+
+  test('on the other days the hour changes nothing', () {
     expect(islandSceneFor(DateTime(2026, 12, 31, 23, 59, 59), countryCode: 'IT'),
         IslandScene.newYear);
     expect(islandSceneFor(DateTime(2026, 12, 7, 23, 59, 59), countryCode: 'IT'),
@@ -127,7 +138,7 @@ void main() {
   });
 
   test('the country may be written small', () {
-    expect(on(2026, 12, 31, country: 'au'), IslandScene.newYearInSummer);
+    expect(on(2027, 1, 1, country: 'au'), IslandScene.newYearInSummer);
   });
 
   test('holidays off: only the four seasons are left, all the year', () {

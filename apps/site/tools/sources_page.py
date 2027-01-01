@@ -42,6 +42,25 @@ SECTIONS = (
     ("ogl", "Documenti con Open Government Licence v3.0"),
     ("official", "Leggi, atti ufficiali e guide di enti pubblici"),
 )
+# The laws the chat reads and links: what each official site asks to say about its texts. The
+# answer only has the link (owner, 31/12/2026).
+LAWS_HEADING = "Testi di legge aperti dai collegamenti della chat"
+LAWS = (
+    "Italia: Normattiva, testo non ufficiale e disponibile gratuitamente; l'unico testo "
+    "ufficiale è quello della Gazzetta Ufficiale a stampa. Gazzetta Ufficiale della Repubblica "
+    "Italiana.",
+    "Unione europea: Ufficio delle pubblicazioni dell'Unione europea. Fa fede solo la Gazzetta "
+    "ufficiale dell'Unione europea; i testi consolidati sono documentazione.",
+    "Regno Unito: legislation.gov.uk e GOV.UK, Open Government Licence v3.0.",
+    "Spagna: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es). Texto consolidado "
+    "de carácter meramente informativo.",
+    "Francia: DILA, base LEGI, Licence Ouverte.",
+    "Germania: Gesetze im Internet, testo consolidato, non ufficiale.",
+    "Stati Uniti: U.S. Government Publishing Office, govinfo.gov.",
+    "Australia: Federal Register of Legislation, licenza CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/).",
+)
+
 OGL_STANDARD_STATEMENT = (
     "Contains public sector information licensed under the Open Government Licence v3.0."
 )
@@ -228,4 +247,6 @@ def page_body(works: Sequence[Any], *, title: str, contact_email: str) -> str:
         if items:
             out.append(f"<h2>{_e(heading)}</h2>")
             out.append("<ol>\n" + "\n".join(f"<li>{entry(w)}</li>" for w in items) + "\n</ol>")
+    out.append(f"<h2>{_e(LAWS_HEADING)}</h2>")
+    out.append("<ul>\n" + "\n".join(f"<li>{_e(line)}</li>" for line in LAWS) + "\n</ul>")
     return '<div class="prose">\n' + "\n".join(out) + "\n</div>"

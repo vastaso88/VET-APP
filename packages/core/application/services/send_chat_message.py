@@ -29,6 +29,7 @@ from packages.core.application.services.reminder_context_retriever import (
 from packages.core.domain.age.models import AgeBand, band_for
 from packages.core.domain.common.language import normalize_language
 from packages.core.domain.conversation.attachment import ChatAttachment
+from packages.core.domain.conversation.courtesy import courtesy_reply
 from packages.core.domain.conversation.models import (
     LIMIT_NOTICE_KIND,
     ChatMessage,
@@ -299,6 +300,7 @@ class SendChatMessageService:
         in_flight: _InFlightMessages | None = None,
         quota_refund: Callable[[], object] | None = None,
         quota_commit: Callable[[], object] | None = None,
+        fixed_courtesies: bool = False,
     ) -> None:
         self._repository = repository
         # Plan 08, v2 only (CHAT_ANSWER_V2): the last lines of the pet's other recent
@@ -334,6 +336,8 @@ class SendChatMessageService:
         # Makes the counted allowances final once the answer is stored: nothing that happens
         # afterwards (a 500 building the response, the client gone) can give them back.
         self._quota_commit = quota_commit
+        # True (the new chat): a greeting or a thank you gets its fixed reply here.
+        self._fixed_courtesies = fixed_courtesies
 
     _MAX_OTHER_PETS = 12
 
@@ -662,6 +666,9 @@ class SendChatMessageService:
                 raise ValidationError("pet_profile not found")
         # Also covers an edited message (EditChatMessageService).
         ensure_not_in_memories(pet_profile)
+        courtesy = self._courtesy(data, pet_profile)
+        if courtesy is not None:
+            return self._answer_courtesy(conversation, data, courtesy)
         attachment = self._resolve_attachment(data, pet_profile)
         photo_context = attachment.analysis if attachment is not None else None
         # The questions this chat already holds today, from what the server stored (before this
@@ -870,6 +877,59 @@ class SendChatMessageService:
             awaiting_medical_record_consent=orchestrator_result.awaiting_medical_record_consent,
             awaiting_safety_clarification=orchestrator_result.awaiting_safety_clarification,
             safety_clarification_category=orchestrator_result.safety_clarification_category,
+        )
+
+    def _courtesy(self, data: SendChatMessageInput, pet_profile: PetProfile) -> str | None:
+        """Also when the questions are over; a plan without any question gets its notice."""
+        if not self._fixed_courtesies or data.attachment_id:
+            return None
+        language = normalize_language(data.language)
+        reply = courtesy_reply(data.user_message, language, pet_profile.name)
+        if reply is None:
+            return None
+        limits = self._limits_for(data)
+        if limits is not None and 0 in (limits.monthly_questions, limits.weekly_questions):
+            return None
+        return reply
+
+    def _answer_courtesy(
+        self, conversation: Conversation, data: SendChatMessageInput, text: str
+    ) -> SendChatMessageOutput:
+        """Neither the model nor what the chat knows of the pet is needed: nothing else is read
+        (owner, 31 Dec 2026: «ok, grazie» was as slow as a question)."""
+        reply = ChatMessage(role="assistant", content=text, ai_generated=False)
+        conversation.messages += [
+            ChatMessage(
+                role="user",
+                content=data.user_message.strip(),
+                client_message_id=data.client_message_id,
+            ),
+            reply,
+        ]
+        conversation.state = ConversationState.ADEQUATE_EVIDENCE_FOUND
+        # A question of the old chat left open is closed, as after any answer of the new one.
+        conversation.awaiting_anamnesis = False
+        conversation.awaiting_medical_record_consent = False
+        conversation.awaiting_safety_clarification = False
+        conversation.safety_clarification_category = None
+        reply.state_after = conversation.snapshot()
+        stored = self._repository.save(conversation)
+        if self._quota_commit is not None:
+            self._quota_commit()
+        return SendChatMessageOutput(
+            conversation=stored,
+            reply=reply,
+            mode="natural",
+            confidence="medium",
+            ai_generated=False,
+            sources=[],
+            limitations=[],
+            safety_flags=[],
+            provider="rule-based",
+            model="courtesy",
+            state=conversation.state,
+            coverage_score=conversation.coverage_score,
+            medical_record_consent=conversation.medical_record_consent,
         )
 
     def already_answered(

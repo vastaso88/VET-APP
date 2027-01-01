@@ -174,6 +174,7 @@ class World:
             photo_reading_enabled=False,
             quota_refund=self.budget.refund_request_quota_uses,
             quota_commit=self.budget.commit_request_quota_uses,
+            fixed_courtesies=True,
         )
 
 
@@ -390,10 +391,15 @@ def test_the_official_page_is_added_only_for_a_law_the_answer_does_not_link() ->
     laws = (
         NewChatLaw("Codice della strada", ("https://example.com/strada",)),
         NewChatLaw("Codice civile", ("https://example.com/civile",)),
+        NewChatLaw("Legge senza pagina"),
+        NewChatLaw("Legge 281", ("https://example.com/2", "https://example.com/4")),
     )
     world = World(NewChatReply("Vedi https://example.com/civile", USAGE, laws=laws))
     answer = _ask(world).answer
-    assert answer.endswith("**Testo ufficiale**\n- Codice della strada: https://example.com/strada")
+    assert answer.endswith(
+        "**Testo ufficiale**\n- Codice della strada: https://example.com/strada\n"
+        "- Legge 281: https://example.com/2, https://example.com/4"
+    )
     assert answer.count("https://example.com/civile") == 1
 
 
@@ -586,11 +592,39 @@ def test_a_thank_you_is_answered_without_the_model_even_at_the_limit() -> None:
 )
 def test_greetings_and_thanks_have_a_fixed_reply(words: str, language: str, reply: str) -> None:
     world = World()
-    result = _ask(world, words, language=language)
-    assert result.answer.startswith(reply)
-    assert (result.ai_generated, result.question_counted) == (False, False)
+    sent = SendChatMessageInput(
+        pet_id="pet-1", owner_id="user-1", user_message=words, language=language
+    )
+    result = world.service(_limits(weekly=34, monthly=125)).execute(sent)
+    assert result.reply.content.startswith(reply)
+    assert result.ai_generated is False
+    assert not any(m.counted_as_question for m in result.conversation.messages)
     assert world.engine.requests == []
     assert world.usage.events == []
+
+
+def test_a_thank_you_reads_nothing_of_the_pet() -> None:
+    """31 Dec 2026: «va bene, grazie» waited more than 12 seconds behind a slow database."""
+    world = World()
+
+    def never(*_: object, **__: object) -> None:
+        raise AssertionError("read for a thank you")
+
+    for source, name in (
+        (world.weighings, "latest_for_pet"),
+        (world.weighings, "latest_with_body_condition_for_pet"),
+        (world.pets, "list_by_owner"),
+    ):
+        setattr(source, name, never)
+    sent = SendChatMessageInput(
+        pet_id="pet-1", owner_id="user-1", user_message="va bene, grazie", client_message_id="m-1"
+    )
+    service = world.service(_limits(weekly=34, monthly=125))
+    first = service.execute(sent)
+    assert first.model == "courtesy"
+    # The app's second try of the same message finds the stored reply.
+    assert service.execute(sent).reply.id == first.reply.id
+    assert len(world.conversations.list_by_pet("pet-1")) == 1
 
 
 def test_with_a_file_or_a_question_the_model_answers() -> None:
@@ -602,6 +636,7 @@ def test_with_a_file_or_a_question_the_model_answers() -> None:
 
 def test_a_plan_without_questions_gets_its_notice_also_for_a_thank_you() -> None:
     without = World()
-    denied = _ask(without, "grazie!", user_weekly_limit=0, user_monthly_limit=0)
+    sent = SendChatMessageInput(pet_id="pet-1", owner_id="user-1", user_message="grazie!")
+    denied = without.service(_limits(weekly=0, monthly=0)).execute(sent)
     assert denied.mode == "user_limit_reached"
     assert without.engine.requests == []

@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
+from packages.core.domain.localization import translate
+
 _MAX_WORDS = 8
 
 CourtesyKind = Literal["thanks", "bye", "hello"]
@@ -83,6 +85,14 @@ def courtesy_in(message: str, language: str = "it") -> Courtesy | None:
         return None
     same_kind = [courtesy for courtesy in found if courtesy.kind == found[0].kind]
     return next((c for c in same_kind if c.language == language), same_kind[0])
+
+
+def courtesy_reply(message: str, language: str, pet_name: str) -> str | None:
+    """The fixed reply to a message that only greets or thanks; None for any other."""
+    courtesy = courtesy_in(message, language)
+    if courtesy is None:
+        return None
+    return translate(f"new_chat_courtesy_{courtesy.kind}", courtesy.language, pet=pet_name.strip())
 
 
 def is_only_courtesy(message: str) -> bool:

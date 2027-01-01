@@ -168,7 +168,7 @@ void main() {
     expect(detail.messages.map((m) => m.text), ['Mangia poco', 'Da quando?']);
     expect(detail.messages.last.author, ChatMessageAuthor.assistant);
     expect(store.conversations.first.unreadCount, 0);
-    // The "Generato da IA" mark survives a reload (stored ai_generated flag).
+    // Who wrote each message survives a reload (stored ai_generated flag).
     expect(detail.messages.last.aiGenerated, isTrue);
     expect(detail.messages.first.aiGenerated, isFalse);
   });

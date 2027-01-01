@@ -964,6 +964,50 @@ void main() {
       expect(onTheArc(), findsNWidgets(3));
     });
 
+    testWidgets('a medicine at 8:00 and 20:00 is on the arc twice; a tap says only when and what',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      final course = ReminderEntry(
+        id: 'course',
+        petName: 'Lilla',
+        petId: 'lilla',
+        title: 'Antibiotico',
+        note: 'Dopo il pasto',
+        kind: EventKind.course,
+        dueAt: DateTime(2026, 11, 25, 8),
+        courseDurationDays: 5,
+        doseTimes: const ['08:00', '20:00'],
+      );
+      await ReminderAnswersStore.instance.add(
+          AnsweredOccurrence(reminderId: 'course', dueAt: course.dueAt, at: _now, done: true));
+      await tester.pumpWidget(_home(reminders: _Reminders(() async => [course])));
+      await _load(tester);
+      expect(onTheArc(), findsNWidgets(2));
+      // The first dose was given, the other is still to give.
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('home-header')),
+              matching: find.byIcon(Icons.check_rounded)),
+          findsOneWidget);
+
+      await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('home-day-arc'))) +
+          const Offset(40, 60));
+      await _load(tester);
+      final popup = find.byKey(const ValueKey('home-day-popup'));
+      final words = [
+        for (final text in tester
+            .widgetList<Text>(find.descendant(of: popup, matching: find.byType(Text))))
+          text.data ?? text.textSpan!.toPlainText(),
+      ];
+      expect(words, [
+        '08:00  Antibiotico',
+        'Dopo il pasto',
+        '20:00  Antibiotico',
+        'Dopo il pasto',
+      ]);
+    });
+
     testWidgets('one without a time is on the arc too', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);

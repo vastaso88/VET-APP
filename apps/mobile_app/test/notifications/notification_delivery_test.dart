@@ -99,6 +99,12 @@ class _FakeGateway implements LocalNotificationsGateway {
   Future<void> cancelPending() async => scheduled.clear();
 
   @override
+  Future<Set<int>> pending() async => scheduled.toSet();
+
+  @override
+  Future<void> ringNow(int id, PlannedNotification notification) async => scheduled.remove(id);
+
+  @override
   Future<void> cancelScheduled(int id) async => scheduled.remove(id);
 
   @override
