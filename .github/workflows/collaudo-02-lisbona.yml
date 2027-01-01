@@ -1,0 +1,31 @@
+name: Collaudo 02 Lisbona
+run-name: Collaudo 02 Lisbona sul gemello
+
+on:
+  push:
+    branches: [issue/148-event-sources]
+    paths: [.github/workflows/collaudo-02-lisbona.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collaudo-02-lisbona
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == 'vastaso88/VET-APP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verifica il gemello in sola lettura
+        env:
+          COLLAUDO_SUPABASE_REF: ${{ secrets.COLLAUDO_SUPABASE_REF }}
+          COLLAUDO_SUPABASE_URL: ${{ secrets.COLLAUDO_SUPABASE_URL }}
+          COLLAUDO_SUPABASE_ANON_KEY: ${{ secrets.COLLAUDO_SUPABASE_ANON_KEY }}
+          COLLAUDO_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.COLLAUDO_SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 -m scripts.collaudo.lisbona
