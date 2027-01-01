@@ -1,7 +1,7 @@
 """The chat reads the pet's latest weighing, with its date, instead of the
 free-text weight of the profile (2026-10-14, "Monitoraggio" of the app)."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, tzinfo
 
 import pytest
 from llm_fakes import RecordingLLMClient
@@ -30,7 +30,23 @@ from packages.infrastructure.persistence.in_memory_repositories import (
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
 
-THIS_YEAR = datetime.now(UTC).year
+# The chat's clock stands still: with the real one, from 1 January the October and November
+# weighings below were in the future, and the chat rightly ignored them.
+TODAY = datetime(2026, 12, 1, 12, tzinfo=UTC)
+THIS_YEAR = TODAY.year
+
+
+class _StandingClock(datetime):
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> datetime:  # type: ignore[override]
+        return TODAY.astimezone(tz)
+
+
+@pytest.fixture(autouse=True)
+def _standing_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "packages.core.application.services.send_chat_message.datetime", _StandingClock
+    )
 
 
 def _measurement(
