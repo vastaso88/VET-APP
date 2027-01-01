@@ -14958,7 +14958,7 @@ abstract class AppLocalizations {
   /// No description provided for @petAvatarDetailNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessuno'**
+  /// **'Senza'**
   String get petAvatarDetailNone;
 
   /// No description provided for @petAvatarDetailSlim.

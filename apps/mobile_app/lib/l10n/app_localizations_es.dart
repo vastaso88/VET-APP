@@ -9051,7 +9051,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petAvatarDetailLong => 'Largo';
 
   @override
-  String get petAvatarDetailNone => 'Nada';
+  String get petAvatarDetailNone => 'Sin';
 
   @override
   String get petAvatarDetailSlim => 'Fino';
@@ -9110,7 +9110,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petAvatarColorAsh => 'Ceniza';
 
   @override
-  String get petAvatarColorTaupe => 'Topo';
+  String get petAvatarColorTaupe => 'Taupe';
 
   @override
   String get petAvatarColorCocoa => 'Cacao';

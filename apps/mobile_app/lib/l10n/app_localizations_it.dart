@@ -9053,7 +9053,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petAvatarDetailLong => 'Lungo';
 
   @override
-  String get petAvatarDetailNone => 'Nessuno';
+  String get petAvatarDetailNone => 'Senza';
 
   @override
   String get petAvatarDetailSlim => 'Sottile';

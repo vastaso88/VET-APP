@@ -9049,7 +9049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petAvatarColorAuto => 'Automatic';
 
   @override
-  String get petAvatarColorInk => 'Petrol';
+  String get petAvatarColorInk => 'Teal';
 
   @override
   String get petAvatarColorPaper => 'White';

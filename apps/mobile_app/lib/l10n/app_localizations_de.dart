@@ -8956,7 +8956,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get petAvatarShortFurNote =>
-      'Mit kurzem Fell gibt es keine Büschel, Mähne oder Halskrause.';
+      'Mit kurzem Fell gibt es keine Büschel, keine Mähne und keinen Halskragen.';
 
   @override
   String get petAvatarBodyAthletic => 'Athletisch';
@@ -9085,7 +9085,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petAvatarDetailSlim => 'Schmal';
 
   @override
-  String get petAvatarDetailRuff => 'Halskrause';
+  String get petAvatarDetailRuff => 'Halskragen';
 
   @override
   String get petAvatarDetailThin => 'Schmal';
@@ -9147,7 +9147,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petAvatarColorChestnut => 'Kastanie';
 
   @override
-  String get petAvatarColorTawny => 'Falbe';
+  String get petAvatarColorTawny => 'Rotbraun';
 
   @override
   String get petAvatarColorHoney => 'Honig';
