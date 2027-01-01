@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import sys
 from collections import Counter
+from collections.abc import Iterable
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "radar"))
@@ -35,6 +37,7 @@ from common import (  # type: ignore[import-not-found]  # noqa: E402
 
 from packages.infrastructure.events.curated_events import (  # noqa: E402
     SOURCE_KEY,
+    CuratedEvent,
     curated_event_to_row,
     load_curated_events,
     with_the_same_columns,
@@ -52,6 +55,13 @@ DEFAULT_DIRECTORIES = [
     Path(__file__).resolve().parent / "curated",
 ]
 DEFAULT_GAZETTEER = Path(__file__).resolve().parent / "gazetteer"
+
+
+def upcoming_by_country(events: Iterable[CuratedEvent], today: date) -> Counter[str]:
+    """Published events not over yet, per country: what the app can show after the import."""
+    return Counter(
+        event.country for event in events if event.status == "published" and event.ends_on >= today
+    )
 
 
 def main() -> int:
@@ -112,6 +122,12 @@ def main() -> int:
 
     by_status = Counter(event.status for event in events)
     print(f"{len(events)} eventi validi in {len(directories)} cartelle ({dict(by_status)}).")
+    upcoming = upcoming_by_country(events, datetime.now(UTC).date())
+    print(f"In programma per paese: {dict(sorted(upcoming.items()))}.")
+    if not upcoming["IT"]:
+        # `::warning::` shows on the page of the GitHub run: a green import without Italian
+        # events (data/events/curated is not in the repository) must not pass unnoticed.
+        print("::warning::Nessun evento italiano in programma nei file letti.")
     if args.dry_run:
         print("--dry-run: nessuna scrittura.")
         return 0

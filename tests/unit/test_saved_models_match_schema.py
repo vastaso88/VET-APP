@@ -46,6 +46,7 @@ from packages.core.domain.marketplace.models import ListingReport
 from packages.core.domain.pet_news.models import PetNewsSnapshot
 from packages.core.domain.pet_profile.models import PetProfile
 from packages.core.domain.radar_places.competences import RadarCompetenceClaim
+from packages.core.domain.radar_places.zones import PlaceZone
 from packages.core.domain.radar_reports.models import (
     RadarPlaceOverride,
     RadarPlaceRating,
@@ -101,6 +102,11 @@ SAVED_MODELS: dict[tuple[str, str], tuple[type[BaseModel], str, frozenset[str]]]
     ("supabase_listing_reviews.py", "SupabaseListingReviewRepository.log_decision"): (
         ListingDecision,
         "marketplace_listing_decision_log",
+        frozenset(),
+    ),
+    ("supabase_place_zones.py", "SupabasePlaceZonesRepository.save_bubble"): (
+        PlaceZone,
+        "place_zones",
         frozenset(),
     ),
     ("supabase_repositories.py", "SupabaseReminderRepository.save"): (

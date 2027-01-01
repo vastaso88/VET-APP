@@ -3,8 +3,8 @@
     uv run --system-certs --with truststore python scripts/radar/purge_person_places.py --dry-run
     uv run --system-certs --with truststore python scripts/radar/purge_person_places.py
 
-Owner's decision (2026-11-08): the map shows facilities only, never a
-person ("Dott. Mario Rossi", a practitioner without a facility, possibly at
+Owner's decision (2026-11-08, veterinarians excepted since 2026-12-31): the map
+never shows a person ("Dott. Mario Rossi", a trainer or sitter without a facility, possibly at
 a home address). New imports and the live cache already drop them
 (packages/core/domain/radar_places/person_names.py) and the API never
 serves them; this removes the rows stored before the rule, so they do not
@@ -21,7 +21,7 @@ from common import add_allow_production, build_client  # type: ignore[import-not
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from packages.core.domain.radar_places.person_names import is_person_only  # noqa: E402
+from packages.core.domain.radar_places.person_names import is_hidden_person  # noqa: E402
 
 TABLES = ("radar_places_osm", "radar_places_open", "radar_places_cache")
 PAGE = 1000
@@ -33,14 +33,18 @@ def person_ids(client: object, table: str) -> list[str]:
     while True:
         rows = (
             client.table(table)  # type: ignore[attr-defined]
-            .select("id,name")
+            .select("id,name,place_type")
             .order("id")
             .range(start, start + PAGE - 1)
             .execute()
             .data
             or []
         )
-        ids.extend(str(row["id"]) for row in rows if is_person_only(row.get("name")))
+        ids.extend(
+            str(row["id"])
+            for row in rows
+            if is_hidden_person(row.get("name"), row.get("place_type"))
+        )
         if len(rows) < PAGE:
             return ids
         start += PAGE

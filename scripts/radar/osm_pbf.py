@@ -1,9 +1,9 @@
-"""OpenStreetMap pet places of one country from a Geofabrik extract (.osm.pbf).
+"""OpenStreetMap pet places from an extract (.osm.pbf) of a source of the admin portal.
 
-Used by import_osm_places.py. Geofabrik's robots.txt and technical page
-allow programs (checked 2026-11-26); public Overpass servers are not used.
+Used by import_places.py. Which files, and whether their site may be read by a
+program, is in `place_sources`; public Overpass servers are not used.
 
-- `download` fetches the country's `-latest.osm.pbf` once: one request,
+- `download` fetches the file once: one request,
   User-Agent `QuokkaImport/1.0`, written to `.local/radar/requests.log`, at
   least 30 s (plus a random wait of up to 15) after the last request to the
   host, and a 403/429 stops the host for good, like the other importers
@@ -23,9 +23,10 @@ from __future__ import annotations
 import threading
 import time
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib import error, request
+from urllib.parse import urlsplit
 
 from common import ROOT_DIR, now_iso  # type: ignore[import-not-found]
 from request_log import (  # type: ignore[import-not-found]
@@ -36,8 +37,6 @@ from request_log import (  # type: ignore[import-not-found]
     log_request,
 )
 
-from packages.core.domain.geo.countries import RadarCountry  # noqa: E402
-from packages.core.domain.geo.models import Coordinates  # noqa: E402
 from packages.core.domain.radar_places.models import RadarPlace  # noqa: E402
 from packages.infrastructure.radar_places.overpass_places_source import (  # noqa: E402
     is_pet_place,
@@ -45,30 +44,14 @@ from packages.infrastructure.radar_places.overpass_places_source import (  # noq
 )
 
 USER_AGENT = "QuokkaImport/1.0 (+https://quokkapet.net; import periodico)"
-GEOFABRIK = "https://download.geofabrik.de"
-GEOFABRIK_HOST = "download.geofabrik.de"
-# Country -> extract path. The United Kingdom includes Northern Ireland,
-# like the radar's GB (GB-NIR); Geofabrik's "great-britain" does not.
-EXTRACTS = {
-    "IT": "europe/italy",
-    "DE": "europe/germany",
-    "FR": "europe/france",
-    "ES": "europe/spain",
-    "GB": "europe/united-kingdom",
-    "AU": "australia-oceania/australia",
-}
 # Every tag key a pet place can be recognised by (map_osm_element checks
 # the exact values, as it did for Overpass answers).
 SELECTOR_KEYS = ("amenity", "shop", "office", "craft", "leisure", "club")
 CHUNK_BYTES = 1 << 20
 
 
-def extract_url(code: str) -> str:
-    return f"{GEOFABRIK}/{EXTRACTS[code]}-latest.osm.pbf"
-
-
-def pbf_path(pbf_dir: Path, code: str) -> Path:
-    return pbf_dir / f"{EXTRACTS[code].rsplit('/', 1)[1]}-latest.osm.pbf"
+def pbf_path(pbf_dir: Path, url: str) -> Path:
+    return pbf_dir / PurePosixPath(urlsplit(url).path).name
 
 
 def outside_repository(path: Path) -> bool:
@@ -76,18 +59,20 @@ def outside_repository(path: Path) -> bool:
     return resolved != ROOT_DIR and ROOT_DIR not in resolved.parents
 
 
-def download(code: str, pbf_dir: Path, *, local_dir: Path) -> Path:
-    """The country's extract, downloaded once (one logged request); an
-    existing file is used as it is."""
-    target = pbf_path(pbf_dir, code)
+def download(url: str, pbf_dir: Path, *, local_dir: Path) -> Path:
+    """The extract at [url] (a source of the admin portal), downloaded once (one logged
+    request); an existing file is used as it is."""
+    if not url.lower().startswith("https://"):
+        raise ValueError("solo indirizzi https")
+    host = (urlsplit(url).hostname or "").lower()
+    target = pbf_path(pbf_dir, url)
     if target.exists():
         print(f"{target.name}: già scaricato ({target.stat().st_size / 1e6:.0f} MB)")
         return target
     turns = HostTurns(local_dir)
-    if reason := turns.stopped_reason(GEOFABRIK_HOST):
-        raise HostStoppedError(GEOFABRIK_HOST, reason)
-    time.sleep(turns.reserve(GEOFABRIK_HOST))
-    url = extract_url(code)
+    if reason := turns.stopped_reason(host):
+        raise HostStoppedError(host, reason)
+    time.sleep(turns.reserve(host))
     pbf_dir.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
     started, begun = now_iso(), time.monotonic()
@@ -109,7 +94,7 @@ def download(code: str, pbf_dir: Path, *, local_dir: Path) -> Path:
         raise
     finally:
         partial.unlink(missing_ok=True)
-        turns.record(GEOFABRIK_HOST)
+        turns.record(host)
         log_request(
             local_dir / LOG_NAME,
             user_agent=USER_AGENT,
@@ -118,8 +103,8 @@ def download(code: str, pbf_dir: Path, *, local_dir: Path) -> Path:
             started=started,
         )
         if isinstance(outcome, int) and outcome in STOP_STATUSES:
-            turns.stop(GEOFABRIK_HOST, f"HTTP {outcome}")
-            raise HostStoppedError(GEOFABRIK_HOST, f"HTTP {outcome}")
+            turns.stop(host, f"HTTP {outcome}")
+            raise HostStoppedError(host, f"HTTP {outcome}")
     print(f"{target.name}: {size / 1e6:.0f} MB in {time.monotonic() - begun:.0f} s", flush=True)
     return target
 
@@ -239,29 +224,18 @@ def read_elements(path: Path) -> tuple[list[dict[str, Any]], int]:
     return elements, looked_at
 
 
-def map_elements(
-    elements: list[dict[str, Any]], country: RadarCountry
-) -> tuple[dict[str, RadarPlace], list[dict[str, Any]]]:
-    """Places by OSM id, with the same mapping as Overpass answers, and the
-    elements that became a place (the only ones worth keeping on disk: a
-    country has about a million objects with an `amenity` or `shop` key).
-    A place outside the country's rectangles is dropped: extracts carry
-    overseas territories (France) or border spill the radar does not cover."""
+def map_elements(elements: list[dict[str, Any]], country: str) -> dict[str, RadarPlace]:
+    """Every place of the extract by OSM id, with the same mapping as Overpass answers."""
     fetched_at = datetime.now(UTC)
     places: dict[str, RadarPlace] = {}
-    kept: list[dict[str, Any]] = []
     for element in elements:
         place = map_osm_element(
             element,
             owner_id="",
             coverage_key="catalog",
             fetched_at=fetched_at,
-            country_code=country.code,
+            country_code=country,
         )
-        if place is None or not country.contains(
-            Coordinates(latitude=place.latitude, longitude=place.longitude)
-        ):
-            continue
-        places[place.source_external_id] = place
-        kept.append(element)
-    return places, kept
+        if place is not None:
+            places[place.source_external_id] = place
+    return places

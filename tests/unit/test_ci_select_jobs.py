@@ -16,7 +16,7 @@ class SelectJobsTest(unittest.TestCase):
             (["pyproject.toml"], PYTHON),
             (["pyproject.toml", "uv.lock"], PYTHON),
             (["packages/infrastructure/radar_places/overture_mapping.py"], PYTHON),
-            (["scripts/radar/import_overture_places.py"], PYTHON),
+            (["scripts/radar/overture_release.py"], PYTHON),
             (
                 ["apps/admin_portal/package.json", "apps/admin_portal/package-lock.json"],
                 ADMIN,

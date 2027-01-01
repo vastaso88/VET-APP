@@ -1,7 +1,7 @@
 """Events from a public iCalendar (.ics) feed published by an organizer, a
 fair body or a municipality.
 
-Each feed is described in `scripts/events/sources.json` (address, licence,
+Each feed is described in the admin portal, «Fonti eventi» (address, licence,
 terms, the keywords an event must contain, the defaults for what the feed does
 not say). Only facts are copied - title, dates, place, link; the feed's own
 description text is not stored. Every event goes through the same validation
@@ -12,16 +12,12 @@ into the app what a person could not.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Any
 
-
-class SourceConfigError(ValueError):
-    """`sources.json` does not describe a usable source."""
+from packages.core.domain.events.sources import contains_word
 
 
 @dataclass(frozen=True)
@@ -33,6 +29,10 @@ class IcalEvent:
     url: str
     starts_on: date
     ends_on: date
+    # Only from the open data files (tabular_source.py): a calendar has no such fields.
+    city: str = ""
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 @dataclass(frozen=True)
@@ -50,29 +50,9 @@ class FeedSource:
     # `page_url` (link used when an event has none of its own).
     defaults: dict[str, str] = field(default_factory=dict)
     enabled: bool = False
-
-
-def load_sources(path: Path) -> list[FeedSource]:
-    document = json.loads(path.read_text(encoding="utf-8"))
-    sources: list[FeedSource] = []
-    for raw in document.get("sources", []):
-        try:
-            sources.append(
-                FeedSource(
-                    key=raw["key"],
-                    name=raw["name"],
-                    url=raw["url"],
-                    license=raw["license"],
-                    terms_url=raw["terms_url"],
-                    checked_on=raw["checked_on"],
-                    keywords=tuple(k.casefold() for k in raw.get("keywords", [])),
-                    defaults=dict(raw.get("defaults", {})),
-                    enabled=bool(raw.get("enabled", False)),
-                )
-            )
-        except KeyError as exc:
-            raise SourceConfigError(f"fonte senza il campo {exc}: {raw.get('key', raw)}") from exc
-    return sources
+    # "ical", or "json" / "csv" with the fields named by `mapping` (tabular_source.py).
+    format: str = "ical"
+    mapping: dict[str, str] = field(default_factory=dict)
 
 
 def _unfold(text: str) -> list[str]:
@@ -159,8 +139,7 @@ def _build(fields: dict[str, tuple[str, str]]) -> IcalEvent | None:
 def matches_keywords(event: IcalEvent, keywords: tuple[str, ...]) -> bool:
     if not keywords:
         return True
-    text = f"{event.summary} {event.description}".casefold()
-    return any(keyword in text for keyword in keywords)
+    return contains_word(f"{event.summary} {event.description}", keywords)
 
 
 def ical_event_to_raw(event: IcalEvent, source: FeedSource, *, today: date) -> dict[str, Any]:
@@ -180,11 +159,15 @@ def ical_event_to_raw(event: IcalEvent, source: FeedSource, *, today: date) -> d
         "status": "published",
         "organizer_name": source.defaults.get("organizer_name"),
         "country": source.defaults.get("country"),
-        "city": source.defaults.get("city"),
+        "city": event.city or source.defaults.get("city"),
         "province_code": source.defaults.get("province_code"),
         "region": source.defaults.get("region"),
         "venue_name": event.location or None,
     }
+    if event.latitude is not None and event.longitude is not None:
+        raw |= {"latitude": event.latitude, "longitude": event.longitude}
+    elif "latitude" in source.defaults and not event.city:
+        raw |= {name: float(source.defaults[name]) for name in ("latitude", "longitude")}
     return raw
 
 

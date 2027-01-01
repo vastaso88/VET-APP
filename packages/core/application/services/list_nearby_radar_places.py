@@ -1,9 +1,11 @@
 import math
 from collections import Counter
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.application.ports.radar_catalog_repository import (
     BoundingBox,
     RadarCatalogRepository,
@@ -38,7 +40,8 @@ from packages.core.domain.radar_places.models import (
     RadarDataSource,
     RadarPlace,
 )
-from packages.core.domain.radar_places.person_names import is_person_only
+from packages.core.domain.radar_places.person_names import is_hidden_person
+from packages.core.domain.radar_places.zones import PlaceZone
 from packages.shared.errors.base import ProviderError
 
 # The cache is shared by cell, so imports are not attributed to whoever
@@ -104,8 +107,8 @@ class ListNearbyRadarPlacesService:
 
     Two kinds of data are combined, in memory, per request:
 
-    - the offline catalog (scripts/radar/): OpenStreetMap and Overture
-      imported in bulk for a whole country, read by bounding box;
+    - the catalog, read by bounding box: OpenStreetMap by country and
+      by circles (the zones of the admin portal and the bubbles, zones.py), Overture by country;
     - the per-cell cache of OpenStreetMap/Overpass calls, used only where
       the offline OSM import does not reach.
 
@@ -128,6 +131,7 @@ class ListNearbyRadarPlacesService:
         open_sources: frozenset[str] | None = None,
         exotic_name_matching: bool = False,
         live_search: bool = False,
+        zones: PlaceZonesRepository | None = None,
     ) -> None:
         self._repository = repository
         self._ingestion_service = ingestion_service
@@ -142,6 +146,7 @@ class ListNearbyRadarPlacesService:
         # (RADAR_EXOTIC_NAME_MATCHING, off until the owner decides).
         self._exotic_name_matching = exotic_name_matching
         self._live_search = live_search
+        self._zones = zones
 
     def _with_competences(
         self, places: list[RadarPlace], confirmed_claims: list[RadarCompetenceClaim]
@@ -173,7 +178,7 @@ class ListNearbyRadarPlacesService:
         requested_radius_km = data.radius_km or RADAR_COVERAGE_TIERS[0].search_radius_km
         tier = tier_for_radius(requested_radius_km, max_search_radius_km=self._max_search_radius_km)
         search_radius_km = min(requested_radius_km, tier.search_radius_km)
-        box = _bounding_box(origin, search_radius_km)
+        box = bounding_box(origin, search_radius_km)
         sources = {
             source.source: source
             for source in self._catalog.list_sources()
@@ -199,14 +204,30 @@ class ListNearbyRadarPlacesService:
         # recorded as an area in `data_sources`; both ways count.
         legacy_covered = osm_source is not None and osm_source.covers(origin)
         level = coverage_level(country, country_row, legacy_osm_covers=legacy_covered)
-        osm_from_catalog = osm_source is not None and level == "complete"
+        zones = self._zones
+        around, imported = (
+            run_together(lambda: zones.zones_at(origin), lambda: zones.country_at(origin))
+            if zones is not None
+            else ([], None)
+        )
+        if imported is not None and imported.osm_complete:
+            # Told by the places themselves: any country, also outside the registry.
+            country_row, level = imported, "complete"
+        up_to_date = imported is not None and imported.up_to_date(datetime.now(UTC))
+        # Kept up to date from Overture alone: complete, without any OpenStreetMap place.
+        overture_only = imported is not None and imported.scheduled and not imported.osm_complete
+        if overture_only:
+            level = "complete"
+        osm_from_catalog = osm_source is not None and level == "complete" and not overture_only
+        # The circle that has everything the farthest around the point.
+        zone = max(around, key=lambda item: item.reach_km(origin), default=None)
 
         # The reads that do not depend on each other go out together: from
         # a server far from the database each one is a long round trip.
         community = self._community
         all_open_places, catalog_osm_places, snapshot = run_together(
             lambda: self._catalog.list_open_places(box) if has_open_sources else [],
-            lambda: self._catalog.list_osm_places(box) if osm_from_catalog else [],
+            lambda: self._catalog.list_osm_places(box) if osm_from_catalog or zone else [],
             lambda: community.snapshot(box) if community is not None else None,
         )
         open_places = [
@@ -220,16 +241,44 @@ class ListNearbyRadarPlacesService:
         if osm_from_catalog and not legacy_covered and not catalog_osm_places and not open_places:
             osm_from_catalog = False
 
-        if osm_source is not None and osm_from_catalog:
+        if zone is not None and not up_to_date:
+            whole = zone.reach_km(origin) >= search_radius_km
+            if whole:
+                level = "complete"
+            elif not osm_from_catalog:
+                level = "partial"
+            osm = _from_zone(
+                zone,
+                catalog_osm_places,
+                # A country imported before the zones fills what is beyond the circle.
+                search_radius_km
+                if whole or osm_from_catalog
+                else min(search_radius_km, round(zone.reach_km(origin), 1)),
+            )
+            osm_from_catalog = True
+        elif osm_source is not None and osm_from_catalog:
             osm = _OsmPlaces(
                 places=catalog_osm_places,
-                status="fresh",
+                # Imported by hand in the past, or late: the app says it may be old.
+                status="fresh" if zones is None or up_to_date else "stale",
                 search_radius_km=search_radius_km,
                 coverage_key=f"catalog:{osm_source.release}",
                 refreshed_at=(
                     country_row.osm_complete_at.isoformat()
                     if country_row is not None and country_row.osm_complete_at is not None
                     else osm_source.imported_at.isoformat()
+                ),
+            )
+        elif imported is not None and overture_only:
+            osm = _OsmPlaces(
+                places=catalog_osm_places,
+                status="fresh" if up_to_date else "stale",
+                search_radius_km=search_radius_km,
+                coverage_key="catalog:overture",
+                refreshed_at=(
+                    imported.overture_imported_at.isoformat()
+                    if imported.overture_imported_at is not None
+                    else None
                 ),
             )
         else:
@@ -257,7 +306,7 @@ class ListNearbyRadarPlacesService:
             places = self._community.without_excluded(places, snapshot)
         # Rows imported or cached before the rule existed: a person is never
         # served, whatever table it comes from.
-        places = [place for place in places if not is_person_only(place.name)]
+        places = [place for place in places if not is_hidden_person(place.name, place.place_type)]
         places = self._with_competences(
             places, snapshot.confirmed_claims if snapshot is not None else []
         )
@@ -280,12 +329,18 @@ class ListNearbyRadarPlacesService:
             # The open catalog always reaches the full radius; a narrower
             # OSM answer only means dog parks and the like stop earlier.
             search_radius_km=search_radius_km if open_places else osm.search_radius_km,
-            country=country.code if country is not None else None,
+            country=(
+                imported.country
+                if imported is not None
+                else country.code
+                if country is not None
+                else None
+            ),
             coverage_level=level,
             sources=[
                 source
                 for name, source in sources.items()
-                if name != OSM_SOURCE_NAME or osm_from_catalog
+                if name != OSM_SOURCE_NAME or osm_from_catalog or catalog_osm_places
             ],
         )
 
@@ -392,7 +447,17 @@ class ListNearbyRadarPlacesService:
         return self._repository.get_coverage(window.coverage_key)
 
 
-def _bounding_box(origin: Coordinates, radius_km: float) -> BoundingBox:
+def _from_zone(zone: PlaceZone, places: list[RadarPlace], search_radius_km: float) -> _OsmPlaces:
+    return _OsmPlaces(
+        places=places,
+        status="stale" if zone.expired(datetime.now(UTC)) else "fresh",
+        search_radius_km=search_radius_km,
+        coverage_key=f"catalog:{zone.origin}",
+        refreshed_at=zone.imported_at.isoformat(),
+    )
+
+
+def bounding_box(origin: Coordinates, radius_km: float) -> BoundingBox:
     """Square that contains the search circle; the exact distance filter
     runs afterwards on the rows it returns."""
     latitude_delta = radius_km / KM_PER_DEGREE_LATITUDE

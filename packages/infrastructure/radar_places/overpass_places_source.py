@@ -17,9 +17,9 @@ from packages.core.domain.geo.models import Coordinates
 from packages.core.domain.radar_places.competences import OSM_TREATS_PREFIX
 from packages.core.domain.radar_places.labels import FALLBACK_LANGUAGE, default_place_name
 from packages.core.domain.radar_places.models import OSM_SOURCE_NAME, RadarPlace
-from packages.core.domain.radar_places.person_names import is_person_only
+from packages.core.domain.radar_places.person_names import is_hidden_person
 from packages.shared.config.settings import Settings
-from packages.shared.errors.base import ProviderError
+from packages.shared.errors.base import ProviderBlockedError, ProviderError
 
 _OSM_SPECIES = {
     "dog": "dog",
@@ -101,25 +101,25 @@ _STOP_STATUSES = frozenset({403, 429})
 _stopped_hosts: set[str] = set()
 
 
-class _BlockedError(ProviderError):
-    """HTTP 403 or 429: the server said no; the round stops here."""
-
-
 class OverpassRadarPlacesSource:
     """OpenStreetMap place source backed by an Overpass API interpreter."""
 
     name = "openstreetmap_overpass"
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, *, url: str | None = None) -> None:
+        """[url]: the server chosen in the admin portal, asked with the radius chosen there;
+        without it, the servers and the largest radius of the environment."""
         self._settings = settings
+        self._url = url
 
     def fetch_places(
         self,
         request_data: RequestRadarPlacesIngestionInput,
     ) -> list[RadarPlace]:
-        radius_km = min(
-            request_data.radius_km,
-            self._settings.overpass_max_radius_km,
+        radius_km = (
+            request_data.radius_km
+            if self._url
+            else min(request_data.radius_km, self._settings.overpass_max_radius_km)
         )
         radius_meters = max(1, int(round(radius_km * 1000)))
         # Overpass admits a query only if the time it declares fits the
@@ -165,7 +165,7 @@ class OverpassRadarPlacesSource:
         the client's own timeout."""
         urls = [
             url
-            for url in self._settings.overpass_urls
+            for url in ([self._url] if self._url else self._settings.overpass_urls)
             if parse.urlsplit(url).netloc not in _stopped_hosts
         ]
         if not urls:
@@ -183,7 +183,7 @@ class OverpassRadarPlacesSource:
                     body,
                     timeout=min(query_timeout + 5, remaining),
                 )
-            except _BlockedError:
+            except ProviderBlockedError:
                 _stopped_hosts.add(host)
                 _logger.warning(
                     "Overpass host %s answered 403/429: stopped, no retry and no other "
@@ -214,7 +214,7 @@ class OverpassRadarPlacesSource:
                 payload = json.loads(response.read().decode("utf-8"))
         except error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")[:500]
-            error_type = _BlockedError if exc.code in _STOP_STATUSES else ProviderError
+            error_type = ProviderBlockedError if exc.code in _STOP_STATUSES else ProviderError
             raise error_type(f"Overpass request failed with status {exc.code}: {detail}") from exc
         except error.URLError as exc:
             raise ProviderError(f"Unable to reach Overpass API: {exc.reason}") from exc
@@ -285,8 +285,8 @@ def map_osm_element(
     name = _first_tag(tags, "name", "brand", "operator") or default_place_name(
         place_type, radar_country.language if radar_country else FALLBACK_LANGUAGE
     )
-    # Only facilities, never a person (possibly at a home address).
-    if not name or is_person_only(name):
+    # Never a person (possibly at a home address), unless a veterinarian.
+    if not name or is_hidden_person(name, place_type):
         return None
 
     source_external_id = f"{element_type}/{element_id}"

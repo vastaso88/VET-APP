@@ -1,42 +1,5 @@
 import { authenticatedAdminRequest, isAdminApiStatus, requireAdminSession } from "./admin-api-core";
 
-export type GeographicOperationInput = {
-  latitude: number;
-  longitude: number;
-  radius_km: number;
-};
-
-export type GeographicOperationResult = {
-  source: string;
-  coverage_key: string;
-  center: {
-    latitude: number;
-    longitude: number;
-  };
-  search_radius_km: number;
-  ingestion_radius_km: number;
-  place_count: number;
-  by_type: Record<string, number>;
-  existing_coverage: {
-    place_count: number;
-    refreshed_at: string;
-    expires_at: string;
-  } | null;
-  sample: Array<{
-    name: string;
-    place_type: string;
-    subtype: string | null;
-    city: string | null;
-    address_label: string | null;
-    latitude: number;
-    longitude: number;
-    source_external_id: string;
-  }>;
-  job_id?: string;
-  refreshed_at?: string;
-  expires_at?: string;
-};
-
 export type AdminJob = {
   id: string;
   job_id: string | null;
@@ -167,32 +130,6 @@ export type AdminSchedule = {
   created_at: string;
   updated_at: string;
 };
-
-export async function previewGeographicIngestion(
-  input: GeographicOperationInput,
-): Promise<GeographicOperationResult> {
-  await requireAdminSession();
-  return authenticatedAdminRequest<GeographicOperationResult>(
-    "/admin/geographic/preview",
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    },
-  );
-}
-
-export async function executeGeographicIngestion(
-  input: GeographicOperationInput,
-): Promise<GeographicOperationResult> {
-  await requireAdminSession();
-  return authenticatedAdminRequest<GeographicOperationResult>(
-    "/admin/geographic/execute",
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    },
-  );
-}
 
 export async function getAdminJobs(): Promise<AdminJob[]> {
   await requireAdminSession();

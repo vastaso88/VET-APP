@@ -27,13 +27,14 @@ export function ScientificDiscoveryPanel() {
           Query
           <input
             name="query"
-            defaultValue="canine chronic kidney disease"
+           
             required
           />
         </label>
         <label>
           Species
-          <select name="species" defaultValue="dog">
+          <select name="species" defaultValue="" required>
+            <option value="" disabled>Scegli</option>
             {SPECIES_VALUES.map((value) => (
               <option key={value} value={value}>{value}</option>
             ))}
@@ -41,7 +42,8 @@ export function ScientificDiscoveryPanel() {
         </label>
         <label>
           Intent
-          <select name="intent" defaultValue="clinical_question">
+          <select name="intent" defaultValue="" required>
+            <option value="" disabled>Scegli</option>
             {INTENT_VALUES.map((value) => (
               <option key={value} value={value}>{value}</option>
             ))}
@@ -49,7 +51,7 @@ export function ScientificDiscoveryPanel() {
         </label>
         <label>
           Max results
-          <input name="max_results" type="number" min="1" max="20" defaultValue="10" />
+          <input name="max_results" type="number" min="1" max="20" required />
         </label>
         <div className="form-actions">
           <button

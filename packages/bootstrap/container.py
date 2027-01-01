@@ -199,6 +199,7 @@ class ApplicationContainer(
         self.radar_places_repository = self._build_radar_places_repository()
         self.radar_catalog_repository = self._build_radar_catalog_repository()
         self.radar_reports_repository = self._build_radar_reports_repository()
+        self.place_zones_repository = self._build_place_zones_repository()
         self.radar_places_source: RadarPlacesSource = OverpassRadarPlacesSource(settings)
         # One per process: it holds the per-account request counts.
         self.geocoding_service = GeocodingService(NominatimGeocoder(settings))

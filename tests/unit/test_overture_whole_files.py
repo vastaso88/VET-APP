@@ -9,14 +9,15 @@ import io
 import sys
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
-from packages.core.domain.geo.countries import get_radar_country
 from packages.infrastructure.radar_places.overture_mapping import build_overture_query
 
 ROOT = Path(__file__).resolve().parents[2]
 
+BUCKET = "https://bucket.example.com"
 _LISTING = """<?xml version="1.0" encoding="UTF-8"?>
 <ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
   <IsTruncated>{truncated}</IsTruncated>
@@ -30,7 +31,7 @@ def _importer() -> Any:
     scripts = str(ROOT / "scripts" / "radar")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
-    return importlib.import_module("import_overture_places")
+    return importlib.import_module("overture_release")
 
 
 def _listing(truncated: bool, token: str | None = None) -> bytes:
@@ -46,32 +47,65 @@ def test_listing_keeps_parquet_files_and_follows_pages() -> None:
     assert importer.parse_listing(_listing(truncated=False))[1] is None
 
 
-def test_files_are_downloaded_whole_one_request_each_and_kept(
+def _release(importer: Any, monkeypatch: pytest.MonkeyPatch, size: int = 7) -> list[str]:
+    calls: list[str] = []
+
+    def fake_request(url: str, target: Path | None = None, *, local_dir: Path) -> bytes:
+        calls.append(url)
+        if target is None:
+            return _listing(truncated=False)
+        # The disk holds one file at a time.
+        assert not list(target.parent.iterdir())
+        target.write_bytes(b"P" * size)
+        return b""
+
+    monkeypatch.setattr(importer, "paced_request", fake_request)
+    monkeypatch.setattr(
+        importer,
+        "read_rows",
+        lambda *_: [{"id": "a", "country": "FR"}, {"id": "b", "country": "NL"}],
+    )
+    return calls
+
+
+def test_a_release_is_read_one_file_at_a_time_for_every_country(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     importer = _importer()
-    calls: list[tuple[str, Path | None]] = []
+    calls = _release(importer, monkeypatch)
+    rows = importer.read_release(
+        BUCKET, "r", {"FR", "NL", "MT"}, files_dir=tmp_path / "f", local_dir=tmp_path
+    )
+    assert rows == {"FR": [{"id": "a"}], "NL": [{"id": "b"}], "MT": []}
+    assert calls[1] == f"{BUCKET}/release/r/theme=places/type=place/part-0.parquet"
+    assert not list((tmp_path / "f").iterdir())
 
-    def fake_request(url: str, target: Path | None = None) -> bytes:
-        calls.append((url, target))
-        if target is None:
-            return _listing(truncated=False)
-        target.write_bytes(b"PARQUET")  # 7 bytes, the listed size
-        return b""
 
-    monkeypatch.setattr(importer, "_paced_request", fake_request)
-    (tmp_path / "r").mkdir()
-    (tmp_path / "r" / "old.parquet").write_bytes(b"x")  # not in the listing
+def test_a_file_shorter_than_listed_stops_the_release(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    importer = _importer()
+    _release(importer, monkeypatch, size=3)
+    with pytest.raises(ValueError):
+        importer.read_release(BUCKET, "r", {"FR"}, files_dir=tmp_path / "f", local_dir=tmp_path)
+    assert not list((tmp_path / "f").iterdir())
 
-    folder = importer.download_release_files("r", tmp_path)
 
-    assert [target for _, target in calls] == [None, folder / "part-0.parquet"]
-    assert calls[1][0].startswith(importer.S3_BUCKET_URL + "/release/r/theme=places/")
-    assert sorted(path.name for path in folder.iterdir()) == ["part-0.parquet"]
-
-    calls.clear()
-    importer.download_release_files("r", tmp_path)
-    assert [target for _, target in calls] == [None]  # complete file: not asked again
+def test_the_latest_release_is_the_newest_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    importer = _importer()
+    ns = 'xmlns="http://s3.amazonaws.com/doc/2006-03-01/"'
+    names = "".join(
+        f"<CommonPrefixes><Prefix>release/{name}/</Prefix></CommonPrefixes>"
+        for name in ("2026-12-16.0", "2026-11-18.0")
+    )
+    answer = f"<ListBucketResult {ns}><Prefix>release/</Prefix>{names}</ListBucketResult>"
+    monkeypatch.setattr(importer, "paced_request", lambda *_, **__: answer.encode())
+    gate = Mock()
+    assert importer.latest_release(BUCKET, local_dir=tmp_path, gate=gate) == "2026-12-16.0"
+    # robots.txt before anything else.
+    gate.check.assert_called_once()
 
 
 def test_a_partial_download_leaves_nothing_behind(
@@ -93,13 +127,14 @@ def test_a_partial_download_leaves_nothing_behind(
         def __exit__(self, *_: object) -> None:
             self.close()
 
-    monkeypatch.setattr(importer, "LOCAL_DIR", tmp_path / "radar")
     monkeypatch.setattr(importer.time, "sleep", lambda _seconds: None)
     monkeypatch.setattr(importer, "urlopen", lambda *_a, **_k: _Broken(b"PARQUET-DATA"))
     target = tmp_path / "part-0.parquet"
 
     with pytest.raises(TimeoutError):
-        importer._paced_request("https://bucket.example.com/part-0.parquet", target)
+        importer.paced_request(
+            "https://bucket.example.com/part-0.parquet", target, local_dir=tmp_path / "radar"
+        )
 
     assert not target.exists()
     assert not target.with_name("part-0.parquet.part").exists()
@@ -110,8 +145,6 @@ def test_a_partial_download_leaves_nothing_behind(
 def test_the_query_reads_local_files_and_duckdb_stays_offline(tmp_path: Path) -> None:
     duckdb = pytest.importorskip("duckdb")
     importer = _importer()
-    paris = get_radar_country("FR")
-    assert paris is not None
     folder = tmp_path / "r"
     folder.mkdir()
     duckdb.sql(
@@ -133,19 +166,16 @@ def test_the_query_reads_local_files_and_duckdb_stays_offline(tmp_path: Path) ->
         + "' (FORMAT parquet)"
     )
 
-    rows = importer.fetch_rows("r", paris, folder)
+    rows = importer.read_rows(folder / "part-0.parquet", {"FR", "NL"})
 
-    assert [(row["id"], row["locality"], row["license"]) for row in rows] == [
-        ("a", "Paris", "CDLA-Permissive-2.0")
+    assert [(row["id"], row["locality"], row["license"], row["country"]) for row in rows] == [
+        ("a", "Paris", "CDLA-Permissive-2.0", "FR")
     ]
     connection = importer._connect()
     autoload = connection.execute("SELECT current_setting('autoload_known_extensions')").fetchone()
     assert autoload == (False,)
 
 
-def test_without_a_local_source_the_query_still_names_the_release_on_s3() -> None:
-    country = get_radar_country("FR")
-    assert country is not None
-    assert "s3://overturemaps-us-west-2/release/r/" in build_overture_query("r", country)
-    local = build_overture_query("r", country, source="C:/data/r/*.parquet")
-    assert "s3://" not in local and "C:/data/r/*.parquet" in local
+def test_a_country_code_is_never_free_text() -> None:
+    with pytest.raises(ValueError):
+        build_overture_query({"FR') OR ('1'='1"}, source="x")

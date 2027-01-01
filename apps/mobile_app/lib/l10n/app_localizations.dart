@@ -5972,6 +5972,24 @@ abstract class AppLocalizations {
   /// **'Dati elaborati da Quokka'**
   String get placesSourceProcessedByQuokka;
 
+  /// No description provided for @placesSourceFoursquareNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Una parte di questi luoghi viene da Foursquare Open Source Places, con licenza Apache 2.0. Quokka li ha modificati: tiene solo quelli per animali e unisce i doppioni.'**
+  String get placesSourceFoursquareNotice;
+
+  /// No description provided for @placesSourceFoursquareLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso di Foursquare'**
+  String get placesSourceFoursquareLink;
+
+  /// No description provided for @placesSourceApacheLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della licenza Apache 2.0'**
+  String get placesSourceApacheLink;
+
   /// No description provided for @placesSourceOsmDescription.
   ///
   /// In it, this message translates to:

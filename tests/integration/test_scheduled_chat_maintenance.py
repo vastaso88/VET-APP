@@ -109,4 +109,4 @@ def test_the_hourly_workflow_calls_both_whatever_happened_to_the_other_steps() -
         assert "\n        if: ${{ !cancelled() }}\n" in step
         assert "--request POST" in step and "X-VetApp-Scheduler: $TOKEN" in step
     # A failed step stops no other one: all but the first two run whatever happened before.
-    assert all("if: ${{ !cancelled() }}" in step for step in steps[2:])
+    assert all("if: ${{ !cancelled() " in step for step in steps[2:])

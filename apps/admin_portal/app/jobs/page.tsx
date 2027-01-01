@@ -1,13 +1,14 @@
 import { AdminShell } from "../../components/admin-shell";
-import { GeographicIngestionPanel } from "../../components/geographic-ingestion-panel";
 import { JobsFilterTable } from "../../components/jobs-filter-table";
+import { PlaceCountriesPanel } from "../../components/place-countries-panel";
+import { PlaceZonesPanel } from "../../components/place-zones-panel";
 import {
   getAdminJobs,
   getAdminSchedules,
+  getPlaceLibrary,
 } from "../../lib/admin-api";
 import { INTENT_VALUES, SPECIES_VALUES } from "../../lib/species-intents";
 import {
-  createGeographicSchedule,
   createScientificSchedule,
   scheduleAction,
 } from "./actions";
@@ -21,78 +22,62 @@ function date(value: string | null): string {
 }
 
 export default async function JobsPage() {
-  const [jobs, scheduleResult] = await Promise.all([
+  const [jobs, scheduleResult, places] = await Promise.all([
     getAdminJobs(),
     getAdminSchedules(),
+    getPlaceLibrary(),
   ]);
-  const schedules = scheduleResult.schedules;
+  const schedules = scheduleResult.schedules.filter((item) => item.engine === "scientific");
+  const geographic = scheduleResult.schedules.filter((item) => item.engine === "geographic");
+  const countries = geographic.filter((item) => item.payload.whole);
+  const zones = geographic.filter((item) => !item.payload.whole);
 
   return (
     <AdminShell title="Ingestion jobs" eyebrow="Data operations">
-      {/* One-off import of the places around a chosen point (no data of any user). */}
-      <GeographicIngestionPanel />
+      {places ? (
+        <>
+          <PlaceCountriesPanel library={places} schedules={countries} />
+          <PlaceZonesPanel library={places} zones={zones} />
+        </>
+      ) : (
+        <section className="panel">
+          <h2>Paesi e zone non disponibili</h2>
+          <p className="muted">
+            Il backend non risponde, oppure nel database manca lo script 20261231090000_place_zones.sql.
+          </p>
+        </section>
+      )}
 
       <section className="panel">
         <div className="panel-heading">
           <div>
             <p className="eyebrow">Scheduler</p>
-            <h2>Recurring ingestion</h2>
+            <h2>Recurring scientific ingestion</h2>
           </div>
           <span className="tag">{schedules.filter((item) => item.enabled).length} enabled</span>
         </div>
 
         {scheduleResult.available ? (
           <>
-            <div className="two-column">
-              <form action={createGeographicSchedule} className="scheduler-form">
-                <h3>Geographic schedule</h3>
-                <label>
-                  Name
-                  <input name="name" defaultValue="Milano geographic refresh" required />
-                </label>
-                <div className="scheduler-fields">
-                  <label>
-                    Every (hours)
-                    <input name="interval_hours" type="number" min="1" max="8760" defaultValue="168" required />
-                  </label>
-                  <label>
-                    Latitude
-                    <input name="latitude" type="number" step="0.000001" defaultValue="45.4642" required />
-                  </label>
-                  <label>
-                    Longitude
-                    <input name="longitude" type="number" step="0.000001" defaultValue="9.1900" required />
-                  </label>
-                  <label>
-                    Radius km
-                    <input name="radius_km" type="number" min="1" max="50" defaultValue="10" required />
-                  </label>
-                </div>
-                <label className="checkbox-label">
-                  <input name="run_immediately" type="checkbox" />
-                  Run on next scheduler tick
-                </label>
-                <button className="primary-button" type="submit">Create geographic schedule</button>
-              </form>
-
               <form action={createScientificSchedule} className="scheduler-form">
                 <h3>Scientific schedule</h3>
                 <label>
                   Name
-                  <input name="name" defaultValue="CKD evidence refresh" required />
+                  <input name="name" required />
                 </label>
                 <label>
                   Query
-                  <input name="query" defaultValue="canine chronic kidney disease" required />
+                  <input name="query" required />
                 </label>
                 <div className="scheduler-fields">
                   <label>
                     Every (hours)
-                    <input name="interval_hours" type="number" min="1" max="8760" defaultValue="168" required />
+                    <input name="interval_hours" type="number" min="1" max="8760" required />
                   </label>
                   <label>
                     Species
-                    <select name="species" defaultValue="dog">
+                    <select name="species" defaultValue="" required>
+                      <option value="" disabled>Scegli</option>
                       {SPECIES_VALUES.map((value) => (
                         <option key={value} value={value}>{value}</option>
                       ))}
@@ -100,7 +85,8 @@ export default async function JobsPage() {
                   </label>
                   <label>
                     Intent
-                    <select name="intent" defaultValue="clinical_question">
+                    <select name="intent" defaultValue="" required>
+                      <option value="" disabled>Scegli</option>
                       {INTENT_VALUES.map((value) => (
                         <option key={value} value={value}>{value}</option>
                       ))}
@@ -108,7 +94,7 @@ export default async function JobsPage() {
                   </label>
                   <label>
                     Max results
-                    <input name="max_results" type="number" min="1" max="20" defaultValue="10" required />
+                    <input name="max_results" type="number" min="1" max="20" required />
                   </label>
                 </div>
                 <label className="checkbox-label">
@@ -117,7 +103,6 @@ export default async function JobsPage() {
                 </label>
                 <button className="primary-button" type="submit">Create scientific schedule</button>
               </form>
-            </div>
 
             <div className="data-table schedule-table">
               <div className="table-row table-head">
@@ -155,7 +140,7 @@ export default async function JobsPage() {
                     </form>
                   </span>
                 </div>
-              )) : <div className="table-empty">No recurring schedules configured.</div>}
+              )) : <div className="table-empty">No scientific schedules configured.</div>}
             </div>
 
             <p className="muted">

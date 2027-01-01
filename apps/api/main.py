@@ -17,9 +17,11 @@ from apps.api.routes.account_consents import router as account_consents_router
 from apps.api.routes.account_preferences import router as account_preferences_router
 from apps.api.routes.admin import router as admin_router
 from apps.api.routes.admin_age import router as admin_age_router
+from apps.api.routes.admin_event_sources import router as admin_event_sources_router
 from apps.api.routes.admin_llm_usage import router as admin_llm_usage_router
 from apps.api.routes.admin_notifications import router as admin_notifications_router
 from apps.api.routes.admin_pets import router as admin_pets_router
+from apps.api.routes.admin_place_sources import router as admin_place_sources_router
 from apps.api.routes.admin_pricing import router as admin_pricing_router
 from apps.api.routes.admin_support_erasure import router as admin_support_erasure_router
 from apps.api.routes.admin_travel import router as admin_travel_router
@@ -421,6 +423,8 @@ app.include_router(health_router)
 app.include_router(auth_pages_router)
 app.include_router(admin_router)
 app.include_router(admin_age_router)
+app.include_router(admin_event_sources_router)
+app.include_router(admin_place_sources_router)
 app.include_router(admin_llm_usage_router)
 app.include_router(admin_travel_router)
 app.include_router(admin_notifications_router)

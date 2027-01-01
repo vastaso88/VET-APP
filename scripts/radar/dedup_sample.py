@@ -1,6 +1,6 @@
 """Lists candidate duplicate pairs between OpenStreetMap and Overture.
 
-    uv run python scripts/radar/dedup_sample.py
+    uv run python scripts/radar/dedup_sample.py --min-confidence 0.7
 
 For checking, by eye, what the dedup rules merge and what they keep apart
 in one area. The output holds REAL business names and phone numbers, some
@@ -57,7 +57,7 @@ def load_osm(path: Path) -> list[RadarPlace]:
     return [place for place in places if place is not None and place.place_type != "dog_park"]
 
 
-def load_overture(path: Path) -> list[RadarPlace]:
+def load_overture(path: Path, min_confidence: float) -> list[RadarPlace]:
     rows = [
         {
             "id": row["id"],
@@ -73,7 +73,7 @@ def load_overture(path: Path) -> list[RadarPlace]:
         }
         for row in json.loads(path.read_text(encoding="utf-8"))
     ]
-    return overture_rows_to_places(rows, release="sample")
+    return overture_rows_to_places(rows, release="sample", min_confidence=min_confidence)
 
 
 def main() -> int:
@@ -81,9 +81,10 @@ def main() -> int:
     parser.add_argument("--osm", type=Path, default=LOCAL_DIR / "osm.json")
     parser.add_argument("--overture", type=Path, default=LOCAL_DIR / "overture.json")
     parser.add_argument("--output", type=Path, default=LOCAL_DIR / "radar_dedup_sample.md")
+    parser.add_argument("--min-confidence", type=float, required=True, help="as in the portal")
     args = parser.parse_args()
 
-    osm, overture = load_osm(args.osm), load_overture(args.overture)
+    osm, overture = load_osm(args.osm), load_overture(args.overture, args.min_confidence)
     pairs: list[tuple[str | None, float, RadarPlace, RadarPlace]] = []
     for candidate in overture:
         nearest = sorted(

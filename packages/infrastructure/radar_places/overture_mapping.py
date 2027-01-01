@@ -1,14 +1,14 @@
 """Turning Overture Maps "places" rows into radar places.
 
-Kept apart from scripts/radar/import_overture_places.py so the rules
+Kept apart from scripts/radar/overture_release.py so the rules
 (which categories count, what is trustworthy enough to show) are plain
 functions with tests, independent of DuckDB and of the network.
 """
 
-from collections.abc import Iterable, Mapping
+import re
+from collections.abc import Collection, Iterable, Mapping
 from typing import Any
 
-from packages.core.domain.geo.countries import RadarCountry
 from packages.core.domain.radar_places.dedup import merge_radar_places
 from packages.core.domain.radar_places.labels import (
     OTHER_KIND_NAME_HINTS,
@@ -16,7 +16,7 @@ from packages.core.domain.radar_places.labels import (
     fold,
 )
 from packages.core.domain.radar_places.models import OVERTURE_SOURCE_NAME, RadarPlace
-from packages.core.domain.radar_places.person_names import is_person_only
+from packages.core.domain.radar_places.person_names import is_hidden_person
 
 # Overture `taxonomy.primary` -> radar place type. Exact matches only: a
 # substring match on "pet_store" also catches "carpet_store".
@@ -40,6 +40,7 @@ OVERTURE_CATEGORIES: dict[str, str] = {
     "pet_store": "shop",
     "aquatic_pet_store": "shop",
     "reptile_store": "shop",
+    "bird_store": "shop",
     "pet_boarding": "hotel",
     "pet_sitting": "pet_sitting",
     "dog_walker": "pet_sitting",
@@ -54,13 +55,16 @@ OVERTURE_CATEGORIES: dict[str, str] = {
     "pet_care_service": "pet_sitting",
 }
 
+# In the release of 16/12/2026 almost every "pet hospice" of the United States and of Great Britain
+# was a hospice for people, or its charity shop (1,060 of 1,075): never a veterinarian on the map
+# unless the name says it is about animals.
+_ANIMAL_HOSPICE = re.compile(
+    r"\b(pets?|animals?|cats?|dogs?|vets?|veterinar\w*|tier\w*|animau?x|mascotas)\b"
+)
+
 # Catch-all categories: the type above is only the fallback, a name that
 # plainly states one kind of business (a groomer, a shop, ...) wins.
 GENERIC_SERVICE_CATEGORIES = frozenset({"animal_or_pet_service", "pet_care_service"})
-
-# Below this Overture's own confidence the sample held mislabelled
-# entries (a trade fair filed as a veterinarian, bare personal names).
-DEFAULT_MIN_CONFIDENCE = 0.7
 
 OVERTURE_DEFAULT_LICENSE = "CDLA-Permissive-2.0"
 
@@ -81,20 +85,13 @@ def place_type_for(category_type: str, name: str, *, generic: bool = False) -> s
     return stated[0] if len(stated) == 1 else category_type
 
 
-def build_overture_query(release: str, country: RadarCountry, source: str | None = None) -> str:
-    """DuckDB query for one country's pet places in an Overture release.
-    The rectangles of the country let DuckDB skip most of the planet's
-    rows; the country code then drops the neighbours inside them. `source`
-    is the glob of the release's files downloaded whole (the importer reads
-    only local files); without it, the release's address on S3.
-
-    Returns SQL text; `source` must already have its quotes doubled."""
+def build_overture_query(countries: Collection[str], *, source: str) -> str:
+    """DuckDB query for the pet places of [countries] (ISO codes) in the release's files at
+    [source], a local path or glob with its quotes already doubled."""
+    if wrong := [code for code in countries if not re.fullmatch(r"[A-Z]{2}", code)]:
+        raise ValueError(f"sigla di paese non valida: {wrong}")
     categories = ", ".join(f"'{name}'" for name in sorted(OVERTURE_CATEGORIES))
-    inside = " OR ".join(
-        f"(bbox.xmin BETWEEN {box.min_longitude} AND {box.max_longitude} "
-        f"AND bbox.ymin BETWEEN {box.min_latitude} AND {box.max_latitude})"
-        for box in country.bounds
-    )
+    codes = ", ".join(f"'{code}'" for code in sorted(countries))
     return f"""
         SELECT id,
                names.primary AS name,
@@ -105,16 +102,13 @@ def build_overture_query(release: str, country: RadarCountry, source: str | None
                bbox.ymin AS latitude,
                addresses[1].freeform AS address,
                addresses[1].locality AS locality,
+               addresses[1].country AS country,
                phones[1] AS phone,
                websites[1] AS website,
                sources[1].license AS license
-        FROM read_parquet(
-            '{source or f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*"}',
-            hive_partitioning = 1
-        )
-        WHERE ({inside})
-          AND taxonomy.primary IN ({categories})
-          AND addresses[1].country = '{country.code}'
+        FROM read_parquet('{source}')
+        WHERE taxonomy.primary IN ({categories})
+          AND addresses[1].country IN ({codes})
     """
 
 
@@ -124,21 +118,23 @@ def _text(value: Any) -> str | None:
 
 
 def overture_row_to_place(
-    row: Mapping[str, Any], *, release: str, min_confidence: float = DEFAULT_MIN_CONFIDENCE
+    row: Mapping[str, Any], *, release: str, min_confidence: float
 ) -> RadarPlace | None:
     """None for anything not worth showing: unknown category, low
     confidence, closed, or without a name or position."""
     category = str(row.get("category") or "")
     category_type = OVERTURE_CATEGORIES.get(category)
     name = _text(row.get("name"))
-    # Only facilities, never a person (possibly at a home address).
-    if name is not None and is_person_only(name):
-        return None
     place_type = (
         place_type_for(category_type, name, generic=category in GENERIC_SERVICE_CATEGORIES)
         if category_type and name
         else None
     )
+    if category == "pet_hospice" and not _ANIMAL_HOSPICE.search(fold(name or "")):
+        return None
+    # Never a person (possibly at a home address), unless a veterinarian.
+    if is_hidden_person(name, place_type):
+        return None
     latitude, longitude = row.get("latitude"), row.get("longitude")
     confidence = row.get("confidence")
     if (
@@ -177,7 +173,7 @@ def overture_rows_to_places(
     rows: Iterable[Mapping[str, Any]],
     *,
     release: str,
-    min_confidence: float = DEFAULT_MIN_CONFIDENCE,
+    min_confidence: float,
     excluded_source_ids: frozenset[str] = frozenset(),
 ) -> list[RadarPlace]:
     """Usable places of an Overture extract: filtered, minus the manual
@@ -196,9 +192,7 @@ def overture_rows_to_places(
     return [place.model_copy(update={"confirmed_by": []}) for place in merged]
 
 
-def place_to_open_row(
-    place: RadarPlace, *, imported_at: str, country: str = "IT"
-) -> dict[str, Any]:
+def place_to_open_row(place: RadarPlace, *, imported_at: str, country: str) -> dict[str, Any]:
     """Row for the `radar_places_open` table."""
     return {
         "id": place.id,

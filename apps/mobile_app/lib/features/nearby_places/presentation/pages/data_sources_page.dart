@@ -122,6 +122,21 @@ class _SourceCard extends StatelessWidget {
               onPressed: () => launchUrl(Uri.parse(licenseUrl), webOnlyWindowName: '_blank'),
               child: Text(context.l10n.placesSourceLicenseTextLink),
             ),
+          if (info.includesFoursquare) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(context.l10n.placesSourceFoursquareNotice, style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(foursquareCopyright, style: AppTextStyles.caption),
+            for (final (label, url) in [
+              (context.l10n.placesSourceFoursquareLink, foursquareNoticeUrl),
+              (context.l10n.placesSourceApacheLink, apacheLicenseUrl),
+            ])
+              TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => launchUrl(Uri.parse(url), webOnlyWindowName: '_blank'),
+                child: Text(label),
+              ),
+          ],
         ],
       ),
     );

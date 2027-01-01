@@ -210,7 +210,7 @@ nessun dato personale, `level` nazionale/internazionale solo con un documento.
 | Canale | Cosa | Licenza/termini | Frequenza |
 |---|---|---|---|
 | File curati `scripts/events/curated/*.json` (tracciati) e `data/events/curated/*.json` (ignorati da git) | Eventi controllati a mano sul sito ufficiale dell'organizzatore (`verified_on`) | Fatti pubblici (date, luogo, link), testo scritto da noi | a ogni nuovo evento; import settimanale |
-| `scripts/events/import_feeds.py` + `scripts/events/sources.json` | Calendari iCal pubblici di enti fiera/Comuni, con filtro per parole chiave | Per fonte, nel registro (`license`, `terms_url`, `checked_on`) | settimanale |
+| `scripts/events/import_feeds.py` + pannello admin «Fonti eventi» | Calendari iCal, JSON e CSV pubblici di enti fiera/Comuni, con filtro per parole chiave | Per fonte, nel registro (`license`, `terms_url`, `checked_on`) | settimanale |
 | "Segnala un evento" (app) → `event_submissions` → `scripts/events/moderate_submissions.py` | Proposte degli utenti, pubblicate solo dopo il controllo sul sito dell'organizzatore | Fatti sull'evento; autore mai mostrato | su richiesta |
 
 ### Fonti valutate e perché non sono attive
@@ -219,37 +219,44 @@ nessun dato personale, `level` nazionale/internazionale solo con un documento.
   praticabile: eventi singoli nei file curati dalla pagina ufficiale, o richiesta scritta.
 - **Eventbrite / Meetup / Facebook**: esclusi dalle regole del progetto (`BLOCKED_SOURCE_DOMAINS`).
 - **Dati aperti dei Comuni (dati.gov.it)**: nessun dataset eventi con fiere/animali
-  verificato come riusabile; il registro `sources.json` è pronto quando se ne trova uno.
+  verificato come riusabile; la pagina «Fonti eventi» del pannello è pronta quando se ne trova uno.
 - **Siti degli enti fiera** (Cremona, Bologna, Parma, Verona, Lario): i loro `/feed` sono
   notizie generiche senza date strutturate, non calendari: inutilizzabili per le date.
 - **Esotika Pet Show**: nessun calendario machine-readable; le 3 edizioni di novembre 2026
   sono nei file curati, dalle pagine ufficiali.
 
-### Aggiungere un calendario iCal
-Voce in `scripts/events/sources.json` (`enabled: true` solo dopo aver letto i termini):
-```json
-{
-  "key": "comune-esempio",
-  "name": "Comune di Esempio",
-  "url": "https://…/eventi.ics",
-  "license": "CC BY 4.0 - Comune di Esempio",
-  "terms_url": "https://…/note-legali",
-  "checked_on": "2026-10-21",
-  "keywords": ["cani", "gatti", "animali", "adozione"],
-  "defaults": {"event_type": "other", "city": "Esempio", "province_code": "XX",
-               "region": "Lombardia", "organizer_name": "Comune di Esempio",
-               "page_url": "https://…/eventi"},
-  "enabled": true
-}
-```
-`python scripts/events/import_feeds.py --dry-run` mostra eventi validi e scartati prima di
-scrivere. Livello sempre `local`; la descrizione del feed non viene copiata.
+### Fonti gestite dal pannello admin (dal 30/12/2026, issue #148)
+Regola del proprietario (30/12/2026): **il pannello admin ha la priorità**. Raggi, fonti, frequenze e
+parole non si scrivono nel codice; prima di aggiungere un parametro si controlla se il pannello ne ha
+già uno. Un test lo verifica (`tests/unit/test_event_sources.py`).
 
-Richieste (dal 22/12/2026), le stesse regole degli import del radar:
-- prima il robots.txt dell'host, letto dal programma una volta per giro;
-- una richiesta alla volta, 30 s più un'attesa casuale fino a 15 per host e 5 s fra due richieste qualsiasi;
-- nome `QuokkaEvents/1.0` e una riga per richiesta in `.local/events/requests.log` (su GitHub diventa un artifact);
-- un 403 o 429, o un robots.txt che vieta, fa fallire il lavoro (codice 4) e apre la sua issue: la fonte va tolta da una persona.
+Pagina «Fonti eventi» (`/data/events`), tabelle `event_sources` ed `event_import_settings`
+(`supabase/migrations/20261230190000_event_sources.sql`, da eseguire prima del rilascio). Sostituisce
+`scripts/events/sources.json`, che era vuoto.
+- **Zone e raggio**: sono le programmazioni geografiche accese di «Ingestion jobs», con il loro
+  raggio, le stesse dei luoghi (`docs/features/radar_places_overpass.md`, «Paesi, zone e bolle»). Si importa un evento solo se è in una zona dove abita almeno un
+  utente; il confronto si fa nel database (`event_import_zones()`) e nessuna posizione ne esce. Senza
+  zone con utenti nessun sito viene letto. Vale per le fonti automatiche, non per i file curati.
+- **Fonti**: paesi, tipo, formato (iCal, JSON, CSV o a mano), licenza, termini, parole che riconoscono
+  gli eventi, ogni quante ore leggerla, ultimo esito. Il lavoro gira ogni giorno e legge solo quelle
+  arrivate a scadenza. Un paese nuovo si aggiunge scrivendone la sigla nella fonte.
+- **Candidate iniziali**: inserite dallo script SQL come dati di partenza, **tutte spente**, perché i
+  termini non sono ancora stati letti. Poi si modificano solo dal pannello.
+- **Accendere una fonte**: serve aver letto `robots.txt`, termini e `tdmrep.json` (esito, data,
+  indirizzo), licenza, indirizzo, parole e città o regione. Lo impongono il backend e un vincolo del
+  database. Un 403, un 429 o un `robots.txt` che vieta spengono la fonte.
+- **JSON e CSV**: «Campi del file» dice quale colonna o percorso contiene `title`, `starts_on`,
+  `ends_on`, `url`, `city`, `venue`, `id`, `latitude`, `longitude`; `items` è il percorso dell'elenco.
+  Un file cambiato dà errore, non zero eventi.
+- **Parole escluse**: circo, zoo, rettili, esotici e simili, modificabili.
+- Un evento senza coordinate note non si importa. Livello sempre `local`; la descrizione della fonte
+  non viene copiata. `import_feeds.py --dry-run` conta senza scrivere.
+- **Richieste** (dal 22/12/2026), le stesse regole degli import del radar: prima il `robots.txt`; una
+  richiesta alla volta, 30 s più un'attesa casuale fino a 15 per host e 5 s fra due richieste
+  qualsiasi; nome `QuokkaEvents/1.0` e una riga per richiesta in `.local/events/requests.log` (su
+  GitHub diventa un artifact).
+- Restano nel codice, perché sono divieti e non preferenze: gli host vietati
+  (`external_hosts.py`), i social e gli aggregatori esclusi, le pause tra le richieste.
 
 ### Moderazione delle segnalazioni
 ```
@@ -271,4 +278,8 @@ Prima di `approve` aprire il link e verificare date e luogo; con un link social 
   attiva, solo service role; due funzioni (`external_fetch_claim`, `external_fetch_release`)
   eseguibili solo dal service role.
 - Segreti per i workflow `events-import.yml` e `news-feeds.yml`: gli stessi `RADAR_SUPABASE_URL` e
-  `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar.
+  `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar. `events-import.yml` lanciato a mano è una
+  prova (`dry_run`, attivo in partenza): valida e conta, non chiede i segreti e non scrive.
+- Il workflow vede solo i file tracciati in `scripts/events/curated/`: gli eventi di
+  `data/events/curated/` (non nel repository) si importano solo dal computer che li ha. Se tra i
+  file letti non c'è nessun evento italiano in programma, l'import lo segnala con un avviso.

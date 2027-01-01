@@ -1152,3 +1152,50 @@ button, input, select { font: inherit; }
 .plan-totp-fields button { max-width: 100%; white-space: normal; }
 .plan-totp-fields code { overflow-wrap: anywhere; }
 .plan-totp-feedback { font-weight: 600; }
+
+/* Fonti eventi (app/data/events/page.tsx) */
+.event-countries-table .table-row { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+.event-sources-table { overflow-x: auto; }
+.event-sources-table .table-row {
+  grid-template-columns: minmax(200px, 2.2fr) .8fr .7fr 1fr .7fr 1.2fr .6fr 84px;
+  min-width: 860px;
+}
+.place-zones-table, .place-sources-table { overflow-x: auto; }
+.place-zones-table .table-row {
+  grid-template-columns: minmax(150px, 1.5fr) .6fr .6fr 1fr 1fr 1.4fr minmax(200px, 1.6fr);
+  min-width: 980px;
+}
+.place-sources-table .table-row {
+  grid-template-columns: minmax(180px, 1.8fr) 1.2fr 1fr 1fr 1.4fr .6fr 84px;
+  min-width: 860px;
+}
+.place-zones-table small, .place-sources-table small { display: block; margin-top: 3px; color: var(--muted); }
+.place-country-choice { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.place-country-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 6px 14px;
+  max-height: 260px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+.event-source-kind { display: block; margin-top: 3px; color: var(--muted); }
+.event-source-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.event-source-form label { display: grid; gap: 6px; align-content: start; font-size: 13px; font-weight: 700; }
+.event-source-form .is-wide { grid-column: 1 / -1; }
+.event-source-form label.checkbox-label { display: flex; align-items: center; gap: 8px; }
+.event-source-form input:not([type="checkbox"]), .event-source-form select, .event-source-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}

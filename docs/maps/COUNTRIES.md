@@ -6,6 +6,12 @@ Stato (22/12/2026):
 - **Gemello di collaudo**: IT, FR, DE, ES, GB, AU importati dalle letture del 26/11. Per tutti `GET /local-services/countries` risponde `complete`, e le grandi città hanno centinaia di luoghi entro 10 km.
 - **Stati Uniti**: nulla, finché non si decide il piano Supabase (§7).
 
+> **Dal 31/12/2026 (issue #148) OpenStreetMap si importa dalle programmazioni del pannello admin**, un paese
+> per volta: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle». I passi 2 e 3 del §2 e il punto 5 del §7
+> (variabile `RADAR_COUNTRIES`, `--country`, `--cache-hours`) non valgono più. Le misure restano utili.
+> **Dal 30/12/2026 Geofabrik è fermo**: il suo `robots.txt` vieta i file.
+> **Overture è la fonte in uso** per tutti i paesi, dal pannello: i passi 4 e 5 del §2 non valgono più.
+
 Paesi: Italia, Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
 
 ## 1. Come funziona la copertura
@@ -122,7 +128,7 @@ Come leggerla:
 ## 7. Difetti noti e decisioni per il proprietario
 
 1. **Spazio Supabase**: ~297 MB di dati radar per i sette paesi su 500 MB del piano free (sei paesi misurati il 26/11, USA stimati; senza gli USA ~120 MB). Decidere il piano prima degli USA.
-2. **Apache-2.0 (Foursquare) in Overture**: serve conservare l'avviso di copyright; oggi mostriamo solo "© Overture Maps Foundation — Places". Da far valutare alla sessione legale; il testo Apache-2.0 va aggiunto in `docs/licenses/`.
+2. **Apache-2.0 (Foursquare) in Overture** — **fatto il 31/12/2026**: riga di copyright, licenza e collegamento all'avviso in «Fonti dati»; testi in `docs/licenses/`. Resta la conferma legale. Prima: serve conservare l'avviso di copyright; oggi mostriamo solo "© Overture Maps Foundation — Places". Da far valutare alla sessione legale; il testo Apache-2.0 va aggiunto in `docs/licenses/`.
 3. **Import "tutto o niente" per paese**: un paese diventa `complete` solo quando il suo estratto è stato letto per intero. Per gli USA l'estratto Geofabrik è uno per stato: va deciso come unirli prima di importarli.
 4. **Rettangoli ai confini**: vedi §1; si risolve con la rete di sicurezza ma l'avviso di copertura può essere sbagliato di pochi chilometri.
 5. **Rinfresco**: il workflow mensile (`radar-places-import.yml`) rinfresca OSM per i paesi della variabile GitHub `RADAR_COUNTRIES`, che vale «IT» se non è impostata.

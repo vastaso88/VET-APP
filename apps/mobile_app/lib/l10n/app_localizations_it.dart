@@ -3619,6 +3619,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get placesSourceProcessedByQuokka => 'Dati elaborati da Quokka';
 
   @override
+  String get placesSourceFoursquareNotice =>
+      'Una parte di questi luoghi viene da Foursquare Open Source Places, con licenza Apache 2.0. Quokka li ha modificati: tiene solo quelli per animali e unisce i doppioni.';
+
+  @override
+  String get placesSourceFoursquareLink => 'Avviso di Foursquare';
+
+  @override
+  String get placesSourceApacheLink => 'Testo della licenza Apache 2.0';
+
+  @override
   String get placesSourceOsmDescription =>
       'Mappa libera curata da volontari. Fonte delle aree cani e di parte di veterinari, negozi e altri servizi, con i dettagli che i volontari hanno indicato.';
 

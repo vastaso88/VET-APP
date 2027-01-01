@@ -144,7 +144,7 @@ def _run(args: argparse.Namespace) -> int:
         print(f"{dataset.city}: {len(records)} righe, {len(places)} aree cani")
         if client is None or not places:
             continue
-        rows = [place_to_open_row(place, imported_at=imported_at) for place in places]
+        rows = [place_to_open_row(place, imported_at=imported_at, country="IT") for place in places]
         upsert_rows(client, "radar_places_open", rows)
         # Parks the municipality no longer lists go away with this run.
         delete_rows_not_imported_at(

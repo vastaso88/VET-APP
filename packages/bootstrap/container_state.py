@@ -45,6 +45,7 @@ from packages.core.application.ports.owner_contact_lookup import OwnerContactLoo
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
 from packages.core.application.ports.pet_profile_repository import PetProfileRepository
 from packages.core.application.ports.pii_anonymizer import PiiAnonymizer
+from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.application.ports.radar_catalog_repository import RadarCatalogRepository
 from packages.core.application.ports.radar_places_repository import RadarPlacesRepository
 from packages.core.application.ports.radar_places_source import RadarPlacesSource
@@ -105,6 +106,7 @@ class ContainerState:
     radar_places_repository: RadarPlacesRepository
     radar_catalog_repository: RadarCatalogRepository
     radar_reports_repository: RadarReportsRepository
+    place_zones_repository: PlaceZonesRepository
     radar_places_source: RadarPlacesSource
     geocoding_service: GeocodingService
     marketplace_listing_repository: MarketplaceListingRepository

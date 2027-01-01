@@ -12,6 +12,9 @@ from urllib.parse import unquote, urlsplit
 # host -> why (neutral, shown in errors and in the importers' stop list)
 FORBIDDEN_HOSTS: dict[str, str] = {
     "overpass-api.de": "il suo robots.txt vieta /api/ ai programmi",
+    # Letto dal nostro controllo il 30/12/2026 (prova su GitHub): i file .osm.pbf sono vietati. Da
+    # togliere solo con un permesso scritto.
+    "download.geofabrik.de": "il suo robots.txt vieta i file ai programmi",
     # Letto il 22/12/2026: vieta a tutti i programmi /api/ e i download dei dataset.
     "opendata.comune.bologna.it": "il suo robots.txt vieta /api/ e i download ai programmi",
     # Termini letti da Mappe il 23/12/2026.

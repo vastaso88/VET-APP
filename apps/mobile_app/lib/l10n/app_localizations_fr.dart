@@ -3637,6 +3637,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get placesSourceProcessedByQuokka => 'Données traitées par Quokka';
 
   @override
+  String get placesSourceFoursquareNotice =>
+      'Une partie de ces lieux vient de Foursquare Open Source Places, sous licence Apache 2.0. Quokka les a modifiés : seuls les lieux pour animaux sont gardés et les doublons sont réunis.';
+
+  @override
+  String get placesSourceFoursquareLink => 'Avis de Foursquare';
+
+  @override
+  String get placesSourceApacheLink => 'Texte de la licence Apache 2.0';
+
+  @override
   String get placesSourceOsmDescription =>
       'Carte libre entretenue par des bénévoles. Source des parcs canins et d\'une partie des vétérinaires, magasins et autres services, avec les détails indiqués par les bénévoles.';
 

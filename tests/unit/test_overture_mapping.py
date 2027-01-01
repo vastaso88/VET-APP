@@ -27,7 +27,7 @@ def _row(**overrides: Any) -> dict[str, Any]:
 
 
 def test_maps_a_confident_open_veterinarian() -> None:
-    place = overture_row_to_place(_row(), release="2026-09-23.1")
+    place = overture_row_to_place(_row(), release="2026-09-23.1", min_confidence=0.7)
 
     assert place is not None
     assert place.id == "overture|abc-1"
@@ -42,19 +42,33 @@ def test_maps_a_confident_open_veterinarian() -> None:
 def test_category_match_is_exact() -> None:
     # "carpet_store" contains "pet_store": a substring match would import
     # every carpet shop in the country.
-    assert overture_row_to_place(_row(category="carpet_store"), release="r") is None
-    assert overture_row_to_place(_row(category="hot_dog_restaurant"), release="r") is None
-    groomer = overture_row_to_place(_row(category="pet_groomer"), release="r")
+    assert (
+        overture_row_to_place(_row(category="carpet_store"), release="r", min_confidence=0.7)
+        is None
+    )
+    assert (
+        overture_row_to_place(_row(category="hot_dog_restaurant"), release="r", min_confidence=0.7)
+        is None
+    )
+    groomer = overture_row_to_place(_row(category="pet_groomer"), release="r", min_confidence=0.7)
     assert groomer is not None and groomer.place_type == "grooming"
 
 
 def test_low_confidence_closed_and_incomplete_rows_are_skipped() -> None:
-    assert overture_row_to_place(_row(confidence=0.69), release="r") is None
-    assert overture_row_to_place(_row(confidence=None), release="r") is None
-    assert overture_row_to_place(_row(operating_status="permanently_closed"), release="r") is None
-    assert overture_row_to_place(_row(name="  "), release="r") is None
-    assert overture_row_to_place(_row(latitude=None), release="r") is None
-    assert overture_row_to_place(_row(operating_status=None), release="r") is not None
+    assert overture_row_to_place(_row(confidence=0.69), release="r", min_confidence=0.7) is None
+    assert overture_row_to_place(_row(confidence=None), release="r", min_confidence=0.7) is None
+    assert (
+        overture_row_to_place(
+            _row(operating_status="permanently_closed"), release="r", min_confidence=0.7
+        )
+        is None
+    )
+    assert overture_row_to_place(_row(name="  "), release="r", min_confidence=0.7) is None
+    assert overture_row_to_place(_row(latitude=None), release="r", min_confidence=0.7) is None
+    assert (
+        overture_row_to_place(_row(operating_status=None), release="r", min_confidence=0.7)
+        is not None
+    )
 
 
 def test_internal_duplicates_collapse_keeping_the_most_confident() -> None:
@@ -64,7 +78,7 @@ def test_internal_duplicates_collapse_keeping_the_most_confident() -> None:
         _row(id="other", name="Clinica Lotto", latitude=45.60, phone="+390200000009"),
     ]
 
-    places = overture_rows_to_places(rows, release="r")
+    places = overture_rows_to_places(rows, release="r", min_confidence=0.7)
 
     assert sorted(place.source_external_id for place in places) == ["high", "other"]
     assert all(place.confirmed_by == [] for place in places)
@@ -74,6 +88,7 @@ def test_manual_exclusions_are_respected() -> None:
     places = overture_rows_to_places(
         [_row(id="keep"), _row(id="drop", latitude=45.7)],
         release="r",
+        min_confidence=0.7,
         excluded_source_ids=frozenset({"drop"}),
     )
 
@@ -81,10 +96,10 @@ def test_manual_exclusions_are_respected() -> None:
 
 
 def test_open_row_carries_provenance() -> None:
-    place = overture_row_to_place(_row(), release="2026-09-23.1")
+    place = overture_row_to_place(_row(), release="2026-09-23.1", min_confidence=0.7)
     assert place is not None
 
-    row = place_to_open_row(place, imported_at="2026-10-04T00:00:00+00:00")
+    row = place_to_open_row(place, imported_at="2026-10-04T00:00:00+00:00", country="IT")
 
     assert row["source"] == "overture"
     assert row["source_id"] == "abc-1"
@@ -138,21 +153,31 @@ def test_categories_added_on_2026_11_26() -> None:
     from packages.infrastructure.radar_places.overture_mapping import OVERTURE_CATEGORIES
 
     park = overture_row_to_place(
-        _row(category="dog_park", name="Hundeauslaufplatz Beispiel"), release="r"
+        _row(category="dog_park", name="Hundeauslaufplatz Beispiel"),
+        release="r",
+        min_confidence=0.7,
     )
     assert park is not None and park.place_type == "dog_park" and park.species == ["dog"]
-    hospice = overture_row_to_place(_row(category="pet_hospice", name="Example"), release="r")
+    hospice = overture_row_to_place(
+        _row(category="pet_hospice", name="Example Pet Hospice"), release="r", min_confidence=0.7
+    )
     assert hospice is not None and hospice.place_type == "veterinary"
     # Generic "pet service": the name decides when it states one kind.
     groomer = overture_row_to_place(
-        _row(category="animal_or_pet_service", name="Example Dog Grooming"), release="r"
+        _row(category="animal_or_pet_service", name="Example Dog Grooming"),
+        release="r",
+        min_confidence=0.7,
     )
     assert groomer is not None and groomer.place_type == "grooming"
-    plain = overture_row_to_place(_row(category="pet_care_service", name="Example"), release="r")
+    plain = overture_row_to_place(
+        _row(category="pet_care_service", name="Example"), release="r", min_confidence=0.7
+    )
     assert plain is not None and plain.place_type == "pet_sitting"
     # Never promoted to veterinarian by the name alone.
     vetlike = overture_row_to_place(
-        _row(category="animal_or_pet_service", name="Example Veterinary Clinic"), release="r"
+        _row(category="animal_or_pet_service", name="Example Veterinary Clinic"),
+        release="r",
+        min_confidence=0.7,
     )
     assert vetlike is not None and vetlike.place_type == "pet_sitting"
     # Still out: no radar kind fits, or the owner decided so.
@@ -164,3 +189,12 @@ def test_categories_added_on_2026_11_26() -> None:
         "horse_riding",
     ):
         assert category not in OVERTURE_CATEGORIES
+
+
+def test_a_hospice_for_people_is_never_a_veterinarian() -> None:
+    for name in ("Example Home Health Care", "St. Example Hospice Shop", "Petersburg Hospice"):
+        row = _row(category="pet_hospice", name=name)
+        assert overture_row_to_place(row, release="r", min_confidence=0.7) is None
+    vet = _row(category="pet_hospice", name="Example Veterinary Home Hospice")
+    place = overture_row_to_place(vet, release="r", min_confidence=0.7)
+    assert place is not None and place.place_type == "veterinary"
