@@ -80,6 +80,7 @@ class MedicalRecordEntry {
     String? subtype,
     DateTime? eventDate,
     String? notes,
+    String? meta,
     bool clearSubtype = false,
   }) {
     return MedicalRecordEntry(
@@ -88,7 +89,7 @@ class MedicalRecordEntry {
       petId: petId ?? this.petId,
       title: title ?? this.title,
       subtitle: subtitle,
-      meta: meta,
+      meta: meta ?? this.meta,
       badge: badge,
       detailSource: detailSource,
       createdAt: createdAt,
@@ -246,6 +247,46 @@ class MedicalRecordsRepository {
     }
     final sessionIndex = _savedThisSession.indexWhere((item) => item.id == updated.id);
     if (sessionIndex != -1) _savedThisSession[sessionIndex] = updated;
+    changes.value++;
+  }
+
+  /// The entry of a day of a course: written the first time a dose was [given], then only
+  /// its hours ([MedicalRecordEntry.meta]) follow the answers. With no dose given it goes,
+  /// unless the owner put something of their own in it.
+  Future<void> saveDoseDay(MedicalRecordEntry day, {required bool given}) async {
+    final client = _resolveClient();
+    final MedicalRecordEntry? there;
+    try {
+      if (client == null) {
+        there = _previewRecords.where((item) => item.id == day.id).firstOrNull;
+      } else {
+        final rows = await client.from('clinical_events').select().eq('id', day.id);
+        there = rows.isEmpty ? null : medicalRecordFromRow(rows.first);
+      }
+    } catch (_) {
+      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    }
+    if (there == null) {
+      if (given) await saveRecord(day);
+      return;
+    }
+    if (!given && there.notes.isEmpty && there.attachmentId == null) {
+      return deleteRecord(day.id);
+    }
+    if (there.meta == day.meta) return;
+    final updated = there.copyWith(meta: day.meta);
+    if (client == null) {
+      _upsertPreviewRecord(updated);
+      changes.value++;
+      return;
+    }
+    try {
+      await client.from('clinical_events').update({'meta': day.meta}).eq('id', day.id);
+    } catch (_) {
+      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    }
+    final index = _savedThisSession.indexWhere((item) => item.id == day.id);
+    if (index != -1) _savedThisSession[index] = updated;
     changes.value++;
   }
 

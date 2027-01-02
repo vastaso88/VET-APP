@@ -10,10 +10,13 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/date/calendar_days.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../reminders/data/reminders_repository.dart';
+import '../../../reminders/domain/course_doses.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
+import '../../../reminders/presentation/widgets/course_dose_parts.dart';
 import '../../../reminders/presentation/widgets/done_mark.dart';
 import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../application/home_today.dart';
@@ -22,7 +25,7 @@ import '../../../notifications/presentation/notice_mark.dart';
 
 /// Today, in one block: on the accent the next thing to do, with a big «Fatto»
 /// that asks "Fatto?" exactly as the reminders list does; under it the rest of
-/// the day, earlier days still open first, what is done last.
+/// the day: earlier days still open first, then in order of time, done or not.
 class HomeTodayBlock extends StatelessWidget {
   const HomeTodayBlock({
     super.key,
@@ -33,6 +36,9 @@ class HomeTodayBlock extends StatelessWidget {
     required this.onDone,
     required this.onOpenCalendar,
     this.onOpenReminder,
+    this.onTapDose,
+    this.onOpenDose,
+    this.onOpenPastDoses,
   });
 
   final HomeToday today;
@@ -47,13 +53,14 @@ class HomeTodayBlock extends StatelessWidget {
   final ValueChanged<ReminderEntry>? onOpenReminder;
   final VoidCallback onOpenCalendar;
 
-  /// «1 di 2 fatte», when only some of today's doses were given.
-  String _doses(AppLocalizations l10n, ReminderEntry reminder) {
-    final given = today.dosesGiven[reminder.id] ?? 0;
-    return given == 0 ? '' : l10n.homeTodayDoneOf(given, reminder.doseTimes.length);
-  }
+  /// The circle of a dose, and its row (see tapDose).
+  final ValueChanged<CourseDose>? onTapDose;
+  final ValueChanged<CourseDose>? onOpenDose;
 
-  /// More than these open with the calendar.
+  /// The doses of the days before of one course.
+  final ValueChanged<HomePastDoses>? onOpenPastDoses;
+
+  /// More than these open with the calendar, but never one that waits for an answer.
   static const _shown = 5;
 
   @override
@@ -66,11 +73,7 @@ class HomeTodayBlock extends StatelessWidget {
           sign: ReminderKindSign.of(reminder, petColor: reminderColor(reminder, pets)),
           pet: petOfReminder(pets, reminder),
           petName: reminder.petName.trim(),
-          when: late
-              ? l10n.homeOverdueLabel
-              : [homeTimeLabel(reminder), if (!done) _doses(l10n, reminder)]
-                  .where((part) => part.isNotEmpty)
-                  .join(' · '),
+          when: late ? l10n.homeOverdueLabel : homeTimeLabel(reminder),
           late: late,
           done: done,
           // One that comes again today is among the done and among those to do.
@@ -79,16 +82,78 @@ class HomeTodayBlock extends StatelessWidget {
           onTap: onOpenReminder == null ? null : () => onOpenReminder!(reminder),
           onDone: done ? null : () => onDone(reminder),
         );
+    // «Antibiotico di Moka» has said it already, and the line has an hour to say.
+    String petNameBeside(ReminderEntry course) {
+      final name = course.petName.trim();
+      return course.title.toLowerCase().contains(name.toLowerCase()) ? '' : name;
+    }
+
+    Widget doseRow(CourseDose dose) => _Row(
+          title: dose.course.title,
+          sign: ReminderKindSign.of(dose.course, petColor: reminderColor(dose.course, pets)),
+          pet: petOfReminder(pets, dose.course),
+          petName: petNameBeside(dose.course),
+          when: doseLine(l10n, dose, now),
+          strong: dose.waits(now),
+          done: dose.isAnswered,
+          waiting: (notices) => notices.aboutDose(dose.key),
+          tapKey: ValueKey('home-dose-${dose.key}'),
+          onTap: onOpenDose == null ? null : () => onOpenDose!(dose),
+          end: DoseMarkButton(dose: dose, now: now, onTap: () => onTapDose?.call(dose)),
+        );
+    Widget pastRow(HomePastDoses past) {
+      final single = past.doses.length == 1 ? past.doses.single : null;
+      final yesterday = single != null &&
+          isSameDay(addCalendarDays(single.day, 1), now) &&
+          single.hasTime;
+      void open() => onOpenPastDoses?.call(past);
+      return _Row(
+        title: past.course.title,
+        sign: ReminderKindSign.of(past.course, petColor: reminderColor(past.course, pets)),
+        pet: petOfReminder(pets, past.course),
+        petName: petNameBeside(past.course),
+        when: yesterday
+            ? '${l10n.dosesYesterdayAt(doseTimeLabel(l10n, single))} · ${l10n.dosesToMark}'
+            : l10n.dosesPast(past.doses.length),
+        strong: true,
+        waiting: (notices) => notices.aboutPastDoses(past.course.id),
+        tapKey: ValueKey('home-past-doses-${past.course.id}'),
+        onTap: open,
+        end: ExcludeSemantics(
+          child: InkResponse(
+            onTap: open,
+            radius: 24,
+            child: Icon(Icons.chevron_right_rounded, color: AppColors.text),
+          ),
+        ),
+      );
+    }
+
+    /// Those that wait are always there; of the others, as many as fit, the next to come
+    /// before those done.
+    final listed = [
+      for (final item in today.items)
+        if (item.done || item.reminder.id != next?.id) item,
+    ];
+    final always = birthdays.length +
+        today.overdue.where((reminder) => reminder.id != next?.id).length +
+        today.pastDoses.length +
+        listed.where((item) => item.waits(now)).length;
+    final others = [
+      ...listed.where((item) => !item.done && !item.waits(now)),
+      ...listed.where((item) => item.done).toList().reversed,
+    ].take(math.max(0, _shown - always)).toSet();
     final rows = [
       for (final pet in birthdays)
         _Row(title: l10n.notificationsBirthdayTitle(pet.name), pet: pet, birthday: true),
       for (final reminder in today.overdue)
         if (reminder.id != next?.id) row(reminder, late: true),
-      for (final reminder in today.todayOpen)
-        if (reminder.id != next?.id) row(reminder),
-      for (final reminder in today.todayDone) row(reminder, done: true),
+      for (final past in today.pastDoses) pastRow(past),
+      for (final item in listed)
+        if (item.waits(now) || others.contains(item))
+          if (item.dose case final dose?) doseRow(dose) else row(item.reminder, done: item.done),
     ];
-    final extra = math.max(0, rows.length - _shown);
+    final extra = listed.where((item) => !item.waits(now)).length - others.length;
 
     return Container(
       key: const ValueKey('home-today'),
@@ -111,11 +176,10 @@ class HomeTodayBlock extends StatelessWidget {
             )
           else
             _QuietHead(
-              text: today.toDoCount == 0 && today.doneToday > 0
-                  ? l10n.homeTodayAllDone
-                  : l10n.homeTodayLine(today.toDoCount),
+              text: homeTodayLineOf(l10n, today),
               done: today.doneToday,
               total: today.totalToday,
+              more: _more(l10n),
               onTap: onOpenCalendar,
             ),
           if (rows.isNotEmpty)
@@ -124,7 +188,7 @@ class HomeTodayBlock extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ...rows.take(_shown),
+                  ...rows,
                   if (extra > 0)
                     TextButton(
                       key: const ValueKey('home-today-more'),
@@ -142,6 +206,13 @@ class HomeTodayBlock extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _more(AppLocalizations l10n) {
+    final toMark = today.toMarkCount(now);
+    if (toMark > 0) return l10n.homeTodayToMark(toMark);
+    final next = today.nextTime(now);
+    return next == null ? '' : l10n.homeTodayNextAt(next);
   }
 }
 
@@ -316,7 +387,13 @@ class _NextHead extends StatelessWidget {
 /// Nothing to do next: what there is to say about today, and the quokka.
 class _QuietHead extends StatelessWidget {
   const _QuietHead(
-      {required this.text, required this.done, required this.total, required this.onTap});
+      {required this.text,
+      required this.done,
+      required this.total,
+      required this.more,
+      required this.onTap});
+
+  final String more;
 
   final VoidCallback onTap;
   final String text;
@@ -345,7 +422,7 @@ class _QuietHead extends StatelessWidget {
           ),
           if (total > 0) ...[
             const SizedBox(height: AppSpacing.sm),
-            HomeTodayProgress(done: done, total: total),
+            HomeTodayProgress(done: done, total: total, more: more),
           ],
         ],
       );
@@ -354,10 +431,13 @@ class _QuietHead extends StatelessWidget {
 /// How many of today's activities are done: a disc for each (as far as they
 /// fit) and «1 di 3 fatte»; read as «1 attività fatta su 3 oggi».
 class HomeTodayProgress extends StatelessWidget {
-  const HomeTodayProgress({super.key, required this.done, required this.total});
+  const HomeTodayProgress({super.key, required this.done, required this.total, this.more = ''});
 
   final int done;
   final int total;
+
+  /// After it: «2 da segnare», «prossima alle 20:00».
+  final String more;
 
   static const _discs = 5;
 
@@ -366,7 +446,7 @@ class HomeTodayProgress extends StatelessWidget {
     return Semantics(
       key: const ValueKey('home-now-progress'),
       image: true,
-      label: context.l10n.homeNowProgress(done, total),
+      label: [context.l10n.homeNowProgress(done, total), if (more.isNotEmpty) more].join(', '),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -386,7 +466,7 @@ class HomeTodayProgress extends StatelessWidget {
           const SizedBox(width: 2),
           Flexible(
             child: Text(
-              context.l10n.homeTodayDoneOf(done, total),
+              [context.l10n.homeTodayDoneOf(done, total), if (more.isNotEmpty) more].join(' · '),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.bodySmall
@@ -409,6 +489,8 @@ class _Row extends StatelessWidget {
     this.late = false,
     this.done = false,
     this.birthday = false,
+    this.strong = false,
+    this.end,
     this.waiting,
     this.tapKey,
     this.onTap,
@@ -429,6 +511,12 @@ class _Row extends StatelessWidget {
   final bool late;
   final bool done;
   final bool birthday;
+
+  /// What it says asks for an answer.
+  final bool strong;
+
+  /// In the place of the circle.
+  final Widget? end;
 
   /// Whether it has arrived and waits: see [NoticeMarked].
   final int Function(ArrivedNotices notices)? waiting;
@@ -487,7 +575,9 @@ class _Row extends StatelessWidget {
                         text: when,
                         style: late
                             ? TextStyle(color: AppColors.dangerStrong, fontWeight: FontWeight.w700)
-                            : null,
+                            : strong
+                                ? TextStyle(color: AppColors.text, fontWeight: FontWeight.w700)
+                                : null,
                       ),
                     ]),
                     maxLines: 2,
@@ -527,7 +617,9 @@ class _Row extends StatelessWidget {
         ),
         SizedBox.square(
           dimension: 48,
-          child: onDone == null
+          child: end != null
+              ? end!
+              : onDone == null
               ? (done || birthday ? Center(child: mark) : null)
               : Semantics(
                   button: true,

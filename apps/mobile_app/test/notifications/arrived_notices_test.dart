@@ -40,8 +40,9 @@ void main() {
   );
   ShownNotice shown(String? subject) => ShownNotice(
       id: subject.hashCode, tag: 'pet:${thor.id}${subject == null ? '' : '#$subject'}');
-  ArrivedNotice of(String? reminderId, [DateTime? day]) =>
-      ArrivedNotice(petId: thor.id, reminderId: reminderId, day: day);
+  ArrivedNotice of(String? reminderId, [DateTime? day, String? dose]) =>
+      ArrivedNotice(petId: thor.id, reminderId: reminderId, day: day, dose: dose);
+  ArrivedNotice dose(String time) => of('cure', _today, 'cure-20261228$time');
 
   ({Set<ArrivedNotice> notices, List<ShownNotice> dealtWith}) read({
     List<ShownNotice> shade = const [],
@@ -57,6 +58,7 @@ void main() {
         pets: pets ?? [thor],
         postponedUntil: postponedUntil,
         answers: answers,
+        askedFrom: _today,
         now: now ?? _now,
       );
 
@@ -69,7 +71,13 @@ void main() {
     final subjects = {
       for (final planned in plan) ShownNotice(id: 1, tag: notificationTag(planned)!).subject,
     };
-    expect(subjects, {'reminder:r1', 'tomorrow:r1', 'course:cure', 'birthday'});
+    expect(subjects, {
+      'reminder:r1',
+      'tomorrow:r1',
+      for (final day in [29, 30, 31])
+        for (final time in ['0800', '1830']) 'course:cure:202612$day:$time',
+      'birthday',
+    });
     expect({for (final planned in plan) ShownNotice(id: 1, tag: notificationTag(planned)!).petId},
         {thor.id});
   });
@@ -136,20 +144,38 @@ void main() {
     List<ShownNotice> dealtWith(List<AnsweredOccurrence> answers) =>
         read(shade: [notice], reminders: [course], answers: answers).dealtWith;
 
-    expect(read(shade: [notice], reminders: [course]).notices, {of('cure', _today)});
+    expect(read(shade: [notice], reminders: [course]).notices, {dose('-0800'), dose('-1830')});
+    expect(read(reminders: [course], answers: [given(8)]).notices, {dose('-1830')});
     expect(dealtWith([given(8)]), isEmpty, reason: 'the evening dose has come too');
     expect(dealtWith([given(8), given(18)]), [notice]);
+
+    // Each notification is about its own dose, also answered «Non fatta».
+    final morning = shown('course:cure:20261228:0800'), evening = shown('course:cure:20261228:1830');
+    final said = AnsweredOccurrence.dose(
+        reminderId: 'cure',
+        dueAt: DateTime(2026, 12, 28, 18, 30),
+        dose: '18:30',
+        answer: DoseAnswer.notGiven,
+        at: _now);
+    final after = read(shade: [morning, evening], reminders: [course], answers: [said]);
+    expect(after.notices, {dose('-0800')});
+    expect(after.dealtWith, [evening]);
   });
 
   test('tapped in the shade or opened, a dose still waits; postponed, it comes back', () {
-    expect(read(reminders: [course]).notices, {of('cure', _today)});
+    expect(read(reminders: [course]).notices, {dose('-0800'), dose('-1830')});
     final early = DateTime(2026, 12, 28, 7);
     expect(read(reminders: [course], now: early).notices, isEmpty);
-    final put = {'cure': DateTime(2026, 12, 28, 21)};
-    expect(read(reminders: [course], postponedUntil: put).notices, isEmpty);
-    expect(
-        read(reminders: [course], postponedUntil: put, now: DateTime(2026, 12, 28, 21)).notices,
-        {of('cure', _today)});
+    final put = [
+      AnsweredOccurrence.moved(
+          reminderId: 'cure',
+          dueAt: DateTime(2026, 12, 28, 18, 30),
+          dose: '18:30',
+          movedTo: DateTime(2026, 12, 28, 21)),
+    ];
+    expect(read(reminders: [course], answers: put).notices, {dose('-0800')});
+    expect(read(reminders: [course], answers: put, now: DateTime(2026, 12, 28, 21)).notices,
+        {dose('-0800'), dose('-1830')});
   });
 
   test('postponed before its own time, the mark comes at the moment chosen', () {
@@ -165,7 +191,26 @@ void main() {
         now: DateTime(2026, 12, 28, 20, 0, 5));
     expect(evening.notices, {of('r4', _today)});
     expect(evening.dealtWith, isEmpty, reason: 'its notification stays in the shade too');
-    expect(momentsOfNotices([visit], put, _now), [put['r4'], visit.dueAt]);
+    expect(momentsOfNotices([visit], put, _now), [_tomorrow, put['r4'], visit.dueAt]);
+  });
+
+  test('a course without hours waits from the hour it rings at, until answered', () {
+    final plain = ReminderEntry(
+      id: course.id,
+      petName: course.petName,
+      petId: course.petId,
+      title: course.title,
+      kind: course.kind,
+      dueAt: course.dueAt,
+      courseDurationDays: course.courseDurationDays,
+    );
+    expect(read(reminders: [plain], now: DateTime(2026, 12, 28, 7, 30)).notices, isEmpty);
+    expect(read(reminders: [plain], now: DateTime(2026, 12, 28, 8)).notices, {dose('')});
+    final given = AnsweredOccurrence(
+        reminderId: 'cure', dueAt: plain.dueAt, at: DateTime(2026, 12, 28, 9), done: true);
+    expect(read(reminders: [plain], answers: [given]).notices, isEmpty);
+    expect(momentsOfNotices([plain], const {}, DateTime(2026, 12, 28, 7)),
+        contains(DateTime(2026, 12, 28, 8)));
   });
 
   test('a birthday and one from an older version lead to the animal', () {

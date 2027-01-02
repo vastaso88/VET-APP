@@ -327,6 +327,7 @@ class _EventTile extends StatelessWidget {
     final subtitle = [
       event.categoryLabel(l10n),
       if (event.subtypeLabel(l10n) != null) event.subtypeLabel(l10n)!,
+      if (event.dosesText(l10n) case final doses when doses.isNotEmpty) doses,
     ].join(' · ');
     return Material(
       color: AppColors.background,

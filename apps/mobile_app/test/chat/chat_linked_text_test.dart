@@ -30,10 +30,11 @@ void main() {
     );
     expect(
       spans.map((span) => span.text).join(),
-      'Leggi qui: https://example.com/legge?a=1. Poi scrivimi.',
+      'Leggi qui: link. Poi scrivimi.',
     );
     final link = spans.singleWhere((span) => span.recognizer != null);
-    expect(link.text, 'https://example.com/legge?a=1');
+    expect(link.text, 'link');
+    expect(link.semanticsLabel, 'link, example.com');
     (link.recognizer! as TapGestureRecognizer).onTap!();
     expect(opened, [Uri.parse('https://example.com/legge?a=1')]);
   });
@@ -48,7 +49,7 @@ void main() {
         for (final span in spans)
           if (span.recognizer != null) span.text,
       ],
-      ['https://example.com/a', 'https://example.com/b'],
+      ['link', 'link'],
     );
   });
 

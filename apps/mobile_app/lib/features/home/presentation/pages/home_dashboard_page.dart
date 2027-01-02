@@ -26,11 +26,13 @@ import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
 import '../../../reminders/data/reminder_answers_store.dart';
 import '../../../reminders/data/reminders_repository.dart';
+import '../../../reminders/presentation/widgets/course_dose_parts.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
 import '../../../reminders/presentation/widgets/reminder_completion_sheet.dart';
 import '../../application/home_today.dart';
 import '../widgets/home_ask_quokka_band.dart';
+import '../widgets/home_day_popup.dart';
 import '../widgets/home_header_band.dart';
 import '../../domain/home_curiosities.dart';
 import '../widgets/home_news_section.dart';
@@ -121,6 +123,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
 
   @override
   void dispose() {
+    _nextDose?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     PetDemoStore.changes.removeListener(_newsFollowPets);
     _midnight?.cancel();
@@ -360,20 +363,18 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
             PetDemoStore.instance.list(includeMemorial: true),
             now,
             answers: ReminderAnswersStore.instance.answers,
+            askedFrom: ReminderAnswersStore.instance.askedFrom,
           );
+    _waitForNextDose(today, now);
     final pets = PetDemoStore.instance.list();
 
     // Reminders are about an animal: with none yet, the first thing is to add one.
     final hasPets = !_petsChecked || pets.isNotEmpty;
-    final allDone = today != null && today.toDoCount == 0 && today.doneToday > 0;
-    final String? todayLine;
-    if (today == null || !hasPets) {
-      todayLine = null;
-    } else if (allDone) {
-      todayLine = l10n.homeTodayAllDone;
-    } else {
-      todayLine = l10n.homeTodayLine(today.toDoCount);
-    }
+    final allDone =
+        today != null && today.toDoCount == 0 && today.doneToday > 0 && !today.allMarked;
+    final todayLine = today == null || !hasPets ? null : homeTodayLineOf(l10n, today);
+
+    final events = today == null ? const <HomeArcEvent>[] : _arcEvents(today, pets, now);
 
     return SizedBox.expand(
       child: ColoredBox(
@@ -388,7 +389,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                 name: ownerName,
                 todayLine: todayLine,
                 allDone: allDone,
-                events: today == null ? const [] : _arcEvents(today, pets),
+                events: events,
+                onOpenArc: () => unawaited(showHomeDayPopup(context, events,
+                    onOpenDose: (dose) =>
+                        unawaited(showDoseSheet(this.context, dose, now: widget.clock)))),
                 onOpenCalendar: pets.isEmpty ? null : _openCalendar,
               ),
               SliverPadding(
@@ -468,6 +472,11 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
       birthdays: petsWithBirthdayOn(pets, DateTime(now.year, now.month, now.day)),
       onDone: (reminder) => unawaited(_markDone(reminder)),
       onOpenReminder: (reminder) => unawaited(_openReminder(reminder)),
+      onTapDose: (dose) => unawaited(tapDose(context, dose, now: widget.clock)),
+      onOpenDose: (dose) => unawaited(showDoseSheet(context, dose, now: widget.clock)),
+      onOpenPastDoses: (past) => past.doses.length == 1
+          ? unawaited(showDoseSheet(context, past.doses.single, now: widget.clock))
+          : openCoursePage(context, past.course),
       onOpenCalendar: _openCalendar,
     );
   }
@@ -480,27 +489,50 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     if (live != null && mounted) _push(ReminderDetailPage(reminder: live));
   }
 
-  /// Today's activities for the way of the sun: what is still to be done and what is
-  /// done, in order of time. One without a time stands where its notification rings.
-  List<HomeArcEvent> _arcEvents(HomeToday today, List<PetProfile> pets) {
-    final next = today.next;
-    HomeArcEvent? event(ReminderEntry reminder, {required bool done}) {
-      final pet = petOfReminder(pets, reminder);
-      if (pet == null) return null;
-      final time = homeTimeLabel(reminder);
-      return HomeArcEvent(
-        pet: pet,
-        minute: homeArcMinute(reminder),
-        done: done,
-        nextTime: reminder.id == next?.id && !done && time.isNotEmpty ? time.split(' ').first : null,
-      );
-    }
+  /// The page is built again when a dose can be marked, or its time comes.
+  void _waitForNextDose(HomeToday? today, DateTime now) {
+    _nextDose?.cancel();
+    final moments = [
+      for (final item in today?.items ?? const <HomeItem>[])
+        if (item.dose case final dose?) ...[dose.opensAt, dose.at],
+    ].where((at) => at.isAfter(now)).toList()
+      ..sort();
+    if (moments.isEmpty) return;
+    _nextDose = Timer(moments.first.difference(now) + const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+    });
+  }
 
+  Timer? _nextDose;
+
+  /// Today's activities for the way of the sun: what is still to be done and what is
+  /// done, in order of time. One without a time stands where its notification rings; a
+  /// medicine given twice a day stands there twice (owner, 31 December 2026).
+  ///
+  /// Everything the pop-up of the arc says is here too.
+  List<HomeArcEvent> _arcEvents(HomeToday today, List<PetProfile> pets, DateTime now) {
+    final l10n = context.l10n;
     return [
-      for (final reminder in today.todayDone) event(reminder, done: true),
-      for (final reminder in today.todayOpen) event(reminder, done: false),
-    ].nonNulls.toList()
-      ..sort((a, b) => a.minute.compareTo(b.minute));
+      for (final item in today.items)
+        if (petOfReminder(pets, item.reminder) case final pet?)
+          HomeArcEvent(
+            pet: pet,
+            minute: item.arcMinute,
+            done: item.given,
+            time: item.timeLabel.isEmpty ? l10n.remindersAllDay : item.timeLabel,
+            title: item.reminder.title,
+            note: item.reminder.note,
+            state: switch (item.dose) {
+              final dose? => doseStateLabel(l10n, dose, now),
+              null when item.done => l10n.homeNowDone,
+              null => item.waits(now) ? l10n.dosesToMark : '',
+            },
+            dose: item.dose,
+            nextTime: !item.done && item.reminder.id == today.next?.id && item.timeLabel.isNotEmpty
+                ? item.timeLabel
+                : null,
+          ),
+    ]..sort((a, b) => a.minute.compareTo(b.minute));
   }
 }
 

@@ -42,6 +42,7 @@ Map<String, Object> todayWidgetPlan({
   required List<PetProfile> petsWithMemorial,
   required DateTime now,
   List<AnsweredOccurrence> answers = const [],
+  DateTime? askedFrom,
 }) {
   final today = dayOnly(now);
   final pets = [for (final pet in petsWithMemorial) if (!pet.isMemorial) pet];
@@ -54,7 +55,8 @@ Map<String, Object> todayWidgetPlan({
             reminders,
             petsWithMemorial,
             index == 0 ? now : addCalendarDays(today, index),
-            answers: index == 0 ? answers : const [],
+            answers: answers,
+            askedFrom: askedFrom,
           ),
           addCalendarDays(today, index),
           pets,
@@ -69,13 +71,15 @@ Map<String, Object> _day(HomeToday home, DateTime day, List<PetProfile> pets) {
   final rows = [
     for (final reminder in home.overdue)
       _row(reminder, pets, kind: 'late', when: l10n.homeOverdueLabel),
-    for (final reminder in home.todayOpen)
+    for (final (:course, :doses) in home.pastDoses)
+      _row(course, pets, kind: 'late', when: l10n.dosesPast(doses.length)),
+    for (final item in home.toDo)
       _row(
-        reminder,
+        item.reminder,
         pets,
         kind: 'today',
-        when: _timeOf(reminder),
-        minute: homeArcMinute(reminder),
+        when: item.timeLabel.isEmpty ? l10n.homeNowAllDay : item.timeLabel,
+        minute: item.arcMinute,
       ),
     for (final (:at, :reminder) in _ahead(home, day))
       _row(
@@ -88,7 +92,7 @@ Map<String, Object> _day(HomeToday home, DateTime day, List<PetProfile> pets) {
       ),
   ];
   return {
-    'line': count == 0 && home.doneToday > 0 ? l10n.homeTodayAllDone : l10n.homeTodayLine(count),
+    'line': homeTodayLineOf(l10n, home),
     'count': count,
     'rows': rows.sublist(0, math.min(rows.length, _mostRows)),
   };
@@ -102,7 +106,11 @@ String _timeOf(ReminderEntry reminder) {
 /// What comes after [day], the soonest first: each reminder once, and none that is
 /// already among the things to do.
 List<({DateTime at, ReminderEntry reminder})> _ahead(HomeToday home, DateTime day) {
-  final listed = {for (final reminder in [...home.overdue, ...home.todayOpen]) reminder.id};
+  final listed = {
+    for (final reminder in home.overdue) reminder.id,
+    for (final (:course, doses: _) in home.pastDoses) course.id,
+    for (final item in home.toDo) item.reminder.id,
+  };
   final last = addCalendarDays(day, _aheadDays);
   final found = <({DateTime at, ReminderEntry reminder})>[];
   for (final reminder in home.open) {

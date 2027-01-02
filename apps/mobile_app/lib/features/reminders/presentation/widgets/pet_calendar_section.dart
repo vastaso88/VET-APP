@@ -150,6 +150,7 @@ class _PetCalendarSectionState extends State<PetCalendarSection> {
             reminders: widget.reminders,
             now: DateTime.now(),
             answers: ReminderAnswersStore.instance.answers,
+            askedFrom: ReminderAnswersStore.instance.askedFrom,
             records: _history.records ?? const [],
             conditions: _history.conditions ?? const [],
             events: _done,

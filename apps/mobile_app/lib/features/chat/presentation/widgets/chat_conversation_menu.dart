@@ -20,6 +20,7 @@ class ChatConversationMenuButton extends StatelessWidget {
     required this.conversationId,
     required this.title,
     required this.petName,
+    this.color,
     super.key,
   });
 
@@ -27,11 +28,14 @@ class ChatConversationMenuButton extends StatelessWidget {
   final String title;
   final String petName;
 
+  /// Of the three dots, where they do not stand on the page: the header is dark.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<_Action>(
       tooltip: context.l10n.chatMenuTooltip,
-      icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
+      icon: Icon(Icons.more_vert_rounded, color: color ?? AppColors.text),
       onSelected: (action) => _run(context, action),
       itemBuilder: (_) => [
         PopupMenuItem(
@@ -105,7 +109,7 @@ class ChatConversationMenuButton extends StatelessWidget {
         '${message.author == ChatMessageAuthor.user ? you : assistant}: ${message.text}',
     ];
     // The transparency notice travels with the conversation (AI Act, art. 50).
-    final notice = context.l10n.chatFixedLine;
+    final notice = context.l10n.chatExportNotice;
     await SharePlus.instance.share(
       ShareParams(
         text: '$displayTitle\n$notice\n\n${lines.join('\n\n')}',
@@ -203,7 +207,7 @@ class ChatConversationMenuButton extends StatelessWidget {
                     FilledButton.icon(
                       onPressed: () => SharePlus.instance.share(
                         ShareParams(
-                          text: '${context.l10n.chatFixedLine}\n\n$summary',
+                          text: '${context.l10n.chatExportNotice}\n\n$summary',
                           subject: displayTitle,
                         ),
                       ),

@@ -61,6 +61,16 @@ class _Plugin extends Fake implements FlutterLocalNotificationsPlugin {
   Future<NotificationAppLaunchDetails?> getNotificationAppLaunchDetails() async => null;
 
   @override
+  Future<List<PendingNotificationRequest>> pendingNotificationRequests() async =>
+      [for (final id in modes.keys) PendingNotificationRequest(id, titles[id], null, null)];
+
+  @override
+  Future<void> cancel({required int id, String? tag}) async {
+    modes.remove(id);
+    titles.remove(id);
+  }
+
+  @override
   Future<void> cancelAllPendingNotifications() async {
     modes.clear();
     titles.clear();

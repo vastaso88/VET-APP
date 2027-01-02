@@ -679,9 +679,12 @@ class RemindersRepository {
 /// A reminder change that the server did not accept. The local state has
 /// already been put back; the message is for the owner.
 class ReminderSyncException implements Exception {
-  const ReminderSyncException(this.message);
+  const ReminderSyncException(this.message, {this.refused = false});
 
   final String message;
+
+  /// The server answered no; otherwise it was not reached, and trying again may do.
+  final bool refused;
 
   @override
   String toString() => message;

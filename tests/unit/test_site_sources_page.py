@@ -238,7 +238,14 @@ def test_opening_text_is_normativa_s_with_the_contact_and_the_date(build: Module
 
     assert "una risposta può usarne uno, più d'uno o nessuno, e la chat non dice quale." in body
     assert 'scrivi a <a href="mailto:a@example.com">a@example.com</a>.' in body
-    assert body.rstrip().endswith("Ultimo aggiornamento: [DATA_FONTI].</p>\n</div>")
+    assert "Ultimo aggiornamento: [DATA_FONTI].</p>\n<h2>" in body
+
+
+def test_what_the_law_sites_ask_to_say_is_on_the_page(build: ModuleType) -> None:
+    """The answers of the chat carry only the link (owner, 31/12/2026)."""
+    body = build.sources_page.page_body([], title="Fonti e licenze", contact_email="a@example.com")
+    for source in ("Normattiva", "Gazzetta Ufficiale", "legislation.gov.uk", "boe.es", "DILA"):
+        assert source in body
 
 
 def test_boe_entries_carry_the_sentence_the_link_and_modified(build: ModuleType) -> None:

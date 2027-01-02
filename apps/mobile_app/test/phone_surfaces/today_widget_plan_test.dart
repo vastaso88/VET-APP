@@ -56,7 +56,12 @@ void main() {
     List<ReminderEntry> reminders, {
     List<AnsweredOccurrence> answers = const [],
   }) =>
-      todayWidgetPlan(reminders: reminders, petsWithMemorial: pets, now: now, answers: answers);
+      todayWidgetPlan(
+          reminders: reminders,
+          petsWithMemorial: pets,
+          now: now,
+          answers: answers,
+          askedFrom: DateTime(2026, 12, 24));
   Map<String, Object> day(Map<String, Object> plan, [String day = '2026-12-24']) =>
       (plan['days']! as Map<String, Object>)[day]! as Map<String, Object>;
   List<Map<String, Object>> rows(Map<String, Object> plan, [String on = '2026-12-24']) =>
@@ -115,7 +120,8 @@ void main() {
       final result = plan(reminders);
       for (var index = 0; index < todayWidgetDays; index++) {
         final at = index == 0 ? now : DateTime(2026, 12, 24 + index);
-        final home = HomeToday.from(reminders, pets, at);
+        final home =
+            HomeToday.from(reminders, pets, at, askedFrom: DateTime(2026, 12, 24));
         final on = day(result, '2026-12-${24 + index}');
         expect(on['count'], home.toDoCount);
         expect((on['rows']! as List).length, greaterThanOrEqualTo(home.toDoCount));

@@ -137,7 +137,7 @@ void main() {
 
     test('each opens the app as MainActivity does', () {
       final kotlin = _read('$_app/main/kotlin/com/vetapp/vetapp/SeasonalIcon.kt');
-      expect(aliases, hasLength(4));
+      expect(aliases, hasLength(5));
       for (final alias in aliases) {
         expect(kotlin, contains('"${attribute(alias, 'name').split('.').last}"'));
         expect(attribute(alias, 'targetActivity'), 'com.vetapp.vetapp.MainActivity');

@@ -78,12 +78,15 @@ void main() {
     expect(tester.widget<Switch>(toggle).value, isFalse);
   });
 
-  testWidgets('with the app left open the scene moves on at midnight', (tester) async {
-    var now = DateTime(2026, 12, 30, 23, 59);
+  testWidgets('with the app left open the scene moves on at noon and at midnight', (tester) async {
+    var now = DateTime(2026, 12, 31, 11, 59);
     await tester.pumpWidget(PhonePalette(clock: () => now, builder: (_) => const _Probe()));
     expect(find.text('christmas'), findsOneWidget);
-    now = DateTime(2026, 12, 31, 0, 0, 1);
+    now = DateTime(2026, 12, 31, 12, 0, 1);
     await tester.pump(const Duration(minutes: 2));
     expect(find.text('newYear'), findsOneWidget);
+    now = DateTime(2027, 1, 2, 0, 0, 1);
+    await tester.pump(const Duration(hours: 12, minutes: 1));
+    expect(find.text('christmas'), findsOneWidget);
   });
 }

@@ -5,8 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/reminders/application/course_dose_service.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/course_doses.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
@@ -123,6 +126,10 @@ void main() {
       await tester.runAsync(() => repository.saveReminder(reminder));
     }
     final titles = [for (final r in reminders) r.title];
+    final store = ReminderAnswersStore.instance..debugReset();
+    await tester.runAsync(store.ensureLoaded);
+    store.debugAskedFrom = null;
+    final doses = CourseDoseService(now: () => now);
 
     Future<ReminderEntry> stored(String id) async =>
         (await tester.runAsync(repository.loadReminders))!.firstWhere((r) => r.id == id);
@@ -176,22 +183,17 @@ void main() {
     final marksBefore = await marked();
     expect(marksBefore, greaterThan(0));
 
-    // "Non fatto" on the course starting tomorrow: it keeps all its days, in the
-    // calendar and in the pet's tab (collaudo: «Gocce riprova»
-    // left the list and Home but stayed in the tab).
-    await tester.runAsync(() => service.dismiss(reminders[2]));
-    await expectAgree({_yearly, _courseAhead, _courseEnded}, '"Non fatto" on a course ahead');
-    expect(await marked(), marksBefore, reason: 'the month after "Non fatto" on a course');
-    for (var day = 0; day < 6; day++) {
-      expect(
-        reminderActiveOnDay(await stored('agree-course-ahead'),
-            DateTime(tomorrow.year, tomorrow.month, tomorrow.day + day)),
-        isTrue,
-      );
-    }
+    // A dose not given: the course keeps its days, in the calendar and in the pet's tab.
+    final ended = doses.dosesOf(reminders[3]).pastOpen;
+    expect(ended, hasLength(3));
+    Future<void> say(List<CourseDose> about, DoseAnswer answer) =>
+        tester.runAsync(() async => (await doses.answer(about, answer)).saved);
+    await say([ended.first], DoseAnswer.notGiven);
+    await expectAgree({_yearly, _courseAhead, _courseEnded}, 'one dose of the ended course');
+    expect(await marked(), marksBefore, reason: 'the month after one dose');
 
-    // "Non fatto" on a course whose last day has passed: it closes, everywhere.
-    await tester.runAsync(() => service.dismiss(reminders[3]));
-    await expectAgree({_yearly, _courseAhead}, '"Non fatto" on an ended course');
+    // The last answer closes it, everywhere.
+    await say(ended.skip(1).toList(), DoseAnswer.unknown);
+    await expectAgree({_yearly, _courseAhead}, 'every dose of the ended course');
   });
 }

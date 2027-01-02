@@ -45,6 +45,9 @@ AnsweredOccurrence _answer(String id,
     AnsweredOccurrence(
         reminderId: id, dueAt: due ?? _today, at: at ?? _now, done: done, doneOn: doneOn);
 
+List<ReminderEntry> _done(HomeToday home) =>
+    [for (final item in home.items) if (item.done) item.reminder];
+
 void main() {
   test('tomorrow never covers what is late', () {
     final home = _of([_reminder('domani', _tomorrow), _reminder('pesata', _late)]);
@@ -85,13 +88,13 @@ void main() {
     test('a repeating one done today counts, at the time it had', () {
       final home =
           _of([repeating], answers: [_answer('vitamine', due: DateTime(2026, 12, 24, 9))]);
-      expect(home.todayDone.single.dueAt, DateTime(2026, 12, 24, 9));
+      expect(_done(home).single.dueAt, DateTime(2026, 12, 24, 9));
       expect((home.doneToday, home.totalToday), (1, 1));
     });
 
     test('done early, it stands at the time it was done', () {
       final home = _of([repeating], answers: [_answer('vitamine', due: _tomorrow)]);
-      expect(home.todayDone.single.dueAt, _now);
+      expect(_done(home).single.dueAt, _now);
     });
 
     test('one of an earlier day ticked today is not a thing done today', () {
@@ -100,43 +103,44 @@ void main() {
       expect((home.doneToday, home.totalToday), (0, 0));
       // Unless the owner said it happened today.
       final today = _of([repeating], answers: [_answer('vitamine', due: _late, doneOn: _now)]);
-      expect(today.todayDone.single.dueAt, _now);
+      expect(_done(today).single.dueAt, _now);
     });
 
     test('«Non fatto» and yesterday\'s answers are not things done today', () {
-      expect(_of([repeating], answers: [_answer('vitamine', done: false)]).todayDone, isEmpty);
+      expect(_done(_of([repeating], answers: [_answer('vitamine', done: false)])), isEmpty);
       expect(
-          _of([repeating], answers: [_answer('vitamine', at: DateTime(2026, 12, 23, 9))]).todayDone,
+          _done(_of([repeating], answers: [_answer('vitamine', at: DateTime(2026, 12, 23, 9))])),
           isEmpty);
       // Closed by «Non fatto» it is saved as done, but it was not.
       expect(
-          _of([_reminder('oggi', _today, done: true)], answers: [_answer('oggi', done: false)])
-              .todayDone,
+          _done(_of([_reminder('oggi', _today, done: true)], answers: [_answer('oggi', done: false)])),
           isEmpty);
     });
 
     test('a single one opened again is to be done, whatever was answered', () {
       final home = _of([_reminder('oggi', _today)], answers: [_answer('oggi')]);
-      expect(home.todayDone, isEmpty);
+      expect(_done(home), isEmpty);
       expect(home.next?.id, 'oggi');
     });
 
-    test('a day of a course is done with the last of its doses', () {
+    test('each dose of a course counts by itself, in order of time', () {
       final course = ReminderEntry(
         id: 'ciclo',
         petName: 'Furia',
         petId: 'furia',
         title: 'Antibiotico',
         kind: EventKind.course,
-        dueAt: _late.add(const Duration(days: 14)),
+        dueAt: DateTime(_now.year, _now.month, _now.day),
         courseDurationDays: 5,
-        doseTimes: const ['08:00', '20:00'],
+        doseTimes: const ['00:00', '23:59'],
       );
       final once = _of([course], answers: [_answer('ciclo')]);
-      expect((once.doneToday, once.totalToday), (0, 1));
-      expect(once.dosesGiven, {'ciclo': 1});
+      expect((once.doneToday, once.totalToday), (1, 2));
+      expect([for (final item in once.items) item.done], [true, false]);
+      // «Fatto» twice never ticks the one still to come (owner, 2 January 2027).
       final twice = _of([course], answers: [_answer('ciclo'), _answer('ciclo')]);
-      expect((twice.doneToday, twice.totalToday), (1, 1));
+      expect((twice.doneToday, twice.totalToday), (1, 2));
+      expect(twice.next, isNull, reason: 'a dose comes first: it has its own row');
     });
   });
 

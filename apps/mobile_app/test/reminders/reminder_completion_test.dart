@@ -4,12 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/history_event.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
-import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_details.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
-import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/reminder_completion_prompter.dart';
@@ -191,59 +189,6 @@ void main() {
       expect(stored.dueAt, DateTime(2026, 11, 20, 9));
     });
 
-    // Collaudo giro 2: "Non fatto" on a 6-day course starting the next day
-    // emptied all its days from the list and the calendar.
-    test('"Non fatto" on a course not started yet keeps every day of it', () async {
-      final course = _reminder('skip-course-ahead',
-          title: 'Compressa antiparassitaria',
-          kind: EventKind.course,
-          category: ReminderCategory.therapy,
-          due: DateTime(2026, 10, 22, 8),
-          courseDays: 6);
-      await reminders.saveReminder(course);
-
-      final closed = await service.dismiss(course);
-
-      expect(closed, isFalse);
-      expect(_recordsOf('skip-course-ahead'), isEmpty);
-      final stored = await _stored(reminders, 'skip-course-ahead');
-      expect(stored.isDone, isFalse);
-      expect(stored.dueAt, DateTime(2026, 10, 22, 8));
-      expect(stored.courseDurationDays, 6);
-      expect(isOpenReminder(stored), isTrue);
-    });
-
-    test('"Non fatto" on a course under way keeps it; later answers are still possible', () async {
-      final course = _reminder('skip-course-running',
-          kind: EventKind.course,
-          category: ReminderCategory.therapy,
-          due: DateTime(2026, 10, 19, 8),
-          courseDays: 6);
-      await reminders.saveReminder(course);
-
-      expect(await service.dismiss(course), isFalse);
-      expect(await service.dismiss(course), isFalse);
-      expect((await _stored(reminders, 'skip-course-running')).isDone, isFalse);
-
-      // "Sì, registra" still works on it afterwards.
-      final current = await _stored(reminders, 'skip-course-running');
-      await service.confirmDone(current,
-          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 21));
-      expect(_recordsOf('skip-course-running'), hasLength(1));
-    });
-
-    test('"Non fatto" on a course whose last day has ended closes it', () async {
-      final course = _reminder('skip-course-ended',
-          kind: EventKind.course,
-          category: ReminderCategory.therapy,
-          due: DateTime(2026, 10, 14, 8),
-          courseDays: 7);
-      await reminders.saveReminder(course);
-
-      expect(await service.dismiss(course), isTrue);
-      expect((await _stored(reminders, 'skip-course-ended')).isDone, isTrue);
-    });
-
     test('"Rimanda" changes nothing now and asks again at the chosen moment', () async {
       final reminder = _reminder('snooze');
       await reminders.saveReminder(reminder);
@@ -347,160 +292,40 @@ void main() {
       expect(nextDueAfter(reminder), DateTime(2027, 2, 28, 9));
     });
 
-    test('a course ends with its last day: asked after it, record dated by the owner', () async {
-      final course = _reminder('course',
-          kind: EventKind.course,
-          category: ReminderCategory.therapy,
-          due: DateTime(2026, 10, 14, 8),
-          courseDays: 7,
-          title: 'Ciclo antibiotico');
-      await reminders.saveReminder(course);
-
-      expect(occurrenceDay(course), DateTime(2026, 10, 20));
-      expect(completionDueAt(course), DateTime(2026, 10, 21));
-      expect(isAwaitingConfirmation(course, DateTime(2026, 10, 20, 23)), isFalse);
-      expect(isAwaitingConfirmation(course, _now), isTrue);
-
-      await service.confirmDone(course,
-          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 20));
-
-      final stored = _recordsOf('course').single;
-      expect(stored.category, RecordCategory.therapy);
-      expect(stored.id, 'reminder-course-20261020');
-      expect((await _stored(reminders, 'course')).isDone, isTrue);
-    });
   });
 
-  test('two doses in a day: «Annulla» after the second leaves the entry of the first', () async {
-    SharedPreferences.setMockInitialValues({});
-    final reminders = RemindersRepository();
-    final service = ReminderCompletionService(now: () => _now);
-    final course = _reminder(
-      'due-dosi',
-      kind: EventKind.course,
-      category: ReminderCategory.therapy,
-      courseDays: 5,
-      doses: const ['08:00', '20:00'],
-    );
-    await reminders.saveReminder(course);
-
-    Future<MedicalRecordEntry?> dose(String notes) => service.confirmDone(
-          course,
-          category: ReminderCategory.therapy,
-          eventDate: _now,
-          notes: notes,
-        );
-    final first = await dose('mattina');
-    final second = await dose('sera');
-    expect(second!.id, first!.id, reason: 'one entry a day');
-
-    await service.undo(course, written: second);
-    expect(_recordsOf('due-dosi').single.notes, 'mattina');
-
-    // And the only one of the day goes, as for any other reminder.
-    await service.undo(course, written: first);
-    expect(_recordsOf('due-dosi'), isEmpty);
-  });
-
-  // Collaudo giro 54: «Fatto» on the first day of a course took away every day left.
-  group('«Fatto» on a course', () {
-    ReminderEntry course(String id, {ReminderCategory category = ReminderCategory.therapy}) => _reminder(id,
+  // The doses are answered one by one: course_dose_service_test.dart.
+  group('a course', () {
+    ReminderEntry course(String id) => _reminder(id,
         kind: EventKind.course,
-        category: category,
+        category: ReminderCategory.therapy,
         due: DateTime(2026, 10, 21, 8),
         courseDays: 4,
         doses: const ['08:00', '20:00'],
         title: 'Ciclo antibiotico');
 
-    ReminderCompletionService at(DateTime now) => ReminderCompletionService(now: () => now);
+    test('is never asked about on its own: its doses are on Home', () {
+      expect(shouldAutoPrompt(course('cure-ask'), DateTime(2026, 10, 26, 9)), isFalse);
+    });
 
-    test('records the day and keeps the course with its days and its notifications', () async {
-      await reminders.saveReminder(course('cure-day'));
-
-      await service.confirmDone(course('cure-day'),
-          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 21));
-
-      final stored = await _stored(reminders, 'cure-day');
-      expect(stored.isDone, isFalse);
-      expect(stored.dueAt, DateTime(2026, 10, 21, 8));
-      expect(stored.courseDurationDays, 4);
-      for (var day = 21; day <= 24; day++) {
-        expect(reminderActiveOnDay(stored, DateTime(2026, 10, day)), isTrue, reason: '$day');
-      }
-      final rings = planNotifications(reminders: [stored], pets: const [], now: _now);
-      expect(rings.map((n) => n.at), [
-        DateTime(2026, 10, 21, 20),
-        for (var day = 22; day <= 24; day++) ...[
-          DateTime(2026, 10, day, 8),
-          DateTime(2026, 10, day, 20),
-        ],
+    test('opened again keeps the answers about its doses', () async {
+      final ended = course('cure-again');
+      await reminders.saveReminder(ended);
+      await ReminderAnswersStore.instance.putDoses([
+        AnsweredOccurrence.dose(
+            reminderId: 'cure-again',
+            dueAt: DateTime(2026, 10, 21, 8),
+            dose: '08:00',
+            answer: DoseAnswer.given,
+            at: _now),
       ]);
-    });
-
-    test('writes one entry per day, never two for the same day', () async {
-      await reminders.saveReminder(course('cure-ids'));
-      for (final now in [
-        DateTime(2026, 10, 21, 8, 5),
-        DateTime(2026, 10, 21, 20, 5),
-        DateTime(2026, 10, 22, 8, 5),
-      ]) {
-        await at(now).confirmDone(await _stored(reminders, 'cure-ids'),
-            category: ReminderCategory.therapy, eventDate: DateTime(now.year, now.month, now.day));
-      }
-
-      expect(_recordsOf('cure-ids').map((r) => r.id).toSet(),
-          {'reminder-cure-ids-20261021', 'reminder-cure-ids-20261022'});
-      expect((await _stored(reminders, 'cure-ids')).isDone, isFalse);
-    });
-
-    test('on the last day closes it only once no dose is left', () async {
-      await reminders.saveReminder(course('cure-last'));
-
-      await at(DateTime(2026, 10, 24, 8, 5)).confirmDone(await _stored(reminders, 'cure-last'),
-          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 24));
-      expect((await _stored(reminders, 'cure-last')).isDone, isFalse);
-
-      // Given a few minutes early.
-      await at(DateTime(2026, 10, 24, 19, 50)).confirmDone(await _stored(reminders, 'cure-last'),
-          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 24));
-      expect((await _stored(reminders, 'cure-last')).isDone, isTrue);
-      expect(_recordsOf('cure-last'), hasLength(1));
-    });
-
-    test('without dose times the last day closes it', () async {
-      final plain = _reminder('cure-plain',
-          kind: EventKind.course,
-          category: ReminderCategory.therapy,
-          due: DateTime(2026, 10, 19, 8),
-          courseDays: 3);
-      expect(advanceReminder(plain, DateTime(2026, 10, 20, 23)).isDone, isFalse);
-      expect(advanceReminder(plain, DateTime(2026, 10, 21, 7)).isDone, isTrue);
-    });
-
-    test('that is not clinical writes nothing and goes on all the same', () async {
-      await reminders.saveReminder(course('cure-other', category: ReminderCategory.other));
-      final record = await service.confirmDone(course('cure-other'),
-          category: ReminderCategory.other, eventDate: _now);
-      expect(record, isNull);
-      expect((await _stored(reminders, 'cure-other')).isDone, isFalse);
-    });
-
-    test('the dose of yesterday told today is of yesterday; «Annulla» takes back only that one',
-        () async {
-      final told = course('cure-late');
-      await reminders.saveReminder(told);
-      await service.confirmDone(told, category: ReminderCategory.therapy, eventDate: _now);
-      final yesterday = _now.subtract(const Duration(days: 1));
-      final record = await service.confirmDone(told,
-          category: ReminderCategory.therapy, eventDate: yesterday);
-      List<int> days() => [
-            for (final answer in ReminderAnswersStore.instance.answers)
-              if (answer.reminderId == 'cure-late') answer.at.day,
-          ];
-      expect(days(), [_now.day, yesterday.day]);
-
-      await service.undo(told, written: record);
-      expect(days(), [_now.day]);
+      await service.concludeCourse(ended);
+      await service.reopen(await _stored(reminders, 'cure-again'));
+      expect((await _stored(reminders, 'cure-again')).isDone, isFalse);
+      expect([
+        for (final one in ReminderAnswersStore.instance.answers)
+          if (one.reminderId == 'cure-again') one.dose,
+      ], ['08:00']);
     });
 
     test('«Concludi il ciclo» closes it, says how many days it takes away, writes nothing',
@@ -517,6 +342,7 @@ void main() {
       // The calendar ends its bar on that day.
       expect(ReminderAnswersStore.instance.answers.last.reminderId, 'cure-end');
       expect(ReminderAnswersStore.instance.answers.last.at, _now);
+      expect(ReminderAnswersStore.instance.answers.last.concluded, isTrue);
     });
   });
 

@@ -1856,6 +1856,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get homeArcLabel => 'Heutige Aktivitäten';
+
+  @override
   String get homeTodayAllDone => 'Heute: alles erledigt';
 
   @override
@@ -1996,9 +1999,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sharedAttachmentInvalidPdf =>
       'Diese Datei scheint kein gültiges PDF zu sein.';
-
-  @override
-  String get sharedAiGenerated => 'KI-generiert';
 
   @override
   String get sharedAiNotReviewed => 'Automatische Antwort, nicht geprüft';
@@ -7194,10 +7194,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersDoneDismissed => 'Als nicht erledigt markiert.';
 
   @override
-  String get remindersDoneCourseContinues =>
-      'Die Kur geht weiter: Die restlichen Tage bleiben geplant.';
-
-  @override
   String get remindersPostponeTitle => 'Wann möchten Sie erinnert werden?';
 
   @override
@@ -8670,7 +8666,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne diese Bestätigung können Sie den Chat nicht nutzen. Der Rest der App bleibt verfügbar.';
 
   @override
-  String get chatFixedLine =>
+  String get chatFixedLine => 'Eine KI antwortet und kann Fehler machen.';
+
+  @override
+  String get chatFixedLineMore => 'Mehr erfahren';
+
+  @override
+  String get chatLinkWord => 'Link';
+
+  @override
+  String get chatExportNotice =>
       'Eine KI antwortet und kann sich irren. Sie ersetzt die Tierärztin oder den Tierarzt nicht und ist nicht für Notfälle zuständig: Rufen Sie im Zweifel die Tierarztpraxis an. Schreiben Sie keine Angaben zu Ihrer eigenen Gesundheit.';
 
   @override
@@ -9160,4 +9165,126 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get petAvatarColorDeepSage => 'Dunkelgrün';
+
+  @override
+  String get dosesToMark => 'Noch offen';
+
+  @override
+  String dosesGivenAt(String time) {
+    return 'Gegeben um $time';
+  }
+
+  @override
+  String dosesGivenOn(String when) {
+    return 'Gegeben: $when';
+  }
+
+  @override
+  String get dosesNotGiven => 'Nicht gegeben';
+
+  @override
+  String get dosesUnknown => 'Weiß ich nicht mehr';
+
+  @override
+  String dosesMovedTo(String time) {
+    return 'Verschoben auf $time';
+  }
+
+  @override
+  String get dosesYesGiven => 'Ja, gegeben';
+
+  @override
+  String get dosesWhenGiven => 'Wann haben Sie sie gegeben?';
+
+  @override
+  String dosesAtTime(String time) {
+    return 'Um $time';
+  }
+
+  @override
+  String dosesNowAt(String time) {
+    return 'Jetzt, um $time';
+  }
+
+  @override
+  String get dosesOtherTime => 'Andere Uhrzeit';
+
+  @override
+  String get dosesRemindLater => 'Später erinnern';
+
+  @override
+  String dosesOpensAt(String time) {
+    return 'Ab $time können Sie sie abhaken.';
+  }
+
+  @override
+  String dosesOpensOn(String day, String time) {
+    return 'Ab $day, $time, können Sie sie abhaken.';
+  }
+
+  @override
+  String get dosesMoveOne => 'Nur diese Dosis verschieben';
+
+  @override
+  String get dosesMoveHint =>
+      'Die Verschiebung gilt nur auf diesem Telefon. Die anderen Dosen behalten ihre Uhrzeit.';
+
+  @override
+  String dosesMoveRange(String from, String to) {
+    return 'Wählen Sie eine Uhrzeit zwischen $from und $to.';
+  }
+
+  @override
+  String get dosesOpenCourse => 'Kur öffnen';
+
+  @override
+  String get dosesChangeTime => 'Uhrzeit ändern';
+
+  @override
+  String dosesAlreadyGiven(String time) {
+    return 'Schon um $time auf einem anderen Telefon abgehakt.';
+  }
+
+  @override
+  String dosesPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dosen noch offen',
+      one: '1 Dosis noch offen',
+    );
+    return 'Frühere Tage: $_temp0';
+  }
+
+  @override
+  String dosesYesterdayAt(String time) {
+    return 'Gestern $time';
+  }
+
+  @override
+  String get dosesAllUnknown => 'Alle als „Weiß ich nicht mehr“ abhaken';
+
+  @override
+  String get dosesEarlierTitle => 'Frühere Tage';
+
+  @override
+  String dosesTodayCount(int done, int total) {
+    return 'Heute: $done von $total gegeben';
+  }
+
+  @override
+  String get dosesTimeAhead => 'Diese Uhrzeit ist noch nicht erreicht.';
+
+  @override
+  String get homeTodayAllMarked => 'Heute: alles abgehakt';
+
+  @override
+  String homeTodayToMark(int count) {
+    return '$count noch offen';
+  }
+
+  @override
+  String homeTodayNextAt(String time) {
+    return 'nächste um $time';
+  }
 }

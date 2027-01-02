@@ -37,7 +37,9 @@ class ReminderPresentation {
   /// [forDay]: the day of a calendar the reminder is shown under, when that is
   /// not today (a course says "Giorno 2 di 4" for that day, a repeating one
   /// names that day, not its next due date).
-  factory ReminderPresentation.of(ReminderEntry reminder, {DateTime? now, DateTime? forDay}) {
+  /// [doseTimes]: false where the hours of a course are already beside its doses.
+  factory ReminderPresentation.of(ReminderEntry reminder,
+      {DateTime? now, DateTime? forDay, bool doseTimes = true}) {
     final today = now ?? DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
     final shownDay = forDay == null ? null : DateTime(forDay.year, forDay.month, forDay.day);
@@ -62,11 +64,12 @@ class ReminderPresentation {
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.course:
-        return _coursePresentation(reminder, shownDay ?? startOfToday);
+        return _coursePresentation(reminder, shownDay ?? startOfToday, doseTimes);
     }
   }
 
-  static ReminderPresentation _coursePresentation(ReminderEntry reminder, DateTime startOfToday) {
+  static ReminderPresentation _coursePresentation(
+      ReminderEntry reminder, DateTime startOfToday, bool doseTimes) {
     final duration = reminder.courseDurationDays ?? 1;
     final startOfCourse = DateTime(reminder.dueAt.year, reminder.dueAt.month, reminder.dueAt.day);
     final dayNumber = calendarDaysBetween(startOfCourse, startOfToday) + 1;
@@ -86,7 +89,7 @@ class ReminderPresentation {
     } else {
       final dayLabel = appL10n.remindersCourseDayOf(dayNumber, duration);
       // "Giorno 2 di 4 · 08:00, 20:00": what is to be done that day.
-      dateLabel = reminder.doseTimes.isEmpty
+      dateLabel = reminder.doseTimes.isEmpty || !doseTimes
           ? dayLabel
           : '$dayLabel · ${formatDoseTimesForDisplay(reminder.doseTimes)}';
       tone = dayNumber == duration ? DashboardTone.warning : DashboardTone.primary;

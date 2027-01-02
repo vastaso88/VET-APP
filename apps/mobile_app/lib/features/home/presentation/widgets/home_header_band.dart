@@ -17,6 +17,7 @@ import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../notifications/application/arrived_notices.dart';
 import '../../../notifications/presentation/notice_mark.dart';
+import '../../../reminders/domain/course_doses.dart';
 
 class _SunClip extends CustomClipper<Path> {
   const _SunClip(this.sun);
@@ -36,6 +37,11 @@ class HomeArcEvent {
     required this.pet,
     required this.minute,
     required this.done,
+    this.time = '',
+    this.title = '',
+    this.note = '',
+    this.state = '',
+    this.dose,
     this.nextTime,
   });
 
@@ -44,6 +50,15 @@ class HomeArcEvent {
   /// Minute of the day.
   final int minute;
   final bool done;
+
+  /// What the pop-up of the arc says: «08:00», «Antibiotico» and the note, if any.
+  final String time;
+  final String title;
+  final String note;
+
+  /// Of a dose, where it stands: «Fatta alle 08:05», «Da segnare».
+  final String state;
+  final CourseDose? dose;
 
   /// Only the next one: larger, with its time beside it.
   final String? nextTime;
@@ -67,6 +82,7 @@ class HomeHeaderBand extends StatelessWidget {
     this.allDone = false,
     this.events = const [],
     this.onOpenCalendar,
+    this.onOpenArc,
   });
 
   /// The sky; the shell paints the status bar above in the same colour.
@@ -90,6 +106,9 @@ class HomeHeaderBand extends StatelessWidget {
   final List<HomeArcEvent> events;
   final VoidCallback? onOpenCalendar;
 
+  /// A tap on the sky around the date, where today's activities stand.
+  final VoidCallback? onOpenArc;
+
   // The drawing, 390 wide, less the 46 of its status bar.
   static const _horizon = 232.0;
   static const _height = 286.0;
@@ -110,8 +129,8 @@ class HomeHeaderBand extends StatelessWidget {
   static const _sunRadius = 25.0;
   static const _numberWidth = 130.0;
 
-  /// More would cover one another.
-  static const _shownEvents = 5;
+  /// More would cover one another. The pop-up of the arc has them all.
+  static const _shownEvents = 6;
 
   /// The date, between the hill of the quokka (100 wide) and the other shore: on
   /// a narrow phone the longest month would otherwise touch the trees.
@@ -260,6 +279,22 @@ class HomeHeaderBand extends StatelessWidget {
             second: true,
           ),
         ),
+        if (day == 1 && events.isNotEmpty && onOpenArc != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 6 + line,
+            bottom: open - _horizon,
+            child: Semantics(
+              button: true,
+              label: context.l10n.homeArcLabel,
+              child: GestureDetector(
+                key: const ValueKey('home-day-arc'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onOpenArc,
+              ),
+            ),
+          ),
         greetingIn(ink),
         // Towards noon the sun passes behind the greeting: over it the
         // letters are petrol, also when they are pale on the evening sky.
@@ -370,7 +405,11 @@ class HomeHeaderBand extends StatelessWidget {
   /// written (when there is room for it).
   List<({HomeArcEvent event, double at, Offset point, Rect? time})> _faces(
       IslandDayArc arc, double centre, Rect sun) {
-    final shown = events.take(_shownEvents).toList();
+    final shown = [...events];
+    while (shown.length > _shownEvents) {
+      final done = shown.indexWhere((event) => event.done);
+      shown.removeAt(done < 0 ? shown.length - 1 : done);
+    }
     if (shown.isEmpty) return const [];
     // Clear of the two shores, and never one over the other.
     const first = 0.17, last = 0.86, apart = 0.11;

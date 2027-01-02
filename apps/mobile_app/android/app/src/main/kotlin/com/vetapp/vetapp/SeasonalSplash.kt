@@ -28,7 +28,7 @@ object SeasonalSplash {
     try {
       val scene = IslandScenes.sceneOn(
           HomeWidgetPlugin.getData(activity).getString(IslandScenes.KEY_SCENE_DAYS, null),
-          IslandScenes.isoDay(java.util.Date()),
+          IslandScenes.isoHour(java.util.Date()),
       )
       activity.splashScreen.setSplashScreenTheme(
           when (hatFor(scene)) {

@@ -14,17 +14,15 @@ import '../domain/reminder_completion.dart';
 import '../domain/reminder_postponement.dart';
 
 /// "Fatto? Registralo nello storico": what each answer does to the reminder and
-/// to the pet's cartella clinica.
+/// to the pet's cartella clinica. The doses of a course are answered one by one, see
+/// CourseDoseService.
 ///
 /// * [confirmDone] - a clinical reminder writes a record (category, type, the
 ///   real date, the owner's notes); then the reminder moves on (next due date
 ///   of a repeating one, finished otherwise). A non-clinical one leaves a done event,
 ///   with the notes, for the calendar of its animal.
-///   On a course with days still to come it records that day and nothing else
-///   changes.
 /// * [concludeCourse] - "Concludi il ciclo": the owner ends a course early.
-/// * [dismiss] - "Non fatto": same moving on, no record; a course that has not
-///   ended yet stays as it is, every day of it.
+/// * [dismiss] - "Non fatto": same moving on, no record.
 /// * [postpone] - "Rimanda": the reminder does not change; a notification rings at
 ///   the moment the owner chose and the question comes back from then on.
 ///
@@ -53,12 +51,7 @@ class ReminderCompletionService {
   final DoneEventsRepository _events;
   final DateTime Function() _now;
 
-  /// The entries of a course's day written over by a second «Fatto» of the same day (two
-  /// doses a day), by id: [undo] puts them back instead of deleting the first one too.
-  final Map<String, MedicalRecordEntry> _writtenOver = {};
-
-  /// The done events written through this service, by reminder: what [undo] takes away. The
-  /// second dose of a day is not here, the first one stays.
+  /// The done events written through this service, by reminder: what [undo] takes away.
   final Map<String, String> _writtenEvents = {};
 
   /// The reminders whose answer, given through this service, is in [_answers].
@@ -85,7 +78,7 @@ class ReminderCompletionService {
     final recordCategory = category.recordCategory;
     if (recordCategory != null) {
       record = MedicalRecordEntry(
-        id: completedRecordId(reminder, on: courseGoesOn(reminder, now) ? eventDate : null),
+        id: completedRecordId(reminder),
         petName: reminder.petName,
         // The reminder's pet by id: two pets may share a name.
         petId: reminder.petId,
@@ -95,7 +88,7 @@ class ReminderCompletionService {
         badge: '',
         // Stored with the record, so written in the language in use now.
         detailSource: appL10n.medicalRecordSourceFromReminder,
-        createdAt: _formatCreatedAt(now),
+        createdAt: recordCreatedAtLabel(now),
         category: recordCategory,
         subtype: subtype,
         eventDate: DateTime(eventDate.year, eventDate.month, eventDate.day),
@@ -112,7 +105,6 @@ class ReminderCompletionService {
             reminder.copyWith(category: category),
             petId: petId,
             doneAt: now,
-            on: courseGoesOn(reminder, now) ? eventDate : null,
             notes: notes.trim(),
           );
 
@@ -124,20 +116,12 @@ class ReminderCompletionService {
     await _saveAnswered(
       reminder,
       advanceReminder(confirmed, now),
-      // The dose of yesterday told today is of yesterday.
-      courseGoesOn(reminder, now)
-          ? DateTime(eventDate.year, eventDate.month, eventDate.day, now.hour, now.minute)
-          : now,
+      now,
       done: true,
       doneOn: entry?.eventDate,
       first: entry == null
           ? (event == null ? null : () => _noteEvent(reminder, event))
-          : () async {
-              final sameDay =
-                  courseGoesOn(reminder, now) ? await _recordWithId(entry.id) : null;
-              await _records.saveRecord(entry);
-              if (sameDay != null) _writtenOver[entry.id] = sameDay;
-            },
+          : () => _records.saveRecord(entry),
     );
     await _forgetPostponement(reminder);
     return record;
@@ -147,29 +131,10 @@ class ReminderCompletionService {
   /// the server refuse it or not answer, the reminder is done all the same.
   Future<void> _noteEvent(ReminderEntry reminder, DoneEvent event) async {
     try {
-      await _recordEvent(reminder, event);
+      await _events.record(event);
+      _writtenEvents[reminder.id] = event.id;
     } catch (error) {
       debugPrint('done event not recorded: $error');
-    }
-  }
-
-  Future<void> _recordEvent(ReminderEntry reminder, DoneEvent event) async {
-    final already = reminder.kind == EventKind.course &&
-        (await _eventsOf(event.petId)).any((one) => one.id == event.id && one.isDone);
-    await _events.record(event);
-    if (already) {
-      _writtenEvents.remove(reminder.id);
-    } else {
-      _writtenEvents[reminder.id] = event.id;
-    }
-  }
-
-  /// Unread, nothing is known to be there.
-  Future<List<DoneEvent>> _eventsOf(String petId) async {
-    try {
-      return await _events.load(petId: petId);
-    } catch (_) {
-      return const [];
     }
   }
 
@@ -177,9 +142,17 @@ class ReminderCompletionService {
   /// pages at once, and Home would lose sight of what was just done.
   /// [first]: see [RemindersRepository.saveReminder].
   Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime at,
-      {required bool done, DateTime? doneOn, Future<void> Function()? first}) async {
+      {required bool done,
+      DateTime? doneOn,
+      bool concluded = false,
+      Future<void> Function()? first}) async {
     await _answers.add(AnsweredOccurrence(
-        reminderId: before.id, dueAt: before.dueAt, at: at, done: done, doneOn: doneOn));
+        reminderId: before.id,
+        dueAt: before.dueAt,
+        at: at,
+        done: done,
+        doneOn: doneOn,
+        concluded: concluded));
     _noted.add(before.id);
     try {
       await _reminders.saveReminder(after, first: first);
@@ -193,42 +166,26 @@ class ReminderCompletionService {
     if (_noted.remove(reminder.id)) await _answers.removeLast(reminder.id);
   }
 
-  /// "Non fatto": the occurrence is closed without a record. Returns false when
-  /// the reminder stays as it was: a course that has not ended yet keeps all
-  /// its days (see [keepsRunningWhenNotDone]); after its last day it closes.
-  Future<bool> dismiss(ReminderEntry reminder) async {
+  /// "Non fatto": the occurrence is closed without a record.
+  Future<void> dismiss(ReminderEntry reminder) async {
     final now = _now();
-    if (keepsRunningWhenNotDone(reminder, now)) {
-      // The dose of now was answered: its red mark goes.
-      await _answers.add(AnsweredOccurrence(
-          reminderId: reminder.id, dueAt: reminder.dueAt, at: now, done: false));
-      await _forgetPostponement(reminder);
-      return false;
-    }
     await _saveAnswered(reminder, advanceReminder(reminder, now), now, done: false);
     await _forgetPostponement(reminder);
-    return true;
   }
 
   /// "Concludi il ciclo": the days left go, at the owner's request. The days
-  /// already recorded stay in the Storico.
+  /// already recorded stay in the Storico, and no dose counts as given for it.
   Future<void> concludeCourse(ReminderEntry course) async {
-    await _saveAnswered(course, course.copyWith(isDone: true), _now(), done: true);
-    await _forgetPostponement(course);
+    await _saveAnswered(course, course.copyWith(isDone: true), _now(),
+        done: true, concluded: true);
   }
 
   /// "Annulla" right after an answer: [before] is the reminder as it was, [written]
-  /// the record the answer added, which goes too (or back to what it was before, see
-  /// [_writtenOver]). Nothing to do for a reminder
+  /// the record the answer added, which goes too. Nothing to do for a reminder
   /// deleted meanwhile.
   Future<void> undo(ReminderEntry before, {MedicalRecordEntry? written}) async {
     await _forgetAnswer(before);
-    if (written != null) {
-      final earlier = _writtenOver.remove(written.id);
-      earlier == null
-          ? await _records.deleteRecord(written.id)
-          : await _records.saveRecord(earlier);
-    }
+    if (written != null) await _records.deleteRecord(written.id);
     if (_writtenEvents.remove(before.id) case final event?) {
       await _events.takeBack(event, forGood: true);
     }
@@ -236,19 +193,15 @@ class ReminderCompletionService {
     if (all.any((reminder) => reminder.id == before.id)) await _reminders.saveReminder(before);
   }
 
-  /// Throws [MedicalRecordSaveException] when the history cannot be read: writing over an
-  /// entry without knowing it would make «Annulla» delete it.
-  Future<MedicalRecordEntry?> _recordWithId(String id) async {
-    try {
-      return (await _records.loadRecords()).where((record) => record.id == id).firstOrNull;
-    } catch (_) {
-      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
-    }
-  }
-
   /// "Segna da fare": [reminder] is open again. What it left in the pet's history
   /// stays, being the owner's to delete; returns whether there is any.
   Future<bool> reopen(ReminderEntry reminder) async {
+    if (reminder.kind == EventKind.course) {
+      // Its doses keep their answers.
+      await _answers.removeWhere((one) => one.reminderId == reminder.id && one.concluded);
+      await _reminders.saveReminder(reminder.copyWith(isDone: false));
+      return false;
+    }
     await _answers.removeLast(reminder.id);
     await _reminders.saveReminder(reminder.copyWith(isDone: false));
     await _events.takeBack(DoneEvent.idFor(reminder.id, occurrenceDay(reminder)));
@@ -272,11 +225,12 @@ class ReminderCompletionService {
   Future<DateTime?> postponedUntil(ReminderEntry reminder) => _postponements.load(reminder);
 
   Future<void> _forgetPostponement(ReminderEntry reminder) => _postponements.forget(reminder);
+}
 
-  static String _formatCreatedAt(DateTime date) {
-    final months = appShortMonths();
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-    return '${date.day} ${months[date.month - 1]} ${date.year}, $hour:$minute';
-  }
+/// How [MedicalRecordEntry.createdAt] is written.
+String recordCreatedAtLabel(DateTime date) {
+  final months = appShortMonths();
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  return '${date.day} ${months[date.month - 1]} ${date.year}, $hour:$minute';
 }

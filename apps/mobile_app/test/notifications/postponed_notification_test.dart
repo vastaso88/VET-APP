@@ -50,6 +50,12 @@ class _Phone implements LocalNotificationsGateway {
   Future<void> cancelPending() async => scheduled.clear();
 
   @override
+  Future<Set<int>> pending() async => scheduled.keys.toSet();
+
+  @override
+  Future<void> ringNow(int id, PlannedNotification notification) async => scheduled.remove(id);
+
+  @override
   Future<void> cancelScheduled(int id) async => scheduled.remove(id);
 
   @override
@@ -93,6 +99,11 @@ void main() {
       ]);
     });
 
+    test('before the moment chosen its own notification does not ring', () {
+      expect([for (final n in _plan(_vaccine(due: DateTime(2026, 10, 21, 12)), DateTime(2026, 10, 21, 13))) n.at],
+          [DateTime(2026, 10, 21, 13)]);
+    });
+
     test('nothing for a moment gone, a finished reminder or a pet in Ricordi', () {
       final later = DateTime(2026, 10, 21, 13);
       expect(_plan(_vaccine(), _now), isEmpty);
@@ -107,8 +118,8 @@ void main() {
         petName: 'Moka',
         title: 'Ciclo antibiotico',
         kind: EventKind.course,
-        dueAt: DateTime(2026, 10, 14, 8),
-        courseDurationDays: 7,
+        dueAt: DateTime(2026, 10, 22, 8),
+        courseDurationDays: 1,
       );
 
       expect(_plan(_vaccine(), later, preferences: const NotificationPreferences(reminders: false)),

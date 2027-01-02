@@ -10,7 +10,7 @@ import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminder_postponement_store.dart';
 import '../../reminders/data/reminders_repository.dart';
-import '../../reminders/domain/clock_time.dart';
+import '../../reminders/domain/course_doses.dart';
 import '../../reminders/domain/reminder_calendar.dart';
 import '../../reminders/domain/reminder_completion.dart';
 import '../data/local_notifications_gateway.dart';
@@ -21,7 +21,7 @@ import 'notification_scheduler.dart';
 /// Something that arrived and waits for the owner: a red mark leads to it.
 @immutable
 class ArrivedNotice {
-  const ArrivedNotice({this.petId, this.reminderId, this.day});
+  const ArrivedNotice({this.petId, this.reminderId, this.day, this.dose});
 
   /// The animal it is about; null when it is not known on this phone.
   final String? petId;
@@ -33,15 +33,20 @@ class ArrivedNotice {
   /// The day of the calendar the activity is under.
   final DateTime? day;
 
+  /// Which dose of today (CourseDose.key); null for those of the days before, which wait
+  /// together, and for anything else.
+  final String? dose;
+
   @override
   bool operator ==(Object other) =>
       other is ArrivedNotice &&
       other.petId == petId &&
       other.reminderId == reminderId &&
-      other.day == day;
+      other.day == day &&
+      other.dose == dose;
 
   @override
-  int get hashCode => Object.hash(petId, reminderId, day);
+  int get hashCode => Object.hash(petId, reminderId, day, dose);
 }
 
 /// What the number on the app's icon is about (owner, 28 Dec: «quando apro l'app non ho
@@ -93,6 +98,12 @@ class ArrivedNotices extends ChangeNotifier {
 
   int about(String reminderId) =>
       _notices.where((notice) => notice.reminderId == reminderId).length;
+
+  int aboutDose(String key) => _notices.where((notice) => notice.dose == key).length;
+
+  /// Those of a course that came before today.
+  int aboutPastDoses(String courseId) =>
+      _notices.where((notice) => notice.reminderId == courseId && notice.dose == null).length;
 
   int onDay(DateTime day) => _notices
       .where((notice) => notice.day != null && isSameDay(notice.day!, day))
@@ -147,11 +158,13 @@ class ArrivedNotices extends ChangeNotifier {
             pets: PetDemoStore.instance.list(includeMemorial: true),
             postponedUntil: postponedUntil,
             answers: ReminderAnswersStore.instance.answers,
+            askedFrom: ReminderAnswersStore.instance.askedFrom,
             now: notificationNow(),
           );
       bool overtaken() => session != _session || reading != _reading;
       if (overtaken()) return;
-      _moments = momentsOfNotices(reminders, postponedUntil, notificationNow());
+      _moments = momentsOfNotices(reminders, postponedUntil, notificationNow(),
+          answers: ReminderAnswersStore.instance.answers);
       _waitForNext();
       // At once with what the shade held a moment ago: right after a «Fatto» the phone is
       // busy planning the notifications again and answers after seconds.
@@ -229,19 +242,20 @@ class ArrivedNotices extends ChangeNotifier {
 }
 
 /// The moments of [today] and later when a mark comes by itself: an activity's time, a dose
-/// of today, the moment something was postponed to.
+/// of today, the moment something was postponed to; and midnight, when the day changes.
 @visibleForTesting
-List<DateTime> momentsOfNotices(
-        List<ReminderEntry> reminders, Map<String, DateTime> postponedUntil, DateTime now) =>
+List<DateTime> momentsOfNotices(List<ReminderEntry> reminders,
+        Map<String, DateTime> postponedUntil, DateTime now,
+        {List<AnsweredOccurrence> answers = const []}) =>
     [
-      for (final reminder in openReminders(reminders)) ...[
-        if (postponedUntil[reminder.id] case final until?) until,
-        if (reminder.kind != EventKind.course)
-          completionDueAt(reminder)
-        else if (reminderActiveOnDay(reminder, dayOnly(now)))
-          for (final time in reminder.doseTimes.map(parseClockTime).nonNulls)
-            DateTime(now.year, now.month, now.day, time.hour, time.minute),
-      ],
+      DateTime(now.year, now.month, now.day + 1),
+      for (final reminder in openReminders(reminders))
+        if (reminder.kind == EventKind.course)
+          for (final dose in CourseDoses(reminder, now: now, answers: answers).today) dose.at
+        else ...[
+          if (postponedUntil[reminder.id] case final until?) until,
+          completionDueAt(reminder),
+        ],
     ];
 
 /// What waits for the owner, and what of the [shown] has been dealt with already.
@@ -253,6 +267,7 @@ List<DateTime> momentsOfNotices(
   required Map<String, DateTime> postponedUntil,
   required List<AnsweredOccurrence> answers,
   required DateTime now,
+  DateTime? askedFrom,
 }) {
   final today = dayOnly(now), tomorrow = addCalendarDays(today, 1);
   final open = {for (final reminder in openReminders(reminders)) reminder.id: reminder};
@@ -260,69 +275,76 @@ List<DateTime> momentsOfNotices(
   // or the notification would leave the shade in the seconds between the two.
   final endOfMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute, 59, 999);
 
-  /// The doses of today whose time has come were all answered.
-  bool answeredToday(ReminderEntry course) {
-    final given = answers
-        .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, now))
-        .length;
-    return given > 0 && given >= _dosesCome(course, now);
-  }
+  final doses = {
+    for (final reminder in open.values)
+      if (reminder.kind == EventKind.course)
+        reminder.id: CourseDoses(reminder, now: now, answers: answers, askedFrom: askedFrom),
+  };
 
   // Postponed, it waits from the moment chosen, also when its own time is still ahead.
   bool waits(ReminderEntry reminder) {
     final until = postponedUntil[reminder.id];
-    if (until != null && until.isAfter(endOfMinute)) return false;
-    if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
-      if (!reminderActiveOnDay(reminder, today)) return false;
-      return (until != null && isSameDay(until, now)) ||
-          (_dosesCome(reminder, now) > 0 && !answeredToday(reminder));
-    }
-    return until != null || isAwaitingConfirmation(reminder, endOfMinute);
+    if (until != null) return !until.isAfter(endOfMinute);
+    return isAwaitingConfirmation(reminder, endOfMinute);
   }
-  ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
+
+  ArrivedNotice about(ReminderEntry reminder, DateTime day, {String? dose}) => ArrivedNotice(
         petId: petOfReminder(pets, reminder)?.id,
         reminderId: reminder.id,
         day: day,
+        dose: dose,
       );
 
-  /// Null when it has been dealt with.
-  ArrivedNotice? read(ShownNotice notice) {
+  /// One for each dose of today, one for all those of the days before.
+  Iterable<ArrivedNotice> ofCourse(ReminderEntry course) sync* {
+    final all = doses[course.id]!;
+    if (all.pastOpen.any((dose) => dose.waits(endOfMinute))) yield about(course, today);
+    for (final dose in all.today) {
+      if (dose.waits(endOfMinute)) yield about(course, today, dose: dose.key);
+    }
+  }
+
+  /// What is still in the shade for, nothing when it has been dealt with.
+  Iterable<ArrivedNotice> read(ShownNotice notice) {
     final subject = notice.subject;
     String? idAfter(String prefix) =>
         subject != null && subject.startsWith(prefix) ? subject.substring(prefix.length) : null;
 
     if (idAfter(kTomorrowSubjectPrefix) case final id?) {
       final reminder = open[id];
-      return reminder != null && isSameDay(reminder.dueAt, tomorrow)
-          ? about(reminder, tomorrow)
-          : null;
+      return [
+        if (reminder != null && isSameDay(reminder.dueAt, tomorrow)) about(reminder, tomorrow),
+      ];
     }
-    if (idAfter(kCoursePayloadPrefix) ?? idAfter(kReminderPayloadPrefix) case final id?) {
+    if (parseCoursePayload(subject) case (:final id, :final day, :final time)?) {
+      final all = doses[id];
+      if (all == null) return const [];
+      final dose = day == null ? null : all.find(day, time);
+      // Of a version that did not say which dose, or of hours since changed.
+      if (dose == null) return ofCourse(all.course);
+      if (!dose.waits(endOfMinute)) return const [];
+      return [about(all.course, today, dose: isSameDay(dose.planned, now) ? dose.key : null)];
+    }
+    if (idAfter(kReminderPayloadPrefix) case final id?) {
       final reminder = open[id];
-      if (reminder == null) return null;
-      if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
-        if (postponedUntil[id]?.isAfter(endOfMinute) ?? false) return null;
-        return waits(reminder) || !answeredToday(reminder) ? about(reminder, today) : null;
-      }
-      return waits(reminder) ? about(reminder, today) : null;
+      if (reminder == null) return const [];
+      if (reminder.kind == EventKind.course) return ofCourse(reminder);
+      return [if (waits(reminder)) about(reminder, today)];
     }
-    return ArrivedNotice(petId: notice.petId);
+    return [ArrivedNotice(petId: notice.petId)];
   }
 
   final notices = {
     for (final reminder in open.values)
-      if (waits(reminder)) about(reminder, today),
+      if (reminder.kind == EventKind.course)
+        ...ofCourse(reminder)
+      else if (waits(reminder))
+        about(reminder, today),
   };
   final dealtWith = <ShownNotice>[];
   for (final notice in shown) {
-    final arrived = read(notice);
-    arrived == null ? dealtWith.add(notice) : notices.add(arrived);
+    final arrived = read(notice).toList();
+    arrived.isEmpty ? dealtWith.add(notice) : notices.addAll(arrived);
   }
   return (notices: notices, dealtWith: dealtWith);
 }
-
-int _dosesCome(ReminderEntry course, DateTime now) => course.doseTimes
-    .map(parseClockTime)
-    .nonNulls
-    .where((time) => time.hour * 60 + time.minute <= now.hour * 60 + now.minute)
-    .length;

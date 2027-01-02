@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vet_app_mobile/design_system/atoms/ai_disclosure_badge.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_attachment_remote_data_source.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_remote_data_source.dart';
@@ -325,7 +324,6 @@ void main() {
 
       expect(find.byType(ChatLimitNotice), findsOneWidget);
       expect(find.text(_limitText), findsOneWidget);
-      expect(find.byType(AiDisclosureBadge), findsNothing);
       expect(find.byType(ChatComposer), findsOneWidget);
       expect(find.byKey(const ValueKey('chat-limit-closed')), findsNothing);
       expect(find.text(_closedText), findsNothing);

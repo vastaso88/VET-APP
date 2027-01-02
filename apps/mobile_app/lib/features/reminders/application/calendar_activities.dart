@@ -1,6 +1,7 @@
 import '../../../shared/date/calendar_days.dart';
 import '../data/reminder_answers_store.dart';
 import '../data/reminders_repository.dart';
+import '../domain/course_doses.dart';
 import '../domain/reminder_completion.dart';
 
 /// What the calendar draws: the open reminders and what was done, which stays on its
@@ -18,6 +19,7 @@ class CalendarActivities {
     required DateTime now,
     List<AnsweredOccurrence> answers = const [],
     Iterable<String> recordIds = const [],
+    DateTime? askedFrom,
   }) {
     final today = dayOnly(now);
     final answersById = <String, List<AnsweredOccurrence>>{};
@@ -61,21 +63,33 @@ class CalendarActivities {
               ),
           ]);
         case EventKind.course:
-          final doses = <DateTime, int>{};
-          for (final answer in given.where((answer) => answer.done)) {
-            doses.update(dayOnly(answer.at), (count) => count + 1, ifAbsent: () => 1);
-          }
-          final daily = reminder.doseTimes.isEmpty ? 1 : reminder.doseTimes.length;
+          // A day is done with the last of its doses, when all of them were given.
+          final course =
+              CourseDoses(reminder, now: now, answers: given, askedFrom: askedFrom);
+          bool untold(DateTime day) => course.on(day).every((dose) => !dose.isAnswered);
           courseDays[reminder.id] = {
-            for (final MapEntry(:key, :value) in doses.entries)
-              if (value >= daily) key,
+            for (var day = course.firstDay;
+                !day.isAfter(course.lastDay);
+                day = addCalendarDays(day, 1))
+              if (course.on(day).every((dose) => dose.state == DoseState.given) ||
+                  // Of before the app kept the doses: its course was done.
+                  (reminder.isDone &&
+                      untold(day) &&
+                      (askedFrom == null || day.isBefore(dayOnly(askedFrom)))))
+                day,
             // Recorded from another phone: how many times is not known.
-            ...recorded.where((day) => !doses.containsKey(day)),
+            ...recorded.where(untold),
           };
           if (!reminder.isDone) break;
-          if (given.isNotEmpty && !given.last.done) break;
           // Ended early («Concludi il ciclo»): the days after that were not done.
-          final lastDay = given.isEmpty ? today : dayOnly(given.last.at);
+          final end = given.where((answer) => answer.concluded).lastOrNull ??
+              given.where((answer) => answer.dose == null).lastOrNull;
+          if (end != null && !end.done) break;
+          final lastDay = end != null
+              ? dayOnly(end.at)
+              : given.isEmpty
+                  ? today
+                  : course.lastDay;
           final length = calendarDaysBetween(dayOnly(reminder.dueAt), lastDay) + 1;
           if (length < 1) break;
           done.add(length < (reminder.courseDurationDays ?? 1)
@@ -104,10 +118,9 @@ class CalendarActivities {
 
   final Map<String, Set<DateTime>> _courseDays;
 
-  /// Whether [reminder], one of [entries], was done on [day]: a course under way has its
-  /// days done one by one.
-  bool doneOn(ReminderEntry reminder, DateTime day) =>
-      reminder.isDone ||
-      (reminder.kind == EventKind.course &&
-          (_courseDays[reminder.id]?.contains(dayOnly(day)) ?? false));
+  /// Whether [reminder], one of [entries], was done on [day]: a course has its days done
+  /// one by one.
+  bool doneOn(ReminderEntry reminder, DateTime day) => reminder.kind == EventKind.course
+      ? _courseDays[reminder.id]?.contains(dayOnly(day)) ?? false
+      : reminder.isDone;
 }

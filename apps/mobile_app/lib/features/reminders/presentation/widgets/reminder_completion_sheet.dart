@@ -19,6 +19,7 @@ import '../../data/reminders_repository.dart';
 import '../../domain/done_event.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
+import 'course_dose_parts.dart';
 import 'reminder_category_picker.dart';
 import 'reminder_postpone_sheet.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -72,8 +73,8 @@ String reminderPetName(ReminderEntry reminder) {
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
 /// dealt with (done or "non fatto"), false when postponed (to the moment asked
-/// for by [askPostponeMoment]), dismissed, or about a course still under way,
-/// which keeps its days after «Fatto» as after "non fatto".
+/// for by [askPostponeMoment]) or dismissed. Of a course it asks about its doses,
+/// one by one ([openCourseDoses]).
 ///
 /// [onDealtWith] is called when it is going to return true, without waiting for the
 /// server: a page about this reminder can close at once.
@@ -89,6 +90,10 @@ Future<bool> askToCompleteReminder(
   Future<bool> Function(ReminderEntry reminder)? alertsCanRing,
   VoidCallback? onDealtWith,
 }) async {
+  if (reminder.kind == EventKind.course) {
+    await openCourseDoses(context, reminder, now: now);
+    return false;
+  }
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
     isScrollControlled: true,
@@ -155,19 +160,11 @@ Future<bool> _carryOut(
 }) async {
   final completion = service ?? ReminderCompletionService();
   final l10n = appL10n;
-  final goesOn = courseGoesOn(reminder, now());
   String? message;
   MedicalRecordEntry? written;
   var undoable = false;
   var handled = true;
-  if (switch (answer) {
-    ReminderDone() => !goesOn,
-    ReminderNotDone() => !keepsRunningWhenNotDone(reminder, now()),
-    ReminderCourseEnded() => true,
-    ReminderPostponed() => false,
-  }) {
-    onDealtWith?.call();
-  }
+  if (answer is! ReminderPostponed) onDealtWith?.call();
   try {
     switch (answer) {
       case ReminderDone():
@@ -180,25 +177,16 @@ Future<bool> _carryOut(
           notes: answer.notes,
         );
         written = record;
-        // A course that goes on without an entry of the day: nothing was written.
-        undoable = !goesOn || record != null;
+        undoable = true;
         final petName = reminderPetName(reminder);
         final recorded = record == null || petName.isEmpty
             ? null
             : l10n.remindersDoneRecorded(petName);
-        if (goesOn) {
-          // Nothing but the entry of the day was written, if any.
-          message = [if (recorded != null) recorded, l10n.remindersDoneCourseContinues].join(' ');
-          handled = false;
-        } else {
-          message = recorded ?? l10n.remindersDoneMarked;
-        }
+        message = recorded ?? l10n.remindersDoneMarked;
       case ReminderNotDone():
-        final closed = await completion.dismiss(reminder);
-        // A course still under way keeps its days: nothing was closed.
-        message = closed ? l10n.remindersDoneDismissed : l10n.remindersDoneCourseContinues;
-        handled = closed;
-        undoable = closed;
+        await completion.dismiss(reminder);
+        message = l10n.remindersDoneDismissed;
+        undoable = true;
       case ReminderCourseEnded():
         await completion.concludeCourse(reminder);
         message = l10n.remindersCourseEnded;
@@ -354,12 +342,6 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     popOnce(context, ReminderPostponed(until));
   }
 
-  /// «Concludi il ciclo»: a «no» to the question leaves this sheet as it was.
-  Future<void> _endCourse() async {
-    if (!isTopRoute(context)) return;
-    if (!await _confirmCourseEnd(context, widget.reminder, widget.now()) || !mounted) return;
-    popOnce(context, const ReminderCourseEnded());
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -463,15 +445,6 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                   ),
                 ],
               ),
-              if (courseGoesOn(reminder, widget.now()))
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: _endCourse,
-                    child: Text(l10n.remindersCourseEnd,
-                        style: TextStyle(color: AppColors.danger)),
-                  ),
-                ),
             ],
           ),
         ),

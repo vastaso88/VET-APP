@@ -555,6 +555,7 @@ class _Header extends StatelessWidget {
           conversationId: conversation.id,
           title: conversation.title,
           petName: conversation.petName,
+          color: AppColors.onSky,
         ),
       ],
     );

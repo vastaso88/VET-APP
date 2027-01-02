@@ -337,7 +337,7 @@ def accedi(gemello: Gemello, email: str, password: str) -> Risposta:
     )
 
 
-LIMITE_PRO = 310  # domande al mese per account (Pro, dal 13/12/2026; 125 a settimana)
+LIMITE_PRO = 225  # domande al mese per account (Pro, dal 30/12/2026; 63 a settimana)
 DOMANDA_DI_PROVA = "Quanta acqua dovrebbe bere al giorno un labrador adulto?"
 
 

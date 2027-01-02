@@ -35,6 +35,8 @@ import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
 import '../../../monitoring/presentation/pages/monitoring_tab.dart';
+import '../../../reminders/data/reminder_answers_store.dart';
+import '../../../reminders/domain/course_doses.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/domain/reminder_completion.dart';
@@ -728,10 +730,13 @@ class _RemindersTabState extends State<_RemindersTab> {
                   itemCount: reminders.length,
                   separatorBuilder: (_, __) =>
                       const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (_, index) => _ReminderRow(
-                    reminder: reminders[index],
-                    repository: widget.repository,
-                    onTap: () => _openDetail(reminders[index]),
+                  itemBuilder: (_, index) => ListenableBuilder(
+                    listenable: ReminderAnswersStore.instance,
+                    builder: (_, __) => _ReminderRow(
+                      reminder: reminders[index],
+                      repository: widget.repository,
+                      onTap: () => _openDetail(reminders[index]),
+                    ),
                   ),
                 );
                 return Column(
@@ -765,6 +770,19 @@ class _ReminderRow extends StatelessWidget {
   final RemindersRepository repository;
   final VoidCallback onTap;
 
+  /// Of a course under way, how today is going.
+  String? _today(BuildContext context) {
+    if (reminder.kind != EventKind.course) return null;
+    final doses = CourseDoses(
+      reminder,
+      now: DateTime.now(),
+      answers: ReminderAnswersStore.instance.answers,
+      askedFrom: ReminderAnswersStore.instance.askedFrom,
+    ).today;
+    final given = doses.where((dose) => dose.state == DoseState.given).length;
+    return doses.isEmpty ? null : context.l10n.dosesTodayCount(given, doses.length);
+  }
+
   @override
   Widget build(BuildContext context) {
     final presentation = ReminderPresentation.of(reminder);
@@ -782,7 +800,7 @@ class _ReminderRow extends StatelessWidget {
       ),
       title: reminder.title,
       subtitle: presentation.listKindLabel ?? '',
-      trailingText: presentation.dateLabel,
+      trailingText: [presentation.dateLabel, if (_today(context) case final today?) today].join('\n'),
       // Edit / mark done / delete live in the three-dot menu; the list
       // rebuilds by itself through RemindersRepository.changes.
       trailingAction: ReminderMenuButton(reminder: reminder, repository: repository),

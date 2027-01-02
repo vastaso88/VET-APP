@@ -7,9 +7,9 @@ import 'island_pictures.dart';
 const sceneTableDays = 400;
 
 /// The scene of each day from [from], for the parts of the phone that work while
-/// the app is closed (widgets, icon): only the days on which it changes, as
-/// `2026-12-24:christmas,2026-12-31:new_year,...`, and at the end `-` on the
-/// first day it says nothing about.
+/// the app is closed (widgets, icon): only the moments at which it changes, as
+/// `2026-12-24:christmas,2026-12-31T12:new_year,...` (a day alone is from its
+/// midnight), and at the end `-` on the first day it says nothing about.
 ///
 /// The rules stay in [islandSceneFor] alone: Android reads this and has no
 /// calendar of its own, so the two can never disagree. It holds dates and
@@ -25,15 +25,18 @@ String sceneTable(
   IslandScene? last;
   for (var index = 0; index < sceneTableDays; index++) {
     final day = DateTime(from.year, from.month, from.day + index);
-    final scene = islandSceneFor(
-      day,
-      countryCode: countryCode,
-      holidays: holidays,
-      birthday: isBirthday?.call(day) ?? false,
-    );
-    if (scene == last) continue;
-    last = scene;
-    rows.add('${isoDay(day)}:${resourceName(scene)}');
+    final birthday = isBirthday?.call(day) ?? false;
+    for (final hour in sceneHours) {
+      final scene = islandSceneFor(
+        DateTime(day.year, day.month, day.day, hour),
+        countryCode: countryCode,
+        holidays: holidays,
+        birthday: birthday,
+      );
+      if (scene == last) continue;
+      last = scene;
+      rows.add('${isoDay(day)}${hour == 0 ? '' : 'T$hour'}:${resourceName(scene)}');
+    }
   }
   rows.add('${isoDay(DateTime(from.year, from.month, from.day + sceneTableDays))}:-');
   return rows.join(',');

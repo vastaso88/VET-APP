@@ -9,6 +9,7 @@ import '../../dog_walks/domain/walk_session.dart';
 import '../../pets/data/pet_demo_store.dart';
 import '../../pets/data/pet_photo_repository.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminder_postponement_store.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../data/local_notifications_gateway.dart';
@@ -17,10 +18,15 @@ import '../domain/memory_notifications.dart';
 import '../domain/notification_plan.dart';
 import '../domain/notification_time_zone.dart';
 
+/// How long after its time a notification that has not rung still does: beyond, the red
+/// marks alone say what waits (ArrivedNotices).
+const kLateDelivery = Duration(hours: 2);
+
 /// Keeps the phone's scheduled notifications equal to the current plan:
-/// every time reminders, pets, switches, sign-in or permission change, it
-/// cancels what is pending and schedules [planNotifications] again whole.
-/// Simpler than diffing, and a few dozen alarms take milliseconds.
+/// every time reminders, pets, switches, sign-in or permission change, it writes
+/// [planNotifications] over what is there and then takes away what is left over. Never the
+/// other way round: Android may stop the app at any moment, and between «all cancelled» and
+/// «all written again» the phone would have no reminder at all.
 class NotificationScheduler {
   NotificationScheduler({
     required LocalNotificationsGateway gateway,
@@ -31,6 +37,7 @@ class NotificationScheduler {
     Future<Map<String, List<MemoryWalk>>> Function(List<PetProfile> pets)? loadFavouriteWalks,
     Future<Map<String, List<DateTime>>> Function(List<PetProfile> pets)? loadPhotoDates,
     Future<Map<String, DateTime>> Function(List<ReminderEntry> reminders)? loadPostponements,
+    Future<List<AnsweredOccurrence>> Function()? loadAnswers,
     DateTime Function()? now,
     Future<void> Function()? refreshTimeZone,
     this.debounce = const Duration(milliseconds: 400),
@@ -42,6 +49,7 @@ class NotificationScheduler {
         _loadFavouriteWalks = loadFavouriteWalks ?? _noWalks,
         _loadPhotoDates = loadPhotoDates ?? _noPhotos,
         _loadPostponements = loadPostponements ?? _noPostponements,
+        _loadAnswers = loadAnswers ?? _noAnswers,
         _now = now ?? notificationNow,
         _refreshTimeZone = refreshTimeZone;
 
@@ -49,14 +57,17 @@ class NotificationScheduler {
   static Future<Map<String, List<DateTime>>> _noPhotos(List<PetProfile> _) async => const {};
   static Future<Map<String, DateTime>> _noPostponements(List<ReminderEntry> _) async => const {};
 
+  static Future<List<AnsweredOccurrence>> _noAnswers() async => const [];
+
   static NotificationScheduler? _instance;
 
   static NotificationScheduler get instance => _instance ??= NotificationScheduler(
         gateway: createPlatformNotificationsGateway(),
         refreshTimeZone: initNotificationTimeZone,
-        loadReminders: () => RemindersRepository().loadReminders(),
-        // Pets in Ricordi included: their reminders must be recognised to be
-        // left out, and their memories planned (docs/product/17).
+        // Throws when they could not be read: what is on the phone then stays, an empty
+        // plan would silence it.
+        loadReminders: () => RemindersRepository().loadActiveReminders(),
+        // Pets in Ricordi included: their memories are planned (docs/product/17).
         loadPets: () async {
           await PetDemoStore.instance.ensureHydrated();
           return PetDemoStore.instance.list(includeMemorial: true);
@@ -64,6 +75,10 @@ class NotificationScheduler {
         loadFavouriteWalks: _favouriteWalksOfMemories,
         loadPhotoDates: _photoDatesOfMemories,
         loadPostponements: ReminderPostponementStore.instance.forReminders,
+        loadAnswers: () async {
+          await ReminderAnswersStore.instance.ensureLoaded();
+          return ReminderAnswersStore.instance.answers;
+        },
         isSignedIn: () => CurrentUser.get() != null,
         loadPreferences: () async {
           await NotificationPreferencesStore.instance.ensureLoaded();
@@ -84,6 +99,7 @@ class NotificationScheduler {
   final Future<Map<String, List<MemoryWalk>>> Function(List<PetProfile> pets) _loadFavouriteWalks;
   final Future<Map<String, List<DateTime>>> Function(List<PetProfile> pets) _loadPhotoDates;
   final Future<Map<String, DateTime>> Function(List<ReminderEntry> reminders) _loadPostponements;
+  final Future<List<AnsweredOccurrence>> Function() _loadAnswers;
 
   /// Favourite walks of the pets in Ricordi whose walk memories are on. Read
   /// only when at least one is: nothing is fetched otherwise.
@@ -142,13 +158,15 @@ class NotificationScheduler {
     listenTo(Listenable.merge([
       RemindersRepository.changes,
       ReminderPostponementStore.instance,
+      ReminderAnswersStore.instance,
       PetDemoStore.changes,
       DogWalksRepository.changes,
       NotificationPreferencesStore.instance,
     ]));
     final authSubscription =
         const AuthRepositoryFactory().create().watchContext().listen((context) {
-      if (context.user == null) {
+      // Not for a session that is only being read again: it would silence the phone.
+      if (context.user == null && !_isSignedIn()) {
         unawaited(clearAll());
       } else {
         requestResync();
@@ -278,30 +296,31 @@ class NotificationScheduler {
     }
 
     final reminders = await _loadReminders();
-    final plan = planNotifications(
-      reminders: reminders,
-      pets: pets,
-      now: _now(),
-      preferences: await _loadPreferences(),
-      favouriteWalksByPet: await orEmpty(() => _loadFavouriteWalks(pets)),
-      photoDatesByPet: await orEmpty(() => _loadPhotoDates(pets)),
-      postponedUntilByReminder: await orEmpty(() => _loadPostponements(reminders)),
-    );
+    final now = _now();
+    final preferences = await _loadPreferences();
+    final walks = await orEmpty(() => _loadFavouriteWalks(pets));
+    final photos = await orEmpty(() => _loadPhotoDates(pets));
+    final postponements = await orEmpty(() => _loadPostponements(reminders));
+    final answers = await _loadAnswers();
+    List<PlannedNotification> planFrom(DateTime from) => planNotifications(
+          reminders: reminders,
+          pets: pets,
+          now: from,
+          preferences: preferences,
+          favouriteWalksByPet: walks,
+          photoDatesByPet: photos,
+          postponedUntilByReminder: postponements,
+          answers: answers,
+        );
+    final plan = planFrom(now);
     arrivals.value = [for (final notification in plan) notification.at];
     final ids = notificationIds(plan);
-    if (before == null) {
-      await _gateway.cancelPending();
-    } else {
-      final kept = ids.toSet(), now = _now();
-      for (final MapEntry(key: id, value: old) in before.entries) {
-        // One whose time has come is no longer scheduled.
-        if (!kept.contains(id) && old.at.isAfter(now)) await _gateway.cancelScheduled(id);
-      }
-    }
+    final pending = await _gateway.pending();
+    final wanted = ids.toSet();
     lastScheduleFailures = 0;
     for (var index = 0; index < plan.length; index++) {
       final old = before?[ids[index]];
-      if (old != null && _same(old, plan[index])) continue;
+      if (old != null && _same(old, plan[index]) && pending.contains(ids[index])) continue;
       // One notification the system refuses must not drop the ones after it.
       try {
         await _gateway.schedule(ids[index], plan[index]);
@@ -311,11 +330,32 @@ class NotificationScheduler {
         debugPrint('Could not schedule notification ${plan[index]}: $error');
       }
     }
+    // Those whose time has come and that never rang (Android may be late by an hour, or have
+    // stopped them): now, instead of being thrown away with the old plan as until build 64.
+    final late = [
+      for (final one in planFrom(now.subtract(kLateDelivery)))
+        if (!one.at.isAfter(now)) one,
+    ];
+    for (final (index, id) in notificationIds(late).indexed) {
+      if (!pending.contains(id) || !wanted.add(id)) continue;
+      // In its own minute the phone is about to ring by itself.
+      if (now.difference(late[index].at) < _ownMinute) continue;
+      try {
+        await _gateway.ringNow(id, late[index]);
+      } catch (error) {
+        debugPrint('Could not show late notification ${late[index]}: $error');
+      }
+    }
+    for (final id in pending) {
+      if (!wanted.contains(id)) await _gateway.cancelScheduled(id);
+    }
     // One refused is tried again with the next plan, like before.
     if (lastScheduleFailures == 0 && forgotten == _forgotten) {
       _onPhone = {for (var index = 0; index < plan.length; index++) ids[index]: plan[index]};
     }
   }
+
+  static const _ownMinute = Duration(seconds: 90);
 
   /// How many notifications of the last re-plan the system refused, and the
   /// last reason (null when it never happened). For diagnosis and tests.

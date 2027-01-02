@@ -13,7 +13,7 @@ void main() {
   });
 
   test('only the notification that arrives when a reminder is due asks «Fatto?»; '
-      'a dose opens its course', () {
+      'a dose opens itself', () {
     final plan = planNotifications(
       reminders: [
         ReminderEntry(
@@ -42,22 +42,23 @@ void main() {
     expect(asking, hasLength(1));
     expect(asking.single.payload, 'reminder:abc');
     expect(asking.single.at, DateTime(2026, 10, 30, 9));
-    // «Fatto» on a course closes all of it: a dose never asks, it opens the course.
+    // A dose opens its own sheet, with its day and its time.
     final doses = plan.where((n) => n.category == NotificationCategory.medicines).toList();
     expect(doses, hasLength(2));
-    expect(doses.map((n) => n.payload), everyElement('course:cure'));
+    expect(doses.map((n) => n.payload),
+        ['course:cure:20261025:0800', 'course:cure:20261026:0800']);
     // The evening-before heads-up opens the app only.
     expect(plan.where((n) => n.payload == null), isNotEmpty);
   });
 
-  test('a tap on a dose is kept for the shell as its course, apart from reminders', () {
-    taps.add('course:cure');
+  test('a tap on a dose is kept for the shell as it is, apart from reminders', () {
+    taps.add('course:cure:20261025:0800');
 
     expect(taps.pendingReminderId.value, isNull);
-    expect(taps.takeCourse(), 'cure');
+    expect(taps.takeCourse(), 'course:cure:20261025:0800');
     expect(taps.takeCourse(), isNull);
     taps.add('course:');
-    expect(taps.pendingCourseId.value, isNull);
+    expect(taps.pendingCourse.value, isNull);
   });
 
   test('a tap on a reminder notification is kept until the shell takes it, once', () {

@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../l10n/l10n.dart';
+
 typedef ChatLinkOpener = Future<void> Function(Uri url);
 
 Future<void> _openInBrowser(Uri url) async {
@@ -12,13 +14,14 @@ Future<void> _openInBrowser(Uri url) async {
       webOnlyWindowName: '_blank',
     );
   } on Exception {
-    // No browser on the phone: the address stays readable in the reply.
+    // No browser on the phone: copying the reply still gives the address.
   }
 }
 
 /// One line of a reply: `**bold**` and web addresses, which open in the browser when touched
-/// (the pages of the laws and of the public offices the chat names). Only `https`, and the
-/// address is always shown as it is, so nobody opens a page they have not read the name of.
+/// (the pages of the laws and of the public offices the chat names). Only `https`. An address
+/// is written as the word «link», which takes no room (owner, 31 December 2026); a screen
+/// reader also says the site it leads to.
 class ChatLinkedText extends StatefulWidget {
   const ChatLinkedText({
     super.key,
@@ -98,7 +101,8 @@ class _ChatLinkedTextState extends State<ChatLinkedText> {
       _taps.add(tap);
       spans.add(
         TextSpan(
-          text: address,
+          text: appL10n.chatLinkWord,
+          semanticsLabel: '${appL10n.chatLinkWord}, ${url.host}',
           style: (style ?? const TextStyle()).copyWith(
             decoration: TextDecoration.underline,
           ),

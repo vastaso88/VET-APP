@@ -506,6 +506,7 @@ class ApplicationContainer(
             # K13: an apology instead of an answer gives the question back.
             quota_refund=self.llm_budget.refund_request_quota_uses,
             quota_commit=self.llm_budget.commit_request_quota_uses,
+            fixed_courtesies=self.settings.new_chat_enabled,
         )
 
     def chat_usage_maintenance_service(self) -> ChatUsageMaintenanceService:
