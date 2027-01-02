@@ -8,9 +8,14 @@ from typing import TYPE_CHECKING, Any, cast
 
 from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.domain.geo.models import Coordinates
-from packages.core.domain.radar_places.models import RadarCountryCoverage, RadarPlace
+from packages.core.domain.radar_places.models import (
+    OVERTURE_SOURCE_NAME,
+    RadarCountryCoverage,
+    RadarPlace,
+)
 from packages.core.domain.radar_places.zones import PlaceImportSettings, PlaceSource, PlaceZone
 from packages.infrastructure.radar_places.osm_rows import place_to_osm_row, write_circle
+from packages.infrastructure.radar_places.overture_mapping import place_to_open_row
 
 if TYPE_CHECKING:
     from supabase import Client
@@ -70,20 +75,46 @@ class SupabasePlaceZonesRepository(PlaceZonesRepository):
         ).execute()
         return answer.data is True
 
-    def save_bubble(self, zone: PlaceZone, places: list[RadarPlace]) -> None:
+    def save_bubble(
+        self, zone: PlaceZone, places: list[RadarPlace], *, overture_country: str | None = None
+    ) -> None:
         imported_at = zone.imported_at.isoformat()
-        rows = [
-            place_to_osm_row(place, imported_at=imported_at, source_key=zone.source_key)
-            for place in places
-        ]
-        write_circle(
-            self._client,
-            rows,
-            centre=Coordinates(latitude=zone.latitude, longitude=zone.longitude),
-            radius_km=zone.radius_km,
-            still_there={row["id"] for row in rows},
-            only=lambda query: query.eq("source_key", zone.source_key),
-        )
+        if overture_country is not None:
+            # Snapshot rows can overlap another bubble or an existing scheduled import.
+            # The country importer owns replacements and removals from the open catalog.
+            rows = [
+                place_to_open_row(place, imported_at=imported_at, country=overture_country)
+                for place in places
+            ]
+            for start in range(0, len(rows), 200):
+                self._client.table("radar_places_open").upsert(
+                    rows[start : start + 200], ignore_duplicates=True
+                ).execute()
+            self._client.table("data_sources").upsert(
+                {
+                    "source": OVERTURE_SOURCE_NAME,
+                    "release": places[0].release,
+                    "license": "CDLA-Permissive-2.0 / Apache-2.0",
+                    "attribution": "© Overture Maps Foundation — Places",
+                    "url": "https://overturemaps.org",
+                    "place_count": len(places),
+                    "imported_at": imported_at,
+                },
+                ignore_duplicates=True,
+            ).execute()
+        else:
+            rows = [
+                place_to_osm_row(place, imported_at=imported_at, source_key=zone.source_key)
+                for place in places
+            ]
+            write_circle(
+                self._client,
+                rows,
+                centre=Coordinates(latitude=zone.latitude, longitude=zone.longitude),
+                radius_km=zone.radius_km,
+                still_there={row["id"] for row in rows},
+                only=lambda query: query.eq("source_key", zone.source_key),
+            )
         # Last: the circle counts only once its places are in.
         self._client.table("place_zones").upsert(zone.model_dump(mode="json")).execute()
 

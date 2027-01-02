@@ -24,7 +24,13 @@ from packages.core.application.services.request_radar_places_ingestion import (
     RequestRadarPlacesIngestionInput,
 )
 from packages.core.domain.geo.models import Coordinates, approximate_coordinates
-from packages.core.domain.radar_places.zones import PlaceZone, next_bubble_radius
+from packages.core.domain.radar_places.models import OVERTURE_SOURCE_NAME
+from packages.core.domain.radar_places.zones import (
+    PlaceImportSettings,
+    PlaceSource,
+    PlaceZone,
+    next_bubble_radius,
+)
 from packages.shared.errors.base import ProviderBlockedError, ProviderError
 
 # off: not switched on in the portal. covered: nothing to do. wait: this owner had one recently.
@@ -45,7 +51,7 @@ class OpenPlaceBubbleService:
         self,
         zones: PlaceZonesRepository,
         catalog: RadarCatalogRepository,
-        live_source: Callable[[str], RadarPlacesSource],
+        live_source: Callable[[PlaceSource, PlaceImportSettings], RadarPlacesSource],
     ) -> None:
         self._zones = zones
         self._catalog = catalog
@@ -75,7 +81,7 @@ class OpenPlaceBubbleService:
         # Rounded to about a kilometre: the provider never learns where someone is.
         centre = approximate_coordinates(point)
         try:
-            places = self._live_source(source.url).fetch_places(
+            places = self._live_source(source, settings).fetch_places(
                 RequestRadarPlacesIngestionInput(
                     owner_id=SHARED_RADAR_OWNER_ID,
                     center_latitude=centre.latitude,
@@ -103,6 +109,9 @@ class OpenPlaceBubbleService:
                 expires_at=now + timedelta(days=settings.bubble_valid_days),
             ),
             places,
+            overture_country=(
+                source.country if places and places[0].source_name == OVERTURE_SOURCE_NAME else None
+            ),
         )
         return OpenPlaceBubbleOutput(
             status="imported",

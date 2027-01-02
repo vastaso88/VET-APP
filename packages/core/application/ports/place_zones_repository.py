@@ -26,7 +26,9 @@ class PlaceZonesRepository(Protocol):
         """Books a new bubble for the owner; False within the wait since their last one."""
         ...
 
-    def save_bubble(self, zone: PlaceZone, places: list[RadarPlace]) -> None:
+    def save_bubble(
+        self, zone: PlaceZone, places: list[RadarPlace], *, overture_country: str | None = None
+    ) -> None:
         """Writes the places, drops the ones of the same source that are gone from the circle."""
         ...
 

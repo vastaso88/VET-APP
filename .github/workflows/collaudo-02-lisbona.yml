@@ -17,15 +17,22 @@ jobs:
   preflight:
     if: github.repository == 'vastaso88/VET-APP'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Verifica gemello e snapshot Overture in sola lettura
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - name: Collaudo a freddo e a caldo sul gemello
         env:
           COLLAUDO_SUPABASE_REF: ${{ secrets.COLLAUDO_SUPABASE_REF }}
           COLLAUDO_SUPABASE_URL: ${{ secrets.COLLAUDO_SUPABASE_URL }}
           COLLAUDO_SUPABASE_ANON_KEY: ${{ secrets.COLLAUDO_SUPABASE_ANON_KEY }}
           COLLAUDO_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.COLLAUDO_SUPABASE_SERVICE_ROLE_KEY }}
-        run: python3 -m scripts.collaudo.lisbona
+        run: uv run --no-sync python -m scripts.collaudo.lisbona_snapshot

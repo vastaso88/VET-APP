@@ -406,9 +406,14 @@ class InMemoryPlaceZonesRepository(PlaceZonesRepository):
         self.last_bubbles[owner_id] = utc_now()
         return True
 
-    def save_bubble(self, zone: PlaceZone, places: list[RadarPlace]) -> None:
+    def save_bubble(
+        self, zone: PlaceZone, places: list[RadarPlace], *, overture_country: str | None = None
+    ) -> None:
         self.zones = [item for item in self.zones if item.id != zone.id] + [zone]
-        if self.catalog is not None:
+        if self.catalog is not None and overture_country:
+            existing = {place.id for place in self.catalog.open_places}
+            self.catalog.open_places += [place for place in places if place.id not in existing]
+        elif self.catalog is not None:
             fresh = {place.source_external_id for place in places}
             self.catalog.osm_places = [
                 place for place in self.catalog.osm_places if place.source_external_id not in fresh

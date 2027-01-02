@@ -191,7 +191,7 @@ def _bubble(live: _Live) -> tuple[InMemoryPlaceZonesRepository, Callable[..., An
         bubble_enabled=True, bubble_radii_km=[6, 2, 15], bubble_valid_days=30, bubble_wait_hours=12
     )
     zones.source = PlaceSource.model_validate(_source(kind="live", url="https://live.example.com"))
-    service = OpenPlaceBubbleService(zones, catalog, lambda _: live)
+    service = OpenPlaceBubbleService(zones, catalog, lambda _source, _settings: live)
 
     def open_at(point: Coordinates, owner: str = "a") -> Any:
         return service.execute(owner_id=owner, point=point)
@@ -923,7 +923,9 @@ def test_opening_the_app_uses_the_signed_in_owner(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(
         get_container(),
         "open_place_bubble_service",
-        lambda: OpenPlaceBubbleService(zones, InMemoryRadarCatalogRepository(), lambda _: live),
+        lambda: OpenPlaceBubbleService(
+            zones, InMemoryRadarCatalogRepository(), lambda _source, _settings: live
+        ),
     )
     answer = api.post(
         "/local-services/coverage/open",
@@ -962,3 +964,96 @@ def test_no_value_of_the_portal_is_written_in_the_code() -> None:
     assert not re.search(r"defaultValue=\"\d", code)
     migration = (ROOT / "supabase/migrations/20261231090000_place_zones.sql").read_text("utf-8")
     assert migration in (ROOT / "scripts/setup/supabase_schema.sql").read_text("utf-8")
+
+
+def test_overture_snapshot_bubble_filters_local_rows_and_reuses_the_zone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from packages.infrastructure.radar_places import overture_snapshot
+
+    rows = [
+        {
+            "id": key,
+            "name": f"Clinica per animali {key}",
+            "category": "veterinarian",
+            "confidence": 0.95,
+            "latitude": latitude,
+            "longitude": -9.14,
+            "license": "Apache-2.0",
+        }
+        for key, latitude in (("near", 38.72), ("far", 39.0), ("excluded", 38.73))
+    ]
+    load = Mock(return_value=rows)
+    monkeypatch.setattr(overture_snapshot, "read_country_snapshot", load)
+    db = Mock()
+    selection = db.table.return_value.select.return_value
+    selection.eq.return_value = selection
+    selection.execute.return_value = SimpleNamespace(data=[{"source_id": "excluded"}])
+    host = "https://twin.example.com"
+    catalog = InMemoryRadarCatalogRepository()
+    zones = InMemoryPlaceZonesRepository(catalog)
+    zones.source = PlaceSource(
+        key="snapshot-pt",
+        name="Overture snapshot PT",
+        kind="live",
+        country="PT",
+        url=f"{host}{overture_snapshot.OBJECT_PREFIX}2026-12-16.0/PT.json.gz",
+    )
+    zones.import_settings = PlaceImportSettings(
+        bubble_enabled=True,
+        bubble_radii_km=[5],
+        bubble_valid_days=1,
+        bubble_wait_hours=1,
+        min_confidence=0.7,
+    )
+    service = OpenPlaceBubbleService(
+        zones,
+        catalog,
+        lambda source, settings: overture_snapshot.OvertureSnapshotPlacesSource(
+            db,
+            source=source,
+            supabase_url=host,
+            min_confidence=settings.min_confidence,
+        ),
+    )
+    centre = Coordinates(latitude=38.72, longitude=-9.14)
+    cold = service.execute(owner_id="synthetic", point=centre)
+    assert (cold.status, cold.place_count, cold.more) == ("imported", 1, False)
+    assert [place.id for place in catalog.open_places] == ["overture|near"]
+    assert catalog.open_places[0].license == "Apache-2.0"
+    assert catalog.osm_places == [] and zones.country is None
+    assert service.execute(owner_id="synthetic", point=centre).status == "covered"
+    load.assert_called_once_with(db, "2026-12-16.0", "PT")
+
+
+def test_overture_snapshot_rejects_another_storage_host() -> None:
+    from packages.infrastructure.radar_places.overture_snapshot import (
+        OBJECT_PREFIX,
+        OvertureSnapshotPlacesSource,
+    )
+
+    db = Mock()
+    source = PlaceSource(
+        key="snapshot-pt",
+        name="Overture snapshot PT",
+        kind="live",
+        country="PT",
+        url=f"https://other.example.com{OBJECT_PREFIX}2026-12-16.0/PT.json.gz",
+    )
+    snapshot = OvertureSnapshotPlacesSource(
+        db,
+        source=source,
+        supabase_url="https://twin.example.com",
+        min_confidence=0.7,
+    )
+    with pytest.raises(ProviderError, match="Invalid Overture snapshot"):
+        snapshot.fetch_places(
+            RequestRadarPlacesIngestionInput(
+                owner_id="synthetic",
+                center_latitude=38.72,
+                center_longitude=-9.14,
+                radius_km=5,
+                freshness_ttl_hours=24,
+            )
+        )
+    assert db.mock_calls == []

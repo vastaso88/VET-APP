@@ -15,14 +15,15 @@ from typing import Any
 
 from packages.core.domain.radar_places.person_names import is_hidden_person
 from packages.infrastructure.radar_places.overture_mapping import OVERTURE_CATEGORIES
+from packages.infrastructure.radar_places.overture_snapshot import BUCKET, read_country_snapshot
 
-BUCKET = "place-extracts"
 _COMPLETE = "complete.json"
 _PAGE = 1000
 
 
 class ReleaseStore:
     def __init__(self, client: Any) -> None:
+        self._client = client
         self._bucket = client.storage.from_(BUCKET)
 
     def _names(self, folder: str = "") -> list[str]:
@@ -35,8 +36,7 @@ class ReleaseStore:
         return frozenset(json.loads(self._bucket.download(f"{release}/{_COMPLETE}")))
 
     def load(self, release: str, country: str) -> list[dict[str, Any]]:
-        packed = self._bucket.download(f"{release}/{country}.json.gz")
-        return list(json.loads(gzip.decompress(packed)))
+        return read_country_snapshot(self._client, release, country)
 
     def save(self, release: str, rows: Mapping[str, list[dict[str, Any]]]) -> None:
         for country, found in rows.items():

@@ -7,6 +7,7 @@ from packages.bootstrap.container_state import ContainerState
 from packages.core.application.ports.place_zones_repository import PlaceZonesRepository
 from packages.core.application.ports.radar_catalog_repository import RadarCatalogRepository
 from packages.core.application.ports.radar_places_repository import RadarPlacesRepository
+from packages.core.application.ports.radar_places_source import RadarPlacesSource
 from packages.core.application.ports.radar_reports_repository import RadarReportsRepository
 from packages.core.application.services.list_nearby_radar_places import ListNearbyRadarPlacesService
 from packages.core.application.services.open_place_bubble import OpenPlaceBubbleService
@@ -22,6 +23,7 @@ from packages.core.application.services.radar_reports import (
 from packages.core.application.services.request_radar_places_ingestion import (
     RequestRadarPlacesIngestionService,
 )
+from packages.core.domain.radar_places.zones import PlaceImportSettings, PlaceSource
 from packages.infrastructure.persistence.in_memory_repositories import (
     InMemoryPlaceZonesRepository,
     InMemoryRadarCatalogRepository,
@@ -29,6 +31,10 @@ from packages.infrastructure.persistence.in_memory_repositories import (
     InMemoryRadarReportsRepository,
 )
 from packages.infrastructure.radar_places.overpass_places_source import OverpassRadarPlacesSource
+from packages.infrastructure.radar_places.overture_snapshot import (
+    OBJECT_PREFIX,
+    OvertureSnapshotPlacesSource,
+)
 
 
 class RadarWiring(ContainerState):
@@ -52,8 +58,22 @@ class RadarWiring(ContainerState):
         return OpenPlaceBubbleService(
             self.place_zones_repository,
             self.radar_catalog_repository,
-            lambda url: OverpassRadarPlacesSource(self.settings, url=url),
+            self._bubble_source,
         )
+
+    def _bubble_source(
+        self, source: PlaceSource, settings: PlaceImportSettings
+    ) -> RadarPlacesSource:
+        if source.url.startswith(self.settings.supabase_url.rstrip("/") + OBJECT_PREFIX):
+            from packages.infrastructure.persistence.supabase.client import build_supabase_client
+
+            return OvertureSnapshotPlacesSource(
+                build_supabase_client(self.settings),
+                source=source,
+                supabase_url=self.settings.supabase_url,
+                min_confidence=settings.min_confidence,
+            )
+        return OverpassRadarPlacesSource(self.settings, url=source.url)
 
     def _build_place_zones_repository(self) -> PlaceZonesRepository:
         if self.settings.persistence_backend == "supabase":
