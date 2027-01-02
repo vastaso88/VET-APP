@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Verifica il gemello in sola lettura
+      - name: Verifica gemello e snapshot Overture in sola lettura
         env:
           COLLAUDO_SUPABASE_REF: ${{ secrets.COLLAUDO_SUPABASE_REF }}
           COLLAUDO_SUPABASE_URL: ${{ secrets.COLLAUDO_SUPABASE_URL }}

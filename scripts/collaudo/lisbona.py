@@ -55,6 +55,27 @@ def main() -> int:
             counts[table] = request(table, [("country", f"eq.{COUNTRY}")], "HEAD")
         lines.append(f"- Conteggi Portogallo: `{json.dumps(counts)}`")
 
+        step = "inventario snapshot Overture"
+        # Storage list uses POST but only returns object metadata.
+        storage_request = Request(
+            f"{twin.supabase_url}/storage/v1/object/list/place-extracts",
+            headers={**headers, "Content-Type": "application/json"},
+            data=json.dumps({
+                "prefix": "2026-12-16.0/",
+                "limit": 10,
+                "search": "PT.json.gz",
+            }).encode(),
+            method="POST",
+        )
+        with opener.open(storage_request, timeout=15) as response:
+            entries = json.load(response)
+        portugal = [entry for entry in entries if entry["name"] == "PT.json.gz"]
+        if portugal:
+            size = (portugal[0].get("metadata") or {}).get("size")
+            lines.append(f"- Overture 2026-12-16.0 PT.json.gz: presente, {size} byte.")
+        else:
+            lines.append("- Overture 2026-12-16.0 PT.json.gz: assente.")
+
         step = "impostazioni bolla"
         settings, = request("place_import_settings", [
             ("select", "bubble_enabled,bubble_radii_km,bubble_valid_days,bubble_wait_hours"),
