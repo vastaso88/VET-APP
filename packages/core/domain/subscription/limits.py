@@ -14,8 +14,8 @@ class PlanLimits(BaseModel):
     max_pets: int
     max_chats_per_pet: int
     # Questions per CALENDAR MONTH for the whole account (the owner's own month, from the
-    # phone's offset; the server counts them from its daily counters). The cost sheet is the
-    # source of this number (owner decision 2026-12-13). There is no daily cap on questions.
+    # phone's offset; the server counts them from its daily counters). Default approved
+    # on 2026-12-30, editable in the admin portal. There is no daily cap on questions.
     monthly_questions: int
     # Questions per calendar WEEK for the whole account: Friday 06:00 to the next Friday 06:00
     # on the owner's clock (WEEKLY_QUESTIONS below). So nobody spends a whole month in a week.
@@ -55,19 +55,21 @@ UPGRADE_PATH: dict[str, str] = {
     SubscriptionPlan.PRO: SubscriptionPlan.ULTRA,
 }
 
-# Questions per week (Friday 06:00 to Friday 06:00), about 40% of the monthly cap: approvati dal
-# proprietario il 13/12/2026. ONE place to change them.
+# Questions per week (Friday 06:00 to Friday 06:00), the owner's numbers (27/12/2026, confirmed
+# on 01/01/2027) with the monthly caps below, which a full use reaches in less than four weeks.
+# These are the DEFAULTS:
+# the admin portal (Pricing) overrides the weekly and the monthly number of each plan.
 WEEKLY_QUESTIONS: dict[str, int] = {
-    SubscriptionPlan.PLUS: 60,
-    SubscriptionPlan.PRO: 125,
-    SubscriptionPlan.ULTRA: 300,
+    SubscriptionPlan.PLUS: 34,
+    SubscriptionPlan.PRO: 63,
+    SubscriptionPlan.ULTRA: 107,
 }
 
 LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.PLUS: PlanLimits(
         max_pets=2,
         max_chats_per_pet=3,
-        monthly_questions=150,
+        monthly_questions=125,
         weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.PLUS],
         max_devices=1,
         monthly_sonnet_answers=20,
@@ -76,7 +78,7 @@ LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.PRO: PlanLimits(
         max_pets=5,
         max_chats_per_pet=4,
-        monthly_questions=310,
+        monthly_questions=225,
         weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.PRO],
         max_devices=2,
         monthly_sonnet_answers=45,
@@ -85,7 +87,7 @@ LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.ULTRA: PlanLimits(
         max_pets=12,
         max_chats_per_pet=6,
-        monthly_questions=750,
+        monthly_questions=375,
         weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.ULTRA],
         max_devices=5,
         monthly_sonnet_answers=100,

@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN
-from packages.core.domain.subscription.pricing import configured_plan_limits
+from packages.core.domain.subscription.pricing import (
+    FEATURE_KEYS,
+    SEEDED_FEATURES,
+    catalogue_is_complete,
+    configured_plan_limits,
+)
 
 
 def test_disabling_a_feature_only_affects_its_plan() -> None:
@@ -175,3 +180,94 @@ def test_pricing_save_stops_after_invalid_totp(monkeypatch: pytest.MonkeyPatch) 
         )
     assert exc.value.status_code == 400
     assert calls == ["admin_plan_totp_register_attempt"]
+
+
+def _seeded_rows() -> list[dict[str, object]]:
+    return [
+        {"plan": plan, "feature": feature, "enabled": True, "quota": 1, "updated_by": None}
+        for plan in LIMITS_BY_PLAN
+        for feature in SEEDED_FEATURES
+    ]
+
+
+def test_the_question_quotas_follow_the_admin() -> None:
+    result = configured_plan_limits(
+        [
+            {"plan": "pro", "feature": "weekly_questions", "enabled": True, "quota": 40},
+            {"plan": "pro", "feature": "monthly_questions", "enabled": True, "quota": 170},
+        ]
+    )
+    assert (result["pro"].weekly_questions, result["pro"].monthly_questions) == (40, 170)
+    assert result["plus"] == LIMITS_BY_PLAN["plus"]
+
+
+def test_the_catalogue_is_complete_with_and_without_the_question_rows() -> None:
+    rows = _seeded_rows()
+    weekly: dict[str, object] = {"plan": "plus", "feature": "weekly_questions"}
+    assert catalogue_is_complete(rows)
+    assert catalogue_is_complete([*rows, weekly])
+    assert not catalogue_is_complete(rows[1:])
+    assert not catalogue_is_complete([*rows[1:], weekly])
+    assert not catalogue_is_complete([*rows, weekly, weekly])
+    assert not catalogue_is_complete([*rows, {"plan": "plus", "feature": "unknown"}])
+
+
+def _fake_supabase(rows: list[dict[str, object]]) -> object:
+    from types import SimpleNamespace
+
+    class Query:
+        def __init__(self, data: list[dict[str, object]]) -> None:
+            self._data = data
+
+        def __getattr__(self, _name: str) -> object:
+            return lambda *_args, **_kwargs: self
+
+        def execute(self) -> object:
+            return SimpleNamespace(data=self._data)
+
+    return SimpleNamespace(
+        table=lambda name: Query(rows if name == "pricing_plan_features" else [])
+    )
+
+
+def test_a_saved_question_quota_does_not_close_the_plans(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+    from typing import Any
+
+    from packages.bootstrap.pricing_limits_cache import PricingLimitsCache
+    from packages.infrastructure.persistence.supabase import client
+
+    saved: dict[str, object] = {
+        "plan": "plus",
+        "feature": "weekly_questions",
+        "enabled": True,
+        "quota": 20,
+        "updated_by": "admin",
+    }
+    monkeypatch.setattr(
+        client, "build_supabase_client", lambda _s: _fake_supabase([*_seeded_rows(), saved])
+    )
+    settings: Any = SimpleNamespace(persistence_backend="supabase")
+    limits = PricingLimitsCache(settings).load()
+    assert limits["plus"].weekly_questions == 20
+    assert limits["pro"] == LIMITS_BY_PLAN["pro"]
+
+
+def test_the_portal_sees_the_default_of_a_quota_nobody_saved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typing import Any, cast
+
+    from apps.api.routes import admin_pricing
+
+    rows = [
+        {**row, "updated_at": "2026-12-30"}
+        for row in _seeded_rows()
+        if row["feature"] in FEATURE_KEYS
+    ]
+    monkeypatch.setattr(admin_pricing, "_require_admin", lambda: None)
+    monkeypatch.setattr(admin_pricing, "_admin_client", lambda: _fake_supabase(rows))
+    features = cast(list[dict[str, Any]], admin_pricing.get_pricing()["features"])
+    assert len(features) == len(LIMITS_BY_PLAN) * len(FEATURE_KEYS)
+    for item in features:
+        assert item["quota"] == getattr(LIMITS_BY_PLAN[item["plan"]], item["feature"])

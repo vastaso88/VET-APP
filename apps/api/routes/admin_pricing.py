@@ -89,6 +89,7 @@ def get_pricing() -> dict[str, object]:
         )
     except Exception:
         raise HTTPException(status_code=503, detail="Pricing migration is not available") from None
+    configured = {(row["plan"], row["feature"]) for row in features}
     return {
         "features": [
             {
@@ -100,6 +101,19 @@ def get_pricing() -> dict[str, object]:
                 ),
             }
             for row in features
+        ]
+        # A quota nobody has saved yet has no row: show the default that applies.
+        + [
+            {
+                "plan": plan,
+                "feature": feature,
+                "enabled": True,
+                "quota": getattr(limits, feature),
+                "updated_at": None,
+            }
+            for plan, limits in LIMITS_BY_PLAN.items()
+            for feature in FEATURE_KEYS
+            if (plan, feature) not in configured
         ],
         "prices": prices,
         "audit": audit,

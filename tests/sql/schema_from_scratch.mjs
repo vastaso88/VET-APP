@@ -137,6 +137,21 @@ await db.exec(`
 `);
 assert.equal(await currentPetCap(), 3);
 
+// The question quotas: no row until an admin saves one (an older API closes every plan when it
+// finds more than the 15 seeded rows), then saved through the audited function.
+const questionRows = async () =>
+  (await db.query(`select plan, feature, quota from public.pricing_plan_features
+    where feature in ('weekly_questions', 'monthly_questions')`)).rows;
+assert.deepEqual(await questionRows(), []);
+const saveQuota = (feature, digest) => db.query(
+  `select public.admin_pricing_save_feature('00000000-0000-4000-8000-000000000002', 'plus',
+    $1, true, 20, $2)`, [feature, digest]);
+await db.exec("set role service_role");
+await saveQuota("weekly_questions", "a".repeat(64));
+await assert.rejects(saveQuota("unknown_quota", "b".repeat(64)), /Invalid feature/);
+await db.exec("reset role");
+assert.deepEqual(await questionRows(), [{ plan: "plus", feature: "weekly_questions", quota: 20 }]);
+
 console.log(`schema_from_scratch: ok (${ran} scripts, ${tables} public tables)`);
 for (const line of skipped) console.log(`  skipped: ${line}`);
 console.log("  not loaded on purpose: scripts/setup/supabase_security_hardening.sql, pg_cron");

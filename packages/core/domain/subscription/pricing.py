@@ -11,8 +11,28 @@ from typing import Literal, get_args
 
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN, PlanLimits
 
-PricingFeature = Literal["max_pets", "max_chats_per_pet", "max_devices"]
-FEATURE_KEYS = get_args(PricingFeature)
+PricingFeature = Literal[
+    "max_pets", "max_chats_per_pet", "max_devices", "weekly_questions", "monthly_questions"
+]
+FEATURE_KEYS: tuple[PricingFeature, ...] = get_args(PricingFeature)
+
+# The rows the first pricing migration creates for every plan. The question quotas have no
+# row until an admin saves one: until then the default in limits.py applies.
+SEEDED_FEATURES = (
+    "max_pets",
+    "max_chats_per_pet",
+    "daily_questions",
+    "max_devices",
+    "daily_sonnet_answers",
+)
+
+
+def catalogue_is_complete(rows: list[dict[str, object]]) -> bool:
+    """Every seeded row is there, and nothing unknown or repeated."""
+    pairs = [(row.get("plan"), row.get("feature")) for row in rows]
+    seeded = {(plan, feature) for plan in LIMITS_BY_PLAN for feature in SEEDED_FEATURES}
+    known = seeded | {(plan, feature) for plan in LIMITS_BY_PLAN for feature in FEATURE_KEYS}
+    return len(pairs) == len(set(pairs)) and seeded <= set(pairs) <= known
 
 
 def configured_plan_limits(rows: list[dict[str, object]]) -> dict[str, PlanLimits]:
