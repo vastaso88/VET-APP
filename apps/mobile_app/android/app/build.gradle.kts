@@ -80,20 +80,32 @@ android {
         create("prod") {
             dimension = "track"
             resValue("string", "app_name", "Quokka")
+            // Its launcher entries are the aliases with the icon of the holidays
+            // (src/seasonal/AndroidManifest.xml). INFO is what Android looks for first when
+            // asked how to open an app: always the activity, whichever alias is on.
+            manifestPlaceholders["mainActivityCategory"] = "android.intent.category.INFO"
         }
         create("francesco") {
             dimension = "track"
             applicationIdSuffix = ".francesco"
             resValue("string", "app_name", "Quokka Francesco")
-            // Its launcher entries are the aliases with the icon of the holidays
-            // (src/francesco/AndroidManifest.xml). INFO is what Android looks for first when
-            // asked how to open an app: always the activity, whichever alias is on.
+            // As prod.
             manifestPlaceholders["mainActivityCategory"] = "android.intent.category.INFO"
         }
         create("roberto") {
             dimension = "track"
             applicationIdSuffix = ".roberto"
             resValue("string", "app_name", "Quokka Roberto")
+        }
+    }
+
+    // The aliases and icons of the holidays; each flavor has its own drawings of them.
+    sourceSets {
+        for (flavor in listOf("prod", "francesco")) {
+            getByName(flavor) {
+                manifest.srcFile("src/seasonal/AndroidManifest.xml")
+                res.srcDir("src/seasonal/res")
+            }
         }
     }
 

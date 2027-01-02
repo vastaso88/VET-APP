@@ -7,6 +7,7 @@ import '../../../design_system/tokens/app_spacing.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/maps/map_attribution.dart';
 import '../../../shared/maps/map_tiles.dart';
+import '../../../shared/maps/north_up_button.dart';
 import '../../../shared/widgets/pet_loader.dart';
 import '../data/device_location_service.dart';
 import '../domain/coordinates.dart';
@@ -100,6 +101,7 @@ class _CenterPinMapPickerState extends State<CenterPinMapPicker> {
           children: [
             quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
             const QuokkaMapAttribution(),
+            const NorthUpButton(),
           ],
         ),
         // Fixed pin at the center: the map moves under it. The padding lifts

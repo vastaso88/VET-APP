@@ -4762,6 +4762,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapCenterOnMe => 'Centrar en mi posición';
 
   @override
+  String get mapNorthUp => 'Norte arriba';
+
+  @override
   String get settingsLocationPickerConfirm => 'Confirmar este punto';
 
   @override
@@ -7241,6 +7244,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersNotifOffAction => 'Activar';
 
   @override
+  String get remindersExactOffBanner =>
+      'Los avisos pueden retrasarse hasta una hora. ¿Los quieres a la hora exacta?';
+
+  @override
   String get authPhoneLabel => 'Número de teléfono (opcional)';
 
   @override
@@ -8794,9 +8801,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String dosesMovedTo(String time) {
     return 'Movida a las $time';
   }
-
-  @override
-  String get dosesYesGiven => 'Sí, dada';
 
   @override
   String get dosesWhenGiven => '¿Cuándo la diste?';

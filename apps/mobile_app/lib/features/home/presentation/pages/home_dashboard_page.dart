@@ -13,6 +13,7 @@ import '../../../account_consents/application/chat_notice.dart';
 import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/presentation/start_chat.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
+import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../../../pet_news/data/did_you_know_repository.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/did_you_know.dart';
@@ -403,6 +404,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          const ExactAlarmsOffBanner(),
                           if (hasPets)
                             _today(context, today, pets, now, failed: reminders.hasError)
                           else

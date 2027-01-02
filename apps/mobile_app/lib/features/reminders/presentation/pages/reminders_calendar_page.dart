@@ -305,6 +305,7 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
 
             return SliverMainAxisGroup(slivers: [
               _block(const NotificationsOffBanner()),
+              _block(const ExactAlarmsOffBanner()),
               MonthCalendarView.sliver(
                 controller: _month,
                 reminders: filtered,

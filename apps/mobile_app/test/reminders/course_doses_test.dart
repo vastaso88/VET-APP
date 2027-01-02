@@ -98,10 +98,19 @@ void main() {
       expect(doses[2].opensAt, DateTime(2027, 1, 2, 9, 30));
     });
 
-    test('«now» until an hour after, then the app asks when', () {
+    test('«now» until a quarter of an hour after, then the app asks when', () {
       CourseDose at(DateTime now) => CourseDoses(course(), now: now).today.first;
-      expect(at(DateTime(2027, 1, 2, 9)).isNow(DateTime(2027, 1, 2, 9)), isTrue);
-      expect(at(DateTime(2027, 1, 2, 9, 1)).isNow(DateTime(2027, 1, 2, 9, 1)), isFalse);
+      expect(at(DateTime(2027, 1, 2, 8, 15)).isNow(DateTime(2027, 1, 2, 8, 15)), isTrue);
+      expect(at(DateTime(2027, 1, 2, 8, 16)).isNow(DateTime(2027, 1, 2, 8, 16)), isFalse);
+    });
+
+    test('the hour chosen for a dose without hours is of its own day', () {
+      final now = DateTime(2027, 1, 3, 9);
+      final dose = CourseDoses(course(times: const []), now: now).on(DateTime(2027, 1, 2)).single;
+      bool past(DateTime at) => !at.isAfter(now);
+      expect(doseMoment(dose, 20, 0, past), DateTime(2027, 1, 2, 20));
+      final today = CourseDoses(course(times: const []), now: now).today.single;
+      expect(doseMoment(today, 20, 0, past), isNull);
     });
 
     test('without hours there is one a day, all day long', () {

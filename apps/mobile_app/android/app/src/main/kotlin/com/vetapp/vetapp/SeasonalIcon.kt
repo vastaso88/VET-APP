@@ -10,8 +10,8 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 /**
  * The launcher icon of the holidays: one activity-alias for each icon, one of them on.
  *
- * Only the francesco flavor has the aliases (src/francesco/AndroidManifest.xml); in the others
- * there is nothing to change. The alias of every day is the one the manifest switches on, so a new
+ * The flavors prod and francesco have the aliases (src/seasonal/AndroidManifest.xml); in the
+ * roberto one there is nothing to change. The alias of every day is the one the manifest switches on, so a new
  * install, and a phone where something here fails, has the usual icon.
  */
 object SeasonalIcon {

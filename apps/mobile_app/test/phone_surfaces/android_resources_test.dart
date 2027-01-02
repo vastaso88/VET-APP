@@ -120,10 +120,10 @@ void main() {
   });
 
   group('the icon of the holidays', () {
-    final francesco = _read('$_app/francesco/AndroidManifest.xml');
+    final seasonal = _read('$_app/seasonal/AndroidManifest.xml');
     final aliases = [
       for (final match in RegExp('<activity-alias.*?</activity-alias>', dotAll: true)
-          .allMatches(francesco))
+          .allMatches(seasonal))
         match[0]!,
     ];
     String attribute(String alias, String name) =>
@@ -151,7 +151,7 @@ void main() {
         final icon = attribute(alias, 'icon').split('/').last;
         for (final folder in ['mipmap-anydpi-v26', 'mipmap-anydpi']) {
           expect(
-            ['main', 'francesco']
+            ['main', 'seasonal']
                 .any((source) => File('$_app/$source/res/$folder/$icon.xml').existsSync()),
             isTrue,
             reason: '$folder/$icon',
@@ -160,7 +160,17 @@ void main() {
       }
     });
 
-    test('only in the francesco flavor, where the activity has no launcher entry', () {
+    test('each flavor has its drawings; only the francesco one has the badge', () {
+      for (final icon in ['christmas', 'easter', 'halloween', 'party']) {
+        String art(String flavor) =>
+            _read('$_app/$flavor/res/drawable/ic_launcher_foreground_$icon.xml');
+        expect(art('francesco'), contains('#2F7DD1'));
+        expect(art('prod'), isNot(contains('#2F7DD1')));
+        expect(art('prod'), contains('@drawable/ic_launcher_art'));
+      }
+    });
+
+    test('in prod and francesco, where the activity has no launcher entry', () {
       final gradle = _read('$_app/../build.gradle.kts');
       final main = _read('$_app/main/AndroidManifest.xml');
       expect(main, contains(r'<category android:name="${mainActivityCategory}"/>'));
@@ -170,7 +180,8 @@ void main() {
       expect(File('$_app/prod/AndroidManifest.xml').existsSync(), isFalse);
       String flavor(String name) => gradle.substring(gradle.indexOf('create("$name")')).split('}').first;
       expect(flavor('francesco'), contains('android.intent.category.INFO'));
-      expect(flavor('prod'), isNot(contains('mainActivityCategory')));
+      expect(flavor('prod'), contains('android.intent.category.INFO'));
+      expect(gradle, contains('listOf("prod", "francesco")'));
       expect(flavor('roberto'), isNot(contains('mainActivityCategory')));
       expect(
         RegExp(r'defaultConfig \{.*?\n    \}', dotAll: true).firstMatch(gradle)![0],

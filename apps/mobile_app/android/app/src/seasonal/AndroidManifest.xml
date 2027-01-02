@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon of the holidays, only in this flavor: the launcher shows the one alias
+<!-- The icon of the holidays, in the flavors prod and francesco (sourceSets in
+     build.gradle.kts): the launcher shows the one alias
      that is on, and SeasonalIcon.kt changes it as the app leaves the screen.
      MainActivity has no launcher entry here (mainActivityCategory in
      build.gradle.kts); widgets, notifications and links open it by name. -->

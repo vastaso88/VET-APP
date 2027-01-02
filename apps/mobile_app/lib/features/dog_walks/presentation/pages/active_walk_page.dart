@@ -39,6 +39,7 @@ import '../widgets/walk_map_style.dart';
 import '../widgets/walk_route_markers_layer.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/maps/map_attribution.dart';
+import '../../../../shared/maps/north_up_button.dart';
 
 /// Live start/stop/pause tracking for one pet's walk. The tracking itself
 /// lives in ActiveWalkController.instance, an app-lifetime singleton - not
@@ -366,13 +367,8 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                                 for (final photo in _photos) photo.id: photo.storagePath,
                               },
                               onOpenPhoto: _openPhoto,
+                              headingDegrees: _controller.headingDegrees,
                             ),
-                            if (_controller.headingDegrees != null)
-                              Positioned(
-                                top: AppSpacing.md,
-                                right: AppSpacing.md,
-                                child: _HeadingIndicator(headingDegrees: _controller.headingDegrees!),
-                              ),
                             if (_controller.isAwaitingAccurateFix)
                               Positioned(
                                 top: AppSpacing.md,
@@ -556,8 +552,8 @@ class _InfoPill extends StatelessWidget {
   }
 }
 
-/// North-up map: a fixed compass badge whose arrow rotates to the device's
-/// current heading, rather than rotating the whole map (owner's choice,
+/// A badge over the map whose arrow rotates to the device's current heading
+/// (on the map as it is turned now: see NorthUpButton for the north), rather than rotating the whole map (owner's choice,
 /// 2026-09-27 - less disorienting when stopping/turning often on a walk).
 class _HeadingIndicator extends StatelessWidget {
   const _HeadingIndicator({required this.headingDegrees});
@@ -575,7 +571,7 @@ class _HeadingIndicator extends StatelessWidget {
         boxShadow: [BoxShadow(color: AppColors.scrimLight, blurRadius: 6)],
       ),
       child: Transform.rotate(
-        angle: headingDegrees * (math.pi / 180),
+        angle: (headingDegrees + MapCamera.of(context).rotation) * (math.pi / 180),
         child: Icon(Icons.navigation_rounded, color: AppColors.secondaryStrong),
       ),
     );
@@ -590,7 +586,11 @@ class _WalkMap extends StatelessWidget {
     this.pins = const [],
     this.photoPaths = const {},
     this.onOpenPhoto,
+    this.headingDegrees,
   });
+
+  /// Where the owner is going; null while it is not known.
+  final double? headingDegrees;
 
   final WalkSession? walk;
   final MapController mapController;
@@ -671,6 +671,16 @@ class _WalkMap extends StatelessWidget {
           ],
         ),
         buildWalkMapAttribution(),
+        if (headingDegrees case final heading?)
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: _HeadingIndicator(headingDegrees: heading),
+            ),
+          ),
+        // Under the arrow of where one is going.
+        NorthUpButton(top: headingDegrees == null ? AppSpacing.md : AppSpacing.md + 48),
       ],
     );
   }

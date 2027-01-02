@@ -369,7 +369,8 @@ class _DoseSheetState extends State<_DoseSheet> {
     final now = widget.now();
     final picked = await showClockTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_dose.givenAt ?? _dose.at),
+      initialTime: TimeOfDay.fromDateTime(
+          _dose.givenAt ?? (_dose.hasTime && !_dose.at.isAfter(now) ? _dose.at : now)),
     );
     if (picked == null || !mounted) return;
     final at = doseMoment(_dose, picked.hour, picked.minute, (at) => !at.isAfter(now));
@@ -479,19 +480,17 @@ class _DoseSheetState extends State<_DoseSheet> {
                   ],
                 ],
               DoseState.open => [
-                  if (dose.isNow(now))
-                    main(l10n.dosesYesGiven, () => _answer(DoseAnswer.given, widget.now()))
-                  else ...[
-                    said(l10n.dosesWhenGiven),
-                    if (dose.hasTime)
-                      main(l10n.dosesAtTime(_clock(dose.at)),
-                          () => _answer(DoseAnswer.given, dose.at)),
-                    // Of an earlier day, «now» would be today's one.
-                    if (today)
-                      main(l10n.dosesNowAt(_clock(now)),
-                          () => _answer(DoseAnswer.given, widget.now())),
-                    also(l10n.dosesOtherTime, () => unawaited(_pickGiven())),
-                  ],
+                  // Always, near its time too: the notice may be answered later than the
+                  // dose was given.
+                  said(l10n.dosesWhenGiven),
+                  if (dose.hasTime && now.difference(dose.at).inMinutes > 0)
+                    main(l10n.dosesAtTime(_clock(dose.at)),
+                        () => _answer(DoseAnswer.given, dose.at)),
+                  // Of an earlier day, «now» would be today's one.
+                  if (today)
+                    main(l10n.dosesNowAt(_clock(now)),
+                        () => _answer(DoseAnswer.given, widget.now())),
+                  also(l10n.dosesOtherTime, () => unawaited(_pickGiven())),
                   also(l10n.dosesNotGiven, () => _answer(DoseAnswer.notGiven)),
                   if (!today) also(l10n.dosesUnknown, () => _answer(DoseAnswer.unknown)),
                   if (today && canWait)

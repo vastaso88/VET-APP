@@ -14,6 +14,7 @@ import 'package:vet_app_mobile/features/notifications/data/exact_alarms.dart';
 import 'package:vet_app_mobile/features/notifications/data/local_notifications_gateway.dart';
 import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/notifications/presentation/exact_alarm_permission.dart';
+import 'package:vet_app_mobile/features/notifications/presentation/notifications_off_banner.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
@@ -410,6 +411,62 @@ void main() {
       expect(find.text(title), findsNothing);
       expect(access.requests, 0);
     }, platform: TargetPlatform.iOS);
+
+    group('the banner of late notices', () {
+      const banner = "Gli avvisi possono tardare fino a un'ora. Li vuoi all'ora esatta?";
+      setUp(ExactAlarmsOffBanner.debugReset);
+
+      Future<void> showBanner(WidgetTester tester, _Access access,
+          {bool notify = true, bool planned = true}) async {
+        await tester.pumpWidget(MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('it'),
+          home: Scaffold(
+            body: ExactAlarmsOffBanner(
+              exactAlarms: access,
+              canNotify: () async => notify,
+              arrivals: ValueNotifier([if (planned) DateTime(2027, 1, 2, 20)]),
+              onGranted: () => replans++,
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+      }
+
+      onPhone('there without the access, gone once it is given', (tester) async {
+        final access = _Access(afterRequest: true);
+        await showBanner(tester, access);
+        expect(find.text(banner), findsOneWidget);
+        await tester.tap(find.text('Attiva'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continua'));
+        await tester.pumpAndSettle();
+        expect(access.requests, 1);
+        expect(replans, 1);
+        expect(find.text(banner), findsNothing);
+      });
+
+      onPhone('«Non ora» puts it away', (tester) async {
+        await showBanner(tester, _Access());
+        await tester.tap(find.text('Attiva'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Non ora'));
+        await tester.pumpAndSettle();
+        expect(find.text(banner), findsNothing);
+      });
+
+      onPhone('not with the access, nor with nothing to ring or notifications off', (tester) async {
+        await showBanner(tester, _Access(on: true));
+        expect(find.text(banner), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        await showBanner(tester, _Access(), planned: false);
+        expect(find.text(banner), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        await showBanner(tester, _Access(), notify: false);
+        expect(find.text(banner), findsNothing);
+      });
+    });
 
     test('a reminder with an hour: all but a course without dose times', () {
       ReminderEntry of(EventKind kind, {List<String> doses = const []}) => ReminderEntry(

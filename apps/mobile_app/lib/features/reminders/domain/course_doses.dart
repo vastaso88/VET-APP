@@ -69,14 +69,18 @@ class CourseDose {
   /// Near enough to its time that «Fatta» can only mean now. Later the app would have to
   /// guess the hour, and asks.
   bool isNow(DateTime now) =>
-      isOpen && (hasTime ? !now.isAfter(at.add(kDoseWindow)) : isSameDay(planned, now));
+      isOpen && (hasTime ? !now.isAfter(at.add(kDoseJustNow)) : isSameDay(planned, now));
 
   /// Told apart from every other: «`course`-20270102-0800».
   String get key => doseKey(course.id, planned, time);
 }
 
-/// How long before and after its time a dose is «now».
+/// How long before its time a dose can be marked.
 const kDoseWindow = Duration(hours: 1);
+
+/// How long after its time one tap still means «now». It was an hour until build 68: a
+/// dose given on time and marked 26 minutes later took the wrong hour (owner, 2 Jan).
+const kDoseJustNow = Duration(minutes: 15);
 
 String doseKey(String courseId, DateTime planned, String time) => [
       courseId,
@@ -264,6 +268,11 @@ class CourseDoses {
 /// The day and time [hour]:[minute] says about [dose], whose own may be near midnight: the
 /// nearest to it that [allowed] accepts; null when none does.
 DateTime? doseMoment(CourseDose dose, int hour, int minute, bool Function(DateTime at) allowed) {
+  if (!dose.hasTime) {
+    // Of the whole day: no hour of its own to be near to.
+    final at = DateTime(dose.planned.year, dose.planned.month, dose.planned.day, hour, minute);
+    return allowed(at) ? at : null;
+  }
   final near = [
     for (final shift in const [0, -1, 1])
       DateTime(dose.planned.year, dose.planned.month, dose.planned.day + shift, hour, minute),

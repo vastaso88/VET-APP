@@ -93,8 +93,8 @@
               android:name="flutter_deeplinking_enabled"
               android:value="false"
               />
-            <!-- LAUNCHER, except in the francesco flavor (build.gradle.kts): there the
-                 icon belongs to the aliases of src/francesco/AndroidManifest.xml. -->
+            <!-- LAUNCHER in the roberto flavor only (build.gradle.kts): in the others the
+                 icon belongs to the aliases of src/seasonal/AndroidManifest.xml. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="${mainActivityCategory}"/>

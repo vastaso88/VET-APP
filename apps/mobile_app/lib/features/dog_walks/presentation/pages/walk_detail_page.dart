@@ -20,6 +20,7 @@ import '../../domain/walk_session.dart';
 import '../walk_labels.dart';
 import '../widgets/walk_map_style.dart';
 import '../widgets/walk_route_markers_layer.dart';
+import '../../../../shared/maps/north_up_button.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// The pet's photo rows, for the pins on the map.
@@ -242,6 +243,7 @@ class _WalkDetailMap extends StatelessWidget {
             ],
           ),
         buildWalkMapAttribution(),
+        const NorthUpButton(),
       ],
     );
   }

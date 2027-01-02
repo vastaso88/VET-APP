@@ -23714,15 +23714,6 @@
       "fr": "90b142a3757d0082d5a15b50917f2cf3be4a9cd367ac6600ec184ea5473cfb2a"
     }
   },
-  "ui:dosesYesGiven": {
-    "source": "db946aba0d5fb74f3398fa7bca45426f8cebab092f63f73ca52cee01000445a4",
-    "targets": {
-      "en": "2075660bcd3a5ba7f3e70614bf4ef586fb7c0aa161d04e2ab1614791117cae9d",
-      "es": "5db6424098410b2ab47e17e2eac9b956c935b2a30b733e5803bd6fb7b60fb35e",
-      "de": "53691b582d4725cae749124a98bd88be944f5d32dfa302cbc96d541e341ddebe",
-      "fr": "70b36b400d4853e1328039c9606d7fdf56e0b0286597da6227ddbdb3305e7f36"
-    }
-  },
   "ui:dosesWhenGiven": {
     "source": "966c4d881089e7bfc4911814fb363e77d08666eadb49cb0dc8198f7c8e22519e",
     "targets": {
@@ -23919,6 +23910,24 @@
       "es": "6a461d25958b009b605cda9cfe9bc8f240309b38bde69ce437da8b4db7ab94db",
       "de": "8a81502d6fcc352a2c28a10d6bd9e72cdace6777b1a4a91c2f5d4d0a9d9e5873",
       "fr": "8c0a66851a92a940ea26b81322a291333fe3ac3fd8946c8d9627563086dde2b6"
+    }
+  },
+  "ui:remindersExactOffBanner": {
+    "source": "9de6dc135dfc4096a2906bed8ca29af1da63bc5f1a54c1ccbf8b8098be84381a",
+    "targets": {
+      "en": "94defd9f4a95bf109aeb4dd19d3a4a1495b55264c4dbdb2543711954421347a4",
+      "es": "67fc19bb50d8f941e92bed7c9666f725cee97937b99b4b8b30aece90dd1972e2",
+      "de": "1b732255e16b33621bcbc2f3c3384c36d93efb18d122b77f1780a21ed8e43c12",
+      "fr": "3b206208b4e03c6dfdbec07715d30417b6b726e8e01fcd9616b1bbf8bcbff0e6"
+    }
+  },
+  "ui:mapNorthUp": {
+    "source": "9e749f335c4803c8bee0afd580f187f56e8ab2c10324d391132181fcdb1d97d2",
+    "targets": {
+      "en": "4d7a78f864cd0584a855ab531c6df5a30a9c0d2b44bdcc1705932aef018299de",
+      "es": "878e529c9e224b7ef95b77b455cd809a5e62ba3265969077b62bf37e06e19da3",
+      "de": "4d7462d5ecc3da509e2566ce4a499e1ae758e9c678e4e9e26a1cc707ec62c93c",
+      "fr": "d2a50253f02bf1c0ea9857d6b424d385ebe75875dfd36dde8706230a9519cb1b"
     }
   }
 }

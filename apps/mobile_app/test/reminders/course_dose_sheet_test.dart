@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,6 +108,29 @@ void main() {
     await tap(tester, find.byType(FilledButton).first);
     expect(doses().first.givenAt, DateTime(2027, 1, 2, 8));
     expect(find.text('08:00 · Fatta alle 08:00'), findsOneWidget);
+  });
+
+  testWidgets('26 minutes late it asks when: its own hour, now or another one', (tester) async {
+    now = DateTime(2027, 1, 2, 8, 26);
+    await show(tester);
+    await tap(tester, mark('0800'));
+    expect(find.text("Quando l'hai fatta?"), findsOneWidget);
+    expect(find.text('Altra ora'), findsOneWidget);
+    expect(find.text('Adesso, alle 08:26'), findsOneWidget);
+    await tap(tester, find.text('Alle 08:00'));
+    expect(find.text('08:00 · Fatta alle 08:00'), findsOneWidget);
+  });
+
+  testWidgets('opened near its time, as from its notice, another hour can be chosen too',
+      (tester) async {
+    now = DateTime(2027, 1, 2, 19, 30);
+    await show(tester);
+    unawaited(showDoseSheet(tester.element(mark('2000')), doses().last, now: () => now));
+    await tester.pumpAndSettle();
+    expect(find.text('Alle 20:00'), findsNothing);
+    expect(find.text('Adesso, alle 19:30'), findsOneWidget);
+    expect(find.text('Altra ora'), findsOneWidget);
+    expect(find.text('Non fatta'), findsOneWidget);
   });
 
   testWidgets('«Non fatta», then to be marked again from its sheet', (tester) async {

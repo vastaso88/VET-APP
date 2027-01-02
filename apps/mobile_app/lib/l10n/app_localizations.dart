@@ -7893,6 +7893,12 @@ abstract class AppLocalizations {
   /// **'Centra sulla mia posizione'**
   String get mapCenterOnMe;
 
+  /// No description provided for @mapNorthUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Nord in alto'**
+  String get mapNorthUp;
+
   /// No description provided for @settingsLocationPickerConfirm.
   ///
   /// In it, this message translates to:
@@ -11997,6 +12003,12 @@ abstract class AppLocalizations {
   /// **'Attiva'**
   String get remindersNotifOffAction;
 
+  /// No description provided for @remindersExactOffBanner.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli avvisi possono tardare fino a un\'ora. Li vuoi all\'ora esatta?'**
+  String get remindersExactOffBanner;
+
   /// No description provided for @authPhoneLabel.
   ///
   /// In it, this message translates to:
@@ -14462,12 +14474,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Spostata alle {time}'**
   String dosesMovedTo(String time);
-
-  /// No description provided for @dosesYesGiven.
-  ///
-  /// In it, this message translates to:
-  /// **'Sì, fatta'**
-  String get dosesYesGiven;
 
   /// No description provided for @dosesWhenGiven.
   ///

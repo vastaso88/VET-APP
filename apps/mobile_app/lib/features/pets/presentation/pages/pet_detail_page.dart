@@ -698,6 +698,7 @@ class _RemindersTabState extends State<_RemindersTab> {
         const SizedBox(height: AppSpacing.md),
         // Shown only while the phone does not let reminders ring.
         const NotificationsOffBanner(),
+        const ExactAlarmsOffBanner(),
         ValueListenableBuilder<int>(
             valueListenable: RemindersRepository.changes,
             builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
