@@ -59,6 +59,7 @@ import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
 import '../../../auth/data/legal_site_pages.dart';
 import '../sources_and_licences.dart';
+import '../../../reminders/application/course_dose_service.dart';
 import '../widgets/collapsible_section.dart';
 import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/widgets/page_header.dart';
@@ -413,6 +414,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _performLogout() async {
+    // The phone forgets the doses answered without network: they get a last chance.
+    await CourseDoseService().sync().timeout(const Duration(seconds: 4), onTimeout: () {});
     final result = await const AuthRepositoryFactory().create().signOut();
     if (!mounted) return;
     result.fold(

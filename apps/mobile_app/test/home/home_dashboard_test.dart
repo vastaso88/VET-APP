@@ -417,9 +417,9 @@ void main() {
       expect(find.descendant(of: card, matching: find.text('Visita di controllo')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('PROSSIMO · 17:30')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('Spazzolata')), findsNothing);
-      // The done one is the last row, with its tick.
+      // The rows keep their place, in order of time: done or not, none moves.
       expect(find.descendant(of: _row('done-2'), matching: find.text('Spazzolata')), findsOneWidget);
-      expect(tester.getTopLeft(_row('done-2')).dy, greaterThan(tester.getTopLeft(_row('6')).dy));
+      expect(tester.getTopLeft(_row('done-2')).dy, lessThan(tester.getTopLeft(_row('6')).dy));
       final progress = tester.widget<Semantics>(find.byKey(const ValueKey('home-now-progress')));
       expect(progress.properties.label, '1 attività fatta su 3 oggi');
       expect(find.text('1 di 3 fatte'), findsOneWidget);
@@ -463,7 +463,7 @@ void main() {
             petId: 'lilla',
             title: 'Farmaco',
             kind: EventKind.course,
-            dueAt: DateTime(2026, 11, 24),
+            dueAt: DateTime(2026, 11, 25),
             courseDurationDays: 3,
             doseTimes: const ['21:45'],
           ),
@@ -474,7 +474,11 @@ void main() {
 
       expect(find.byKey(const ValueKey('home-now')), findsNothing);
       expect(find.text('Antiparassitario'), findsNothing);
-      expect(find.descendant(of: _row('cure'), matching: find.text('Farmaco')), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('home-dose-cure-20261125-2145')),
+              matching: find.text('Farmaco')),
+          findsOneWidget);
       expect(find.text('Lilla · 21:45', findRichText: true), findsOneWidget);
     });
 
@@ -511,6 +515,7 @@ void main() {
     await tester.pumpWidget(_home());
     await _load(tester);
     for (final key in ['home-ask-quokka', 'home-now-done', 'home-news-more']) {
+      expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       final box = tester.getSize(find.byKey(ValueKey(key)));
       expect(box.shortestSide, greaterThanOrEqualTo(48), reason: key);
     }
@@ -1002,6 +1007,7 @@ void main() {
       ];
       expect(words, [
         '08:00  Antibiotico',
+        'Fatta alle 12:30',
         'Dopo il pasto',
         '20:00  Antibiotico',
         'Dopo il pasto',

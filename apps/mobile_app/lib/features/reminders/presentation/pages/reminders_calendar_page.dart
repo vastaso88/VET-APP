@@ -293,6 +293,7 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
               loaded,
               now: DateTime.now(),
               answers: ReminderAnswersStore.instance.answers,
+              askedFrom: ReminderAnswersStore.instance.askedFrom,
               recordIds: [..._recordIds, ..._eventIds],
             );
             final filtered = [

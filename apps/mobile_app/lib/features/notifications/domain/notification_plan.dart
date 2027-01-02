@@ -5,6 +5,7 @@ import '../../pets/domain/pet_models.dart';
 import '../../pets/domain/pet_figure.dart';
 import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminders_repository.dart';
+import '../../reminders/domain/course_doses.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
 import '../../../l10n/date_formats.dart';
@@ -224,16 +225,15 @@ List<PlannedNotification> planNotifications({
         ? _courseNotifications(reminder, now, until, petId, answers).toList()
         : _eventNotifications(reminder, now, until, petId).toList();
     final postponedUntil = postponedUntilByReminder[reminder.id];
-    if (postponedUntil != null) {
+    // The doses are put off one by one (CourseDose.movedTo).
+    if (postponedUntil != null && reminder.kind != EventKind.course) {
       final again = _postponedNotification(reminder, postponedUntil, petId);
       // Not twice in the same minute: a daily reminder postponed to tomorrow at
       // its own hour would ring there anyway.
       own.removeWhere((n) => n.payload == again.payload && n.at == again.at);
       // Nor before the moment chosen: put off at 8:30, what was due at 9 waits for it.
-      if (reminder.kind != EventKind.course) {
-        final due = reminderTime(reminder);
-        own.removeWhere((n) => !n.at.isAfter(due) && n.at.isBefore(postponedUntil));
-      }
+      final due = reminderTime(reminder);
+      own.removeWhere((n) => !n.at.isAfter(due) && n.at.isBefore(postponedUntil));
       postponed.add(again);
     }
     planned.addAll(own);
@@ -391,14 +391,28 @@ List<({int hour, int minute})> doseTimesOf(ReminderEntry course) {
   return [(hour: start.hour, minute: start.minute)];
 }
 
-/// How many doses of [course] were answered about on [day].
-int answersOnDay(List<AnsweredOccurrence> answers, ReminderEntry course, DateTime day) => answers
-    .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, day))
-    .length;
+/// What a tap on a dose's notification is about: `course:<id>:<yyyymmdd>:<HHmm>`, the
+/// last part only with hours; before 2 January 2027 `course:<id>` alone.
+String dosePayload(CourseDose dose) => [
+      '$kCoursePayloadPrefix${dose.course.id}',
+      isoDate(dose.planned).replaceAll('-', ''),
+      if (dose.hasTime) dose.time.replaceAll(':', ''),
+    ].join(':');
 
-/// One notification per dose time on every day of the course, or one a day
-/// at the course's time when no dose time was set. A tap opens the course's
-/// page (see [kCoursePayloadPrefix]).
+({String id, DateTime? day, String time})? parseCoursePayload(String? payload) {
+  if (payload == null || !payload.startsWith(kCoursePayloadPrefix)) return null;
+  final parts = payload.substring(kCoursePayloadPrefix.length).split(':');
+  if (parts.first.isEmpty) return null;
+  final time = parts.length > 2 && parts[2].length == 4 ? parts[2] : '';
+  return (
+    id: parts.first,
+    day: parts.length > 1 ? DateTime.tryParse(parts[1]) : null,
+    time: time.isEmpty ? '' : '${time.substring(0, 2)}:${time.substring(2)}',
+  );
+}
+
+/// One notification for each dose still to be answered about, at its time or at the one
+/// it was moved to. A tap opens that dose.
 Iterable<PlannedNotification> _courseNotifications(
   ReminderEntry course,
   DateTime now,
@@ -407,27 +421,23 @@ Iterable<PlannedNotification> _courseNotifications(
   List<AnsweredOccurrence> answers,
 ) sync* {
   final l10n = appL10n;
-  final start = reminderTime(course);
-  final days = course.courseDurationDays ?? 1;
-  final times = doseTimesOf(course);
-
+  final doses = CourseDoses(course, now: now, answers: answers);
+  final days = calendarDaysBetween(doses.firstDay, doses.lastDay) + 1;
   for (var day = 0; day < days; day++) {
-    final date = DateTime(start.year, start.month, start.day + day);
-    final given = answersOnDay(answers, course, date);
-    for (final (index, time) in times.indexed) {
-      final at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
-      if (at.isAfter(until)) return;
+    final date = addCalendarDays(doses.firstDay, day);
+    if (date.isAfter(until)) return;
+    for (final dose in doses.on(date)) {
       // Already given, a little early: ringing for it would invite a second one.
-      if (index < given) continue;
+      if (!(dose.isOpen || dose.isToCome) || dose.at.isAfter(until)) continue;
       yield PlannedNotification(
-        at: at,
+        at: dose.at,
         title: l10n.notificationsMedicineTitle(course.petName),
-        body: course.doseTimes.isEmpty
-            ? l10n.notificationsMedicineDayBody(course.title, day + 1, days)
-            : l10n.notificationsMedicineDoseBody(
-                course.title, formatDisplayTime(time.hour, time.minute)),
+        body: dose.hasTime
+            ? l10n.notificationsMedicineDoseBody(
+                course.title, formatDisplayTime(dose.planned.hour, dose.planned.minute))
+            : l10n.notificationsMedicineDayBody(course.title, day + 1, days),
         category: NotificationCategory.medicines,
-        payload: '$kCoursePayloadPrefix${course.id}',
+        payload: dosePayload(dose),
         petId: petId,
       );
     }

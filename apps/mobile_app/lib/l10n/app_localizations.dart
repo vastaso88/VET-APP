@@ -11901,12 +11901,6 @@ abstract class AppLocalizations {
   /// **'Segnato come non fatto.'**
   String get remindersDoneDismissed;
 
-  /// No description provided for @remindersDoneCourseContinues.
-  ///
-  /// In it, this message translates to:
-  /// **'Il ciclo continua: i giorni che restano sono ancora in programma.'**
-  String get remindersDoneCourseContinues;
-
   /// No description provided for @remindersPostponeTitle.
   ///
   /// In it, this message translates to:
@@ -14432,6 +14426,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'A chi chiedere'**
   String get aroundWorldAskTitle;
+
+  /// No description provided for @dosesToMark.
+  ///
+  /// In it, this message translates to:
+  /// **'Da segnare'**
+  String get dosesToMark;
+
+  /// No description provided for @dosesGivenAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatta alle {time}'**
+  String dosesGivenAt(String time);
+
+  /// No description provided for @dosesGivenOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatta: {when}'**
+  String dosesGivenOn(String when);
+
+  /// No description provided for @dosesNotGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Non fatta'**
+  String get dosesNotGiven;
+
+  /// No description provided for @dosesUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ricordo'**
+  String get dosesUnknown;
+
+  /// No description provided for @dosesMovedTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Spostata alle {time}'**
+  String dosesMovedTo(String time);
+
+  /// No description provided for @dosesYesGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì, fatta'**
+  String get dosesYesGiven;
+
+  /// No description provided for @dosesWhenGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando l\'hai fatta?'**
+  String get dosesWhenGiven;
+
+  /// No description provided for @dosesAtTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Alle {time}'**
+  String dosesAtTime(String time);
+
+  /// No description provided for @dosesNowAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso, alle {time}'**
+  String dosesNowAt(String time);
+
+  /// No description provided for @dosesOtherTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Altra ora'**
+  String get dosesOtherTime;
+
+  /// No description provided for @dosesRemindLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricordamelo più tardi'**
+  String get dosesRemindLater;
+
+  /// No description provided for @dosesOpensAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Si potrà segnare dalle {time}.'**
+  String dosesOpensAt(String time);
+
+  /// No description provided for @dosesOpensOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Si potrà segnare dal giorno {day}, alle {time}.'**
+  String dosesOpensOn(String day, String time);
+
+  /// No description provided for @dosesMoveOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta solo questa dose'**
+  String get dosesMoveOne;
+
+  /// No description provided for @dosesMoveHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo spostamento vale solo su questo telefono. Le altre dosi restano al loro orario.'**
+  String get dosesMoveHint;
+
+  /// No description provided for @dosesMoveRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un\'ora tra le {from} e le {to}.'**
+  String dosesMoveRange(String from, String to);
+
+  /// No description provided for @dosesOpenCourse.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il ciclo'**
+  String get dosesOpenCourse;
+
+  /// No description provided for @dosesChangeTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia l\'ora'**
+  String get dosesChangeTime;
+
+  /// No description provided for @dosesAlreadyGiven.
+  ///
+  /// In it, this message translates to:
+  /// **'Già segnata alle {time} da un altro telefono.'**
+  String dosesAlreadyGiven(String time);
+
+  /// No description provided for @dosesPast.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni scorsi: {count, plural, one{1 dose da segnare} other{{count} dosi da segnare}}'**
+  String dosesPast(int count);
+
+  /// No description provided for @dosesYesterdayAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Ieri {time}'**
+  String dosesYesterdayAt(String time);
+
+  /// No description provided for @dosesAllUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna tutte «Non ricordo»'**
+  String get dosesAllUnknown;
+
+  /// No description provided for @dosesEarlierTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni scorsi'**
+  String get dosesEarlierTitle;
+
+  /// No description provided for @dosesTodayCount.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi: {done} di {total} {total, plural, one{fatta} other{fatte}}'**
+  String dosesTodayCount(int done, int total);
+
+  /// No description provided for @dosesTimeAhead.
+  ///
+  /// In it, this message translates to:
+  /// **'Quest\'ora deve ancora arrivare.'**
+  String get dosesTimeAhead;
+
+  /// No description provided for @homeTodayAllMarked.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi: tutto segnato'**
+  String get homeTodayAllMarked;
+
+  /// No description provided for @homeTodayToMark.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da segnare'**
+  String homeTodayToMark(int count);
+
+  /// No description provided for @homeTodayNextAt.
+  ///
+  /// In it, this message translates to:
+  /// **'prossima alle {time}'**
+  String homeTodayNextAt(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -11,11 +11,14 @@ import '../../../../../l10n/date_formats.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/date/calendar_days.dart';
 import '../../application/reminder_completion_service.dart';
+import '../../data/reminder_answers_store.dart';
 import '../../data/reminders_repository.dart';
+import '../../domain/course_doses.dart';
 import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
 import '../../domain/relative_date.dart';
 import '../reminder_category_labels.dart';
+import '../widgets/course_dose_parts.dart';
 import '../widgets/kind_sign.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../widgets/reminder_page_parts.dart';
@@ -43,7 +46,22 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     super.initState();
     if (widget.reminder case final reminder?) {
       unawaited(ArrivedNotices.instance.openedReminder(reminder.id));
+      if (reminder.kind == EventKind.course) RemindersRepository.changes.addListener(_readAgain);
     }
+  }
+
+  @override
+  void dispose() {
+    RemindersRepository.changes.removeListener(_readAgain);
+    super.dispose();
+  }
+
+  /// A course closes with its last dose, and opens again with it, while it is on screen.
+  Future<void> _readAgain() async {
+    final now = (await _repository.loadActiveReminders())
+        .where((one) => one.id == _reminder?.id)
+        .firstOrNull;
+    if (now != null && mounted) setState(() => _reminder = now);
   }
 
   Future<void> _openEdit() async {
@@ -162,6 +180,8 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
       );
     }
 
+    if (reminder.kind == EventKind.course) return _coursePage(context, reminder);
+
     final presentation = ReminderPresentation.of(reminder);
 
     return ReminderPageShell(
@@ -230,30 +250,133 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            if (courseGoesOn(reminder, DateTime.now()))
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => unawaited(
-                      askToConcludeCourse(context, reminder, onDealtWith: _close)),
-                  child: Text(context.l10n.remindersCourseEnd),
-                ),
-              ),
           ],
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: _delete,
-              icon: Icon(Icons.delete_outline_rounded,
-                  size: 18, color: AppColors.danger),
-              label: Text(context.l10n.remindersDeleteButton,
-                  style: TextStyle(color: AppColors.danger)),
-            ),
-          ),
+          _deleteButton(context),
         ],
       ),
     );
   }
+
+  Widget _deleteButton(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: TextButton.icon(
+          onPressed: _delete,
+          icon: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
+          label: Text(context.l10n.remindersDeleteButton,
+              style: TextStyle(color: AppColors.danger)),
+        ),
+      );
+
+  /// A course is its doses: those of today first, each with its own circle, then the days
+  /// before. There is no «Fatto» for the whole, which would not say which dose it is about.
+  Widget _coursePage(BuildContext context, ReminderEntry course) => ListenableBuilder(
+        listenable: ReminderAnswersStore.instance,
+        builder: (context, _) {
+          final l10n = context.l10n;
+          final now = DateTime.now();
+          final doses = CourseDoses(
+            course,
+            now: now,
+            answers: ReminderAnswersStore.instance.answers,
+            askedFrom: ReminderAnswersStore.instance.askedFrom,
+          );
+          final today = doses.today;
+          final earlier = [
+            for (final dose in doses.all)
+              if (dose.planned.isBefore(dayOnly(now)) && dose.state != DoseState.unasked) dose,
+          ].reversed.toList();
+          final open = doses.pastOpen;
+          final presentation = ReminderPresentation.of(course);
+          final petName = reminderPetName(course);
+          return ReminderPageShell(
+            title: course.title,
+            actions: [
+              OutlineIconButton(
+                tooltip: l10n.commonEdit,
+                onPressed: _openEdit,
+                icon: Icons.edit_outlined,
+              ),
+            ],
+            petName: course.petName,
+            petId: course.petId,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  [if (petName.isNotEmpty) petName, presentation.dateLabel].join(' · '),
+                  style: AppTextStyles.title,
+                ),
+                const SizedBox(height: 2),
+                Text(_when(context, course), style: AppTextStyles.bodySmall),
+                if (course.note.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(course.note.trim(), style: AppTextStyles.body),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                if (today.any((dose) => dose.state != DoseState.unasked)) ...[
+                  _DosesCard(
+                    title: l10n.remindersTodayCapitalized,
+                    rows: [
+                      for (final dose in today)
+                        if (dose.state != DoseState.unasked) DoseRow(dose: dose, now: now),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (earlier.isNotEmpty) ...[
+                  _DosesCard(
+                    title: l10n.dosesEarlierTitle,
+                    rows: [
+                      for (final dose in earlier) DoseRow(dose: dose, now: now, withDay: true),
+                      if (open.length > 1)
+                        TextButton(
+                          key: const ValueKey('doses-all-unknown'),
+                          onPressed: () => unawaited(forgetDoses(open)),
+                          child: Text(l10n.dosesAllUnknown, textAlign: TextAlign.center),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (course.isDone)
+                  OutlinedButton.icon(
+                    onPressed: () => _reopen(course),
+                    icon: const Icon(Icons.undo_rounded, size: 18),
+                    label: Text(l10n.remindersMarkToDo),
+                  )
+                else
+                  TextButton(
+                    onPressed: () =>
+                        unawaited(askToConcludeCourse(context, course, onDealtWith: _close)),
+                    child: Text(l10n.remindersCourseEnd),
+                  ),
+                _deleteButton(context),
+              ],
+            ),
+          );
+        },
+      );
+}
+
+class _DosesCard extends StatelessWidget {
+  const _DosesCard({required this.title, required this.rows});
+
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(title, style: AppTextStyles.title)),
+            const SizedBox(height: AppSpacing.xs),
+            ...rows,
+          ],
+        ),
+      );
 }
 
 class _SummaryCard extends StatelessWidget {

@@ -28,11 +28,14 @@ import '../../features/pets/presentation/pages/pet_memorial_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/l10n.dart';
 import '../../features/notifications/application/notification_taps.dart';
+import '../../features/notifications/domain/notification_plan.dart' show parseCoursePayload;
 import '../../features/notifications/presentation/reminder_notification_permission.dart';
+import '../../features/reminders/application/course_dose_service.dart';
+import '../../features/reminders/data/reminder_answers_store.dart';
 import '../../features/reminders/data/reminders_repository.dart';
 import '../../features/reminders/domain/reminder_completion.dart';
 import '../../features/reminders/presentation/reminder_completion_prompter.dart';
-import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
+import '../../features/reminders/presentation/widgets/course_dose_parts.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
@@ -85,10 +88,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
-    NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
+    NotificationTaps.instance.pendingCourse.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(_greetBirthdays(after: _checkSessionOnResume()));
+      if (_ready) unawaited(CourseDoseService().sync());
       // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
       // it again (at most one call: a read of the last 10 s is reused).
       if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
@@ -104,6 +108,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         HomeWidgetActionStore.instance.shellReady();
         final trial = _maybeShowTrialCountdown(), account = _checkAccountAfterSignIn();
         _ready = true;
+        unawaited(CourseDoseService().sync());
         // A notification tap that launched the app, then the reminders that
         // fell due while it was closed. The tap is read by the notifications
         // plugin on its own time: waited for, so it is asked first.
@@ -210,19 +215,25 @@ class _HomeShellPageState extends State<HomeShellPage> {
     }());
   }
 
-  /// The owner tapped a medicine dose's notification: the course's page, where
-  /// its days and «Fatto» are (no question per dose).
+  /// The owner tapped a medicine dose's notification: that dose, to answer about it, or
+  /// its course when it does not say which.
   void _openTappedCourse() {
     if (!_ready || !mounted) return;
-    final id = NotificationTaps.instance.takeCourse();
-    if (id == null) return;
+    final tapped = parseCoursePayload(NotificationTaps.instance.takeCourse());
+    if (tapped == null) return;
     unawaited(() async {
       final reminders = await RemindersRepository().loadActiveReminders();
-      final matches = reminders.where((r) => r.id == id);
-      if (matches.isEmpty || !mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: matches.first)),
-      );
+      await ReminderAnswersStore.instance.ensureLoaded();
+      final course = reminders.where((one) => one.id == tapped.id).firstOrNull;
+      if (course == null || !mounted) return;
+      final day = tapped.day;
+      final dose =
+          day == null ? null : CourseDoseService().dosesOf(course).find(day, tapped.time);
+      if (dose == null) {
+        openCoursePage(context, course);
+      } else {
+        await showDoseSheet(context, dose);
+      }
     }());
   }
 
@@ -232,7 +243,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingPostponeId.removeListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
-    NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
+    NotificationTaps.instance.pendingCourse.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
     _openingLimit?.cancel();
     HomeWidgetActionStore.instance.shellGone();

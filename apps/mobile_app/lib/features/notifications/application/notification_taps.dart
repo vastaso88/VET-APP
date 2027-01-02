@@ -19,9 +19,9 @@ class NotificationTaps {
   /// shell to open that pet's memorial page.
   final ValueNotifier<MemoryTap?> pendingMemory = ValueNotifier<MemoryTap?>(null);
 
-  /// The medicine course whose dose notification the owner tapped, waiting for
-  /// the shell to open the course's page.
-  final ValueNotifier<String?> pendingCourseId = ValueNotifier<String?>(null);
+  /// The payload of the medicine dose the owner tapped (see [parseCoursePayload]),
+  /// waiting for the shell to open that dose.
+  final ValueNotifier<String?> pendingCourse = ValueNotifier<String?>(null);
 
   /// The reminder whose «Tra 1 ora» the owner tapped in its notification,
   /// waiting for the shell to put it off.
@@ -44,8 +44,7 @@ class NotificationTaps {
       return;
     }
     if (payload != null && payload.startsWith(kCoursePayloadPrefix)) {
-      final id = payload.substring(kCoursePayloadPrefix.length);
-      if (id.isNotEmpty) pendingCourseId.value = id;
+      if (parseCoursePayload(payload) != null) pendingCourse.value = payload;
       return;
     }
     if (payload == null || !payload.startsWith(kReminderPayloadPrefix)) return;
@@ -80,9 +79,9 @@ class NotificationTaps {
 
   /// Takes the pending course tap (so it is handled once).
   String? takeCourse() {
-    final id = pendingCourseId.value;
-    pendingCourseId.value = null;
-    return id;
+    final payload = pendingCourse.value;
+    pendingCourse.value = null;
+    return payload;
   }
 
   /// Takes the pending «Tra 1 ora» (so it is handled once).

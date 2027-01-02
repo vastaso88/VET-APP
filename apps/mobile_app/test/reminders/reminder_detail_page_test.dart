@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/course_dose_parts.dart';
 import 'package:vet_app_mobile/l10n/date_formats.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
@@ -79,7 +81,63 @@ void main() {
           '${formatAppShortDay(_in(2), withYear: withYear)}'),
       findsOneWidget,
     );
-    expect(find.text('Giorno 1 di 3'), findsOneWidget);
+    expect(find.text('Moka · Giorno 1 di 3'), findsOneWidget);
+  });
+
+  group('a course is its doses', () {
+    late ReminderEntry course;
+
+    Future<void> open(WidgetTester tester, String id, {int from = -1}) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 1600);
+      addTearDown(tester.view.reset);
+      ReminderAnswersStore.instance.debugReset();
+      await ReminderAnswersStore.instance.ensureLoaded();
+      ReminderAnswersStore.instance.debugAskedFrom = null;
+      course = ReminderEntry(
+        id: id,
+        petName: 'Moka',
+        title: 'Antibiotico',
+        kind: EventKind.course,
+        dueAt: _in(from),
+        courseDurationDays: 3,
+        doseTimes: const ['00:00', '23:59'],
+        category: ReminderCategory.therapy,
+      );
+      await pump(tester, course);
+    }
+
+    testWidgets('today and the days before, each with its own answer; no «Fatto» for the whole',
+        (tester) async {
+      await open(tester, 'dettaglio-dosi');
+      expect(find.text('Fatto'), findsNothing);
+      expect(find.byType(DoseRow), findsNWidgets(4));
+
+      await tester.tap(find.text('Segna tutte «Non ricordo»'));
+      await tester.pumpAndSettle();
+      expect(find.text('Non ricordo'), findsNWidgets(2));
+      expect(find.text('Segna tutte «Non ricordo»'), findsNothing);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      expect(find.text('Non ricordo'), findsNothing);
+    });
+
+    testWidgets('«Concludi il ciclo» says how many days go, and only ends it when confirmed',
+        (tester) async {
+      await open(tester, 'dettaglio-concludi', from: 0);
+      await tester.tap(find.text('Concludi il ciclo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dopo oggi restano 2 giorni: non suoneranno più.'), findsOneWidget);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      expect(_saved(await RemindersRepository().loadReminders(), course.id).isDone, isFalse);
+
+      await tester.tap(find.text('Concludi il ciclo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Concludi il ciclo'));
+      await tester.pumpAndSettle();
+      expect(_saved(await RemindersRepository().loadReminders(), course.id).isDone, isTrue);
+    });
   });
 
   testWidgets('one of an earlier day still open is late', (tester) async {
