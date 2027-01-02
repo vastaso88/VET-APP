@@ -95,7 +95,7 @@ def test_lisbon_workflow_only_runs_the_twin_trial() -> None:
     assert "persist-credentials: false" in text
     assert re.findall(r"^\s+(?:- )?run: (.+)$", text, re.MULTILINE) == [
         "uv sync --locked",
-        "uv run --no-sync python -m scripts.collaudo.lisbona_snapshot",
+        "uv run --no-sync python -m scripts.collaudo.verifica_mappe",
     ]
     assert set(re.findall(r"secrets\.([A-Z_]+)", text)) == {
         "COLLAUDO_SUPABASE_REF",
