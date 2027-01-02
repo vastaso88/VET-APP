@@ -20,10 +20,13 @@ import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../settings/data/layout_settings_store.dart';
+import '../../data/reminder_answers_store.dart';
 import '../../data/reminders_repository.dart';
+import '../../domain/course_doses.dart';
 import '../../domain/reminder_calendar.dart';
 import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
+import 'course_dose_parts.dart';
 import 'done_mark.dart';
 import 'kind_sign.dart';
 
@@ -253,8 +256,36 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
     if (!isSameDay(day, now)) return const [];
     return [
       for (final reminder in widget.reminders)
-        if (occurrenceDay(reminder).isBefore(dayOnly(now)) && isAwaitingConfirmation(reminder, now))
+        if (reminder.kind == EventKind.course
+            ? _dosesOf(reminder).pastOpen.isNotEmpty
+            : occurrenceDay(reminder).isBefore(dayOnly(now)) &&
+                isAwaitingConfirmation(reminder, now))
           reminder,
+    ];
+  }
+
+  CourseDoses _dosesOf(ReminderEntry course) => CourseDoses(
+        course,
+        now: DateTime.now(),
+        answers: ReminderAnswersStore.instance.answers,
+        askedFrom: ReminderAnswersStore.instance.askedFrom,
+      );
+
+  /// A row for each dose of [course] on [day]; the note of the day under the last one.
+  List<Widget> _doseTiles(ReminderEntry course, DateTime day) {
+    final doses = _dosesOf(course).on(day);
+    final note = widget.noteOf?.call(course, day) ?? '';
+    return [
+      for (final dose in doses)
+        _ReminderTile(
+          reminder: course,
+          day: day,
+          dose: dose,
+          done: dose.isAnswered,
+          note: dose == doses.last && note.isNotEmpty ? note : null,
+          onTap: () => unawaited(showDoseSheet(context, dose)),
+          onMarkDone: () => unawaited(tapDose(context, dose)),
+        ),
     ];
   }
 
@@ -487,8 +518,21 @@ class _MonthCalendarViewState extends State<MonthCalendarView> {
         );
     final rows = [
       for (final pet in birthdays) _BirthdayTile(pet: pet),
-      for (final reminder in late) tile(reminder, late: true),
-      for (final reminder in reminders) tile(reminder, late: false),
+      for (final reminder in late)
+        if (reminder.kind == EventKind.course)
+          _ReminderTile(
+            reminder: reminder,
+            pastDoses: _dosesOf(reminder).pastOpen,
+            onTap: () => openCoursePage(context, reminder),
+            onMarkDone: () => openCoursePage(context, reminder),
+          )
+        else
+          tile(reminder, late: true),
+      for (final reminder in reminders)
+        if (reminder.kind == EventKind.course)
+          ..._doseTiles(reminder, day)
+        else
+          tile(reminder, late: false),
     ];
     final label = isSameDay(day, DateTime.now())
         ? context.l10n.remindersTodayCapitalized
@@ -674,7 +718,15 @@ class _ReminderTile extends StatelessWidget {
     this.day,
     this.done = false,
     this.note,
+    this.dose,
+    this.pastDoses,
   });
+
+  /// The one dose of a course it is about.
+  final CourseDose? dose;
+
+  /// Those of the days before, still to be answered about.
+  final List<CourseDose>? pastDoses;
 
   /// Its note, empty when there is none yet; null where notes are not spoken of.
   final String? note;
@@ -697,17 +749,31 @@ class _ReminderTile extends StatelessWidget {
     const size = 44.0;
     // Each row names its animal; under the title, so that neither is cut or made
     // smaller.
+    final one = dose, past = pastDoses;
+    final now = DateTime.now();
     final details = [
       if (reminder.petName.isNotEmpty) reminder.petName,
-      if (day == null) context.l10n.homeOverdueLabel,
-      presentation.dateLabel,
+      if (one != null)
+        doseLine(context.l10n, one, now)
+      else if (past != null)
+        context.l10n.dosesPast(past.length)
+      else ...[
+        if (day == null) context.l10n.homeOverdueLabel,
+        presentation.dateLabel,
+      ],
     ].join(' · ');
 
     // With a large text the title has the whole width under the face, and grows a
     // little less: beside it, long words were broken in two.
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     final face = NoticeMarked(
-      count: (notices) => done ? 0 : notices.about(reminder.id),
+      count: (notices) => one != null
+          ? notices.aboutDose(one.key)
+          : past != null
+              ? notices.aboutPastDoses(reminder.id)
+              : done
+                  ? 0
+                  : notices.about(reminder.id),
       dot: true,
       offset: const Offset(2, -1),
       child: pet != null
@@ -748,7 +814,14 @@ class _ReminderTile extends StatelessWidget {
         ],
       ],
     );
-    final mark = done
+    final mark = one != null
+        ? DoseMarkButton(dose: one, now: now, onTap: onMarkDone)
+        : past != null
+            ? SizedBox.square(
+                dimension: kMinInteractiveDimension,
+                child: Icon(Icons.chevron_right_rounded, color: AppColors.text),
+              )
+            : done
         ? const SizedBox.square(
             dimension: kMinInteractiveDimension,
             child: Center(child: ReminderDoneMark(done: true)),

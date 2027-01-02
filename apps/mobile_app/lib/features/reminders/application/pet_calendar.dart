@@ -47,6 +47,7 @@ class PetCalendar {
     Iterable<MedicalRecordEntry> records = const [],
     Iterable<PetConditionEntry> conditions = const [],
     Iterable<DoneEvent> events = const [],
+    DateTime? askedFrom,
   }) {
     final recordsById = {
       for (final record in records)
@@ -60,6 +61,7 @@ class PetCalendar {
       [for (final reminder in reminders) if (reminderIsOfPet(reminder, pet)) reminder],
       now: now,
       answers: answers,
+      askedFrom: askedFrom,
       recordIds: [
         ...recordsById.keys,
         for (final event in eventsById.values) if (event.isDone) event.id,
@@ -108,6 +110,14 @@ class PetCalendar {
     }
     for (final event in eventsById.values) {
       if (!event.isDone || shown(event.id)) continue;
+      // A dose is under its course, or in the day's entry of the history.
+      if ((event.dose ?? '').isNotEmpty) {
+        final day = isoDate(event.dueOn).replaceAll('-', '');
+        if (recordsById.containsKey('reminder-${event.reminderId}-$day') ||
+            shown('done-${event.reminderId}-$day')) {
+          continue;
+        }
+      }
       // Opened again, or moved back there: it is to be done.
       if (activities.entries.any((entry) =>
           entry.id == event.reminderId &&
@@ -141,7 +151,16 @@ class PetCalendar {
       day: on,
       reminder: entry,
       record: _records[completedRecordId(entry, on: on)],
-      event: _events[DoneEvent.idFor(entry.id, on)],
+      event: _events[DoneEvent.idFor(entry.id, on)] ??
+          // Of a course the note is on one of the doses of the day.
+          (entry.kind == EventKind.course
+              ? _events.values
+                  .where((event) =>
+                      event.reminderId == entry.id &&
+                      isSameDay(event.dueOn, on) &&
+                      event.notes.isNotEmpty)
+                  .firstOrNull
+              : null),
     );
   }
 }
@@ -157,7 +176,7 @@ List<DoneEvent> doneEventsOnThisPhone(
   return [
     for (final answer in answers)
       if (byId[answer.reminderId] case final reminder?)
-        if (answer.done && !reminder.effectiveCategory.isClinical)
+        if (answer.done && answer.dose == null && !reminder.effectiveCategory.isClinical)
           if (petOfReminder(pets, reminder) case final pet?)
             DoneEvent.of(
               reminder,

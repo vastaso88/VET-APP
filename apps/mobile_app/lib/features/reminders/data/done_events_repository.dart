@@ -11,6 +11,7 @@ import '../../../shared/date/calendar_days.dart';
 import '../../billing/data/plan_access_refusal.dart';
 import '../domain/done_event.dart';
 import '../domain/reminder_category.dart';
+import 'reminder_answers_store.dart';
 import 'reminders_repository.dart';
 
 /// What was done, in `pet_done_events` (the owner's rows only, see
@@ -39,21 +40,24 @@ class DoneEventsRepository {
   final String? Function() _ownerId;
 
   /// Those of [petId], or of all the animals; those opened again are included
-  /// ([DoneEvent.isDone]).
-  Future<List<DoneEvent>> load({String? petId}) async {
+  /// ([DoneEvent.isDone]). The latest come first: the server answers with a limited number.
+  Future<List<DoneEvent>> load({String? petId, DateTime? from}) async {
     final client = _resolveClient();
     if (client == null) {
       return [
         for (final event in _preview.values)
-          if (petId == null || event.petId == petId) event,
+          if ((petId == null || event.petId == petId) &&
+              (from == null || !event.dueOn.isBefore(from)))
+            event,
       ];
     }
     final ownerId = _ownerId();
     if (ownerId == null) return const [];
     try {
-      final query = client.from(_table).select().eq('owner_id', ownerId);
-      final rows =
-          await (petId == null ? query : query.eq('pet_id', petId)).timeout(_timeout);
+      var query = client.from(_table).select().eq('owner_id', ownerId);
+      if (petId != null) query = query.eq('pet_id', petId);
+      if (from != null) query = query.gte('due_on', isoDate(from));
+      final rows = await query.order('due_on', ascending: false).timeout(_timeout);
       return rows.map(_fromRow).nonNulls.toList();
     } on PostgrestException catch (error) {
       if (_isMissingTable(error)) return const [];
@@ -186,34 +190,64 @@ class DoneEventsRepository {
         'pet_id': event.petId,
         'reminder_id': event.reminderId,
         'title': event.title.length > 300 ? event.title.substring(0, 300) : event.title,
-        'kind': event.kind.name,
+        'kind': switch (event.answer) {
+          DoseAnswer.notGiven => _notGiven,
+          DoseAnswer.unknown => _unknown,
+          _ => event.kind.name,
+        },
         'category': event.category?.key,
         'due_on': isoDate(event.dueOn),
         'done_at': event.doneAt?.toUtc().toIso8601String(),
         if (event.notes.isNotEmpty) 'notes': event.notes,
       };
 
+  /// The kinds of the doses that were not given, which an older version of the app does
+  /// not show.
+  static const _notGiven = 'course_not_given', _unknown = 'course_unknown';
+
+  static final _doseTime = RegExp(r'-\d{8}-(\d{2})(\d{2})$');
+
   static DoneEvent? _fromRow(Map<String, dynamic> row) {
     final due = DateTime.tryParse(row['due_on'].toString());
     if (due == null) return null;
+    final time = _doseTime.firstMatch(row['id'].toString());
+    final answer = switch (row['kind']) {
+      _notGiven => DoseAnswer.notGiven,
+      _unknown => DoseAnswer.unknown,
+      'course' => row['done_at'] == null ? DoseAnswer.reopened : DoseAnswer.given,
+      _ => null,
+    };
     return DoneEvent(
       id: row['id'].toString(),
       petId: row['pet_id'].toString(),
       reminderId: row['reminder_id'].toString(),
       title: (row['title'] ?? '').toString(),
-      kind: EventKind.values.asNameMap()[row['kind']] ?? EventKind.spot,
+      kind: answer != null
+          ? EventKind.course
+          : EventKind.values.asNameMap()[row['kind']] ?? EventKind.spot,
       category: ReminderCategory.tryFromKey(row['category']),
       dueOn: DateTime(due.year, due.month, due.day),
       doneAt: DateTime.tryParse(row['done_at'].toString())?.toLocal(),
       notes: (row['notes'] ?? '').toString(),
+      answer: answer,
+      dose: answer == null ? null : (time == null ? '' : '${time.group(1)}:${time.group(2)}'),
     );
   }
 
   static bool _isMissingTable(PostgrestException error) =>
       error.code == '42P01' || error.code == 'PGRST205';
 
-  static ReminderSyncException _failure(Object error, String message) =>
-      ReminderSyncException(handlePlanRefusal(error)?.message ?? message);
+  static ReminderSyncException _failure(Object error, String message) {
+    final plan = handlePlanRefusal(error);
+    return ReminderSyncException(plan?.message ?? message,
+        refused: plan != null || (error is PostgrestException && isRefusal(error.code)));
+  }
+
+  /// Whether the database said no to this row, now and the next time: not allowed, or not
+  /// valid. A server that is down or a session to renew is not a no.
+  @visibleForTesting
+  static bool isRefusal(String? code) =>
+      code == '42501' || RegExp(r'^2[23]\w{3}$').hasMatch(code ?? '');
 
   SupabaseClient? _resolveClient() {
     if (_client != null) return _client;

@@ -239,7 +239,7 @@ void main() {
       // Android has not rung it yet (no exact alarms): the app is opened at 8:20.
       await openAppAt(DateTime(2026, 10, 7, 8, 20));
       expect([for (final n in gateway.rung) n.at], [first]);
-      expect(gateway.rung.single.payload, 'course:cure');
+      expect(gateway.rung.single.payload, 'course:cure:20261007:0800');
       expect(onPhone().first, second);
       // Once only.
       await openAppAt(DateTime(2026, 10, 7, 8, 25));

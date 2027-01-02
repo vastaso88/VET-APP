@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/reminders_repository.dart';
-import '../../domain/reminder_completion.dart';
 import '../pages/reminders_pages.dart';
 import 'reminder_completion_sheet.dart';
 
@@ -26,18 +25,20 @@ class ReminderMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final course = reminder.kind == EventKind.course;
     return PopupMenuButton<_Action>(
       tooltip: context.l10n.remindersMenuTooltip,
       icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
       onSelected: (action) => _run(context, action),
       itemBuilder: (menuContext) => [
         PopupMenuItem(value: _Action.edit, child: Text(menuContext.l10n.commonEdit)),
-        if (!reminder.isDone)
+        // Of a course each dose is marked on its own, from its page.
+        if (!reminder.isDone && !course)
           PopupMenuItem(
             value: _Action.done,
             child: Text(menuContext.l10n.remindersMenuMarkDone),
           ),
-        if (!reminder.isDone && courseGoesOn(reminder, DateTime.now()))
+        if (!reminder.isDone && course)
           PopupMenuItem(
             value: _Action.endCourse,
             child: Text(menuContext.l10n.remindersCourseEnd),

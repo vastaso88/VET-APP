@@ -7132,10 +7132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersDoneDismissed => 'Marked as not done.';
 
   @override
-  String get remindersDoneCourseContinues =>
-      'The course goes on: the days left are still planned.';
-
-  @override
   String get remindersPostponeTitle => 'When would you like to be reminded?';
 
   @override
@@ -8727,4 +8723,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aroundWorldAskTitle => 'Who to ask';
+
+  @override
+  String get dosesToMark => 'To mark';
+
+  @override
+  String dosesGivenAt(String time) {
+    return 'Given at $time';
+  }
+
+  @override
+  String dosesGivenOn(String when) {
+    return 'Given: $when';
+  }
+
+  @override
+  String get dosesNotGiven => 'Not given';
+
+  @override
+  String get dosesUnknown => 'I don\'t remember';
+
+  @override
+  String dosesMovedTo(String time) {
+    return 'Moved to $time';
+  }
+
+  @override
+  String get dosesYesGiven => 'Yes, given';
+
+  @override
+  String get dosesWhenGiven => 'When did you give it?';
+
+  @override
+  String dosesAtTime(String time) {
+    return 'At $time';
+  }
+
+  @override
+  String dosesNowAt(String time) {
+    return 'Now, at $time';
+  }
+
+  @override
+  String get dosesOtherTime => 'Another time';
+
+  @override
+  String get dosesRemindLater => 'Remind me later';
+
+  @override
+  String dosesOpensAt(String time) {
+    return 'You can mark it from $time.';
+  }
+
+  @override
+  String dosesOpensOn(String day, String time) {
+    return 'You can mark it from $day at $time.';
+  }
+
+  @override
+  String get dosesMoveOne => 'Move only this dose';
+
+  @override
+  String get dosesMoveHint =>
+      'The move only applies on this phone. The other doses keep their time.';
+
+  @override
+  String dosesMoveRange(String from, String to) {
+    return 'Choose a time between $from and $to.';
+  }
+
+  @override
+  String get dosesOpenCourse => 'Open the course';
+
+  @override
+  String get dosesChangeTime => 'Change the time';
+
+  @override
+  String dosesAlreadyGiven(String time) {
+    return 'Already marked at $time from another phone.';
+  }
+
+  @override
+  String dosesPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses to mark',
+      one: '1 dose to mark',
+    );
+    return 'Earlier days: $_temp0';
+  }
+
+  @override
+  String dosesYesterdayAt(String time) {
+    return 'Yesterday $time';
+  }
+
+  @override
+  String get dosesAllUnknown => 'Mark all “I don\'t remember”';
+
+  @override
+  String get dosesEarlierTitle => 'Earlier days';
+
+  @override
+  String dosesTodayCount(int done, int total) {
+    return 'Today: $done of $total given';
+  }
+
+  @override
+  String get dosesTimeAhead => 'That time has not come yet.';
+
+  @override
+  String get homeTodayAllMarked => 'Today: everything marked';
+
+  @override
+  String homeTodayToMark(int count) {
+    return '$count to mark';
+  }
+
+  @override
+  String homeTodayNextAt(String time) {
+    return 'next at $time';
+  }
 }

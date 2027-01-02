@@ -181,7 +181,11 @@ void main() {
       final calendar = _calendar(
         reminders: [course],
         answers: [
-          AnsweredOccurrence(reminderId: 'cure', dueAt: _day(-2), at: _day(-1), done: true),
+          AnsweredOccurrence(
+              reminderId: 'cure',
+              dueAt: _day(-2),
+              at: _day(-1).add(const Duration(hours: 9)),
+              done: true),
         ],
         events: [_event(course, on: _day(-1))],
       );

@@ -23659,5 +23659,266 @@
       "de": "ba77c0610a63bb2b938e3442a1dafe4be8cd8d19b3de76a18d9f75bbf8f91df1",
       "fr": "ec9168c7776d1fa58b5b96d55c104ee950679167a684ab96f90967720fd4c6d9"
     }
+  },
+  "ui:dosesToMark": {
+    "source": "849ce6806023ad7635011e6b49ca9364ccf2d15f19f8f81b695cbb741dc8f389",
+    "targets": {
+      "en": "742b8a89e88af13fd6e9e3cc2655bc50a145517f8e8db87571e9b0e6bbf0bd87",
+      "es": "023454ff2994efff8b040241473eefb917f849a099bb8d376781bd9e3604772f",
+      "de": "aa6169ea48ef8fc195acc8dcd11a2c364a32b929908384ba6dcf6d0e093ff5ce",
+      "fr": "423416649f860c78ddde400cab3dc69a29f829e1352595c714cde18a9bd9ad93"
+    }
+  },
+  "ui:dosesGivenAt": {
+    "source": "0d0f2c54149b04c004ba7930323ae10f9ff1137bf1fd4649fa90d4122d8e49ab",
+    "targets": {
+      "en": "e49fe53384b79cb0f9fa8fa10eadb2cd8d4d5964474db67634988179a1b307bb",
+      "es": "b8bc96673f884b7ce64e68e02eb651def1e4b05708bb9781206578d615a60884",
+      "de": "88b86e8d373e78d1cd90fda6914b73539757cdf0cefab86bf5a0683a644bfdcc",
+      "fr": "4335857c2e8e74bb147b644e94bd4d9fe25d5088a5101d0b1639eb90e719d30b"
+    }
+  },
+  "ui:dosesGivenOn": {
+    "source": "48811f458df76da2e6d7b583d662239f5083f4cab5623f704c96f543c33cc27a",
+    "targets": {
+      "en": "f3647efbe1564c5065176f41ec39eb2737d7ed3be7a50bfdbe3b6e73375d2565",
+      "es": "76b31f76c4f328a78ae320fc66c70d622ab6fe37cb40f01026e9705f9d9f5ac7",
+      "de": "0860c797728e6e09c266dc953d377f28cbb1689d26812fa472d89e2a52e6777f",
+      "fr": "29ad0e0b2992086a07d56fb645156826b7ac6f1ecd9734865f7d902cc76d22a7"
+    }
+  },
+  "ui:dosesNotGiven": {
+    "source": "d20427f7cbf0e00c9fccb5330869ad603f3dc8faae909b0672380b9afae8f259",
+    "targets": {
+      "en": "526af30eb06ccc3659f019b91130e0aa11dfc0d6dcb8b440564a325b544873f2",
+      "es": "073c91edc4749dee0c2b3ab1f820f335b672ab14ae1117c63421b8153c2a4450",
+      "de": "e406ffbc31b977cb4edddd69865540a651cfd73062faba510f0b6f7280a49416",
+      "fr": "a6ebf7960f463b4ed38ab965492ffa82a916530e97b727dbc62613bc6a0df7d6"
+    }
+  },
+  "ui:dosesUnknown": {
+    "source": "5be6d2bbbf791d9a95e21720aa1ee6cf007137c34ce72ffc5e1c4551977fd725",
+    "targets": {
+      "en": "2e10c8fe33a44ebfc26ebc02abd9f9a1fb0396b0487d5cd3d2a2fcaeca796455",
+      "es": "5afdb2c36c967a9ce470a13d12260a5c7e74875d110792f0d26de1752a9bfef9",
+      "de": "4d26681084037460ea884cdea8e1967d05bd25266ae2b7c2eda0fe99e0f70cf7",
+      "fr": "328138097a302fe40f7deee613316dab6ccc3c93a945c1ccd2e26132c131a3a4"
+    }
+  },
+  "ui:dosesMovedTo": {
+    "source": "7ee28c0387ed0ae9433c40b44119b94731a4effd903352bc31fe39afed454f78",
+    "targets": {
+      "en": "61de5018beac74f4321e6df681e3447c647b62e246a803300474da229b71a526",
+      "es": "e58f9ca0d11880e38ef74c03a549dbd41e4de3f644667412797d8730ffc1cb10",
+      "de": "88c8e7b290d2b56ce1e5deb71a0acb3be4b96fe25cdfe66839b77389305293ef",
+      "fr": "90b142a3757d0082d5a15b50917f2cf3be4a9cd367ac6600ec184ea5473cfb2a"
+    }
+  },
+  "ui:dosesYesGiven": {
+    "source": "db946aba0d5fb74f3398fa7bca45426f8cebab092f63f73ca52cee01000445a4",
+    "targets": {
+      "en": "2075660bcd3a5ba7f3e70614bf4ef586fb7c0aa161d04e2ab1614791117cae9d",
+      "es": "5db6424098410b2ab47e17e2eac9b956c935b2a30b733e5803bd6fb7b60fb35e",
+      "de": "53691b582d4725cae749124a98bd88be944f5d32dfa302cbc96d541e341ddebe",
+      "fr": "70b36b400d4853e1328039c9606d7fdf56e0b0286597da6227ddbdb3305e7f36"
+    }
+  },
+  "ui:dosesWhenGiven": {
+    "source": "966c4d881089e7bfc4911814fb363e77d08666eadb49cb0dc8198f7c8e22519e",
+    "targets": {
+      "en": "d575ff2bacb5f72a3be7768d593e6b074e0ab5ae77cfa39a9a25eeef9588e9da",
+      "es": "58064b1f4390129a1a025396dd5c92907dc4cdcb361146770f0fc5086e6c3cab",
+      "de": "45db31825e9746e12bc37b3242e7c9c00302da494d2661aa4222ed7c5781c917",
+      "fr": "35baa43e4c49e2ea0c7efde75383dd3d40bded6423db16e9cb270295bd2584ec"
+    }
+  },
+  "ui:dosesAtTime": {
+    "source": "778fbf6398cd74b5d1977144abf1310568c6231e0990153721ef81a70b8a0d4e",
+    "targets": {
+      "en": "c91f4ebdd187a0eef41a4f32f6131c10b8cd5fff0bf82c127cbb1c009edcbb55",
+      "es": "0b176cee45c5fc5948e67302dd45de86c018d19a3847bb01cb8142d00ab0f1e6",
+      "de": "510aafe35b342347dc41e8c4eea32fff6ddbaac031531261ab36fb5b6b4ff876",
+      "fr": "5769ddb84f0661404269d4661bc615929d26aae6576cbc559342b076a6616a41"
+    }
+  },
+  "ui:dosesNowAt": {
+    "source": "428d6eb58ac256c845009dcb1b3e10fab5db3491eaece098c3feaeecd3fbf4e1",
+    "targets": {
+      "en": "41d0950c50c0acdb251bec97b9126946c7715a1a7f3b0dc0a725a6af445776c5",
+      "es": "7029ca24dcce6062563aa7e365d28078ff4ab315fec614372340f36757e6dec1",
+      "de": "0d2611f9426cc26081944b583f5c3242cb67e18cfc33e39c6b39164983168b7b",
+      "fr": "b35a4a94c7a0138843557696a2bfea8f728652b08b7ccd0fefccba413b3e301f"
+    }
+  },
+  "ui:dosesOtherTime": {
+    "source": "f7efd3cd2308ca25e37daf2223adb7062ad9d626ea912a1161f5d275e57627ed",
+    "targets": {
+      "en": "890375cf253ee7f76419c5b7b54d6766b17252046f6ede4166fecda820a60e10",
+      "es": "31936dcb348eb0281fefd3f4984ba12b07e8a8bc1eff5354c00f1f9d002fef1a",
+      "de": "3be25f2b41b76ba2f475f9b06f9fb2e2449c89b4bd43fcb8c57277046ad29255",
+      "fr": "338dc367fad8b0a644d7aab79cb4eb982ac811afa500c655cc74a563d8ab6131"
+    }
+  },
+  "ui:dosesRemindLater": {
+    "source": "1d1e81038b25cafbfe13f5c5aff8ec1409d95cf18ba391e428b3fd5deb3dc30b",
+    "targets": {
+      "en": "1971d4ddbe410e3d6e56e294583effe5c532fdf50612b5c3a021757f3d6ab79a",
+      "es": "d49017f85ec2833671c710432f825cc0c8ed8a61965d8168542ec7894e69f34f",
+      "de": "018c59125a2a84b125a65adab93bdcb7c92ea6efdc9308fec662f489be6d8d5b",
+      "fr": "cd8ef7b2fff1b3943ba37034ec423b33f79e99b14ebadb525b0c7c2e64ff070c"
+    }
+  },
+  "ui:dosesOpensAt": {
+    "source": "ff04f3626a468361c694c57a66ac0e17cd97ce7cc8a4bbd812b11a784db96b7e",
+    "targets": {
+      "en": "27cf7a74e0afda318603bfd2b9d4e235ace02bb3d7cefc75eac2f32a29859845",
+      "es": "9b6c8a21352ae4e8430fd8679c5e5b1a20f81c7879102921b480e6ca8bb4f5eb",
+      "de": "3c9b8b553689c2047ee1d146958792c90b87315e2d6d86b76dc268d093c69b4c",
+      "fr": "ed97defc2ae1a9c8c35204ce509b928af087eb6e262f5c0a797518db1632817c"
+    }
+  },
+  "ui:dosesOpensOn": {
+    "source": "3f48147e1b27837f4e7a235d6b1f69e154288544b1faad7feb88f5ff5d4f11eb",
+    "targets": {
+      "en": "d2edbf001c39ebf74005741450133269d7274890a0c36bf06de67be4baa04813",
+      "es": "d5d8201a0a284a0e99b1aa9f89f7b7e6490ad034f0106841ddd14345aada2c75",
+      "de": "b9b9ac735caff2b47a526b9571bc59fb38f57009414aec2c79456ea18f6db6b0",
+      "fr": "99faed0d7332c15e651c3388db831c94a61a36444d73d6c2506193cebe245c63"
+    }
+  },
+  "ui:dosesMoveOne": {
+    "source": "4cec1b323dfc83d3e87208b0495fc7f19f8378a75b83729baa35c323f416fa13",
+    "targets": {
+      "en": "ae3e9645e959a6930de217964f0eb11010f5ee4682288500a1f4f217428a7b62",
+      "es": "dc489c38548ef4ac0615db7321f206a6772245d44a09403dc2f277c76b6f3bdf",
+      "de": "7c1f8eabf409067ccea3951d21a3e42f4c2e801603fb2196632d0d26a4e78aa9",
+      "fr": "e5cece40e88639ffc9bd02a128d9e1fefbc34a12736cb1f2cb1254dde670abca"
+    }
+  },
+  "ui:dosesMoveHint": {
+    "source": "ad3134d28976e7e3e50da037cbfd15ffb9191b110e1d5c06e0d8c4abc56e34ef",
+    "targets": {
+      "en": "162c483cb0edcbdef5ede5f423c7ed4eb7c89f18c639c6b348a9255d67516c43",
+      "es": "7315251b11c3aeb008a6a30ed8a73e7101517d80f7d59ad6f58f60b86abe93ff",
+      "de": "958d20ef044f331dcc184df324c3ed6733d11f24fce972fe7674c67088314f50",
+      "fr": "6cf782c8f8929223bb8926fce6b016622dbe8de17c0f92b594cf6c96958a5655"
+    }
+  },
+  "ui:dosesMoveRange": {
+    "source": "e21497a3b3a5cbe4a48e8ceeddc70b1cbbd224c8c8c0962ec1ef81e53ed1f31b",
+    "targets": {
+      "en": "695f9e6ab0c0c5fa52ce0ab5ce3ebf400406ea3825a34e242bcda9201f193db4",
+      "es": "de1d20e64243642420c59b2e59a568aa1d26e6a5eb2c1ad9f2c2e8f5cacf649f",
+      "de": "a1bf811b4ac1f451ab778d32f435a7c58cd532bca1ee4c4b8e36b89c6184c300",
+      "fr": "f6051422143ba18297e0d08de276db955909a5a134ade8c65fffa9a2809b92ce"
+    }
+  },
+  "ui:dosesOpenCourse": {
+    "source": "137834bea847d56520abc6d1365ea677f50d1583fc1d7b10c44db0dedffa89f1",
+    "targets": {
+      "en": "2a36e575b88b085a62f1f2a4cb2276d8fe2b5e1b044ee6387e4dc7f738ddc4cd",
+      "es": "f2b1a7c4ab272416753508df7e565cfe2f27ace8eb8d3b0479e856c051ce3297",
+      "de": "f9d955c8272438f55428f4bd313317d904bcbb18d8cc50c2cba8462bd93253cc",
+      "fr": "10ff7400ee8ebfb767e030865e0637133eed52cd9f0bbde855463467c20524c7"
+    }
+  },
+  "ui:dosesChangeTime": {
+    "source": "a0c8606986914680c55435232e17253f7d55bc11ba91dac81f0389e26c2cb991",
+    "targets": {
+      "en": "e1ce2d873d17323b15e7da435c20a97a2fa7ef258674bf21dcf8ce5c33af5108",
+      "es": "4fd3b25d228fcb2c26f2adc6c92744d310e4a370eaec89e1e8fc7b0742c1cc30",
+      "de": "5e3cfff7f12ecd3aeabe76e48660b465f5a8484fce2e28b7d611fffa1c7fea8d",
+      "fr": "7db397b9bef90fc2099f2b978a9feecb247e612f645bbdabae435461930d626d"
+    }
+  },
+  "ui:dosesAlreadyGiven": {
+    "source": "91d07e16e59975beac28c0e5f7c591639eb8e5d6f82509e86ebe1de9fb78aed3",
+    "targets": {
+      "en": "7966c2d5820e4cf33d3f3226961e7dcb7f38ece6d5c123de2d9a24c1bafc2435",
+      "es": "18f6bafab2a176550a7b4fbcc7adc326fae90304d81357b48536fe1d40056e8e",
+      "de": "72823361c08cb753c1c16079d4c6b39fc82e20ab44511bb78d87695eaf8922e8",
+      "fr": "698c5d743f3f579b3c1c9445e0889ec6fbca6136aee482b15a2d5877333f32a0"
+    }
+  },
+  "ui:dosesPast": {
+    "source": "a2d6b2423ec676b9968db98ff3172eaf07141fc9f5e007abef83125986776d24",
+    "targets": {
+      "en": "56f2b75cc89167efe7f84c90c16793e4b2c384ed0a3e50a34968f6b5b5ab4b7f",
+      "es": "ac928d4f8c81d492dcb2e62517f895fa2fbaec8403aa64f62558140be55010db",
+      "de": "ce94d4234014479ce4019939582d9a651e8065075874db59fbb6337ea182b671",
+      "fr": "883810138f7e76f78c6e32531fcac27bdb94db99307c4ddb258e94348546f18a"
+    }
+  },
+  "ui:dosesYesterdayAt": {
+    "source": "5ce2e37872bbc7e56dcd470316027702b1591099c65ac9cfbbca9498ef9c56fd",
+    "targets": {
+      "en": "a70631d74feace6d95ab59a2560e999b414a1174fad2696eb57d898e93c4bc87",
+      "es": "b32f8d97ed59079e4d2ab8d79372fd3c02468b7845b4c918afb9f0000d32a2e3",
+      "de": "60e12477bb626b0c8679da5caa3c3762c71ac70f618f04f487ba979030617d76",
+      "fr": "3f8b2bf188ba127fa08013e56509c35bc9cddef327bdf12b3170907702746f77"
+    }
+  },
+  "ui:dosesAllUnknown": {
+    "source": "2ee8c9481d0dc54b38b2a604e8cc1afc924e9e5e1c3db9101be8d570b7a5ebea",
+    "targets": {
+      "en": "737af09ccf8fe71a7f44b9f84e3374a54fb08410aaf1764fb3282a6545cc8aa4",
+      "es": "06a5afdc4d8375a6021f476a5be5a66bb2fdcd0f51704bfeefcfa9c18e2ad128",
+      "de": "2aed74910a1f1ae4bec953dad56af7f31a03c008465033a18be22f3d08ae9721",
+      "fr": "0f2930b760869a3114700b40fef80b91f7daf3257324575b11d2a5e9122bd1b9"
+    }
+  },
+  "ui:dosesEarlierTitle": {
+    "source": "65e7b72af35aaaf57ef1bac8a8484ca1a1cb634a019a14636b620e7981c26490",
+    "targets": {
+      "en": "357803a62e23ce9385bf5de7bcff81d0ecf4c712b56c373e646a7a07c8d9f0cd",
+      "es": "d2bfeef80b8a98f456dfa928911f5329a697d32e0c420224e0a31d69ac859b1e",
+      "de": "07fff7a86aca9285cfd1c18e299b05039a3af656dd0c72431df2c635314364f1",
+      "fr": "8a8719996f093f16047c644fdb7162ab543ff142a10f3bdc8e278f53f61c0258"
+    }
+  },
+  "ui:dosesTodayCount": {
+    "source": "8ffdd84302c6052b2e2ba64a09e19a7c865042f0db8b2acc9e6b6811cfed2620",
+    "targets": {
+      "en": "c0ae2b9a87c2674741c6c119e305cc8b5a05f597f82631df7e2a60ec59d91f8f",
+      "es": "53f0da8d8c3bf7994ed5693018a249e8b1772c46877d509be2e3e2779478390f",
+      "de": "0475258ee20248d367ac8b1b7074667c31d262049efaed97209065f8e69f0300",
+      "fr": "ca5a5e007e8f0825f8a111e58125c8c49ee112b2133689dd2080d325cee605aa"
+    }
+  },
+  "ui:dosesTimeAhead": {
+    "source": "0314dbdc62ba900537823916243daf4bc79ce80ecaafd1b584bc830eaccf50f0",
+    "targets": {
+      "en": "7326c266655552d19e6fb44518c70d1cdef8b52ce54f2c0ef35042133c8e9445",
+      "es": "7500bde3d6868f2c090a34ca01f308fc15a1fdde65e034143ea323cf71322b79",
+      "de": "36063c9165af931342561bc29cc6ee74257e20d20741b277a55cd9254321a18c",
+      "fr": "624bc0b8c5c60479a4f907c2fa64ec3e03d195454ff2865f9cf930f9f4c9f322"
+    }
+  },
+  "ui:homeTodayAllMarked": {
+    "source": "2446ecbd284691b24ea2d3694718c65b88b32beaf5e00fe1388c87cb8d796055",
+    "targets": {
+      "en": "09f266a99c5d04a50a29444facf3992c6caf94be43beeb86d654c4d0b8d5bdab",
+      "es": "64fb4676746cb3e8da370231cdb92c4ced3a44c51c92c456558124377d5449e8",
+      "de": "1a8873c3cb4204e6646b8c57cad7e9165064fbfbfc974fb9b34eaa64e6e43a47",
+      "fr": "423fc518ef32057b15b8c144a4c5cfbd6d462dcf47e48bcfcc8c549a8e4f01ca"
+    }
+  },
+  "ui:homeTodayToMark": {
+    "source": "f4b3f9e9c36c70058b1c46dafb93cfb62d57d2df90244207e9a8092fe9ab024c",
+    "targets": {
+      "en": "943088ff42a5e864900168c21e24b994425eff20309155bfd1beb2ced1245aac",
+      "es": "a78d6c1f1f5a1f8eb0d1060f10909a7297a6d5cb247ec1821887bc4f047d5834",
+      "de": "62d9db44e913a55e1a9d16c4f4b1552f93835f48e2a36ea9a04f779600a7e428",
+      "fr": "63067783c0e642631c3e0c27a17f68464d80f3296acc7a7d631c0e4bfebd2c3b"
+    }
+  },
+  "ui:homeTodayNextAt": {
+    "source": "1497f97b8b5639acd47a987ebc0bb224cb0132f1a89ed4438a493cabd936ffb0",
+    "targets": {
+      "en": "1c64f983d9c1dc5adeecc5d9f42a52bb70ae1461bd2a0dafb71e13a0c8410710",
+      "es": "6a461d25958b009b605cda9cfe9bc8f240309b38bde69ce437da8b4db7ab94db",
+      "de": "8a81502d6fcc352a2c28a10d6bd9e72cdace6777b1a4a91c2f5d4d0a9d9e5873",
+      "fr": "8c0a66851a92a940ea26b81322a291333fe3ac3fd8946c8d9627563086dde2b6"
+    }
   }
 }

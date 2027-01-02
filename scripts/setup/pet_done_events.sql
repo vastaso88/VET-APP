@@ -10,6 +10,11 @@
 --   done_at null = riaperto («Segna da fare»): non si vede, ma la nota aspetta;
 --   notes        la nota del proprietario, che si aggiunge, cambia o toglie quando vuole.
 --
+-- Dal 2 gennaio 2027 anche una riga per ogni DOSE di un ciclo, pure se clinico (la cartella
+-- tiene una voce al giorno, con gli orari): id = done-<promemoria>-<giorno>-<ora>; kind dice
+-- «course» (data), «course_not_given» (non data) o «course_unknown» (non ricordo).
+-- Nessuna colonna nuova: lo script non va rilanciato.
+--
 -- Senza questo script l'app funziona come prima: gli eventi fatti si vedono dal telefono su cui
 -- sono stati segnati, e le note su di essi non si possono salvare (l'app lo dice).
 -- Protezioni uguali a quelle di reminders: RLS con *_own (animale compreso), sola lettura senza

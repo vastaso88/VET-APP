@@ -17,6 +17,7 @@ import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../notifications/application/arrived_notices.dart';
 import '../../../notifications/presentation/notice_mark.dart';
+import '../../../reminders/domain/course_doses.dart';
 
 class _SunClip extends CustomClipper<Path> {
   const _SunClip(this.sun);
@@ -39,6 +40,8 @@ class HomeArcEvent {
     this.time = '',
     this.title = '',
     this.note = '',
+    this.state = '',
+    this.dose,
     this.nextTime,
   });
 
@@ -52,6 +55,10 @@ class HomeArcEvent {
   final String time;
   final String title;
   final String note;
+
+  /// Of a dose, where it stands: «Fatta alle 08:05», «Da segnare».
+  final String state;
+  final CourseDose? dose;
 
   /// Only the next one: larger, with its time beside it.
   final String? nextTime;

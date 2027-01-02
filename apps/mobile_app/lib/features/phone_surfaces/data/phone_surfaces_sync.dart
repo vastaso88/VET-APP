@@ -167,6 +167,7 @@ class PhoneSurfacesSync {
           petsWithMemorial: pets,
           now: _now(),
           answers: answers,
+          askedFrom: ReminderAnswersStore.instance.askedFrom,
         ),
       );
     }
