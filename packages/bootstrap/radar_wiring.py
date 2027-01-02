@@ -55,25 +55,27 @@ class RadarWiring(ContainerState):
         )
 
     def open_place_bubble_service(self) -> OpenPlaceBubbleService:
+        backend = self.settings
+
+        def select_source(source: PlaceSource, settings: PlaceImportSettings) -> RadarPlacesSource:
+            if source.url.startswith(backend.supabase_url.rstrip("/") + OBJECT_PREFIX):
+                from packages.infrastructure.persistence.supabase.client import (
+                    build_supabase_client,
+                )
+
+                return OvertureSnapshotPlacesSource(
+                    build_supabase_client(backend),
+                    source=source,
+                    supabase_url=backend.supabase_url,
+                    min_confidence=settings.min_confidence,
+                )
+            return OverpassRadarPlacesSource(backend, url=source.url)
+
         return OpenPlaceBubbleService(
             self.place_zones_repository,
             self.radar_catalog_repository,
-            self._bubble_source,
+            select_source,
         )
-
-    def _bubble_source(
-        self, source: PlaceSource, settings: PlaceImportSettings
-    ) -> RadarPlacesSource:
-        if source.url.startswith(self.settings.supabase_url.rstrip("/") + OBJECT_PREFIX):
-            from packages.infrastructure.persistence.supabase.client import build_supabase_client
-
-            return OvertureSnapshotPlacesSource(
-                build_supabase_client(self.settings),
-                source=source,
-                supabase_url=self.settings.supabase_url,
-                min_confidence=settings.min_confidence,
-            )
-        return OverpassRadarPlacesSource(self.settings, url=source.url)
 
     def _build_place_zones_repository(self) -> PlaceZonesRepository:
         if self.settings.persistence_backend == "supabase":

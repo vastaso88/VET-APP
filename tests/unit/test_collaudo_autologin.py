@@ -79,6 +79,30 @@ def test_the_guard_allows_only_the_twin_and_refuses_production() -> None:
 
 
 PLACES_WORKFLOW = ROOT / ".github/workflows/radar-places-import.yml"
+LISBON_WORKFLOW = ROOT / ".github/workflows/collaudo-02-lisbona.yml"
+
+
+def test_lisbon_workflow_only_runs_the_twin_trial() -> None:
+    text = LISBON_WORKFLOW.read_text(encoding="utf-8")
+    triggers = text.split("\non:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+    assert triggers == [
+        "  push:",
+        "    branches: [issue/148-event-sources]",
+        "    paths: [.github/workflows/collaudo-02-lisbona.yml]",
+    ]
+    assert "permissions:\n  contents: read\n" in text
+    assert "if: github.repository == 'vastaso88/VET-APP'" in text
+    assert "persist-credentials: false" in text
+    assert re.findall(r"^\s+(?:- )?run: (.+)$", text, re.MULTILINE) == [
+        "uv sync --locked",
+        "uv run --no-sync python -m scripts.collaudo.lisbona_snapshot",
+    ]
+    assert set(re.findall(r"secrets\.([A-Z_]+)", text)) == {
+        "COLLAUDO_SUPABASE_REF",
+        "COLLAUDO_SUPABASE_URL",
+        "COLLAUDO_SUPABASE_ANON_KEY",
+        "COLLAUDO_SUPABASE_SERVICE_ROLE_KEY",
+    }
 
 
 def test_normal_builds_and_their_distribution_never_name_the_collaudo_entry_point() -> None:
@@ -93,9 +117,9 @@ def test_normal_builds_and_their_distribution_never_name_the_collaudo_entry_poin
             if "collaudo" in path.relative_to(ROOT).parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
-            if path == PLACES_WORKFLOW:
-                # It builds no app: it may name the twin's keys, for the trial of the places
-                # (docs/collaudo/01_luoghi.md), and nothing of a build.
+            if path in {PLACES_WORKFLOW, LISBON_WORKFLOW}:
+                # These workflows can use the twin's keys for the places trials.
+                # Neither may reference the Flutter collaudo build.
                 if "main_collaudo" in text or "flutter" in text.lower():
                     offenders.append(str(path.relative_to(ROOT)))
                 continue
