@@ -82,11 +82,17 @@ class HomeTodayBlock extends StatelessWidget {
           onTap: onOpenReminder == null ? null : () => onOpenReminder!(reminder),
           onDone: done ? null : () => onDone(reminder),
         );
+    // «Antibiotico di Moka» has said it already, and the line has an hour to say.
+    String petNameBeside(ReminderEntry course) {
+      final name = course.petName.trim();
+      return course.title.toLowerCase().contains(name.toLowerCase()) ? '' : name;
+    }
+
     Widget doseRow(CourseDose dose) => _Row(
           title: dose.course.title,
           sign: ReminderKindSign.of(dose.course, petColor: reminderColor(dose.course, pets)),
           pet: petOfReminder(pets, dose.course),
-          petName: dose.course.petName.trim(),
+          petName: petNameBeside(dose.course),
           when: doseLine(l10n, dose, now),
           strong: dose.waits(now),
           done: dose.isAnswered,
@@ -105,7 +111,7 @@ class HomeTodayBlock extends StatelessWidget {
         title: past.course.title,
         sign: ReminderKindSign.of(past.course, petColor: reminderColor(past.course, pets)),
         pet: petOfReminder(pets, past.course),
-        petName: past.course.petName.trim(),
+        petName: petNameBeside(past.course),
         when: yesterday
             ? '${l10n.dosesYesterdayAt(doseTimeLabel(l10n, single))} · ${l10n.dosesToMark}'
             : l10n.dosesPast(past.doses.length),

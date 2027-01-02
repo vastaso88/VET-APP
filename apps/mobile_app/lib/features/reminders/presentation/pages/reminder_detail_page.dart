@@ -286,7 +286,8 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               if (dose.planned.isBefore(dayOnly(now)) && dose.state != DoseState.unasked) dose,
           ].reversed.toList();
           final open = doses.pastOpen;
-          final presentation = ReminderPresentation.of(course);
+          // The hours are in the card of today, each with its dose.
+          final presentation = ReminderPresentation.of(course, doseTimes: false);
           final petName = reminderPetName(course);
           return ReminderPageShell(
             title: course.title,
