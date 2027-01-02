@@ -10,7 +10,7 @@ import '../../data/birthday_greetings_store.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
-import '../widgets/pet_avatar.dart';
+import '../widgets/pet_presence.dart';
 import 'birthday_cake.dart';
 import 'birthday_confetti.dart';
 import 'birthday_wish_ring.dart';
@@ -129,7 +129,12 @@ class _BirthdayPartyState extends State<BirthdayParty> with SingleTickerProvider
                               time: _time,
                               scene: scene,
                               side: math.min(room.maxWidth - 32, 340),
-                              child: PetRingAvatar(pet: pet, size: 158),
+                              child: PetPresence(
+                                key: ValueKey('party-${pet.id}'),
+                                pet: pet,
+                                size: 158,
+                                festive: true,
+                              ),
                             ),
                             const SizedBox(height: 12),
                             if (years > 0)

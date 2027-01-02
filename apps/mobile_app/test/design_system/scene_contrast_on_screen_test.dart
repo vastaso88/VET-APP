@@ -196,7 +196,7 @@ void main() {
             PetCollapsingHeader(
               title: 'Massimiliano',
               subtitle: 'Gatto · Europeo',
-              animal: const SizedBox(),
+              animal: (_) => const SizedBox(),
               large: true,
               onBack: () {},
               onAnimal: () {},

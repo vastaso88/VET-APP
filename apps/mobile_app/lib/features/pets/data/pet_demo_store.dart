@@ -14,6 +14,7 @@ import '../domain/pet_breeds.dart';
 import '../domain/pet_details.dart';
 import '../domain/pet_format.dart';
 import '../domain/pet_species_breeds.dart';
+import 'pet_avatar_store.dart';
 import 'pet_photo_repository.dart';
 import '../domain/pet_identity_colors.dart';
 import '../domain/memorial_profile.dart';
@@ -319,6 +320,8 @@ class PetDemoStore {
       _hydratedOwnerId = ownerId;
       _lastHydrationFailed = false;
       changes.value++;
+      // Their avatars, that belong to animals the server knows.
+      unawaited(PetAvatarStore.instance.sync());
       unawaited(_cache.write(ownerId, [
         for (final row in rows) Map<String, dynamic>.from(row as Map),
       ]));
@@ -785,6 +788,7 @@ class PetDemoStore {
     }
     _unsynced.remove(id);
     _saveToCache();
+    await PetAvatarStore.instance.forget(id);
     await PetPhotoRepository().deleteAllForPet(id);
   }
 

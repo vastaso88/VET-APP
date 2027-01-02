@@ -501,6 +501,28 @@ to authenticated
 using (true)
 with check (public.caller_can_write());
 
+drop trigger if exists plan_access_10_gate on public.pet_avatars;
+create trigger plan_access_10_gate
+before insert or update on public.pet_avatars
+for each row execute function public.plan_access_gate();
+
+drop policy if exists plan_access_insert on public.pet_avatars;
+create policy plan_access_insert
+on public.pet_avatars
+as restrictive
+for insert
+to authenticated
+with check (public.caller_can_write());
+
+drop policy if exists plan_access_update on public.pet_avatars;
+create policy plan_access_update
+on public.pet_avatars
+as restrictive
+for update
+to authenticated
+using (true)
+with check (public.caller_can_write());
+
 drop trigger if exists plan_access_10_gate on public.local_activities;
 create trigger plan_access_10_gate
 before insert or update on public.local_activities
@@ -564,7 +586,7 @@ commit;
 -- ---------------------------------------------------------------------------
 -- a) il periodo di test e' attivo (atteso durante il test: 'pro')
 --   select test_plan from public.plan_access_config where id = 1;
--- b) ogni tabella ha il suo controllo (attese 9 righe piu' quelle
+-- b) ogni tabella ha il suo controllo (attese 10 righe piu' quelle
 --    dei due limiti, animali e Ricordi)
 --   select event_object_table, trigger_name from information_schema.triggers
 --   where trigger_name like 'plan_access_%' order by 1, 2;

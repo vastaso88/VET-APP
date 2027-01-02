@@ -2,20 +2,24 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/avatar/avatar_widgets.dart';
 import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../data/pet_avatar_store.dart';
 import '../../data/pet_photo_repository.dart';
+import '../../domain/pet_avatar_rules.dart';
 import '../../domain/pet_models.dart';
 import 'species_figure.dart';
 
 /// Side on screen of a [PetRingAvatar] of [size].
 double petRingAvatarExtent(BuildContext context, double size) => size * appScaleOf(context);
 
-/// The pet's face in a ring of its own colour, the same on every page: its
-/// photo or, without one, the flat figure of its species.
+/// The pet's face in a ring of its own colour, the same on every page: the avatar
+/// its owner chose to show, its photo or, without one, the flat figure of its species.
 class PetRingAvatar extends StatelessWidget {
   PetRingAvatar({super.key, required PetProfile pet, this.size = 48})
-      : species = pet.species,
+      : petId = pet.id,
+        species = pet.species,
         breed = pet.breed,
         photoBytes = pet.photoBytes,
         photoPath = pet.photoPath,
@@ -30,10 +34,13 @@ class PetRingAvatar extends StatelessWidget {
     this.photoPath,
     required this.color,
     this.size = 48,
-  });
+  }) : petId = null;
 
   /// In the header of a page about one animal.
   static const headerSize = 40.0;
+
+  /// Null for an animal still being written: its photo is what is being chosen.
+  final String? petId;
 
   final String species;
   final String? breed;
@@ -65,6 +72,7 @@ class PetRingAvatar extends StatelessWidget {
           border: Border.all(color: AppIdentityColors.shown(color), width: _ring),
         ),
         child: PetFace(
+          petId: petId,
           species: species,
           breed: breed,
           photoBytes: photoBytes,
@@ -76,11 +84,12 @@ class PetRingAvatar extends StatelessWidget {
   }
 }
 
-/// The animal in a disc of [side], with no ring: its photo or, without one, the figure
-/// of its species.
+/// The animal in a disc of [side], with no ring: its avatar when the owner shows it,
+/// its photo or, without one, the figure of its species.
 class PetFace extends StatelessWidget {
   const PetFace({
     super.key,
+    this.petId,
     required this.species,
     this.breed,
     this.photoBytes,
@@ -89,6 +98,7 @@ class PetFace extends StatelessWidget {
   });
 
   /// See [PetRingAvatar].
+  final String? petId;
   final String species;
   final String? breed;
   final Uint8List? photoBytes;
@@ -97,6 +107,22 @@ class PetFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final id = petId;
+    if (id == null) return _photoOrFigure();
+    return ListenableBuilder(
+      listenable: PetAvatarStore.instance,
+      builder: (context, _) {
+        final avatar = PetAvatarStore.instance.of(id);
+        // A profile whose species has changed goes back to the photo; the avatar waits.
+        if (avatar == null || !avatar.shown || !avatarFits(avatar.spec, species, breed)) {
+          return _photoOrFigure();
+        }
+        return AvatarPortraitDisc(avatar.spec, size: side);
+      },
+    );
+  }
+
+  Widget _photoOrFigure() {
     final figure = SpeciesFigure(species: species, breed: breed ?? '', size: side);
     final photo = photoBytes;
     final path = photoPath;

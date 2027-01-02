@@ -29,6 +29,7 @@ import '../features/language/data/language_store.dart';
 import '../features/notifications/application/notification_scheduler.dart';
 import '../features/notifications/domain/notification_time_zone.dart';
 import '../features/pets/data/birthday_greetings_store.dart';
+import '../features/pets/data/pet_avatar_store.dart';
 import '../features/pets/data/pet_demo_store.dart';
 import '../features/pets/data/pet_photo_repository.dart';
 import '../features/phone_surfaces/data/phone_surfaces_sync.dart';
@@ -67,6 +68,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   // Saved (or suggested) language; also loads the date symbols for it.
   await LanguageStore.instance.ensureLoaded();
   unawaited(LayoutSettingsStore.instance.ensureLoaded());
+  // Before the first page: an animal does not show its photo and then its avatar.
+  unawaited(PetAvatarStore.instance.ensureLoaded());
   // Before the first frame: the opening page is already on the scene of the day.
   await FestiveBackgroundsStore.instance.ensureLoaded();
   // And on the chosen theme.
@@ -147,6 +150,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // home-screen widget's pet list, the profile photo in memory.
           unawaited(LocationPreferenceStore.instance.clear());
           PetDemoStore.instance.reset();
+          unawaited(PetAvatarStore.instance.clear());
           // The chats held in memory (and any read still in flight) go too.
           ChatDemoStore.instance.reset();
           // The plan status read a moment ago belongs to the previous account.

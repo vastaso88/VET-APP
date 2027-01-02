@@ -14427,6 +14427,708 @@ abstract class AppLocalizations {
   /// **'A chi chiedere'**
   String get aroundWorldAskTitle;
 
+  /// No description provided for @petAvatarTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Avatar'**
+  String get petAvatarTitle;
+
+  /// No description provided for @petAvatarIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Disegna {name} scegliendo forme e colori: si muoverà qui e potrà prendere il posto della foto. Si salva con il suo profilo.'**
+  String petAvatarIntro(String name);
+
+  /// No description provided for @petAvatarCreate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea avatar'**
+  String get petAvatarCreate;
+
+  /// No description provided for @petAvatarEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica avatar'**
+  String get petAvatarEdit;
+
+  /// No description provided for @petAvatarOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Avatar di {name}'**
+  String petAvatarOf(String name);
+
+  /// No description provided for @petAvatarShow.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostralo al posto della foto'**
+  String get petAvatarShow;
+
+  /// No description provided for @petAvatarShowHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La foto resta salvata.'**
+  String get petAvatarShowHint;
+
+  /// No description provided for @petAvatarRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina avatar'**
+  String get petAvatarRemove;
+
+  /// No description provided for @petAvatarRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'avatar di {name}?'**
+  String petAvatarRemoveTitle(String name);
+
+  /// No description provided for @petAvatarNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica all\'avatar non salvata. Riprova.'**
+  String get petAvatarNotSaved;
+
+  /// No description provided for @petAvatarOther.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'avatar salvato non si può mostrare con questo profilo. Se ne salvi uno nuovo, lo sostituisce.'**
+  String get petAvatarOther;
+
+  /// No description provided for @petAvatarPlay.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia l\'animazione'**
+  String get petAvatarPlay;
+
+  /// No description provided for @petAvatarPause.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma l\'animazione'**
+  String get petAvatarPause;
+
+  /// No description provided for @petAvatarUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla l\'ultima modifica'**
+  String get petAvatarUndo;
+
+  /// No description provided for @petAvatarRedo.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti la modifica'**
+  String get petAvatarRedo;
+
+  /// No description provided for @petAvatarRandom.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova una combinazione a caso'**
+  String get petAvatarRandom;
+
+  /// No description provided for @petAvatarModels.
+  ///
+  /// In it, this message translates to:
+  /// **'Parti da un esempio'**
+  String get petAvatarModels;
+
+  /// No description provided for @petAvatarModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Esempio {number}'**
+  String petAvatarModel(int number);
+
+  /// No description provided for @petAvatarTabBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Corpo'**
+  String get petAvatarTabBody;
+
+  /// No description provided for @petAvatarTabFace.
+  ///
+  /// In it, this message translates to:
+  /// **'Muso'**
+  String get petAvatarTabFace;
+
+  /// No description provided for @petAvatarTabCoat.
+  ///
+  /// In it, this message translates to:
+  /// **'Mantello'**
+  String get petAvatarTabCoat;
+
+  /// No description provided for @petAvatarTabMarks.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchie'**
+  String get petAvatarTabMarks;
+
+  /// No description provided for @petAvatarBuildLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Forma del corpo'**
+  String get petAvatarBuildLabel;
+
+  /// No description provided for @petAvatarFurLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Pelo'**
+  String get petAvatarFurLabel;
+
+  /// No description provided for @petAvatarProportionsLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Proporzioni'**
+  String get petAvatarProportionsLabel;
+
+  /// No description provided for @petAvatarProportionHeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Altezza'**
+  String get petAvatarProportionHeight;
+
+  /// No description provided for @petAvatarProportionWidth.
+  ///
+  /// In it, this message translates to:
+  /// **'Larghezza'**
+  String get petAvatarProportionWidth;
+
+  /// No description provided for @petAvatarProportionHead.
+  ///
+  /// In it, this message translates to:
+  /// **'Testa'**
+  String get petAvatarProportionHead;
+
+  /// No description provided for @petAvatarTailLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Forma della coda'**
+  String get petAvatarTailLabel;
+
+  /// No description provided for @petAvatarHeadLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Forma del muso'**
+  String get petAvatarHeadLabel;
+
+  /// No description provided for @petAvatarSideLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lato dell\'animale'**
+  String get petAvatarSideLabel;
+
+  /// No description provided for @petAvatarSideHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La sua destra è a sinistra sullo schermo.'**
+  String get petAvatarSideHint;
+
+  /// No description provided for @petAvatarEarLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Orecchio'**
+  String get petAvatarEarLabel;
+
+  /// No description provided for @petAvatarNotch.
+  ///
+  /// In it, this message translates to:
+  /// **'Tacca sul bordo'**
+  String get petAvatarNotch;
+
+  /// No description provided for @petAvatarEarColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore dell\'orecchio'**
+  String get petAvatarEarColor;
+
+  /// No description provided for @petAvatarIrisLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore dell\'occhio'**
+  String get petAvatarIrisLabel;
+
+  /// No description provided for @petAvatarBothSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia sull\'altro lato'**
+  String get petAvatarBothSides;
+
+  /// No description provided for @petAvatarBaseColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore di base'**
+  String get petAvatarBaseColor;
+
+  /// No description provided for @petAvatarMarkColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore di macchie, petto e lista'**
+  String get petAvatarMarkColor;
+
+  /// No description provided for @petAvatarChestLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto'**
+  String get petAvatarChestLabel;
+
+  /// No description provided for @petAvatarBlazeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista sul muso'**
+  String get petAvatarBlazeLabel;
+
+  /// No description provided for @petAvatarTailColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore della coda'**
+  String get petAvatarTailColor;
+
+  /// No description provided for @petAvatarTipLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Punta della coda'**
+  String get petAvatarTipLabel;
+
+  /// No description provided for @petAvatarMarksHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca una macchia per aggiungerla, poi spostala con i cursori.'**
+  String get petAvatarMarksHint;
+
+  /// No description provided for @petAvatarMarkPlaceX.
+  ///
+  /// In it, this message translates to:
+  /// **'Orizzontale'**
+  String get petAvatarMarkPlaceX;
+
+  /// No description provided for @petAvatarMarkPlaceY.
+  ///
+  /// In it, this message translates to:
+  /// **'Verticale'**
+  String get petAvatarMarkPlaceY;
+
+  /// No description provided for @petAvatarMarkPlaceScale.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimensione'**
+  String get petAvatarMarkPlaceScale;
+
+  /// No description provided for @petAvatarMarkRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli la macchia'**
+  String get petAvatarMarkRemove;
+
+  /// No description provided for @petAvatarLongFurNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa forma vuole il pelo lungo: ora è lungo.'**
+  String get petAvatarLongFurNote;
+
+  /// No description provided for @petAvatarShortFurNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Con il pelo corto ciuffi, criniera e gorgiera non ci sono più.'**
+  String get petAvatarShortFurNote;
+
+  /// No description provided for @petAvatarBodyAthletic.
+  ///
+  /// In it, this message translates to:
+  /// **'Atletico'**
+  String get petAvatarBodyAthletic;
+
+  /// No description provided for @petAvatarBodyLow.
+  ///
+  /// In it, this message translates to:
+  /// **'Basso'**
+  String get petAvatarBodyLow;
+
+  /// No description provided for @petAvatarBodyPowerful.
+  ///
+  /// In it, this message translates to:
+  /// **'Massiccio'**
+  String get petAvatarBodyPowerful;
+
+  /// No description provided for @petAvatarBodySlender.
+  ///
+  /// In it, this message translates to:
+  /// **'Slanciato'**
+  String get petAvatarBodySlender;
+
+  /// No description provided for @petAvatarBodyCompact.
+  ///
+  /// In it, this message translates to:
+  /// **'Compatto'**
+  String get petAvatarBodyCompact;
+
+  /// No description provided for @petAvatarBodyStocky.
+  ///
+  /// In it, this message translates to:
+  /// **'Robusto'**
+  String get petAvatarBodyStocky;
+
+  /// No description provided for @petAvatarBodyDwarf.
+  ///
+  /// In it, this message translates to:
+  /// **'Nano'**
+  String get petAvatarBodyDwarf;
+
+  /// No description provided for @petAvatarBodyLop.
+  ///
+  /// In it, this message translates to:
+  /// **'Ariete'**
+  String get petAvatarBodyLop;
+
+  /// No description provided for @petAvatarBodyLion.
+  ///
+  /// In it, this message translates to:
+  /// **'Testa di leone'**
+  String get petAvatarBodyLion;
+
+  /// No description provided for @petAvatarHeadTapered.
+  ///
+  /// In it, this message translates to:
+  /// **'Allungato'**
+  String get petAvatarHeadTapered;
+
+  /// No description provided for @petAvatarHeadBroad.
+  ///
+  /// In it, this message translates to:
+  /// **'Largo'**
+  String get petAvatarHeadBroad;
+
+  /// No description provided for @petAvatarHeadShepherd.
+  ///
+  /// In it, this message translates to:
+  /// **'A cuneo'**
+  String get petAvatarHeadShepherd;
+
+  /// No description provided for @petAvatarHeadWedge.
+  ///
+  /// In it, this message translates to:
+  /// **'Affilato'**
+  String get petAvatarHeadWedge;
+
+  /// No description provided for @petAvatarHeadRound.
+  ///
+  /// In it, this message translates to:
+  /// **'Rotondo'**
+  String get petAvatarHeadRound;
+
+  /// No description provided for @petAvatarHeadTufted.
+  ///
+  /// In it, this message translates to:
+  /// **'A ciuffi'**
+  String get petAvatarHeadTufted;
+
+  /// No description provided for @petAvatarHeadButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Corto'**
+  String get petAvatarHeadButton;
+
+  /// No description provided for @petAvatarHeadFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Pieno'**
+  String get petAvatarHeadFull;
+
+  /// No description provided for @petAvatarHeadMane.
+  ///
+  /// In it, this message translates to:
+  /// **'Con criniera'**
+  String get petAvatarHeadMane;
+
+  /// No description provided for @petAvatarHeadPouch.
+  ///
+  /// In it, this message translates to:
+  /// **'Guance piene'**
+  String get petAvatarHeadPouch;
+
+  /// No description provided for @petAvatarHeadFine.
+  ///
+  /// In it, this message translates to:
+  /// **'Affusolato'**
+  String get petAvatarHeadFine;
+
+  /// No description provided for @petAvatarEarDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Pendente'**
+  String get petAvatarEarDrop;
+
+  /// No description provided for @petAvatarEarUpright.
+  ///
+  /// In it, this message translates to:
+  /// **'Eretto'**
+  String get petAvatarEarUpright;
+
+  /// No description provided for @petAvatarEarFolded.
+  ///
+  /// In it, this message translates to:
+  /// **'Piegato'**
+  String get petAvatarEarFolded;
+
+  /// No description provided for @petAvatarEarHigh.
+  ///
+  /// In it, this message translates to:
+  /// **'Alto'**
+  String get petAvatarEarHigh;
+
+  /// No description provided for @petAvatarEarRound.
+  ///
+  /// In it, this message translates to:
+  /// **'Arrotondato'**
+  String get petAvatarEarRound;
+
+  /// No description provided for @petAvatarEarShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Corto'**
+  String get petAvatarEarShort;
+
+  /// No description provided for @petAvatarEarSpoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Corto'**
+  String get petAvatarEarSpoon;
+
+  /// No description provided for @petAvatarEarLance.
+  ///
+  /// In it, this message translates to:
+  /// **'Lungo'**
+  String get petAvatarEarLance;
+
+  /// No description provided for @petAvatarEarPendant.
+  ///
+  /// In it, this message translates to:
+  /// **'Pendente'**
+  String get petAvatarEarPendant;
+
+  /// No description provided for @petAvatarEarCup.
+  ///
+  /// In it, this message translates to:
+  /// **'A coppa'**
+  String get petAvatarEarCup;
+
+  /// No description provided for @petAvatarEarPetal.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripiegato'**
+  String get petAvatarEarPetal;
+
+  /// No description provided for @petAvatarEarDisc.
+  ///
+  /// In it, this message translates to:
+  /// **'Tondo'**
+  String get petAvatarEarDisc;
+
+  /// No description provided for @petAvatarTailSaber.
+  ///
+  /// In it, this message translates to:
+  /// **'A sciabola'**
+  String get petAvatarTailSaber;
+
+  /// No description provided for @petAvatarTailCurl.
+  ///
+  /// In it, this message translates to:
+  /// **'Arricciata'**
+  String get petAvatarTailCurl;
+
+  /// No description provided for @petAvatarTailFeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Frangiata'**
+  String get petAvatarTailFeather;
+
+  /// No description provided for @petAvatarTailSlim.
+  ///
+  /// In it, this message translates to:
+  /// **'Sottile'**
+  String get petAvatarTailSlim;
+
+  /// No description provided for @petAvatarTailCurved.
+  ///
+  /// In it, this message translates to:
+  /// **'Curva'**
+  String get petAvatarTailCurved;
+
+  /// No description provided for @petAvatarTailPlume.
+  ///
+  /// In it, this message translates to:
+  /// **'A piuma'**
+  String get petAvatarTailPlume;
+
+  /// No description provided for @petAvatarDetailShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Corto'**
+  String get petAvatarDetailShort;
+
+  /// No description provided for @petAvatarDetailLong.
+  ///
+  /// In it, this message translates to:
+  /// **'Lungo'**
+  String get petAvatarDetailLong;
+
+  /// No description provided for @petAvatarDetailNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza'**
+  String get petAvatarDetailNone;
+
+  /// No description provided for @petAvatarDetailSlim.
+  ///
+  /// In it, this message translates to:
+  /// **'Sottile'**
+  String get petAvatarDetailSlim;
+
+  /// No description provided for @petAvatarDetailRuff.
+  ///
+  /// In it, this message translates to:
+  /// **'Gorgiera'**
+  String get petAvatarDetailRuff;
+
+  /// No description provided for @petAvatarDetailThin.
+  ///
+  /// In it, this message translates to:
+  /// **'Sottile'**
+  String get petAvatarDetailThin;
+
+  /// No description provided for @petAvatarDetailWide.
+  ///
+  /// In it, this message translates to:
+  /// **'Larga'**
+  String get petAvatarDetailWide;
+
+  /// No description provided for @petAvatarDetailSolid.
+  ///
+  /// In it, this message translates to:
+  /// **'Unita'**
+  String get petAvatarDetailSolid;
+
+  /// No description provided for @petAvatarDetailContrast.
+  ///
+  /// In it, this message translates to:
+  /// **'A contrasto'**
+  String get petAvatarDetailContrast;
+
+  /// No description provided for @petAvatarMarkEyePatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Occhio'**
+  String get petAvatarMarkEyePatch;
+
+  /// No description provided for @petAvatarMarkHalfMuzzle.
+  ///
+  /// In it, this message translates to:
+  /// **'Guancia'**
+  String get petAvatarMarkHalfMuzzle;
+
+  /// No description provided for @petAvatarMarkFlankOval.
+  ///
+  /// In it, this message translates to:
+  /// **'Fianco'**
+  String get petAvatarMarkFlankOval;
+
+  /// No description provided for @petAvatarMarkSock.
+  ///
+  /// In it, this message translates to:
+  /// **'Zampa'**
+  String get petAvatarMarkSock;
+
+  /// No description provided for @petAvatarSideRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Destra'**
+  String get petAvatarSideRight;
+
+  /// No description provided for @petAvatarSideLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Sinistra'**
+  String get petAvatarSideLeft;
+
+  /// No description provided for @petAvatarMarkOnSide.
+  ///
+  /// In it, this message translates to:
+  /// **'{mark}: {side}'**
+  String petAvatarMarkOnSide(String mark, String side);
+
+  /// No description provided for @petAvatarColorAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatico'**
+  String get petAvatarColorAuto;
+
+  /// No description provided for @petAvatarColorInk.
+  ///
+  /// In it, this message translates to:
+  /// **'Petrolio'**
+  String get petAvatarColorInk;
+
+  /// No description provided for @petAvatarColorPaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianco'**
+  String get petAvatarColorPaper;
+
+  /// No description provided for @petAvatarColorBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Nero'**
+  String get petAvatarColorBlack;
+
+  /// No description provided for @petAvatarColorAsh.
+  ///
+  /// In it, this message translates to:
+  /// **'Cenere'**
+  String get petAvatarColorAsh;
+
+  /// No description provided for @petAvatarColorTaupe.
+  ///
+  /// In it, this message translates to:
+  /// **'Tortora'**
+  String get petAvatarColorTaupe;
+
+  /// No description provided for @petAvatarColorCocoa.
+  ///
+  /// In it, this message translates to:
+  /// **'Cacao'**
+  String get petAvatarColorCocoa;
+
+  /// No description provided for @petAvatarColorChestnut.
+  ///
+  /// In it, this message translates to:
+  /// **'Castagna'**
+  String get petAvatarColorChestnut;
+
+  /// No description provided for @petAvatarColorTawny.
+  ///
+  /// In it, this message translates to:
+  /// **'Fulvo'**
+  String get petAvatarColorTawny;
+
+  /// No description provided for @petAvatarColorHoney.
+  ///
+  /// In it, this message translates to:
+  /// **'Miele'**
+  String get petAvatarColorHoney;
+
+  /// No description provided for @petAvatarColorCream.
+  ///
+  /// In it, this message translates to:
+  /// **'Crema'**
+  String get petAvatarColorCream;
+
+  /// No description provided for @petAvatarColorSage.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde chiaro'**
+  String get petAvatarColorSage;
+
+  /// No description provided for @petAvatarColorDeepSage.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde scuro'**
+  String get petAvatarColorDeepSage;
+
   /// No description provided for @dosesToMark.
   ///
   /// In it, this message translates to:

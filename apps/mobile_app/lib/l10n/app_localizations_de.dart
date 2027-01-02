@@ -8800,6 +8800,373 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aroundWorldAskTitle => 'Wen Sie fragen';
 
   @override
+  String get petAvatarTitle => 'Avatar';
+
+  @override
+  String petAvatarIntro(String name) {
+    return 'Zeichnen Sie $name mit Formen und Farben: Das Bild bewegt sich hier und kann das Foto ersetzen. Es wird mit dem Profil gespeichert.';
+  }
+
+  @override
+  String get petAvatarCreate => 'Avatar erstellen';
+
+  @override
+  String get petAvatarEdit => 'Avatar bearbeiten';
+
+  @override
+  String petAvatarOf(String name) {
+    return 'Avatar von $name';
+  }
+
+  @override
+  String get petAvatarShow => 'Statt des Fotos anzeigen';
+
+  @override
+  String get petAvatarShowHint => 'Das Foto bleibt gespeichert.';
+
+  @override
+  String get petAvatarRemove => 'Avatar löschen';
+
+  @override
+  String petAvatarRemoveTitle(String name) {
+    return 'Avatar von $name löschen?';
+  }
+
+  @override
+  String get petAvatarNotSaved =>
+      'Die Änderung am Avatar wurde nicht gespeichert. Bitte erneut versuchen.';
+
+  @override
+  String get petAvatarOther =>
+      'Der gespeicherte Avatar passt nicht zu diesem Profil. Ein neuer Avatar ersetzt ihn.';
+
+  @override
+  String get petAvatarPlay => 'Animation starten';
+
+  @override
+  String get petAvatarPause => 'Animation anhalten';
+
+  @override
+  String get petAvatarUndo => 'Letzte Änderung rückgängig machen';
+
+  @override
+  String get petAvatarRedo => 'Änderung wiederholen';
+
+  @override
+  String get petAvatarRandom => 'Zufällige Mischung ausprobieren';
+
+  @override
+  String get petAvatarModels => 'Mit einem Beispiel beginnen';
+
+  @override
+  String petAvatarModel(int number) {
+    return 'Beispiel $number';
+  }
+
+  @override
+  String get petAvatarTabBody => 'Körper';
+
+  @override
+  String get petAvatarTabFace => 'Gesicht';
+
+  @override
+  String get petAvatarTabCoat => 'Fell';
+
+  @override
+  String get petAvatarTabMarks => 'Flecken';
+
+  @override
+  String get petAvatarBuildLabel => 'Körperform';
+
+  @override
+  String get petAvatarFurLabel => 'Felllänge';
+
+  @override
+  String get petAvatarProportionsLabel => 'Proportionen';
+
+  @override
+  String get petAvatarProportionHeight => 'Höhe';
+
+  @override
+  String get petAvatarProportionWidth => 'Breite';
+
+  @override
+  String get petAvatarProportionHead => 'Kopf';
+
+  @override
+  String get petAvatarTailLabel => 'Schwanzform';
+
+  @override
+  String get petAvatarHeadLabel => 'Gesichtsform';
+
+  @override
+  String get petAvatarSideLabel => 'Seite des Tieres';
+
+  @override
+  String get petAvatarSideHint =>
+      'Seine rechte Seite ist links auf dem Bildschirm.';
+
+  @override
+  String get petAvatarEarLabel => 'Ohr';
+
+  @override
+  String get petAvatarNotch => 'Kerbe am Rand';
+
+  @override
+  String get petAvatarEarColor => 'Farbe des Ohrs';
+
+  @override
+  String get petAvatarIrisLabel => 'Augenfarbe';
+
+  @override
+  String get petAvatarBothSides => 'Auf die andere Seite kopieren';
+
+  @override
+  String get petAvatarBaseColor => 'Grundfarbe';
+
+  @override
+  String get petAvatarMarkColor => 'Farbe von Flecken, Brust und Blesse';
+
+  @override
+  String get petAvatarChestLabel => 'Brust';
+
+  @override
+  String get petAvatarBlazeLabel => 'Blesse im Gesicht';
+
+  @override
+  String get petAvatarTailColor => 'Farbe des Schwanzes';
+
+  @override
+  String get petAvatarTipLabel => 'Schwanzspitze';
+
+  @override
+  String get petAvatarMarksHint =>
+      'Tippen Sie auf einen Fleck, um ihn hinzuzufügen, und verschieben Sie ihn mit den Reglern.';
+
+  @override
+  String get petAvatarMarkPlaceX => 'Waagerecht';
+
+  @override
+  String get petAvatarMarkPlaceY => 'Senkrecht';
+
+  @override
+  String get petAvatarMarkPlaceScale => 'Größe';
+
+  @override
+  String get petAvatarMarkRemove => 'Fleck entfernen';
+
+  @override
+  String get petAvatarLongFurNote =>
+      'Diese Form braucht langes Fell: Es ist jetzt lang.';
+
+  @override
+  String get petAvatarShortFurNote =>
+      'Mit kurzem Fell gibt es keine Büschel, keine Mähne und keinen Halskragen.';
+
+  @override
+  String get petAvatarBodyAthletic => 'Athletisch';
+
+  @override
+  String get petAvatarBodyLow => 'Niedrig';
+
+  @override
+  String get petAvatarBodyPowerful => 'Kräftig';
+
+  @override
+  String get petAvatarBodySlender => 'Schlank';
+
+  @override
+  String get petAvatarBodyCompact => 'Kompakt';
+
+  @override
+  String get petAvatarBodyStocky => 'Stämmig';
+
+  @override
+  String get petAvatarBodyDwarf => 'Zwerg';
+
+  @override
+  String get petAvatarBodyLop => 'Widder';
+
+  @override
+  String get petAvatarBodyLion => 'Löwenkopf';
+
+  @override
+  String get petAvatarHeadTapered => 'Lang';
+
+  @override
+  String get petAvatarHeadBroad => 'Breit';
+
+  @override
+  String get petAvatarHeadShepherd => 'Keilförmig';
+
+  @override
+  String get petAvatarHeadWedge => 'Spitz';
+
+  @override
+  String get petAvatarHeadRound => 'Rund';
+
+  @override
+  String get petAvatarHeadTufted => 'Mit Büscheln';
+
+  @override
+  String get petAvatarHeadButton => 'Kurz';
+
+  @override
+  String get petAvatarHeadFull => 'Voll';
+
+  @override
+  String get petAvatarHeadMane => 'Mit Mähne';
+
+  @override
+  String get petAvatarHeadPouch => 'Volle Backen';
+
+  @override
+  String get petAvatarHeadFine => 'Schmal';
+
+  @override
+  String get petAvatarEarDrop => 'Hängend';
+
+  @override
+  String get petAvatarEarUpright => 'Stehend';
+
+  @override
+  String get petAvatarEarFolded => 'Geknickt';
+
+  @override
+  String get petAvatarEarHigh => 'Hoch';
+
+  @override
+  String get petAvatarEarRound => 'Abgerundet';
+
+  @override
+  String get petAvatarEarShort => 'Kurz';
+
+  @override
+  String get petAvatarEarSpoon => 'Kurz';
+
+  @override
+  String get petAvatarEarLance => 'Lang';
+
+  @override
+  String get petAvatarEarPendant => 'Hängend';
+
+  @override
+  String get petAvatarEarCup => 'Schalenförmig';
+
+  @override
+  String get petAvatarEarPetal => 'Umgelegt';
+
+  @override
+  String get petAvatarEarDisc => 'Rund';
+
+  @override
+  String get petAvatarTailSaber => 'Säbelförmig';
+
+  @override
+  String get petAvatarTailCurl => 'Geringelt';
+
+  @override
+  String get petAvatarTailFeather => 'Befranst';
+
+  @override
+  String get petAvatarTailSlim => 'Schmal';
+
+  @override
+  String get petAvatarTailCurved => 'Gebogen';
+
+  @override
+  String get petAvatarTailPlume => 'Buschig';
+
+  @override
+  String get petAvatarDetailShort => 'Kurz';
+
+  @override
+  String get petAvatarDetailLong => 'Lang';
+
+  @override
+  String get petAvatarDetailNone => 'Ohne';
+
+  @override
+  String get petAvatarDetailSlim => 'Schmal';
+
+  @override
+  String get petAvatarDetailRuff => 'Halskragen';
+
+  @override
+  String get petAvatarDetailThin => 'Schmal';
+
+  @override
+  String get petAvatarDetailWide => 'Breit';
+
+  @override
+  String get petAvatarDetailSolid => 'Einfarbig';
+
+  @override
+  String get petAvatarDetailContrast => 'Kontrast';
+
+  @override
+  String get petAvatarMarkEyePatch => 'Auge';
+
+  @override
+  String get petAvatarMarkHalfMuzzle => 'Wange';
+
+  @override
+  String get petAvatarMarkFlankOval => 'Flanke';
+
+  @override
+  String get petAvatarMarkSock => 'Pfote';
+
+  @override
+  String get petAvatarSideRight => 'Rechts';
+
+  @override
+  String get petAvatarSideLeft => 'Links';
+
+  @override
+  String petAvatarMarkOnSide(String mark, String side) {
+    return '$mark: $side';
+  }
+
+  @override
+  String get petAvatarColorAuto => 'Automatisch';
+
+  @override
+  String get petAvatarColorInk => 'Petrol';
+
+  @override
+  String get petAvatarColorPaper => 'Weiß';
+
+  @override
+  String get petAvatarColorBlack => 'Schwarz';
+
+  @override
+  String get petAvatarColorAsh => 'Asche';
+
+  @override
+  String get petAvatarColorTaupe => 'Taupe';
+
+  @override
+  String get petAvatarColorCocoa => 'Kakao';
+
+  @override
+  String get petAvatarColorChestnut => 'Kastanie';
+
+  @override
+  String get petAvatarColorTawny => 'Rotbraun';
+
+  @override
+  String get petAvatarColorHoney => 'Honig';
+
+  @override
+  String get petAvatarColorCream => 'Creme';
+
+  @override
+  String get petAvatarColorSage => 'Hellgrün';
+
+  @override
+  String get petAvatarColorDeepSage => 'Dunkelgrün';
+
+  @override
   String get dosesToMark => 'Noch offen';
 
   @override

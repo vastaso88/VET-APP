@@ -21,7 +21,7 @@ Everything that goes through the backend: chat, pets, marketplace, news, places,
 
 ## NOT covered (known limit)
 The app writes some tables **directly** to Supabase with the user's token, never through
-the backend, so the switch does not see those writes: `reminders`, `pet_photos`,
+the backend, so the switch does not see those writes: `reminders`, `pet_photos`, `pet_avatars`,
 `pet_weight_measurements`, `dog_walks`, `pet_conditions`, `clinical_events`,
 `local_activities`, `pet_profiles`.
 

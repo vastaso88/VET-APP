@@ -162,6 +162,11 @@ create trigger ricordi_10_read_only
 before insert or update on public.pet_weight_measurements
 for each row execute function public.ricordi_child_read_only();
 
+drop trigger if exists ricordi_10_read_only on public.pet_avatars;
+create trigger ricordi_10_read_only
+before insert or update on public.pet_avatars
+for each row execute function public.ricordi_child_read_only();
+
 drop trigger if exists ricordi_10_read_only on public.pet_photos;
 create trigger ricordi_10_read_only
 before insert or update on public.pet_photos

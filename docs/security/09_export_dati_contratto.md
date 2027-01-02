@@ -34,6 +34,7 @@ UI/UX; questo documento descrive cosa riceve.
     "pet_conditions": [ ... ],
     "pet_weight_measurements": [ ... ],
     "pet_photos": [ ... ],
+    "pet_avatars": [ ... ],
     "conversations": [ ... ],
     "chat_attachments": [ ... ],
     "chat_response_reports": [ ... ],
