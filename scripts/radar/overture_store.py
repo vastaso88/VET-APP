@@ -2,9 +2,8 @@
 
 The release is read once (13 GB, one file at a time, overture_release.py) and its pet rows are
 kept by country in a private bucket of our own Supabase, so that every country can be written on
-its own day without downloading the release again. Names that are only a person (veterinarians
-excepted) are dropped before anything is stored. The rows
-of older releases are removed once a new one is complete."""
+its own day without downloading the release again. Entries listed only under a person's name
+are dropped before storage. Old releases are removed once a new release is complete."""
 
 from __future__ import annotations
 
@@ -13,8 +12,7 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from packages.core.domain.radar_places.person_names import is_hidden_person
-from packages.infrastructure.radar_places.overture_mapping import OVERTURE_CATEGORIES
+from packages.core.domain.radar_places.person_names import is_person_only
 from packages.infrastructure.radar_places.overture_snapshot import BUCKET, read_country_snapshot
 
 _COMPLETE = "complete.json"
@@ -40,13 +38,7 @@ class ReleaseStore:
 
     def save(self, release: str, rows: Mapping[str, list[dict[str, Any]]]) -> None:
         for country, found in rows.items():
-            kept = [
-                row
-                for row in found
-                if not is_hidden_person(
-                    row.get("name"), OVERTURE_CATEGORIES.get(str(row.get("category") or ""))
-                )
-            ]
+            kept = [row for row in found if not is_person_only(row.get("name"))]
             self._put(
                 f"{release}/{country}.json.gz",
                 gzip.compress(json.dumps(kept, default=str).encode()),

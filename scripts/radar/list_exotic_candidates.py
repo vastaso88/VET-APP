@@ -41,7 +41,7 @@ from packages.core.domain.radar_places.competences import (  # noqa: E402
     groups_from_name,
     groups_from_osm_details,
 )
-from packages.core.domain.radar_places.person_names import is_hidden_person  # noqa: E402
+from packages.core.domain.radar_places.person_names import is_person_only  # noqa: E402
 
 PAGE = 1000
 COLUMNS = (
@@ -102,7 +102,7 @@ def main() -> int:
     ):
         for row in _rows(client, table):
             name = str(row.get("name") or "")
-            if is_hidden_person(name, str(row.get("place_type") or "")):
+            if is_person_only(name):
                 continue
             city = str(row.get("city") or "")
             if towns and city.strip().lower() not in towns:

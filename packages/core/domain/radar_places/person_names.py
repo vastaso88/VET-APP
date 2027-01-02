@@ -1,6 +1,5 @@
 """Places that are only a person: never on the map (owner's decision,
-2026-11-08), except veterinarians who practise under their own name (owner's
-decision, 2026-12-31): see is_hidden_person.
+2026-11-08), including veterinarians listed only under their own name.
 
 Open datasets list some practitioners under their own name ("Dott. Mario
 Rossi", "Rossi Maria"), often at what may be a home address. The radar
@@ -244,9 +243,3 @@ def is_person_only(name: str | None) -> bool:
     if len(words) > 4:
         return False
     return len(words) >= 2 and any(word in _FOLDED_FIRST_NAMES for word in folded)
-
-
-def is_hidden_person(name: str | None, place_type: str | None) -> bool:
-    """Whether a place of the open datasets stays off the map because it is only a person. A
-    veterinarian registered under their own name is a practice, and stays."""
-    return place_type != "veterinary" and is_person_only(name)

@@ -76,9 +76,9 @@ def _osm(name: str, amenity: str = "veterinary") -> object:
     )
 
 
-def test_openstreetmap_drops_people_but_not_veterinarians() -> None:
+def test_openstreetmap_drops_individuals_and_keeps_veterinary_facilities() -> None:
     assert _osm("Mario Esempi", "animal_training") is None
-    assert _osm("Dott. Mario Esempi") is not None
+    assert _osm("Dott. Mario Esempi") is None
     assert _osm("Ambulatorio Veterinario Esempio") is not None
 
 
@@ -97,10 +97,11 @@ def _overture(name: str, category: str = "veterinarian") -> object:
     )
 
 
-def test_overture_import_drops_people_but_not_veterinarians() -> None:
+def test_overture_import_drops_individuals_and_keeps_veterinary_facilities() -> None:
     assert _overture("Esempio Dr. Mario", "dog_trainer") is None
-    # Owner's decision of 31/12/2026: a veterinarian under their own name is a practice.
-    assert _overture("Esempio Dr. Mario") is not None
+    assert _overture("Esempio Dr. Mario") is None
+    assert _overture("Veterinária Ana Exemplo") is None
+    assert _overture("Clínica Veterinária Exemplo") is not None
     assert _overture("Clinica Veterinaria Esempio") is not None
 
 
@@ -172,10 +173,7 @@ def test_rows_already_stored_are_never_served() -> None:
 
     result = service.execute(ListNearbyRadarPlacesInput(latitude=45.4642, longitude=9.19))
 
-    assert [item.place.name for item in result.places] == [
-        "Dott. Mario Esempi",
-        "Clinica Veterinaria Esempio",
-    ]
+    assert [item.place.name for item in result.places] == ["Clinica Veterinaria Esempio"]
 
 
 def test_exotic_competence_from_names_is_on_by_default() -> None:

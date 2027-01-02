@@ -33,7 +33,7 @@ from packages.core.application.services.request_radar_places_ingestion import (
 )
 from packages.core.domain.coverage.models import RADAR_COVERAGE_TIERS
 from packages.core.domain.radar_places.models import OVERTURE_SOURCE_NAME, RadarPlace
-from packages.core.domain.radar_places.person_names import is_hidden_person
+from packages.core.domain.radar_places.person_names import is_person_only
 from scripts.collaudo.config import ROOT, Gemello, GemelloNonSicuro, load_gemello, output_root
 
 IMPORT_SCRIPT = ROOT / "scripts" / "radar" / "import_places.py"
@@ -159,7 +159,7 @@ def verifica(client: Any, anon: Any, country: str) -> tuple[list[str], list[str]
         f"{len(rows)} luoghi: {dict(Counter(r['place_type'] for r in rows).most_common())}"
     )
     check(len({row["imported_at"] for row in rows}) == 1, "righe di importazioni diverse")
-    people = sum(is_hidden_person(row["name"], row["place_type"]) for row in rows)
+    people = sum(is_person_only(row["name"]) for row in rows)
     check(people == 0, f"{people} nomi di sole persone nel database")
 
     covered = (

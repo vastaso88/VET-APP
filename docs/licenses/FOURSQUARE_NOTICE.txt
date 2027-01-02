@@ -8,7 +8,7 @@ Attribution of Overture Maps: https://docs.overturemaps.org/attribution/
 
 Changes made by Quokka (since 2026-10-04): only the records about pets are kept; categories are
 mapped to Quokka's own; records below a confidence threshold, closed places and names that are
-only a person (veterinarians excepted) are left out; duplicates are merged.
+only a person are left out; duplicates are merged.
 
 The copyright line is the minimum Overture asks to preserve (release notes of 2025-09-24). It was
 taken from a web search on 2026-12-31: the two pages above could not be opened from the working

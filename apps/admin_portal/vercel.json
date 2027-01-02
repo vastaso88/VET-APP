@@ -3,7 +3,8 @@
   "ignoreCommand": "sh scripts/ignore-build.sh",
   "git": {
     "deploymentEnabled": {
-      "Francesco": false
+      "Francesco": false,
+      "issue/148-event-sources": false
     }
   }
 }

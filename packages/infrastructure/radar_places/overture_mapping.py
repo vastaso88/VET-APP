@@ -16,7 +16,7 @@ from packages.core.domain.radar_places.labels import (
     fold,
 )
 from packages.core.domain.radar_places.models import OVERTURE_SOURCE_NAME, RadarPlace
-from packages.core.domain.radar_places.person_names import is_hidden_person
+from packages.core.domain.radar_places.person_names import is_person_only
 
 # Overture `taxonomy.primary` -> radar place type. Exact matches only: a
 # substring match on "pet_store" also catches "carpet_store".
@@ -132,8 +132,8 @@ def overture_row_to_place(
     )
     if category == "pet_hospice" and not _ANIMAL_HOSPICE.search(fold(name or "")):
         return None
-    # Never a person (possibly at a home address), unless a veterinarian.
-    if is_hidden_person(name, place_type):
+    # Never a person (possibly at a home address).
+    if is_person_only(name):
         return None
     latitude, longitude = row.get("latitude"), row.get("longitude")
     confidence = row.get("confidence")
